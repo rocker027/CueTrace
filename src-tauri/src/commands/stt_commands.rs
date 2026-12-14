@@ -89,7 +89,12 @@ pub async fn set_stt_provider(app: AppHandle, provider: String) -> Result<(), Us
 
 /// Test whether a given STT provider is available and configured correctly.
 #[command]
-pub async fn test_stt_connection(app: AppHandle, provider: String) -> Result<bool, UserError> {
+pub async fn test_stt_connection(
+    app: AppHandle,
+    provider: String,
+    candidate_key: Option<String>,
+    expected_endpoint: Option<String>,
+) -> Result<bool, UserError> {
     let provider_type = STTProviderType::from_str(&provider)
         .ok_or_else(|| UserError::new("stt.unknownProvider").with("provider", provider.as_str()))?;
 
@@ -107,6 +112,41 @@ pub async fn test_stt_connection(app: AppHandle, provider: String) -> Result<boo
     if provider_type == STTProviderType::AzureMaiStreaming {
         let (key, region) = get_azure_mai_credentials(&state)?;
         return crate::stt::azure_mai_streaming::test_azure_mai_connection(app, key, region).await;
+    }
+
+    if provider_type == STTProviderType::WhisperApi {
+        use crate::stt::provider::STTProvider;
+        use crate::stt::whisper_api as w;
+        let probe = {
+            let cred = state.credentials.as_ref().ok_or_else(UserError::not_ready)?
+                .lock().map_err(|_| UserError::busy())?;
+            let get = |key: &str| cred.get_key(key).ok().flatten();
+            let base = get(w::BASE_URL_CREDENTIAL_KEY);
+            let model = get(w::MODEL_CREDENTIAL_KEY);
+            let (target, _) = w::resolve_endpoint(base.as_deref(), model.as_deref())?;
+            if let Some(expected) = expected_endpoint {
+                let (expected, _) = w::resolve_endpoint(Some(&expected), None)?;
+                if target != expected {
+                    return Err(UserError::new("stt.endpointChanged"));
+                }
+            } else if candidate_key.is_some() {
+                return Err(UserError::new("stt.endpointChanged"));
+            }
+            let mut openai = get(w::OPENAI_KEY_CREDENTIAL_KEY);
+            let mut custom = w::custom_key_for(base.as_deref(), &get);
+            if let Some(key) = candidate_key {
+                if target == w::DEFAULT_BASE_URL {
+                    openai = Some(key);
+                } else {
+                    if !key.trim().is_empty() {
+                        w::custom_key_slot(&target)?;
+                    }
+                    custom = Some(key);
+                }
+            }
+            w::WhisperApiSTT::from_settings(openai.as_deref(), custom.as_deref(), base.as_deref(), model.as_deref(), "")
+        };
+        return probe.test_connection().await.map_err(|e| crate::stt::user_error_of(e.as_ref()));
     }
 
     // Initialize STTRouter if needed
@@ -186,10 +226,12 @@ fn load_whisper_api_credentials(
             .flatten()
             .filter(|v| !v.trim().is_empty())
     };
+    let base = get(w::BASE_URL_CREDENTIAL_KEY);
+    let custom = w::custom_key_for(base.as_deref(), &get);
     router.set_whisper_api_config(
         get(w::OPENAI_KEY_CREDENTIAL_KEY).as_deref(),
-        get(w::CUSTOM_KEY_CREDENTIAL_KEY).as_deref(),
-        get(w::BASE_URL_CREDENTIAL_KEY).as_deref(),
+        custom.as_deref(),
+        base.as_deref(),
         get(w::MODEL_CREDENTIAL_KEY).as_deref(),
     );
 }

@@ -233,6 +233,19 @@ pub fn client() -> reqwest::Client {
     builder().build().unwrap_or_else(|e| fallback_client(&e))
 }
 
+/// Keeps credentials and private request bodies bound to the requested URL.
+pub fn sensitive_client() -> reqwest::Client {
+    fn restrict(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+        builder.redirect(reqwest::redirect::Policy::none()).referer(false)
+    }
+
+    restrict(builder()).build().unwrap_or_else(|_| {
+        restrict(reqwest::Client::builder().no_proxy())
+            .build()
+            .expect("could not build a protected HTTP client")
+    })
+}
+
 /// Used when the proxied client cannot be built. Never a plain
 /// `reqwest::Client::new()`, which would follow the system proxy even when the
 /// setting says `none` or `manual`.
@@ -655,6 +668,22 @@ mod tests {
         let head = head.await.unwrap();
         assert!(head.starts_with("GET http://nexq-proxy-test.invalid/path HTTP/1.1"), "{head}");
         assert!(head.to_ascii_lowercase().contains("proxy-authorization: basic qwxhzgrpbjpvcgvuihnlc2ftzq=="), "{head}");
+    }
+
+    #[tokio::test]
+    async fn a_protected_client_returns_redirect_as_a_response() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut bytes = [0; 512];
+            socket.read(&mut bytes).await.unwrap();
+            socket.write_all(b"HTTP/1.1 307 Temporary Redirect\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await.unwrap();
+        });
+        let response = sensitive_client().get(format!("http://{address}/fixture"))
+            .timeout(Duration::from_secs(2)).send().await.unwrap();
+        assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
+        server.await.unwrap();
     }
 
     #[tokio::test]

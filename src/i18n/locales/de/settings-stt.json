@@ -115,7 +115,7 @@
     },
     "endpointError": "Der Endpunkt muss mit http:// oder https:// beginnen (zum Beispiel http://127.0.0.1:8000/v1)",
     "needKey": "Geben Sie Ihren OpenAI-API-Schlüssel ein oder legen Sie einen Endpunkt für Ihren eigenen Server fest.",
-    "insecure": "Dieser Endpunkt nutzt http:// auf einem anderen Rechner, daher wird der Schlüssel unverschlüsselt gesendet."
+    "insecure": "Ein Endpunkt mit Schlüssel muss HTTPS oder eine Adresse auf diesem Computer verwenden."
   },
   "apiKey": {
     "label": "API-Schlüssel",

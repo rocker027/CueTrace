@@ -25,12 +25,13 @@ import {
   listLocalSTTEngines,
   deleteApiKey,
 } from "../lib/ipc";
-import { storeApiKey, getApiKey, hasApiKey } from "../lib/ipc";
+import { storeApiKey, getCredentialSetting, hasApiKey } from "../lib/ipc";
 import {
   WHISPER_API_KEY,
   WHISPER_API_CUSTOM_KEY,
   WHISPER_API_BASE_URL_KEY,
   WHISPER_API_MODEL_KEY,
+  WHISPER_OPENAI_BASE_URL,
   isCustomWhisperEndpoint,
   isInsecureRemoteHttp,
   isValidWhisperBaseUrl,
@@ -257,6 +258,7 @@ export function STTSettings() {
   const activeCredentialKey = whisperEndpointSet
     ? WHISPER_API_CUSTOM_KEY
     : currentProviderOption?.credentialKey;
+  const credentialEndpoint = whisperEndpointSet ? whisperBaseUrl : undefined;
   const shownApiKey = credentialStateReady ? apiKey : "";
   const shownHasStoredKey = credentialStateReady && hasStoredKey;
   const shownKeyDirty = credentialStateReady && keyDirty;
@@ -366,16 +368,9 @@ export function STTSettings() {
       }
 
       try {
-        const keyExists = await hasApiKey(credKey);
+        const keyExists = await hasApiKey(credKey, credentialEndpoint);
         if (cancelled) return;
         setHasStoredKey(keyExists);
-        // MAI keys are write-only in the UI: discover presence, but never
-        // read the long-lived secret back into JavaScript or the input field.
-        if (keyExists && selectedProvider !== "azure_mai_streaming" && !keepTyped) {
-          const stored = await getApiKey(credKey);
-          if (cancelled) return;
-          if (stored) setApiKey(stored);
-        }
       } catch (e) {
         if (!cancelled) console.warn("Failed to load STT API key:", e);
       }
@@ -386,7 +381,7 @@ export function STTSettings() {
           const regionExists = await hasApiKey(currentProviderOption.regionCredentialKey);
           if (cancelled) return;
           if (regionExists) {
-            const stored = await getApiKey(currentProviderOption.regionCredentialKey);
+            const stored = await getCredentialSetting(currentProviderOption.regionCredentialKey);
             if (cancelled) return;
             if (stored) {
               if (selectedProvider === "azure_mai_streaming") setAzureMaiRegion(stored);
@@ -406,6 +401,7 @@ export function STTSettings() {
   }, [
     selectedProvider,
     activeCredentialKey,
+    credentialEndpoint,
     currentProviderOption?.requiresApiKey,
     currentProviderOption?.needsRegion,
     currentProviderOption?.regionCredentialKey,
@@ -419,7 +415,7 @@ export function STTSettings() {
     void (async () => {
       try {
         const load = async (credKey: string) =>
-          (await hasApiKey(credKey)) ? (await getApiKey(credKey)) ?? "" : "";
+          (await hasApiKey(credKey)) ? (await getCredentialSetting(credKey)) ?? "" : "";
         const [baseUrl, model, hasOpenAiKey] = await Promise.all([
           load(WHISPER_API_BASE_URL_KEY),
           load(WHISPER_API_MODEL_KEY),
@@ -534,10 +530,8 @@ export function STTSettings() {
   }, [whisperBaseUrl, whisperModel, persistWhisperEndpoint, updateVerifiedProvider, t]);
 
   /**
-   * Whisper API Save & Test. The key is written only when the user typed or
-   * cleared it, into the slot for the current endpoint (OpenAI key or the custom
-   * server's key). A failed test restores the key slot and the verified flag.
-   * The endpoint and model stay saved: the blur save already wrote them.
+   * Whisper API Save & Test. Probe a new value without reading or replacing
+   * the stored key. Persist it only if the probe succeeds for the same endpoint.
    */
   const handleWhisperSaveAndTest = useCallback(async () => {
     const provider: STTProviderType = "whisper_api";
@@ -558,7 +552,7 @@ export function STTSettings() {
     const custom = isCustomWhisperEndpoint(whisperBaseUrl);
     const slot = custom ? WHISPER_API_CUSTOM_KEY : WHISPER_API_KEY;
     const typed = apiKey.trim();
-    if (!custom && !typed) {
+    if (!custom && !typed && (!hasStoredKey || keyDirty)) {
       fail(t("whisperApi.needKey"));
       return;
     }
@@ -571,41 +565,37 @@ export function STTSettings() {
     // Blur saves may still be writing the endpoint/model: let all of them finish first.
     await whisperSaveRef.current;
     const wasVerified = useConfigStore.getState().verifiedCloudProviders.includes(provider);
-    let previousKey: string | null = null;
-    let keyWritten = false;
     try {
-      if (keyDirty) {
-        if (hasStoredKey) previousKey = await getApiKey(slot).catch(() => null);
-        keyWritten = true;
-        if (typed) await storeApiKey(slot, typed);
-        else await deleteApiKey(slot).catch(() => {});
-      }
       await persistWhisperEndpoint(whisperBaseUrl, whisperModel);
 
-      const success = await testSTTConnection(provider);
+      const success = await testSTTConnection(provider, {
+        candidateKey: keyDirty ? typed : undefined,
+        expectedEndpoint: custom ? whisperBaseUrl : WHISPER_OPENAI_BASE_URL,
+      });
       if (!success) throw new Error(t("apiKey.messages.connectionFailed"));
 
       // The config changed while testing: this result is not about what is saved now.
+      if (isStale()) return;
+      if (keyDirty) {
+        const endpoint = custom ? whisperBaseUrl : undefined;
+        if (typed) await storeApiKey(slot, typed, endpoint);
+        else await deleteApiKey(slot, endpoint);
+      }
       if (isStale()) return;
       updateVerifiedProvider(provider, true);
       const keyPresent = keyDirty ? typed !== "" : hasStoredKey;
       if (slot === WHISPER_API_KEY) setWhisperStoredKey(keyPresent);
       if (isStillSelected()) {
         setHasStoredKey(keyPresent);
+        setApiKey("");
         setKeyDirty(false);
         setWhisperDirty(false);
         setConnectionStatus("success");
         setStatusMessage(t("apiKey.messages.successDot"));
       }
     } catch (e) {
-      // Put back the key slot and the verified flag; the endpoint stays saved.
-      if (keyWritten) {
-        if (previousKey) await storeApiKey(slot, previousKey).catch(() => {});
-        else await deleteApiKey(slot).catch(() => {});
-      }
       if (isStale()) return;
       updateVerifiedProvider(provider, wasVerified);
-      if (isStillSelected() && keyWritten) setHasStoredKey(previousKey !== null);
       fail(e instanceof Error ? e.message : String(e));
     }
   }, [
@@ -658,6 +648,7 @@ export function STTSettings() {
         updateVerifiedProvider(provider, true);
         if (!isStillSelected()) return;
         setHasStoredKey(true);
+        setApiKey("");
         setKeyDirty(false);
         setConnectionStatus("success");
         setStatusMessage(t("apiKey.messages.success"));
@@ -683,6 +674,7 @@ export function STTSettings() {
         updateVerifiedProvider(provider, true);
         if (isStillSelected()) {
           setHasStoredKey(true);
+          setApiKey("");
           setKeyDirty(false);
           setConnectionStatus("success");
           setStatusMessage(t("apiKey.messages.success"));
@@ -723,7 +715,7 @@ export function STTSettings() {
     if (!option?.credentialKey) return;
     const slot = activeCredentialKey ?? option.credentialKey;
     whisperRevisionRef.current += 1;
-    try { await deleteApiKey(slot); } catch { /* ok */ }
+    try { await deleteApiKey(slot, credentialEndpoint); } catch { /* ok */ }
     if (slot === WHISPER_API_KEY) setWhisperStoredKey(false);
     if (provider === "azure_mai_streaming" && option.regionCredentialKey) {
       try { await deleteApiKey(option.regionCredentialKey); } catch { /* ok */ }
@@ -739,6 +731,7 @@ export function STTSettings() {
   }, [
     currentProviderOption,
     activeCredentialKey,
+    credentialEndpoint,
     selectedProvider,
     updateVerifiedProvider,
   ]);
@@ -879,6 +872,9 @@ export function STTSettings() {
                   onChange={(e) => {
                     whisperRevisionRef.current += 1;
                     setWhisperBaseUrl(e.target.value);
+                    setApiKey("");
+                    setKeyDirty(false);
+                    setHasStoredKey(false);
                     setWhisperDirty(true);
                     setWhisperEndpointError("");
                     setConnectionStatus("idle");
@@ -984,7 +980,7 @@ export function STTSettings() {
                       <Button
                         variant="primary"
                         onClick={isWhisperApi ? handleWhisperSaveAndTest : handleSaveAndTest}
-                        disabled={(!shownApiKey.trim() && !whisperEndpointSet) || shownConnectionStatus === "testing" || credentialsAreLoading}
+                        disabled={(!shownApiKey.trim() && !whisperEndpointSet && !(isWhisperApi && shownHasStoredKey && !shownKeyDirty)) || shownConnectionStatus === "testing" || credentialsAreLoading}
                       >
                         {shownConnectionStatus === "testing" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wifi className="h-3.5 w-3.5" />}
                         {t("apiKey.saveTest")}
@@ -1043,7 +1039,7 @@ export function STTSettings() {
                   {!credentialsAreLoading &&
                     whisperEndpointSet &&
                     isInsecureRemoteHttp(whisperBaseUrl) &&
-                    (shownApiKey.trim() || shownHasStoredKey) && <p className="text-xs text-warning">{t("whisperApi.insecure")}</p>}
+                    <p className="text-xs text-warning">{t("whisperApi.insecure")}</p>}
                 </div>
               </div>
             )}

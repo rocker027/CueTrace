@@ -1108,7 +1108,7 @@ impl STTProvider for DeepgramSTT {
         log::info!("DeepgramSTT: Testing connection...");
 
         // Test by making a simple HTTP request to the Deepgram API
-        let client = crate::net::client();
+        let client = crate::net::sensitive_client();
         let response = client
             .get("https://api.deepgram.com/v1/projects")
             .header("Authorization", format!("Token {}", self.api_key))

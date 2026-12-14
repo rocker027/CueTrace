@@ -115,7 +115,7 @@
     },
     "endpointError": "Le point de terminaison doit commencer par http:// ou https:// (par exemple http://127.0.0.1:8000/v1)",
     "needKey": "Saisissez votre clé d'API OpenAI, ou indiquez un point de terminaison pour votre propre serveur.",
-    "insecure": "Ce point de terminaison utilise http:// sur une autre machine, la clé est donc envoyée sans chiffrement."
+    "insecure": "Une adresse avec clé doit utiliser HTTPS ou pointer vers cet ordinateur."
   },
   "apiKey": {
     "label": "Clé d'API",

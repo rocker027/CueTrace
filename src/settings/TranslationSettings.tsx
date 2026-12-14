@@ -9,7 +9,7 @@ import {
   testTranslationConnection,
   getTranslationLanguages,
   storeApiKey,
-  getApiKey,
+  getCredentialSetting,
   hasApiKey,
   deleteApiKey,
 } from "../lib/ipc";
@@ -260,10 +260,6 @@ export function TranslationSettings() {
       try {
         const keyExists = await hasApiKey(credKey);
         setHasStoredKey(keyExists);
-        if (keyExists) {
-          const stored = await getApiKey(credKey);
-          if (stored) setApiKey(stored);
-        }
       } catch (e) {
         console.warn("Failed to load translation API key:", e);
       }
@@ -272,7 +268,7 @@ export function TranslationSettings() {
         try {
           const regionExists = await hasApiKey("translation_microsoft_region");
           if (regionExists) {
-            const stored = await getApiKey("translation_microsoft_region");
+            const stored = await getCredentialSetting("translation_microsoft_region");
             if (stored) setAzureRegion(stored);
           }
         } catch (e) {
@@ -315,7 +311,7 @@ export function TranslationSettings() {
 
   const handleSaveAndTest = useCallback(async () => {
     if (!currentProviderOption?.requiresApiKey) return;
-    if (!apiKey.trim()) return;
+    if (!apiKey.trim() && (!hasStoredKey || keyDirty)) return;
 
     setConnectionStatus("testing");
     setStatusMessage(t("status.testingConnection"));
@@ -323,7 +319,7 @@ export function TranslationSettings() {
 
     try {
       // Store the key in CredentialManager
-      await storeApiKey(currentProviderOption.credentialKey, apiKey.trim());
+      if (apiKey.trim()) await storeApiKey(currentProviderOption.credentialKey, apiKey.trim());
 
       // Store region for Microsoft
       if (currentProviderOption.needsRegion && azureRegion.trim()) {
@@ -340,6 +336,7 @@ export function TranslationSettings() {
       if (result.connected) {
         // Test passed: keep this provider active on backend
         setHasStoredKey(true);
+        setApiKey("");
         setKeyDirty(false);
         setConnectionStatus("success");
         setResponseMs(result.response_ms);
@@ -372,7 +369,7 @@ export function TranslationSettings() {
       setStatusMessage(typeof e === "string" ? e : e instanceof Error ? e.message : String(e));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKey, azureRegion, selectedProvider, currentProviderOption, setStoreProvider]);
+  }, [apiKey, hasStoredKey, keyDirty, azureRegion, selectedProvider, currentProviderOption, setStoreProvider]);
 
   const handleTestLocal = useCallback(async () => {
     setConnectionStatus("testing");

@@ -348,7 +348,7 @@ impl GroqWhisperSTT {
             );
         }
 
-        let client = crate::net::client();
+        let client = crate::net::sensitive_client();
         let file_part = reqwest::multipart::Part::bytes(wav_data)
             .file_name("audio.wav")
             .mime_str("audio/wav")
@@ -836,7 +836,7 @@ impl STTProvider for GroqWhisperSTT {
         log::info!("GroqWhisperSTT: Testing connection...");
 
         // Test by listing models — a lightweight authenticated endpoint
-        let client = crate::net::client();
+        let client = crate::net::sensitive_client();
         let response = client
             .get("https://api.groq.com/openai/v1/models")
             .header("Authorization", format!("Bearer {}", self.api_key))

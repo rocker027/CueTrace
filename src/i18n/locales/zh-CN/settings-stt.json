@@ -115,7 +115,7 @@
     },
     "endpointError": "端点必须以 http:// 或 https:// 开头（例如 http://127.0.0.1:8000/v1）",
     "needKey": "请输入你的 OpenAI API 密钥，或为你自己的服务器设置端点。",
-    "insecure": "此端点位于另一台机器上且使用 http://，所以密钥会以未加密方式发送。"
+    "insecure": "使用密钥时，端点必须为 HTTPS 或为本机地址。"
   },
   "apiKey": {
     "label": "API 密钥",

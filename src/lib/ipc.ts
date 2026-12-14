@@ -346,8 +346,11 @@ export async function setSTTLanguage(language: string): Promise<void> {
   return invoke("set_stt_language", { language });
 }
 
-export async function testSTTConnection(provider: string): Promise<boolean> {
-  return invoke("test_stt_connection", { provider });
+export async function testSTTConnection(
+  provider: string,
+  options?: { candidateKey?: string; expectedEndpoint?: string },
+): Promise<boolean> {
+  return invoke("test_stt_connection", { provider, ...options });
 }
 
 /** Test Azure MAI Streaming credentials before saving them to the credential store. */
@@ -534,21 +537,23 @@ export async function getTokenBudget(): Promise<TokenBudget> {
 
 export async function storeApiKey(
   provider: string,
-  key: string
+  key: string,
+  endpoint?: string,
 ): Promise<void> {
-  return invoke("store_api_key", { provider, key });
+  return invoke("store_api_key", { provider, key, ...(endpoint === undefined ? {} : { endpoint }) });
 }
 
-export async function getApiKey(provider: string): Promise<string | null> {
+/** Get a non-secret region, model or endpoint setting. Provider keys are write-only. */
+export async function getCredentialSetting(provider: string): Promise<string | null> {
   return invoke("get_api_key", { provider });
 }
 
-export async function deleteApiKey(provider: string): Promise<void> {
-  return invoke("delete_api_key", { provider });
+export async function deleteApiKey(provider: string, endpoint?: string): Promise<void> {
+  return invoke("delete_api_key", { provider, ...(endpoint === undefined ? {} : { endpoint }) });
 }
 
-export async function hasApiKey(provider: string): Promise<boolean> {
-  return invoke("has_api_key", { provider });
+export async function hasApiKey(provider: string, endpoint?: string): Promise<boolean> {
+  return invoke("has_api_key", { provider, ...(endpoint === undefined ? {} : { endpoint }) });
 }
 
 // == IPC: Meetings (Sub-PRD 1/8) ==

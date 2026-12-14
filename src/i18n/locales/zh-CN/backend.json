@@ -175,6 +175,8 @@
     "terminalFailed": "无法打开终端：{{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "请输入有效的 HTTP 或 HTTPS 端点，不得含有凭证、查询参数或片段。",
+    "insecureEndpoint": "使用密钥时，端点必须为 HTTPS 或为本机地址。",
     "deleteFailed": "无法删除密钥：{{reason}}",
     "managedByNexQ": "该条目由 NexQ 管理，无法在这里更改。",
     "readFailed": "无法读取已保存的密钥：{{reason}}",
@@ -714,6 +716,7 @@
     "noteX11": "在 X11 上不可用，因为任何应用都能捕获整个屏幕。Wayland 上的 KDE Plasma 6.6 或更高版本可以隐藏 NexQ。"
   },
   "stt": {
+    "endpointChanged": "Whisper 端点已更改。请核对地址后重试。",
     "autoDetect": {
       "needsSeparateSetup": "自动检测需要分别设置“你”和“对方”。请打开“音频和设备”，为两方各选择一个语音转文字提供商，然后重新开始。",
       "notTranscribed": "“{{side}}”不会被转录：{{name}} 无法检测语言。请在“音频和设备”中更改它，或选择一种语言。",

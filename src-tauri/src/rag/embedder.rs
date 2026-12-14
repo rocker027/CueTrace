@@ -118,7 +118,7 @@ impl OllamaEmbedder {
     /// Create a new embedder pointing at the given Ollama base URL.
     pub fn new(base_url: &str) -> Self {
         Self {
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
             base_url: base_url.trim_end_matches('/').to_string(),
         }
     }

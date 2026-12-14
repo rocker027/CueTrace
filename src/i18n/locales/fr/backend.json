@@ -175,6 +175,8 @@
     "terminalFailed": "Impossible d'ouvrir un terminal : {{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "Saisissez une adresse HTTP ou HTTPS valide, sans identifiants, requête ni fragment.",
+    "insecureEndpoint": "Une adresse avec clé doit utiliser HTTPS ou pointer vers cet ordinateur.",
     "deleteFailed": "Impossible de supprimer la clé : {{reason}}",
     "managedByNexQ": "Cette entrée est gérée par NexQ et ne peut pas être modifiée ici.",
     "readFailed": "Impossible de lire la clé enregistrée : {{reason}}",
@@ -714,6 +716,7 @@
     "noteX11": "Non disponible sous X11, où toute application peut capturer l'écran entier. KDE Plasma 6.6 ou plus récent sous Wayland peut masquer NexQ."
   },
   "stt": {
+    "endpointChanged": "L’adresse de Whisper a changé. Vérifiez-la et réessayez.",
     "autoDetect": {
       "needsSeparateSetup": "La détection automatique exige que « Vous » et « Autres » soient configurés séparément. Ouvrez Audio et appareils, choisissez un fournisseur de reconnaissance vocale pour chaque côté, puis recommencez.",
       "notTranscribed": "Rien ne sera transcrit pour « {{side}} » : {{name}} ne peut pas détecter la langue. Changez cela dans Audio et appareils ou choisissez une langue.",

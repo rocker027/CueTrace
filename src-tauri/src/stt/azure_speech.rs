@@ -24,6 +24,15 @@ const SEGMENT_DURATION_SECS: f32 = 5.0;
 /// Sample rate expected by the audio pipeline (16 kHz mono).
 const SAMPLE_RATE: u32 = 16000;
 
+/// The region is exactly one DNS label under Microsoft's fixed host suffix.
+pub(crate) fn valid_region(region: &str) -> bool {
+    let bytes = region.as_bytes();
+    (1..=63).contains(&bytes.len())
+        && bytes.first().is_some_and(u8::is_ascii_alphanumeric)
+        && bytes.last().is_some_and(u8::is_ascii_alphanumeric)
+        && bytes.iter().all(|byte| byte.is_ascii_alphanumeric() || *byte == b'-')
+}
+
 /// Azure Speech recognition response (simple format).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "PascalCase")]
@@ -76,11 +85,12 @@ impl AzureSpeechSTT {
 
     /// Create with subscription key and region.
     pub fn with_config(subscription_key: &str, region: &str) -> Self {
-        Self {
+        let mut provider = Self {
             subscription_key: subscription_key.to_string(),
-            region: region.to_string(),
             ..Self::new()
-        }
+        };
+        provider.set_region(region);
+        provider
     }
 
     /// Set the subscription key.
@@ -90,7 +100,8 @@ impl AzureSpeechSTT {
 
     /// Set the Azure region (e.g., "eastus", "westeurope").
     pub fn set_region(&mut self, region: &str) {
-        self.region = region.to_string();
+        let region = region.trim();
+        self.region = if valid_region(region) { region.to_ascii_lowercase() } else { String::new() };
     }
 
     /// Get the Azure region.
@@ -99,11 +110,16 @@ impl AzureSpeechSTT {
     }
 
     /// Build the Azure REST endpoint URL.
-    fn build_endpoint_url(&self) -> String {
-        format!(
-            "https://{}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language={}&format=simple",
-            self.region, self.language
-        )
+    fn build_endpoint_url(&self) -> Option<url::Url> {
+        if !valid_region(&self.region) {
+            return None;
+        }
+        let mut endpoint = url::Url::parse(&format!(
+            "https://{}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1",
+            self.region
+        )).ok()?;
+        endpoint.query_pairs_mut().append_pair("language", &self.language).append_pair("format", "simple");
+        Some(endpoint)
     }
 
     /// Encode accumulated PCM i16 samples as a WAV byte buffer (16-bit mono 16 kHz).
@@ -140,7 +156,7 @@ impl AzureSpeechSTT {
     /// Send accumulated audio to the Azure Speech API and emit the result.
     async fn send_segment(
         subscription_key: &str,
-        endpoint_url: &str,
+        endpoint_url: url::Url,
         samples: Vec<i16>,
         timestamp_ms: u64,
         language: &str,
@@ -148,7 +164,7 @@ impl AzureSpeechSTT {
     ) {
         let wav_data = Self::encode_wav(&samples);
 
-        let client = crate::net::client();
+        let client = crate::net::sensitive_client();
         let response = client
             .post(endpoint_url)
             .header("Ocp-Apim-Subscription-Key", subscription_key)
@@ -239,7 +255,7 @@ impl STTProvider for AzureSpeechSTT {
             return Err(UserError::new("stt.keyMissing").with("provider", "Azure Speech").into());
         }
 
-        if self.region.is_empty() {
+        if !valid_region(&self.region) {
             return Err(UserError::new("stt.regionMissing").with("provider", "Azure Speech").into());
         }
 
@@ -292,7 +308,7 @@ impl STTProvider for AzureSpeechSTT {
                 .map(|t| t.elapsed().as_millis() as u64)
                 .unwrap_or(chunk.timestamp_ms);
 
-            if let Some(ref tx) = self.result_tx {
+            if let (Some(tx), Some(endpoint_url)) = (&self.result_tx, self.build_endpoint_url()) {
                 // Send an interim result to indicate processing
                 let interim = TranscriptResult {
                     text: "[transcribing...]".to_string(),
@@ -310,13 +326,12 @@ impl STTProvider for AzureSpeechSTT {
 
                 // Spawn the API call
                 let subscription_key = self.subscription_key.clone();
-                let endpoint_url = self.build_endpoint_url();
                 let language = self.language.clone();
                 let result_tx = tx.clone();
                 tokio::spawn(async move {
                     Self::send_segment(
                         &subscription_key,
-                        &endpoint_url,
+                        endpoint_url,
                         segment,
                         timestamp_ms,
                         &language,
@@ -347,15 +362,14 @@ impl STTProvider for AzureSpeechSTT {
                 .map(|t| t.elapsed().as_millis() as u64)
                 .unwrap_or(0);
 
-            if let Some(ref tx) = self.result_tx {
+            if let (Some(tx), Some(endpoint_url)) = (&self.result_tx, self.build_endpoint_url()) {
                 let subscription_key = self.subscription_key.clone();
-                let endpoint_url = self.build_endpoint_url();
                 let language = self.language.clone();
                 let result_tx = tx.clone();
                 let handle = tokio::spawn(async move {
                     Self::send_segment(
                         &subscription_key,
-                        &endpoint_url,
+                        endpoint_url,
                         segment,
                         timestamp_ms,
                         &language,
@@ -384,7 +398,7 @@ impl STTProvider for AzureSpeechSTT {
             return Err(UserError::new("stt.keyMissing").with("provider", "Azure Speech").into());
         }
 
-        if self.region.is_empty() {
+        if !valid_region(&self.region) {
             return Err(UserError::new("stt.regionMissing").with("provider", "Azure Speech").into());
         }
 
@@ -400,7 +414,7 @@ impl STTProvider for AzureSpeechSTT {
             self.region
         );
 
-        let client = crate::net::client();
+        let client = crate::net::sensitive_client();
         let response = client
             .post(&token_url)
             .header("Ocp-Apim-Subscription-Key", &self.subscription_key)
@@ -425,5 +439,22 @@ impl STTProvider for AzureSpeechSTT {
     fn set_language(&mut self, language: &str) {
         self.language = language.to_string();
         log::info!("AzureSpeechSTT: Language set to {}", self.language);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn azure_speech_regions_can_only_select_one_label_at_microsoft() {
+        let provider = AzureSpeechSTT::with_config("fixture", " EastUS2 ");
+        assert_eq!(
+            provider.build_endpoint_url().unwrap().host_str(),
+            Some("eastus2.stt.speech.microsoft.com")
+        );
+        for invalid in ["", "east.us", "-eastus", "eastus-", "eastus/"] {
+            assert!(AzureSpeechSTT::with_config("fixture", invalid).build_endpoint_url().is_none());
+        }
     }
 }

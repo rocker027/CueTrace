@@ -175,6 +175,8 @@
     "terminalFailed": "ターミナルを開けませんでした。{{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "認証情報、クエリ、フラグメントを含まない有効な HTTP または HTTPS のエンドポイントを入力してください。",
+    "insecureEndpoint": "キーを使う場合は HTTPS またはこのコンピューターのアドレスを指定してください。",
     "deleteFailed": "キーを削除できませんでした。{{reason}}",
     "managedByNexQ": "その項目はNexQが管理しているため、ここでは変更できません。",
     "readFailed": "保存されているキーを読み取れませんでした。{{reason}}",
@@ -714,6 +716,7 @@
     "noteX11": "X11では使用できません。X11ではどのアプリも画面全体をキャプチャできるためです。Wayland上のKDE Plasma 6.6以降ではNexQを隠せます。"
   },
   "stt": {
+    "endpointChanged": "Whisper のエンドポイントが変更されました。アドレスを確認してやり直してください。",
     "autoDetect": {
       "needsSeparateSetup": "言語の自動検出を使うには、自分と相手を別々に設定する必要があります。「音声とデバイス」を開き、それぞれの音声認識プロバイダーを選択してから、もう一度開始してください。",
       "notTranscribed": "{{side}}の音声は文字起こしされません。{{name}}では言語を自動検出できません。「音声とデバイス」で変更するか、言語を選択してください。",
