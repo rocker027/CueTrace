@@ -878,5 +878,14 @@
     "thisMeetingRunning": "Esta reunião está em andamento. Encerre-a primeiro.",
     "unavailable": "Os espaços de trabalho não estão disponíveis nesta execução.",
     "unavailableBecause": "Os espaços de trabalho não estão disponíveis: {{reason}}"
+  },
+  "radar": {
+    "cancelled": "Interrompido.",
+    "noModel": "Nenhum modelo está configurado para responder. Escolha um modelo no dispositivo (Ollama) em Configurações.",
+    "notOnDevice": "O radar precisa de um modelo Ollama local verificado para responder. Enquanto isso, ele cita os documentos.",
+    "notText": "Não é um arquivo Markdown nem de texto.",
+    "tooLarge": "Este arquivo é maior que 2 MB.",
+    "unreadable": "Não foi possível ler este arquivo.",
+    "tooManyDocuments": "Escolha no máximo {{max}} arquivos por vez."
   }
 }

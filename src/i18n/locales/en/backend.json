@@ -531,6 +531,15 @@
     "needsOk": "This meeting is kept out of AI, so NexQ did not send it. NexQ sends it to an AI or cloud service only after you say yes in its own window.",
     "refusal": "This meeting is kept out of AI. Turn off \"Keep out of AI\" for the meeting first."
   },
+  "radar": {
+    "cancelled": "Stopped.",
+    "noModel": "No model is set up for answers. Pick an on-device model (Ollama) in Settings.",
+    "notOnDevice": "Radar needs a verified local Ollama model to answer. It quotes the documents instead.",
+    "notText": "Not a Markdown or text file.",
+    "tooLarge": "This file is larger than 2 MB.",
+    "unreadable": "This file can't be read.",
+    "tooManyDocuments": "Pick at most {{max}} files at a time."
+  },
   "rag": {
     "embedNone": "Ollama returned no embedding for the search.",
     "embedRefused": "Ollama refused to embed the text (status {{status}}): {{reason}}",

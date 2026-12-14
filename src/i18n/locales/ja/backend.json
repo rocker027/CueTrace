@@ -878,5 +878,14 @@
     "thisMeetingRunning": "この会議は進行中です。先に終了してください。",
     "unavailable": "ワークスペースは、今回の起動では利用できません。",
     "unavailableBecause": "ワークスペースを利用できません。{{reason}}"
+  },
+  "radar": {
+    "cancelled": "停止しました。",
+    "noModel": "回答用のモデルが設定されていません。設定でオンデバイスモデル（Ollama）を選んでください。",
+    "notOnDevice": "回答にはローカルの Ollama モデルの確認が必要です。代わりにドキュメントを引用します。",
+    "notText": "Markdownまたはテキストファイルではありません。",
+    "tooLarge": "このファイルは2 MBを超えています。",
+    "unreadable": "このファイルを読み取れません。",
+    "tooManyDocuments": "一度に選べるファイルは最大{{max}}件です。"
   }
 }

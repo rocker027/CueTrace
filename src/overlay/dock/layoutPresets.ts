@@ -32,7 +32,7 @@ export const TEMPLATES: Record<PresetId, Tpl> = {
     [
       C(
         [S(["assistant"]), 0.58],
-        [S(["notes", "brief", "points", "bookmarks", "stats"], { a: "notes" }), 0.42],
+        [S(["notes", "radar", "brief", "points", "bookmarks", "stats"], { a: "notes" }), 0.42],
       ),
       0.66,
     ],

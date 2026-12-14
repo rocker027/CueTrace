@@ -13,6 +13,7 @@ import type {
   ImportProviderOption, JobView, MediaInfo, StartImportRequest,
   TranscriptVersion, TranscriptVersionLine, TranscriptLineEdit, TranscriptEditStatus, RetranscribeInfo, StartRetranscribeRequest, SpeakersInfo,
   StatsReport, StatsLine, StatsPeriod,
+  RadarAnswerRequest, RadarDocumentText,
 } from "./types";
 import type {
   McpAppId, McpChange, McpStatus,
@@ -2098,4 +2099,19 @@ export async function getStatsLine(scope: string): Promise<StatsLine> {
 /** Tell the Rust side the UI language (tray menu and tooltip text). Returns the code now in effect. */
 export async function setUiLanguage(language: string): Promise<string> {
   return invoke<string>("set_ui_language", { language });
+}
+
+// == Q&A RADAR (TKT-48) ==
+
+/** Opens Radar's native picker and reads only the files the user selects. */
+export async function radarPickDocuments(): Promise<RadarDocumentText[]> {
+  return invoke<RadarDocumentText[]>("radar_pick_documents");
+}
+/** The on-device model's raw reply. Rejects (`radar.notOnDevice`) rather than use any other model. */
+export async function radarAnswer(request: RadarAnswerRequest): Promise<string> {
+  return invoke<string>("radar_answer", { request });
+}
+/** Stops a radar lookup; an unknown id is fine. */
+export async function radarCancel(requestId: string): Promise<void> {
+  return invoke("radar_cancel", { requestId });
 }

@@ -29,6 +29,7 @@ struct Call {
 
 struct FakeApi {
     calls: Mutex<Vec<Call>>,
+    on_device_calls: Mutex<Vec<(String, String)>>,
     behavior: Mutex<Behavior>,
     current: AtomicUsize,
     arrived: AtomicUsize,
@@ -46,6 +47,7 @@ impl FakeApi {
     fn new() -> Arc<Self> {
         Arc::new(Self {
             calls: Mutex::new(Vec::new()),
+            on_device_calls: Mutex::new(Vec::new()),
             behavior: Mutex::new(Behavior::Text(vec!["hello ", "world"])),
             current: AtomicUsize::new(0),
             arrived: AtomicUsize::new(0),
@@ -126,6 +128,20 @@ impl ApiBackend for FakeApi {
         out
     }
 
+    async fn stream_on_device(
+        &self,
+        target: on_device::Target,
+        _messages: Vec<LLMMessage>,
+        _params: GenerationParams,
+        sink: Option<TokenSink>,
+    ) -> Result<CompletionStats, LLMError> {
+        self.on_device_calls.lock().unwrap().push((target.base().to_string(), target.model().to_string()));
+        if let Some(sink) = sink {
+            sink("local response");
+        }
+        Ok(CompletionStats::default())
+    }
+
     async fn list_models(&self, _config: ProviderConfig) -> Result<Vec<ModelInfo>, LLMError> {
         self.list_calls.fetch_add(1, Ordering::SeqCst);
         Ok(self.listing.lock().unwrap().clone())
@@ -196,6 +212,7 @@ async fn a_tool_round_longer_than_the_window_is_refused_and_a_cancelled_one_neve
 
 /// Keys by provider, no router, no active provider.
 struct FakeConfigs {
+    reads: AtomicUsize,
     keys: HashMap<&'static str, &'static str>,
     extra: Mutex<HashMap<String, String>>,
     base_urls: Mutex<HashMap<String, String>>,
@@ -204,6 +221,7 @@ struct FakeConfigs {
 impl FakeConfigs {
     fn new(keys: &[(&'static str, &'static str)]) -> Arc<Self> {
         Arc::new(Self {
+            reads: AtomicUsize::new(0),
             keys: keys.iter().cloned().collect(),
             extra: Mutex::default(),
             base_urls: Mutex::default(),
@@ -213,6 +231,7 @@ impl FakeConfigs {
 
 impl ConfigSource for FakeConfigs {
     fn config_for(&self, s: &ModelSelection) -> Result<ProviderConfig, AiRunError> {
+        self.reads.fetch_add(1, Ordering::SeqCst);
         let ptype = ProviderType::from_str(&s.provider).map_err(|e| AiRunError::Other { message: e.to_string() })?;
         let api_key = self.keys.get(s.provider.as_str()).map(|k| k.to_string());
         if ptype.requires_api_key() && api_key.is_none() {
@@ -370,6 +389,40 @@ fn collecting() -> (TokenSink, Arc<Mutex<Vec<String>>>) {
 // ---------------------------------------------------------------------------
 // API runs
 // ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn radar_uses_one_checked_target_and_no_general_network_calls() {
+    let r = rig();
+    r.configs.base_urls.lock().unwrap().insert("ollama".into(), "http://localhost:8100/".into());
+    let out = r.runs.run(req(AiPurpose::Radar, "ollama", "local-model", "unit test"), None).await.unwrap();
+    assert_eq!(out.text, "local response");
+    assert_eq!(r.configs.reads.load(Ordering::SeqCst), 1);
+    assert_eq!(*r.api.on_device_calls.lock().unwrap(), [("http://localhost:8100".into(), "local-model".into())]);
+    assert!(r.api.calls().is_empty());
+    assert_eq!(r.api.show_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(r.api.list_calls.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn radar_refuses_unsupported_models_before_calling_a_backend() {
+    let r = rig();
+    for (provider, model, base) in [
+        ("openai", "test", "https://example.invalid"),
+        ("codex_cli", "test", "http://localhost:8080"),
+        ("lm_studio", "test", "http://localhost:8080"),
+        ("custom", "test", "http://localhost:8080"),
+        ("ollama", "test:cloud", "http://localhost:11434"),
+        ("ollama", "test", "http://0.0.0.0:11434"),
+    ] {
+        r.configs.base_urls.lock().unwrap().insert(provider.into(), base.into());
+        let err = r.runs.run(req(AiPurpose::Radar, provider, model, "unit test"), None).await.unwrap_err();
+        assert_eq!(err.user_error().code, "radar.notOnDevice");
+    }
+    assert!(r.api.on_device_calls.lock().unwrap().is_empty());
+    assert!(r.api.calls().is_empty());
+    assert_eq!(r.api.show_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(r.api.list_calls.load(Ordering::SeqCst), 0);
+}
 
 #[tokio::test]
 async fn an_api_run_streams_silently_with_its_own_settings_and_reports_usage() {

@@ -257,7 +257,8 @@
     "bookmarks": "Bookmarks",
     "stats": "Stats",
     "calllog": "AI Call Log",
-    "devlog": "Dev Log"
+    "devlog": "Dev Log",
+    "radar": "Q&A radar"
   },
   "header": {
     "recording": "Recording in progress",
@@ -338,8 +339,12 @@
       "inline": "Shows each translation under its line.",
       "hover": "Shows a translation when you point at its line.",
       "translateAll": "Translates every earlier line of this meeting, not only new ones.",
-      "end": "Stops the transcription and the recording, and saves this meeting to your meetings list."
-    }
+      "end": "Stops the transcription and the recording, and saves this meeting to your meetings list.",
+      "radar": "Questions asked of you by name, looked up in this meeting's documents. New ones are counted here and never take your focus."
+    },
+    "radar": "Q&A radar",
+    "radarUnread_one": "Q&A radar, {{count}} new question",
+    "radarUnread_other": "Q&A radar, {{count}} new questions"
   },
   "toasts": {
     "meetingEnded": "Meeting ended",
@@ -423,8 +428,11 @@
       "mode": "Runs {{label}} on only the lines you picked, not the whole conversation.",
       "ask": "Opens a box to ask your own question about the lines you picked.",
       "send": "Sends your question about the picked lines to the AI.",
-      "clear": "Un-picks every line and closes this bar."
-    }
+      "clear": "Un-picks every line and closes this bar.",
+      "lookUp": "Look the picked lines up in this meeting's documents. The answer shows in the Q&A radar."
+    },
+    "lookUp": "Look up",
+    "lookUpAria": "Look up the picked lines in the radar's documents"
   },
   "sideLanguage": {
     "default": "Default: {{language}}",
@@ -518,5 +526,105 @@
     "muted": "Muted",
     "level": "{{who}} audio level",
     "levels": "Audio levels"
+  },
+  "radar": {
+    "list": "Questions heard",
+    "pickOne": "Pick a question to read its answer.",
+    "rowAria": "{{question}}, {{state}}, said at {{time}}",
+    "detailAria": "Selected question",
+    "empty": {
+      "noNames": "Add your name below. When someone asks you something by name, the radar looks it up in your documents.",
+      "noDocuments": "Add the documents for this meeting (Markdown or text) so the radar has something to look in.",
+      "noCards": "No questions yet. Questions to you are looked up at once; questions to nobody in particular show as hints."
+    },
+    "state": {
+      "candidate": "Hint",
+      "queued": "Waiting",
+      "checking": "Checking",
+      "answerable": "Answer found",
+      "needs_confirmation": "Check first",
+      "conflict": "Sources disagree",
+      "not_found": "Not found",
+      "timeout": "Timed out"
+    },
+    "stateHelp": {
+      "candidate": "A question to nobody in particular. Look it up if it is yours.",
+      "queued": "Two lookups are running; this one starts next.",
+      "checking": "Looking in the documents.",
+      "answerable": "The documents answer it, and the cited paragraphs say so.",
+      "needs_confirmation": "The documents say something about it, but not enough to answer for sure.",
+      "conflict": "Two sources say different things.",
+      "not_found": "Nothing in the documents answers it.",
+      "timeout": "No result in time. Nothing is guessed."
+    },
+    "pending": {
+      "hint": "Not looked up: nobody was named. Look it up if the question is yours.",
+      "candidate": "About to look this up.",
+      "queued": "Waiting for a free lookup.",
+      "checking": "Looking in the documents…"
+    },
+    "askedOf": "Asked of {{name}}",
+    "noName": "Nobody named",
+    "lookedUpByYou": "Looked up by you",
+    "saidAt": "said at {{time}}",
+    "elapsed": "{{seconds}} s",
+    "noAnswer": "No answer the documents support.",
+    "source": {
+      "model": "Short answer by the on-device model. Its exact identifiers are checked; check the rest yourself.",
+      "fixed": "Quoted from the documents."
+    },
+    "evidence": "Sources",
+    "sourceN": "S{{n}}",
+    "cited": "cited",
+    "version": "version {{version}}",
+    "otherVersions": "This paragraph is about {{versions}}.",
+    "notes": {
+      "noDocuments": "No documents added yet.",
+      "missingIdentifier": "No document mentions {{value}}.",
+      "otherVersionCited": "A cited paragraph is about {{value}}, not what was asked.",
+      "unverifiedIdentifier": "The answer names {{value}}, which its sources do not.",
+      "citationInvalid": "The answer cited none of its sources.",
+      "versionChanged": "A document changed during the lookup. Look it up again.",
+      "conflictNeedsTwoSources": "A disagreement needs two sources that say different things.",
+      "notFromModel": "Quoted directly; no model wrote this.",
+      "modelUnavailable": "The on-device model did not answer: {{reason}}",
+      "modelUnreadable": "The model's reply could not be read, so the documents are quoted instead.",
+      "model": "Model: {{text}}",
+      "answerUnsupported": "The short answer did not match its sources, so a source is quoted instead.",
+      "answerNotChecked": "Only done-or-not answers are checked against the sources. Check this one yourself."
+    },
+    "actions": {
+      "goToLine": "Go to the line",
+      "goToLineHelp": "Show where this was said in the transcript.",
+      "lookUp": "Look up",
+      "lookUpHelp": "Look this question up in the documents now.",
+      "again": "Look up again",
+      "againHelp": "Stop this lookup and start over with the documents as they are now.",
+      "skip": "Skip",
+      "skipHelp": "Remove this question from the list."
+    },
+    "docs": {
+      "count_one": "{{count}} document",
+      "count_other": "{{count}} documents",
+      "add": "Add documents",
+      "addHelp": "Markdown or text files, up to {{max}}. They are read for this meeting only.",
+      "remove": "Remove {{name}}",
+      "removeHelp": "Stop looking in this document during this meeting.",
+      "listAria": "Documents of this meeting",
+      "failed": "{{name}}: {{error}}",
+      "onlyThisMeeting": "Kept for this meeting only: never saved, and sent to no one but a model on this computer."
+    },
+    "settings": {
+      "title": "Names and answers",
+      "toggleHelp": "Your names, your colleagues' names, and how short answers are written.",
+      "selfNames": "Your names",
+      "selfNamesPlaceholder": "Alex, Al",
+      "selfNamesHelp": "Your name and nicknames, separated by commas. A question that names one of them is looked up at once.",
+      "otherNames": "Colleagues' names",
+      "otherNamesPlaceholder": "Sam, Robin",
+      "otherNamesHelp": "A question to one of them is left alone.",
+      "useModel": "Short answers from an on-device model",
+      "useModelHelp": "Only a model on this computer (Ollama) writes them, never a cloud service. Off: the radar quotes the documents."
+    }
   }
 }

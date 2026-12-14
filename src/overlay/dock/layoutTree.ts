@@ -66,6 +66,7 @@ export const DEFAULT_PANELS: PanelId[] = [
   "notes",
   "brief",
   "points",
+  "radar",
   "bookmarks",
   "stats",
   "calllog",

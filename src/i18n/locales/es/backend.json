@@ -878,5 +878,14 @@
     "thisMeetingRunning": "Esta reunión está en curso. Termínala primero.",
     "unavailable": "Los espacios de trabajo no están disponibles en esta sesión.",
     "unavailableBecause": "Los espacios de trabajo no están disponibles: {{reason}}"
+  },
+  "radar": {
+    "cancelled": "Detenido.",
+    "noModel": "No hay ningún modelo configurado para responder. Elige un modelo en el dispositivo (Ollama) en Configuración.",
+    "notOnDevice": "El radar necesita un modelo local de Ollama verificado para responder. Mientras tanto, cita los documentos.",
+    "notText": "No es un archivo Markdown ni de texto.",
+    "tooLarge": "Este archivo supera los 2 MB.",
+    "unreadable": "No se puede leer este archivo.",
+    "tooManyDocuments": "Elige como máximo {{max}} archivos a la vez."
   }
 }

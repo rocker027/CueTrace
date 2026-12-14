@@ -78,6 +78,7 @@ const RESULT_TYPES: Record<string, string> = {
   list_chat_meeting_prefs_result: "ChatMeetingPref[]",
   list_workspace_chats_result: "WorkspaceChat[]",
   list_workspace_meetings_result: "WorkspaceMeetingPage",
+  radar_pick_documents_result: "RadarDocumentText[]",
   list_workspace_messages_result: "WorkspaceMessage[]",
   preview_chat_context_result: "ContextReport",
   get_context_budget_result: "ContextBudget",
@@ -99,7 +100,7 @@ const EVENT_TYPES: Record<string, string> = {
 };
 
 /** Modules of the new features: every registered command of these needs a fixture. */
-const NEW_COMMAND_MODULES = ["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands"];
+const NEW_COMMAND_MODULES = ["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands", "radar_commands"];
 
 /** Registered commands of those modules with no fixture yet, and who owes it. */
 const PENDING_COMMANDS: string[] = [];

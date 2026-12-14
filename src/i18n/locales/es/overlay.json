@@ -260,7 +260,8 @@
     "bookmarks": "Marcadores",
     "stats": "Estadísticas",
     "calllog": "Registro de llamadas de IA",
-    "devlog": "Registro de desarrollo"
+    "devlog": "Registro de desarrollo",
+    "radar": "Radar de preguntas"
   },
   "header": {
     "recording": "Grabación en curso",
@@ -341,8 +342,13 @@
       "inline": "Muestra cada traducción bajo su línea.",
       "hover": "Muestra una traducción cuando apuntas a su línea.",
       "translateAll": "Traduce todas las líneas anteriores de esta reunión, no solo las nuevas.",
-      "end": "Detiene la transcripción y la grabación, y guarda esta reunión en tu lista de reuniones."
-    }
+      "end": "Detiene la transcripción y la grabación, y guarda esta reunión en tu lista de reuniones.",
+      "radar": "Preguntas que te hacen por tu nombre, buscadas en los documentos de esta reunión. Las nuevas se cuentan aquí y nunca te quitan el foco."
+    },
+    "radar": "Radar de preguntas",
+    "radarUnread_one": "Radar de preguntas, {{count}} pregunta nueva",
+    "radarUnread_many": "Radar de preguntas, {{count}} de preguntas nuevas",
+    "radarUnread_other": "Radar de preguntas, {{count}} preguntas nuevas"
   },
   "toasts": {
     "meetingEnded": "Reunión finalizada",
@@ -428,8 +434,11 @@
       "mode": "Ejecuta {{label}} solo sobre las líneas que elegiste, no sobre toda la conversación.",
       "ask": "Abre un cuadro para hacer tu propia pregunta sobre las líneas que elegiste.",
       "send": "Envía a la IA tu pregunta sobre las líneas elegidas.",
-      "clear": "Deselecciona todas las líneas y cierra esta barra."
-    }
+      "clear": "Deselecciona todas las líneas y cierra esta barra.",
+      "lookUp": "Busca las líneas elegidas en los documentos de esta reunión. La respuesta aparece en el radar de preguntas."
+    },
+    "lookUp": "Buscar",
+    "lookUpAria": "Buscar las líneas elegidas en los documentos del radar"
   },
   "sideLanguage": {
     "default": "Predeterminado: {{language}}",
@@ -525,5 +534,106 @@
     "muted": "Silenciado",
     "level": "Nivel de audio: {{who}}",
     "levels": "Niveles de audio"
+  },
+  "radar": {
+    "list": "Preguntas oídas",
+    "pickOne": "Elige una pregunta para leer su respuesta.",
+    "rowAria": "{{question}}, {{state}}, dicha a las {{time}}",
+    "detailAria": "Pregunta seleccionada",
+    "empty": {
+      "noNames": "Añade tu nombre abajo. Cuando alguien te pregunte algo por tu nombre, el radar lo busca en tus documentos.",
+      "noDocuments": "Añade los documentos de esta reunión (Markdown o texto) para que el radar tenga dónde buscar.",
+      "noCards": "Aún no hay preguntas. Las preguntas dirigidas a ti se buscan al instante; las dirigidas a nadie en concreto aparecen como pistas."
+    },
+    "state": {
+      "candidate": "Pista",
+      "queued": "En espera",
+      "checking": "Comprobando",
+      "answerable": "Respuesta encontrada",
+      "needs_confirmation": "Comprueba primero",
+      "conflict": "Las fuentes no coinciden",
+      "not_found": "No encontrada",
+      "timeout": "Tiempo agotado"
+    },
+    "stateHelp": {
+      "candidate": "Una pregunta a nadie en concreto. Búscala si es tuya.",
+      "queued": "Hay dos búsquedas en curso; esta empieza la siguiente.",
+      "checking": "Buscando en los documentos.",
+      "answerable": "Los documentos la responden, y los párrafos citados lo confirman.",
+      "needs_confirmation": "Los documentos dicen algo al respecto, pero no lo bastante para responder con seguridad.",
+      "conflict": "Dos fuentes dicen cosas distintas.",
+      "not_found": "Nada en los documentos la responde.",
+      "timeout": "Sin resultado a tiempo. No se adivina nada."
+    },
+    "pending": {
+      "hint": "Sin buscar: no se nombró a nadie. Búscala si la pregunta es tuya.",
+      "candidate": "A punto de buscarla.",
+      "queued": "Esperando una búsqueda libre.",
+      "checking": "Buscando en los documentos…"
+    },
+    "askedOf": "Preguntado a {{name}}",
+    "noName": "Sin nombre",
+    "lookedUpByYou": "Buscada por ti",
+    "saidAt": "dicha a las {{time}}",
+    "elapsed": "{{seconds}} s",
+    "noAnswer": "Ninguna respuesta que respalden los documentos.",
+    "source": {
+      "model": "Respuesta breve del modelo en el dispositivo. Se comprobaron sus identificadores exactos; revisa tú el resto.",
+      "fixed": "Citado de los documentos."
+    },
+    "evidence": "Fuentes",
+    "sourceN": "S{{n}}",
+    "cited": "citado",
+    "version": "versión {{version}}",
+    "otherVersions": "Este párrafo trata de {{versions}}.",
+    "notes": {
+      "noDocuments": "Aún no se han añadido documentos.",
+      "missingIdentifier": "Ningún documento menciona {{value}}.",
+      "otherVersionCited": "Un párrafo citado trata de {{value}}, no de lo que se preguntó.",
+      "unverifiedIdentifier": "La respuesta nombra {{value}}, que sus fuentes no mencionan.",
+      "citationInvalid": "La respuesta no citó ninguna de sus fuentes.",
+      "versionChanged": "Un documento cambió durante la búsqueda. Vuelve a buscar.",
+      "conflictNeedsTwoSources": "Un desacuerdo necesita dos fuentes que digan cosas distintas.",
+      "notFromModel": "Citado directamente; ningún modelo escribió esto.",
+      "modelUnavailable": "El modelo en el dispositivo no respondió: {{reason}}",
+      "modelUnreadable": "No se pudo leer la respuesta del modelo, así que se citan los documentos.",
+      "model": "Modelo: {{text}}",
+      "answerUnsupported": "La respuesta breve no coincidía con sus fuentes, así que se cita una fuente.",
+      "answerNotChecked": "Solo se comprueban con las fuentes las respuestas de «hecho o no». Revisa esta tú mismo."
+    },
+    "actions": {
+      "goToLine": "Ir a la línea",
+      "goToLineHelp": "Muestra dónde se dijo esto en la transcripción.",
+      "lookUp": "Buscar",
+      "lookUpHelp": "Busca esta pregunta en los documentos ahora.",
+      "again": "Buscar de nuevo",
+      "againHelp": "Detiene esta búsqueda y empieza de nuevo con los documentos tal como están ahora.",
+      "skip": "Omitir",
+      "skipHelp": "Quita esta pregunta de la lista."
+    },
+    "docs": {
+      "count_one": "{{count}} documento",
+      "count_many": "{{count}} de documentos",
+      "count_other": "{{count}} documentos",
+      "add": "Añadir documentos",
+      "addHelp": "Archivos Markdown o de texto, hasta {{max}}. Se leen solo para esta reunión.",
+      "remove": "Quitar {{name}}",
+      "removeHelp": "Deja de buscar en este documento durante esta reunión.",
+      "listAria": "Documentos de esta reunión",
+      "failed": "{{name}}: {{error}}",
+      "onlyThisMeeting": "Se conservan solo para esta reunión: nunca se guardan y no se envían a nadie más que a un modelo de este equipo."
+    },
+    "settings": {
+      "title": "Nombres y respuestas",
+      "toggleHelp": "Tus nombres, los de tus compañeros y cómo se redactan las respuestas breves.",
+      "selfNames": "Tus nombres",
+      "selfNamesPlaceholder": "Alex, Ale",
+      "selfNamesHelp": "Tu nombre y apodos, separados por comas. Una pregunta que nombre alguno se busca al instante.",
+      "otherNames": "Nombres de compañeros",
+      "otherNamesPlaceholder": "Sam, Robin",
+      "otherNamesHelp": "Una pregunta dirigida a alguno de ellos se deja pasar.",
+      "useModel": "Respuestas breves de un modelo en el dispositivo",
+      "useModelHelp": "Solo las escribe un modelo de este equipo (Ollama), nunca un servicio en la nube. Desactivado: el radar cita los documentos."
+    }
   }
 }
