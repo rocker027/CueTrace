@@ -14,8 +14,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-/// The identifier of the real app (`tauri.conf.json`).
+/// The identifier of upstream NexQ, whose legacy folders (Windows paths,
+/// `~/.config/com.nexq.app`, `~/.nexq`) only that app owns. CueTrace runs
+/// under [`APP_IDENTIFIER`], so none of them are used or moved.
 pub const DEFAULT_IDENTIFIER: &str = "com.nexq.app";
+
+/// This app's identifier (`tauri.conf.json`), and the fallback before [`init`].
+pub const APP_IDENTIFIER: &str = "com.cuetrace.app";
 
 struct Resolved {
     /// Tauri's app data folder for this identifier.
@@ -45,16 +50,16 @@ pub fn init(data_dir: PathBuf, identifier: &str) {
     let _ = RESOLVED.set(Resolved { data_dir, identifier: identifier.to_string() });
 }
 
-/// The identifier this run was set up with (the real one before [`init`]).
+/// The identifier this run was set up with ([`APP_IDENTIFIER`] before [`init`]).
 pub fn identifier() -> &'static str {
-    RESOLVED.get().map(|r| r.identifier.as_str()).unwrap_or(DEFAULT_IDENTIFIER)
+    RESOLVED.get().map(|r| r.identifier.as_str()).unwrap_or(APP_IDENTIFIER)
 }
 
-/// This run's data folder and identifier (the real app's before [`init`]).
+/// This run's data folder and identifier ([`APP_IDENTIFIER`]'s before [`init`]).
 fn set() -> (PathBuf, &'static str) {
     match RESOLVED.get() {
         Some(r) => (r.data_dir.clone(), r.identifier.as_str()),
-        None => (data_dir_for(DEFAULT_IDENTIFIER), DEFAULT_IDENTIFIER),
+        None => (data_dir_for(APP_IDENTIFIER), APP_IDENTIFIER),
     }
 }
 
@@ -84,7 +89,7 @@ pub fn data_dir() -> PathBuf {
     if cfg!(test) {
         return test_root().join("data");
     }
-    RESOLVED.get().map(|r| r.data_dir.clone()).unwrap_or_else(|| data_dir_for(DEFAULT_IDENTIFIER))
+    RESOLVED.get().map(|r| r.data_dir.clone()).unwrap_or_else(|| data_dir_for(APP_IDENTIFIER))
 }
 
 /// Where the recordings go (`.../recordings`).
@@ -209,6 +214,19 @@ mod tests {
 
     fn unix_env() -> Env {
         Env { appdata: None, localappdata: None, home: Some(PathBuf::from("H")) }
+    }
+
+    #[test]
+    fn the_fork_never_uses_or_moves_upstream_folders() {
+        let data = PathBuf::from("H").join("Library").join("Application Support").join(APP_IDENTIFIER);
+        for os in [Os::Windows, Os::MacOs, Os::Linux] {
+            assert_eq!(recordings_impl(&data, APP_IDENTIFIER, &env(), os, false), data.join("recordings"));
+            assert_eq!(context_impl(&data, APP_IDENTIFIER, &env(), os, false), data.join("context"));
+            assert!(legacy_moves_impl(&data, APP_IDENTIFIER, &env(), os).is_empty());
+        }
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(conf["identifier"], APP_IDENTIFIER);
+        assert_eq!(conf["plugins"]["updater"]["endpoints"], serde_json::json!([]));
     }
 
     #[test]
