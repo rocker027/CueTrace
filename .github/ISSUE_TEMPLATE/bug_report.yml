@@ -8,12 +8,12 @@ body:
       value: |
         Thanks for taking the time to report a bug. A complete report is the fastest way to a fix.
 
-        - **Security vulnerability?** Do not file it here. Follow [SECURITY.md](https://github.com/naxhq/NexQ/blob/main/SECURITY.md).
-        - **Question or setup help?** Ask in [Discussions](https://github.com/naxhq/NexQ/discussions).
-        - Please check that you are on the [latest release](https://github.com/naxhq/NexQ/releases/latest) and search [existing issues](https://github.com/naxhq/NexQ/issues?q=is%3Aissue) first.
+        - **Security vulnerability?** Do not file it here. Follow [SECURITY.md](https://github.com/rocker027/CueTrace/blob/main/SECURITY.md).
+        - **Question or setup help?** Check the [user guide](https://github.com/rocker027/CueTrace/tree/main/docs/user-guide) first; if it doesn't answer it, say so here.
+        - Please check that you are on the [latest release](https://github.com/rocker027/CueTrace/releases/latest) and search [existing issues](https://github.com/rocker027/CueTrace/issues?q=is%3Aissue) first.
 
         > [!IMPORTANT]
-        > **Please include your log.** In NexQ, open **Settings → About → Diagnostics** and click **Copy recent log**, then paste it in the *Logs* field below. Most bugs can't be diagnosed without it. API keys are removed automatically and transcript text is never logged. [How to collect logs](https://github.com/naxhq/NexQ/blob/main/docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)
+        > **Please include your log.** In NexQ, open **Settings → About → Diagnostics** and click **Copy recent log**, then paste it in the *Logs* field below. Most bugs can't be diagnosed without it. API keys are removed automatically and transcript text is never logged. [How to collect logs](https://github.com/rocker027/CueTrace/blob/main/docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)
 
   - type: textarea
     id: summary
@@ -135,7 +135,7 @@ body:
         - Can't reproduce reliably? Turn on **Verbose logging** in the same place, reproduce, then copy.
         - On a version before v2.27: in the meeting window press `Ctrl+Shift+L` and copy the Dev Log.
         - AI issues: the AI Call Log sidebar shows the request, provider, timing and error.
-        [How to collect logs](https://github.com/naxhq/NexQ/blob/main/docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)
+        [How to collect logs](https://github.com/rocker027/CueTrace/blob/main/docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)
       placeholder: Paste the recent log here
       render: text
 

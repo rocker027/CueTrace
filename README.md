@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **CueTrace is a fork of [NexQ](https://github.com/naxhq/NexQ)** by Vahid Alizadeh, used under the [MIT License](LICENSE).
+> It is not made, endorsed or supported by the NexQ project. Report CueTrace problems in [this repository](https://github.com/rocker027/CueTrace), not upstream.
+> The text below is still NexQ's own README: its website, badges and download links describe NexQ, not CueTrace.
+
 <div align="center">
 
 <a href="https://getnexq.com/">
@@ -24,7 +29,7 @@ It transcribes both sides of a call live and answers from your own notes, with l
 **[Docs](docs/user-guide/getting-started.md)** ·
 **[Guides](https://getnexq.com/guides/)** ·
 **[Changelog](CHANGELOG.md)** ·
-**[Report a bug](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml)**
+**[Report a bug](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml)**
 
 <br>
 
@@ -99,7 +104,7 @@ Earlier releases:
 
 1. Download the `.dmg` from the [releases page](https://github.com/naxhq/NexQ/releases) and drag NexQ into Applications.
 2. The beta build is not notarized, so Gatekeeper blocks it. Clear the flag once: `xattr -cr /Applications/NexQ.app`
-3. Allow microphone and system-audio recording access when asked. System audio needs macOS 14.2 or later. Found a problem? [Open a bug report](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml) and pick macOS.
+3. Allow microphone and system-audio recording access when asked. System audio needs macOS 14.2 or later. Found a problem? [Open a bug report](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml) and pick macOS.
 
 **Linux (x86_64, beta)**
 
@@ -107,7 +112,7 @@ Earlier releases:
 2. Download the AppImage, the `.deb` (Debian, Ubuntu) or the `.rpm` (Fedora, openSUSE) from the [releases page](https://github.com/naxhq/NexQ/releases). For the AppImage: `chmod +x NexQ_*.AppImage` and run it.
 3. Only the AppImage updates itself. A `.deb` or `.rpm` install updates when you install the newer package.
 4. NexQ needs PipeWire for the other side of the call (most distributions since 2022 use it) and a Secret Service such as GNOME Keyring or KWallet to keep your API keys.
-5. Not on Linux yet: capturing the screen into Ask, meeting detection, and listening to one app only. Hide from screen share works on KDE Plasma 6.6 or later (Wayland); [other desktops](docs/user-guide/troubleshooting.md#hide-from-screen-share-on-linux). On Wayland, the meeting window can't keep itself on top ([workarounds](docs/user-guide/troubleshooting.md#overlay-not-staying-on-top)); Start/End meeting and Switch view go through the desktop's shortcut settings, and on GNOME the other global shortcuts only reach NexQ from X11 apps ([details](docs/user-guide/keyboard-shortcuts.md)). Found a problem? [Open a bug report](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml) and pick Linux.
+5. Not on Linux yet: capturing the screen into Ask, meeting detection, and listening to one app only. Hide from screen share works on KDE Plasma 6.6 or later (Wayland); [other desktops](docs/user-guide/troubleshooting.md#hide-from-screen-share-on-linux). On Wayland, the meeting window can't keep itself on top ([workarounds](docs/user-guide/troubleshooting.md#overlay-not-staying-on-top)); Start/End meeting and Switch view go through the desktop's shortcut settings, and on GNOME the other global shortcuts only reach NexQ from X11 apps ([details](docs/user-guide/keyboard-shortcuts.md)). Found a problem? [Open a bug report](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml) and pick Linux.
 
 **Your first meeting**
 
@@ -325,8 +330,8 @@ NexQ is a [Tauri 2](https://v2.tauri.app/) app: a Rust backend and a React 18 + 
 | Native build tools | CMake, Ninja, LLVM: `winget install Kitware.CMake Ninja-build.Ninja LLVM.LLVM` | CMake: `brew install cmake` | CMake and clang from your package manager |
 
 ```bash
-git clone https://github.com/naxhq/NexQ.git
-cd NexQ
+git clone https://github.com/rocker027/CueTrace.git
+cd CueTrace
 npm install
 npx tauri dev          # run the full app with hot reload
 ```
@@ -347,12 +352,12 @@ Setup details, debugging and logs are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.
 
 ## Contributing
 
-Bug reports, docs, [translations](docs/contributing-translations.md), new providers and macOS testing are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for [`good first issue`](https://github.com/naxhq/NexQ/labels/good%20first%20issue) and [`help wanted`](https://github.com/naxhq/NexQ/labels/help%20wanted). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Ideas and priorities live in [feature requests](https://github.com/naxhq/NexQ/issues/new?template=feature_request.yml) and [Discussions](https://github.com/naxhq/NexQ/discussions).
+Bug reports, docs, [translations](docs/contributing-translations.md), new providers and macOS testing are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for [`good first issue`](https://github.com/rocker027/CueTrace/labels/good%20first%20issue) and [`help wanted`](https://github.com/rocker027/CueTrace/labels/help%20wanted). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Ideas and priorities live in [feature requests](https://github.com/rocker027/CueTrace/issues/new?template=feature_request.yml).
 
 ## Community and support
 
-- **Questions and ideas:** [GitHub Discussions](https://github.com/naxhq/NexQ/discussions)
-- **Something broken:** check [Troubleshooting](docs/user-guide/troubleshooting.md), then open an [issue](https://github.com/naxhq/NexQ/issues/new/choose) with your log from **Settings → About → Diagnostics → Copy recent log** ([how](docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report))
+- **Questions and ideas:** open an [issue](https://github.com/rocker027/CueTrace/issues/new/choose)
+- **Something broken:** check [Troubleshooting](docs/user-guide/troubleshooting.md), then open an [issue](https://github.com/rocker027/CueTrace/issues/new/choose) with your log from **Settings → About → Diagnostics → Copy recent log** ([how](docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report))
 - **Security reports:** privately, via [SECURITY.md](SECURITY.md)
 - More in [SUPPORT.md](SUPPORT.md)
 
@@ -376,6 +381,8 @@ If NexQ helps you, a star helps others find it.
 ## License
 
 [MIT](LICENSE). Copyright (c) 2026 Vahid Alizadeh.
+
+CueTrace is a fork of NexQ. The MIT copyright and permission notice in [LICENSE](LICENSE) covers NexQ's code and must stay with every copy, in source and in builds: the installers for macOS, Windows and Linux carry `LICENSE` and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). CueTrace uses its own app identifier, product name and update settings, so it never replaces or updates a NexQ install.
 
 <details>
 <summary>Acknowledgements</summary>

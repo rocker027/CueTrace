@@ -208,7 +208,7 @@ For a practical check, start a test meeting, speak on each configured side, veri
 **Solution**:
 
 1. Restart NexQ. It tries the upgrade again.
-2. If the note stays, copy your log (**Settings > About > Diagnostics > Copy recent log**) and [report it](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml).
+2. If the note stays, copy your log (**Settings > About > Diagnostics > Copy recent log**) and [report it](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml).
 3. Don't delete `nexq-before-workspaces.db` in the app data folder. It is a copy of your data from before the upgrade, kept for 14 days.
 
 ### "Your meetings could not be opened"
@@ -217,7 +217,7 @@ NexQ shows a screen in place of your workspaces when it can't use `nexq.db`: it 
 
 ### "Your meetings file has some damage"
 
-The daily check found damage in the open file. NexQ keeps working with it and has changed nothing. The notice names the app data folder and says how many copies of your meetings exist there. Make sure you have a copy you trust, and [report it](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml) with your log if it repeats.
+The daily check found damage in the open file. NexQ keeps working with it and has changed nothing. The notice names the app data folder and says how many copies of your meetings exist there. Make sure you have a copy you trust, and [report it](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml) with your log if it repeats.
 
 ### A Meeting Says It Is Not Filed in a Workspace
 
@@ -388,7 +388,7 @@ The notice names the damaged file and stays until you close it.
 - If settings were restored, check that the provider, speech engine and hotkeys are what you expect.
 - If they were reset, set up your provider and speech engine again. API keys are kept in the Windows Credential Manager, not in these files, so they are not lost.
 - Your notes folders and tools may show as **Missing** in a workspace's Library until you add them again. Their place in your workspaces is kept.
-- Keep the `.corrupt-` file until you are sure nothing is missing. If a problem repeats, [report it](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml) with your log.
+- Keep the `.corrupt-` file until you are sure nothing is missing. If a problem repeats, [report it](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml) with your log.
 
 ### API Keys
 
@@ -402,7 +402,7 @@ NexQ (v2.27 and later) writes a log file on your computer. It records what the a
 
 1. Open **Settings → About → Diagnostics**.
 2. Click **Copy recent log**.
-3. Paste it into the **Logs** field of the [bug report](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml).
+3. Paste it into the **Logs** field of the [bug report](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml).
 
 ### Attach the whole file
 

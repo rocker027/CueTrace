@@ -52,8 +52,8 @@ See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) if some
 ## First run
 
 ```bash
-git clone https://github.com/naxhq/NexQ.git
-cd NexQ
+git clone https://github.com/rocker027/CueTrace.git
+cd CueTrace
 npm install
 npx tauri dev
 ```

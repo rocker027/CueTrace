@@ -8,7 +8,7 @@ body:
     attributes:
       label: Where is the problem?
       description: Link to the file or page (README, user guide, website, CONTRIBUTING, in-app text).
-      placeholder: "https://github.com/naxhq/NexQ/blob/main/docs/user-guide/audio-setup.md"
+      placeholder: "https://github.com/rocker027/CueTrace/blob/main/docs/user-guide/audio-setup.md"
     validations:
       required: true
 

@@ -1,4 +1,4 @@
-# Recommended label set for naxhq/NexQ.
+# Recommended label set for rocker027/CueTrace.
 #
 # This file is documentation only: nothing applies it automatically. The format
 # (name / color / description) is compatible with label-sync actions such as
@@ -9,7 +9,7 @@
 #
 #   python -c "import yaml,sys;[print(l['name'],l['color'],l['description'],sep='\t') for l in yaml.safe_load(open('.github/labels.yml',encoding='utf-8'))]" |
 #     while IFS=$'\t' read -r name color desc; do
-#       gh label create "$name" --color "$color" --description "$desc" --force --repo naxhq/NexQ
+#       gh label create "$name" --color "$color" --description "$desc" --force --repo rocker027/CueTrace
 #     done
 #
 # Labels referenced elsewhere: issue forms use bug, enhancement, documentation, needs-triage;
