@@ -19,7 +19,7 @@
     "sectionLabel": "工具服务器",
     "title": "工具（MCP）",
     "help": "工具服务器（MCP）让 AI 在回答时可以调用你的任务或日历之类的内容。每个工具都可以关闭，服务器必须通过“检查”后才能开启。",
-    "addHelp": "通过服务器 README 中的 JSON、表单或 Claude Code 添加工具服务器。NexQ 会立即检查，并在开启任何内容之前显示它的工具。",
+    "addHelp": "通过服务器 README 中的 JSON、表单或 Claude Code 添加工具服务器。添加后选择“检查”，启动服务器并查看它的工具，再决定是否开启。",
     "add": "添加服务器",
     "empty": "还没有服务器。请通过 README 中的 JSON、表单或 Claude Code 添加。"
   },
@@ -69,7 +69,7 @@
       },
       "add": {
         "title": "如何添加",
-        "body": "打开服务器的 README，复制其中的 mcpServers JSON，选择“添加服务器”并粘贴。你也可以填写表单，或从 Claude Code 导入服务器。NexQ 会立即检查并显示它的工具，让你在开启之前先看一看。"
+        "body": "打开服务器的 README，复制其中的 mcpServers JSON，选择“添加服务器”并粘贴。你也可以填写表单，或从 Claude Code 导入服务器。添加后选择“检查”，启动服务器并查看它的工具，再决定是否开启。"
       }
     }
   },

@@ -19,7 +19,7 @@
     "sectionLabel": "Serveurs d'outils",
     "title": "Outils (MCP)",
     "help": "Les serveurs d'outils (MCP) permettent à l'IA d'appeler, par exemple, vos tâches ou votre calendrier pendant qu'elle répond. Chaque outil peut être désactivé, et un serveur doit réussir une vérification avant d'être activé.",
-    "addHelp": "Ajoutez un serveur d'outils à partir du JSON de son README, d'un formulaire ou de Claude Code. NexQ le vérifie aussitôt et affiche ses outils avant toute activation.",
+    "addHelp": "Ajoutez un serveur d'outils à partir du JSON de son README, d'un formulaire ou de Claude Code. Choisissez Vérifier pour démarrer le serveur et examiner ses outils avant de l’activer.",
     "add": "Ajouter un serveur",
     "empty": "Aucun serveur pour l'instant. Ajoutez-en un à partir du JSON de son README, d'un formulaire ou de Claude Code."
   },
@@ -69,7 +69,7 @@
       },
       "add": {
         "title": "Comment en ajouter un",
-        "body": "Ouvrez le README du serveur, copiez son JSON mcpServers, choisissez Ajouter un serveur et collez-le. Vous pouvez aussi remplir un formulaire ou importer un serveur depuis Claude Code. NexQ le vérifie aussitôt et affiche ses outils, pour que vous puissiez les examiner avant de l'activer."
+        "body": "Ouvrez le README du serveur, copiez son JSON mcpServers, choisissez Ajouter un serveur et collez-le. Vous pouvez aussi remplir un formulaire ou importer un serveur depuis Claude Code. Choisissez Vérifier pour démarrer le serveur et examiner ses outils avant de l’activer."
       }
     }
   },

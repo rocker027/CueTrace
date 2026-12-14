@@ -1,12 +1,11 @@
-//! Why an MCP server did not start. The CLI only reports `failed`, so a failed
-//! Check starts the server on its own for a few seconds and reports what it
-//! says: the last stderr line of a command that stopped, or the HTTP status a
-//! URL answered with. Secret values never appear in the text.
+//! Why an MCP server did not start. A failed Check starts the server again
+//! for a few seconds and reports its last stderr line or its HTTP status.
+//! Secret values never appear in the text.
 
 use crate::sources::config::{McpServer, McpTransport};
-use crate::sources::mcp_json::{credential_id, header_credential_id};
+use crate::sources::mcp_json::{credential_id, header_credential_id, parse_mcp_url};
 use crate::user_error::UserError;
-use super::command::{configure_command, sandbox_dir};
+use super::command::{configure_command_with, retain_runtime_env, sandbox_dir};
 use super::process_tree::ProcessTree;
 use std::io::BufRead;
 use std::path::{Path, PathBuf};
@@ -126,8 +125,18 @@ pub fn resolve_command(command: &str, path: Option<&std::ffi::OsStr>) -> PathBuf
     PathBuf::from(command)
 }
 
-/// Start the command like the CLI would (same folder and environment as a
-/// session, shims found through `PATHEXT`) and wait up to `wait`. `Some(cause)`
+/// Keep runtime essentials and this server's explicitly configured variables.
+pub(super) fn stdio_command(command: &str, env: &[(String, String)]) -> Command {
+    let path = env.iter().find(|(name, _)| name.eq_ignore_ascii_case("PATH"));
+    let mut cmd = Command::new(resolve_command(command, path.map(|(_, value)| std::ffi::OsStr::new(value))));
+    retain_runtime_env(&mut cmd);
+    configure_command_with(&mut cmd, &sandbox_dir(), false);
+    cmd.envs(env.iter().map(|(name, value)| (name, value)));
+    cmd
+}
+
+/// Start the command with the same restricted environment as the handshake
+/// and wait up to `wait`. `Some(cause)`
 /// when it could not be started, stopped by itself, or is still running but
 /// printed a message; `None` when it ran quietly. Whatever it started is ended
 /// too, and nothing here can wait on it for long: stderr is read through a
@@ -139,11 +148,8 @@ pub fn diagnose_stdio(
     secrets: &[String],
     wait: Duration,
 ) -> Option<UserError> {
-    let path = env.iter().find(|(k, _)| k.eq_ignore_ascii_case("PATH")).map(|(_, v)| std::ffi::OsString::from(v));
-    let mut cmd = Command::new(resolve_command(command, path.as_deref()));
-    configure_command(&mut cmd, &sandbox_dir());
+    let mut cmd = stdio_command(command, env);
     cmd.args(args)
-        .envs(env.iter().map(|(k, v)| (k, v)))
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
@@ -202,12 +208,24 @@ pub fn diagnose_stdio(
     }
 }
 
+pub(super) fn http_client_builder() -> reqwest::ClientBuilder {
+    // Keep header secrets on the approved origin. Only loopback is used for localhost.
+    crate::net::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .resolve_to_addrs("localhost", &[
+            std::net::SocketAddr::from(([127, 0, 0, 1], 0)),
+            std::net::SocketAddr::from((std::net::Ipv6Addr::LOCALHOST, 0)),
+        ])
+}
+
 /// Ask the URL what an MCP client asks first and report a refusal.
 pub async fn diagnose_http(url: &str, headers: &[(String, String)], secrets: &[String]) -> Option<UserError> {
-    // No redirects: the headers (saved secrets) go only to the URL that was saved.
-    let client = crate::net::builder()
+    let url = match parse_mcp_url(url) {
+        Ok(url) => url,
+        Err(error) => return Some(error),
+    };
+    let client = http_client_builder()
         .timeout(DIAGNOSE_WAIT)
-        .redirect(reqwest::redirect::Policy::none())
         .build()
         .ok()?;
     let mut req = client
@@ -289,6 +307,32 @@ mod tests {
         } else {
             ("sh".into(), vec!["-c".into(), script_unix.into()])
         }
+    }
+
+    #[test]
+    fn stdio_check_passes_configured_env_without_inheriting_other_credentials() {
+        const PARENT_KEY: &str = "OPENAI_API_KEY";
+        const SENTINEL: &str = "nexq-mcp-test-sentinel";
+        if std::env::var(PARENT_KEY).as_deref() == Ok(SENTINEL) {
+            let (command, args) = shell(
+                r#"if defined OPENAI_API_KEY (echo unexpected-parent-env 1>&2) else (echo %MCP_TEST_VAR% 1>&2) & exit /b 4"#,
+                r#"if [ "${OPENAI_API_KEY+x}" = x ]; then echo unexpected-parent-env >&2; else echo "$MCP_TEST_VAR" >&2; fi; exit 4"#,
+            );
+            let env = [("MCP_TEST_VAR".into(), "configured-only".into())];
+            let cause = diagnose_stdio(&command, &args, &env, &[], Duration::from_secs(5)).unwrap();
+            assert!(cause.message.contains("configured-only"), "{}", cause.message);
+            return;
+        }
+        let test = format!("{}::stdio_check_passes_configured_env_without_inheriting_other_credentials", module_path!());
+        let test = test.split_once("::").unwrap().1;
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([test, "--exact", "--nocapture"])
+            .env(PARENT_KEY, SENTINEL)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success() && stdout.contains("1 passed"), "{stdout}\n{stderr}");
     }
 
     #[test]

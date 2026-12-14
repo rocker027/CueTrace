@@ -132,12 +132,14 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
     await addNotesFolder({ id, label: folderNameOf(picked), path: picked, enabled: true });
   };
 
-  const check = async (server: McpServer, expand = false) => {
+  const check = async (server: McpServer) => {
     setChecking((prev) => new Set(prev).add(server.id));
     try {
       const result = await checkMcpServer(server.id);
       await applyCheckResult(result);
-      if (expand && result.last_check?.ok) setExpanded((prev) => new Set(prev).add(server.id));
+      if (!server.last_check?.ok && result.last_check?.ok) {
+        setExpanded((prev) => new Set(prev).add(server.id));
+      }
     } catch (e) {
       showToast(t("toast.checkFailed", { name: server.label, error: errorText(e) }), "error");
     } finally {
@@ -263,12 +265,9 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
         <AddMcpServerDialog
           editing={dialog.editing}
           onClose={() => setDialog(null)}
-          onAdded={(servers, alreadySaved) => {
+          onAdded={() => {
             // Only an added server, not an edit of one the user already knew.
             if (!dialog.editing && !useSourcesStore.getState().config.mcp_notice_seen) setShowNotice(true);
-            // A new or edited server starts off: check it now and show its tools,
-            // so the switch can be turned on. One Settings already had is only linked.
-            for (const s of servers) if (!s.needs_sign_in && !alreadySaved.some((a) => a.id === s.id)) void check(s, true);
           }}
         />
       )}

@@ -19,6 +19,7 @@
 //!   the text and the next `ask` prepends it.
 
 use super::launch::{build_args, configure_command, discover_user_mcp_servers, CodexLaunch};
+use crate::llm::cli_agent::command::{configure_session_proxy, retain_runtime_env};
 use super::policy::{self, decide, CodexPolicy};
 use super::protocol::{
     self, Account, Incoming, Item, Notification, RpcError, ServerRequest, ThreadStart, TurnStatus, Usage,
@@ -816,8 +817,12 @@ type Started = (Arc<Shared>, mpsc::UnboundedReceiver<Notification>);
 fn start_process(launch: &CodexLaunch, args: &[String], approvals: Arc<Approvals>) -> Result<Started, AgentError> {
     let mut cmd = Command::new(&launch.program);
     cmd.args(args);
+    let restricted = launch.has_third_party_stdio();
+    if restricted {
+        retain_runtime_env(&mut cmd);
+    }
     configure_command(&mut cmd, launch);
-    crate::net::apply_child_proxy_env(&mut cmd);
+    configure_session_proxy(&mut cmd, restricted);
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {

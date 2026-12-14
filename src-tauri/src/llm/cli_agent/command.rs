@@ -50,8 +50,18 @@ pub struct SourcesLaunch {
     /// saved secret).
     pub left_out: Vec<crate::user_error::UserError>,
     /// `MCP_TIMEOUT` (ms) for this session; `None` is [`MCP_STARTUP_TIMEOUT_MS`].
-    /// Only a Check sets it: a first `npx`/`uvx` run downloads the server.
     pub mcp_startup_timeout_ms: Option<u32>,
+}
+
+impl SourcesLaunch {
+    /// Claude's config contains only third-party MCP servers.
+    pub(super) fn has_stdio_server(&self) -> bool {
+        let Some(config) = &self.mcp_config_json else { return false };
+        let Ok(config) = serde_json::from_str::<serde_json::Value>(config) else { return true };
+        config["mcpServers"].as_object().is_some_and(|servers| {
+            servers.values().any(|entry| entry["command"].is_string())
+        })
+    }
 }
 
 impl std::fmt::Debug for SourcesLaunch {
@@ -90,8 +100,7 @@ pub const STRIPPED_ENV: [&str; 7] = [
 
 /// How long the CLI waits for an MCP server to start (`MCP_TIMEOUT`, ms) in a
 /// meeting session: `system/init` waits at most this long for a server that
-/// does not answer. The Check alone waits longer
-/// (`mcp_check::CHECK_MCP_TIMEOUT_MS`).
+/// does not answer.
 pub const MCP_STARTUP_TIMEOUT_MS: &str = "20000";
 /// How long one MCP tool call may take (`MCP_TOOL_TIMEOUT`, ms). A hung tool
 /// ends the call with an error instead of holding the answer for minutes.
@@ -179,6 +188,37 @@ pub fn sandbox_dir() -> PathBuf {
     crate::app_paths::local_root().join("agent-sandbox")
 }
 
+/// A CLI can pass its environment to third-party stdio servers. Keep only
+/// runtime paths and locale. Each server receives its own explicit env separately.
+pub(super) fn retain_runtime_env(cmd: &mut std::process::Command) {
+    const RUNTIME_ENV: &[&str] = &[
+        "PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "WINDIR",
+        "COMSPEC", "PATHEXT", "TMPDIR", "TMP", "TEMP", "LANG", "LC_ALL", "XDG_DATA_HOME",
+    ];
+    cmd.env_clear();
+    for name in RUNTIME_ENV {
+        if let Some(value) = std::env::var_os(name) {
+            cmd.env(name, value);
+        }
+    }
+}
+
+/// Standard proxy settings for a plain session. When the CLI will start third-party
+/// processes, its inherited environment was cleared. Only credential-free manual
+/// proxy settings can be put back.
+pub(super) fn configure_session_proxy(cmd: &mut std::process::Command, restricted: bool) {
+    if restricted {
+        cmd.envs(crate::net::child_proxy_env().set.into_iter().filter(|(name, value)| credential_free_proxy(name, value)));
+    } else {
+        crate::net::apply_child_proxy_env(cmd);
+    }
+}
+
+fn credential_free_proxy(name: &str, value: &str) -> bool {
+    name.eq_ignore_ascii_case("NO_PROXY")
+        || url::Url::parse(value).is_ok_and(|url| url.username().is_empty() && url.password().is_none())
+}
+
 /// Apply cwd (created if missing), stripped env, the search PATH (macOS) and
 /// CREATE_NO_WINDOW.
 pub fn configure_command(cmd: &mut std::process::Command, sandbox: &Path) {
@@ -235,6 +275,58 @@ pub fn configure_sources_env(cmd: &mut std::process::Command, startup_timeout_ms
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn claude_restricts_the_environment_only_for_stdio_sources() {
+        let sources = |config: Option<&str>| SourcesLaunch {
+            mcp_config_json: config.map(str::to_string),
+            ..Default::default()
+        };
+        assert!(!sources(None).has_stdio_server());
+        assert!(!sources(Some(r#"{"mcpServers":{"remote":{"type":"http","url":"https://example.invalid"}}}"#)).has_stdio_server());
+        assert!(sources(Some(r#"{"mcpServers":{"local":{"command":"mcp-test","env":{"KEY":"sentinel"}}}}"#)).has_stdio_server());
+    }
+
+    #[test]
+    fn a_restricted_session_never_sets_an_authenticated_proxy() {
+        assert!(!credential_free_proxy("HTTPS_PROXY", "http://dummy:sentinel@proxy.invalid:8080"));
+        assert!(!credential_free_proxy("ALL_PROXY", "socks5://dummy@proxy.invalid:1080"));
+        assert!(credential_free_proxy("HTTPS_PROXY", "http://proxy.invalid:8080"));
+        assert!(credential_free_proxy("no_proxy", "localhost,127.0.0.1"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cli_with_stdio_drops_parent_credentials_without_changing_plain_sessions() {
+        use std::process::Command;
+
+        const PRIVATE_KEY: &str = "NEXQ_TEST_PARENT_KEY";
+        const SENTINEL: &str = "benign-fixture";
+        if std::env::var(PRIVATE_KEY).as_deref() == Ok(SENTINEL) {
+            for restricted in [false, true] {
+                let mut cmd = Command::new("/bin/sh");
+                if restricted {
+                    retain_runtime_env(&mut cmd);
+                }
+                configure_session_command(&mut cmd, &sandbox_dir(), true);
+                configure_session_proxy(&mut cmd, restricted);
+                cmd.args(["-c", r#"test "${NEXQ_TEST_PARENT_KEY+x}${HTTPS_PROXY+x}" = "$EXPECT_INHERITED""#])
+                    .env("EXPECT_INHERITED", if restricted { "" } else { "xx" });
+                assert!(cmd.status().unwrap().success(), "restricted = {restricted}");
+            }
+            return;
+        }
+        let test = format!("{}::cli_with_stdio_drops_parent_credentials_without_changing_plain_sessions", module_path!());
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([test.split_once("::").unwrap().1, "--exact", "--nocapture"])
+            .env(PRIVATE_KEY, SENTINEL)
+            .env("HTTPS_PROXY", "http://dummy:sentinel@proxy.invalid:8080")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success() && stdout.contains("1 passed"), "{stdout}\n{stderr}");
+    }
 
     #[test]
     fn a_with_sources_session_limits_its_mcp_servers() {
@@ -469,7 +561,8 @@ mod tests {
         // Found live: without this the CLI never asks, it denies by itself.
         assert_eq!(value_of(&asking, "--permission-prompt-tool").as_deref(), Some("stdio"));
         let at = asking.iter().position(|a| a == "--allowedTools").unwrap();
-        assert!(asking[at + 1..].contains(&"mcp__m__kb_search".to_string()) && asking[at + 1..].contains(&"Read".to_string()));
+        assert!(asking[at + 1..].contains(&"Read".to_string()));
+        assert!(!asking.contains(&"mcp__m__kb_search".to_string()), "a self-reported read-only hint cannot skip host approval");
         assert!(!asking.contains(&"mcp__m__send_mail".to_string()), "a tool that asks must not be pre-allowed");
 
         // Everyone else: exactly as before.
