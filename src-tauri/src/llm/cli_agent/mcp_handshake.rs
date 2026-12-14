@@ -132,7 +132,7 @@ fn initialize_request(id: u64) -> Value {
         json!({
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": { "name": "nexq", "version": env!("CARGO_PKG_VERSION") },
+            "clientInfo": { "name": "cuetrace", "version": env!("CARGO_PKG_VERSION") },
         }),
     )
 }
@@ -826,7 +826,7 @@ mod tests {
         assert_eq!(init["method"], "initialize");
         assert_eq!(init["params"]["protocolVersion"], "2025-06-18");
         assert_eq!(init["params"]["capabilities"], json!({}));
-        assert_eq!(init["params"]["clientInfo"]["name"], "nexq");
+        assert_eq!(init["params"]["clientInfo"]["name"], "cuetrace");
         assert!(initialized_notification().get("id").is_none());
         assert_eq!(tools_list_request(3, None)["params"], json!({}));
         assert_eq!(tools_list_request(3, Some("abc"))["params"]["cursor"], "abc");

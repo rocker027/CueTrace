@@ -333,8 +333,8 @@ pub fn create_openrouter_client(api_key: &str) -> OpenAICompatClient {
         auth_header: Some("Authorization".to_string()),
         auth_value: Some(format!("Bearer {}", api_key)),
         extra_headers: vec![
-            ("HTTP-Referer".to_string(), "https://nexq.app".to_string()),
-            ("X-Title".to_string(), "NexQ".to_string()),
+            ("HTTP-Referer".to_string(), crate::app_paths::APP_REPO_URL.to_string()),
+            ("X-Title".to_string(), crate::app_paths::APP_NAME.to_string()),
         ],
     })
 }

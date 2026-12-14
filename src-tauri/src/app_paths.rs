@@ -22,6 +22,14 @@ pub const DEFAULT_IDENTIFIER: &str = "com.nexq.app";
 /// This app's identifier (`tauri.conf.json`), and the fallback before [`init`].
 pub const APP_IDENTIFIER: &str = "com.cuetrace.app";
 
+/// The name this app gives itself to other software (HTTP `User-Agent`, OpenRouter's `X-Title`,
+/// an agent's `clientInfo`), never upstream NexQ's, so its traffic isn't attributed to NexQ.
+pub const APP_NAME: &str = "CueTrace";
+
+/// This fork's public page, sent where a service asks for the app's site (OpenRouter's
+/// `HTTP-Referer`). There is no CueTrace website, so it is the repository.
+pub const APP_REPO_URL: &str = "https://github.com/rocker027/CueTrace";
+
 struct Resolved {
     /// Tauri's app data folder for this identifier.
     data_dir: PathBuf,
@@ -115,9 +123,11 @@ pub fn legacy_moves() -> Vec<(PathBuf, PathBuf)> {
     legacy_moves_impl(&data, id, &Env::current(), Os::current())
 }
 
-/// The folder NexQ's private session folders live in: `%LOCALAPPDATA%\NexQ`
-/// for the real app (unchanged), `...\NexQ\<identifier>` for any other
-/// identifier, so two builds never share (or clean up) each other's folders.
+/// The folder the private session folders live in: `%LOCALAPPDATA%\NexQ` for
+/// upstream NexQ (its layout, unchanged), `%LOCALAPPDATA%\<identifier>` for
+/// any other identifier, CueTrace included. So CueTrace's folders sit neither
+/// inside upstream's install folder nor beside its files, and its uninstaller's
+/// "delete app data" (`$LOCALAPPDATA\${BUNDLEID}`) removes them.
 pub fn local_root() -> PathBuf {
     local_root_impl(identifier(), &Env::current(), cfg!(test))
 }
@@ -196,8 +206,8 @@ pub fn local_root_impl(identifier: &str, env: &Env, isolate: bool) -> PathBuf {
     if isolate {
         return test_root().join("local");
     }
-    let base = env.localappdata.clone().unwrap_or_else(std::env::temp_dir).join("NexQ");
-    if identifier == DEFAULT_IDENTIFIER { base } else { base.join(identifier) }
+    let local = env.localappdata.clone().unwrap_or_else(std::env::temp_dir);
+    if identifier == DEFAULT_IDENTIFIER { local.join("NexQ") } else { local.join(identifier) }
 }
 
 #[cfg(test)]
@@ -224,9 +234,23 @@ mod tests {
             assert_eq!(context_impl(&data, APP_IDENTIFIER, &env(), os, false), data.join("context"));
             assert!(legacy_moves_impl(&data, APP_IDENTIFIER, &env(), os).is_empty());
         }
+        let local = local_root_impl(APP_IDENTIFIER, &env(), false);
+        assert_eq!(local, PathBuf::from("L").join(APP_IDENTIFIER));
+        assert!(!local.starts_with(local_root_impl(DEFAULT_IDENTIFIER, &env(), false)), "{local:?}");
         let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(conf["identifier"], APP_IDENTIFIER);
+        assert_eq!(conf["productName"], APP_NAME);
         assert_eq!(conf["plugins"]["updater"]["endpoints"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn the_updater_loads_without_a_feed_and_trusts_no_upstream_key() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        // Read the way the plugin reads it at start: an empty key is accepted there, and any
+        // update would then fail its signature check instead of trusting upstream NexQ's key.
+        let updater: tauri_plugin_updater::Config = serde_json::from_value(conf["plugins"]["updater"].clone()).unwrap();
+        assert!(updater.endpoints.is_empty());
+        assert!(updater.pubkey.is_empty());
     }
 
     #[test]
@@ -237,7 +261,7 @@ mod tests {
             assert_eq!(context_impl(&data, "com.nexq.test", &env(), os, false), data.join("context"));
             assert!(legacy_moves_impl(&data, "com.nexq.test", &env(), os).is_empty());
         }
-        assert_eq!(local_root_impl("com.nexq.test", &env(), false), PathBuf::from("L").join("NexQ").join("com.nexq.test"));
+        assert_eq!(local_root_impl("com.nexq.test", &env(), false), PathBuf::from("L").join("com.nexq.test"));
     }
 
     #[test]

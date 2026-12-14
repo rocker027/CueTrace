@@ -68,7 +68,7 @@ fn client() -> &'static reqwest::Client {
                 attempt.stop()
             }))
             .referer(false)
-            .user_agent("NexQ")
+            .user_agent(crate::app_paths::APP_NAME)
             .build()
             .unwrap_or_else(|_| crate::net::sensitive_client())
     })

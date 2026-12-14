@@ -31,10 +31,12 @@ pub const STATUS_EVENT: &str = "portal_shortcuts_changed";
 /// Event: a bound shortcut was pressed (payload: [`PortalShortcutPressed`]).
 pub const ACTIVATED_EVENT: &str = "portal_shortcut_pressed";
 
-/// The desktop file the .deb and .rpm install (`/usr/share/applications/NexQ.desktop`).
-const PACKAGE_APP_ID: &str = "NexQ";
-/// The app id an AppImage registers, with a hidden desktop file of its own.
-const APPIMAGE_APP_ID: &str = "com.nexq.app";
+/// The desktop file the .deb and .rpm install (`/usr/share/applications/CueTrace.desktop`, named
+/// after `productName`). Upstream NexQ's `NexQ.desktop` is never registered as this app.
+const PACKAGE_APP_ID: &str = crate::app_paths::APP_NAME;
+/// The app id an AppImage registers, with a hidden desktop file of its own (this app's identifier,
+/// so upstream's `com.nexq.app.desktop` and its saved shortcuts are left alone).
+const APPIMAGE_APP_ID: &str = crate::app_paths::APP_IDENTIFIER;
 
 /// Whether the portal holds NexQ's global shortcuts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -233,7 +235,7 @@ fn applications_dir() -> Option<std::path::PathBuf> {
 pub fn appimage_desktop_entry(appimage: &str) -> String {
     let exec = appimage.replace('\\', "\\\\").replace('"', "\\\"");
     format!(
-        "[Desktop Entry]\nType=Application\nName=NexQ\nComment=Lets the desktop keep NexQ's global shortcuts\nExec=\"{exec}\"\nIcon=nexq\nTerminal=false\nNoDisplay=true\nStartupWMClass=nexq\n"
+        "[Desktop Entry]\nType=Application\nName=CueTrace\nComment=Lets the desktop keep CueTrace's global shortcuts\nExec=\"{exec}\"\nIcon=nexq\nTerminal=false\nNoDisplay=true\nStartupWMClass=nexq\n"
     )
 }
 
@@ -440,6 +442,7 @@ mod tests {
         let entry = appimage_desktop_entry("/home/a b/NexQ \"x\".AppImage");
         assert!(entry.starts_with("[Desktop Entry]\n"));
         assert!(entry.contains("\nNoDisplay=true\n"), "never a second NexQ in the menus");
+        assert!(entry.contains("\nName=CueTrace\n"), "{entry}");
         assert!(entry.contains("\nExec=\"/home/a b/NexQ \\\"x\\\".AppImage\"\n"), "{entry}");
     }
 

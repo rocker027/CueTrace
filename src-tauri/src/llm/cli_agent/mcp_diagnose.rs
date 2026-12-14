@@ -234,7 +234,7 @@ pub async fn diagnose_http(url: &str, headers: &[(String, String)], secrets: &[S
         .json(&serde_json::json!({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
             "params": { "protocolVersion": "2025-03-26", "capabilities": {},
-                        "clientInfo": { "name": "nexq-check", "version": "1" } }
+                        "clientInfo": { "name": "cuetrace-check", "version": "1" } }
         }));
     for (name, value) in headers {
         req = req.header(name.as_str(), value.as_str());

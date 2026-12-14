@@ -432,7 +432,7 @@ pub async fn test_connection() -> ProxyTestResult {
         Ok(c) => c,
         Err(e) => return failed(via, started, describe_error(&e)),
     };
-    match client.head(TEST_URL).header("User-Agent", "NexQ").send().await {
+    match client.head(TEST_URL).header("User-Agent", crate::app_paths::APP_NAME).send().await {
         Ok(response) => {
             let status = response.status().as_u16();
             let latency_ms = started.elapsed().as_millis() as u64;

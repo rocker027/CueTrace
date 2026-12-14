@@ -90,7 +90,7 @@ impl GeminiCacheClient {
 
         let mut body = json!({
             "model": model_id,
-            "displayName": "NexQ Meeting Context",
+            "displayName": format!("{} Meeting Context", crate::app_paths::APP_NAME),
             "contents": [
                 {
                     "role": "user",
