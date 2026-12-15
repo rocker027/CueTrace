@@ -44,6 +44,15 @@ const STORE_NAME = "nexq-settings.json";
 const SKIPPED_VERSION_KEY = "skipped_version";
 const AUTO_UPDATE_KEY = "auto_update";
 
+/**
+ * CueTrace is a fork without a release feed of its own: `tauri.conf.json`
+ * lists no updater endpoint, so nothing checks on its own. A manual check in
+ * About fails with "Couldn't start the update check" (the updater refuses an
+ * empty endpoint list); it never reaches upstream's releases.
+ * shortcut: no release feed; revisit when CueTrace publishes its own latest.json.
+ */
+export const AUTOMATIC_UPDATE_CHECKS = false;
+
 const STARTUP_DELAY_MS = 10_000;
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
@@ -386,8 +395,8 @@ export function useUpdater(): void {
       }
     }).then(keep);
 
-    const startupTimer = setTimeout(() => checkForUpdates(), STARTUP_DELAY_MS);
-    const intervalId = setInterval(() => checkForUpdates(), CHECK_INTERVAL_MS);
+    const startupTimer = AUTOMATIC_UPDATE_CHECKS ? setTimeout(() => checkForUpdates(), STARTUP_DELAY_MS) : undefined;
+    const intervalId = AUTOMATIC_UPDATE_CHECKS ? setInterval(() => checkForUpdates(), CHECK_INTERVAL_MS) : undefined;
 
     return () => {
       disposed = true;

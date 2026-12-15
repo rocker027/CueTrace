@@ -257,7 +257,8 @@
     "bookmarks": "Lesezeichen",
     "stats": "Statistiken",
     "calllog": "KI-Aufrufprotokoll",
-    "devlog": "Dev-Protokoll"
+    "devlog": "Dev-Protokoll",
+    "radar": "Q&A-Radar"
   },
   "header": {
     "recording": "Aufnahme läuft",
@@ -338,8 +339,12 @@
       "inline": "Zeigt jede Übersetzung unter ihrer Zeile.",
       "hover": "Zeigt eine Übersetzung, wenn Sie auf ihre Zeile zeigen.",
       "translateAll": "Übersetzt jede frühere Zeile dieses Meetings, nicht nur neue.",
-      "end": "Beendet die Transkription und die Aufnahme und speichert dieses Meeting in Ihrer Meeting-Liste."
-    }
+      "end": "Beendet die Transkription und die Aufnahme und speichert dieses Meeting in Ihrer Meeting-Liste.",
+      "radar": "Namentlich an Sie gerichtete Fragen, nachgeschlagen in den Dokumenten dieses Meetings. Neue werden hier gezählt und nehmen Ihnen nie den Fokus."
+    },
+    "radar": "Q&A-Radar",
+    "radarUnread_one": "Q&A-Radar, {{count}} neue Frage",
+    "radarUnread_other": "Q&A-Radar, {{count}} neue Fragen"
   },
   "toasts": {
     "meetingEnded": "Meeting beendet",
@@ -423,8 +428,11 @@
       "mode": "Führt {{label}} nur für die ausgewählten Zeilen aus, nicht für das ganze Gespräch.",
       "ask": "Öffnet ein Feld, in dem Sie Ihre eigene Frage zu den ausgewählten Zeilen stellen.",
       "send": "Sendet Ihre Frage zu den ausgewählten Zeilen an die KI.",
-      "clear": "Hebt die Auswahl jeder Zeile auf und schließt diese Leiste."
-    }
+      "clear": "Hebt die Auswahl jeder Zeile auf und schließt diese Leiste.",
+      "lookUp": "Schlägt die markierten Zeilen in den Dokumenten dieses Meetings nach. Die Antwort erscheint im Q&A-Radar."
+    },
+    "lookUp": "Nachschlagen",
+    "lookUpAria": "Die markierten Zeilen in den Dokumenten des Radars nachschlagen"
   },
   "sideLanguage": {
     "default": "Standard: {{language}}",
@@ -518,5 +526,109 @@
     "muted": "Stummgeschaltet",
     "level": "Audiopegel: {{who}}",
     "levels": "Audiopegel"
+  },
+  "radar": {
+    "list": "Gehörte Fragen",
+    "pickOne": "Wählen Sie eine Frage, um die Antwort zu lesen.",
+    "rowAria": "{{question}}, {{state}}, gesagt um {{time}}",
+    "detailAria": "Ausgewählte Frage",
+    "empty": {
+      "noNames": "Tragen Sie unten Ihren Namen ein. Wenn Sie jemand namentlich etwas fragt, sucht das Radar in Ihren Dokumenten danach.",
+      "noDocuments": "Fügen Sie die Dokumente für dieses Meeting hinzu (Markdown oder Text), damit das Radar etwas zum Durchsuchen hat.",
+      "noCards": "Noch keine Fragen. Fragen an Sie werden sofort nachgeschlagen, Fragen an niemand Bestimmten erscheinen als Hinweise."
+    },
+    "state": {
+      "candidate": "Hinweis",
+      "queued": "Wartet",
+      "checking": "Wird geprüft",
+      "answerable": "Antwort gefunden",
+      "needs_confirmation": "Erst prüfen",
+      "conflict": "Quellen widersprechen sich",
+      "not_found": "Nicht gefunden",
+      "timeout": "Zeitüberschreitung"
+    },
+    "stateHelp": {
+      "candidate": "Eine Frage an niemand Bestimmten. Schlagen Sie sie nach, wenn sie an Sie gerichtet ist.",
+      "queued": "Zwei Suchen laufen bereits, diese startet als Nächste.",
+      "checking": "Sucht in den Dokumenten.",
+      "answerable": "Die Dokumente beantworten sie, und die zitierten Absätze belegen es.",
+      "needs_confirmation": "Nicht bestätigt. Prüfen Sie die Quellen unten, bevor Sie sich darauf verlassen: Das Radar antwortet nie für Sie.",
+      "conflict": "Zwei Quellen sagen Unterschiedliches.",
+      "not_found": "Nichts in den Dokumenten beantwortet sie.",
+      "timeout": "Kein Ergebnis in der vorgesehenen Zeit. Es wird nichts geraten."
+    },
+    "pending": {
+      "hint": "Nicht nachgeschlagen: Es wurde niemand genannt. Schlagen Sie sie nach, wenn die Frage an Sie gerichtet ist.",
+      "candidate": "Wird gleich nachgeschlagen.",
+      "queued": "Wartet auf eine freie Suche.",
+      "checking": "Sucht in den Dokumenten …"
+    },
+    "askedOf": "Gefragt: {{name}}",
+    "noName": "Niemand genannt",
+    "lookedUpByYou": "Von Ihnen nachgeschlagen",
+    "saidAt": "gesagt um {{time}}",
+    "elapsed": "{{seconds}} s",
+    "noAnswer": "Keine Antwort, die die Dokumente stützen.",
+    "source": {
+      "model": "Kurze Antwort des Modells auf diesem Gerät. Genaue Kennungen sind geprüft, den Rest prüfen Sie bitte selbst.",
+      "fixed": "Aus den Dokumenten zitiert."
+    },
+    "evidence": "Quellen",
+    "sourceN": "S{{n}}",
+    "cited": "zitiert",
+    "version": "Version {{version}}",
+    "otherVersions": "Dieser Absatz betrifft {{versions}}.",
+    "notes": {
+      "noDocuments": "Noch keine Dokumente hinzugefügt.",
+      "missingIdentifier": "Kein Dokument erwähnt {{value}}.",
+      "otherVersionCited": "Ein zitierter Absatz betrifft {{value}}, nicht das Gefragte.",
+      "unverifiedIdentifier": "Die Antwort nennt {{value}}, was ihre Quellen nicht tun.",
+      "citationInvalid": "Die Antwort hat keine ihrer Quellen zitiert.",
+      "versionChanged": "Ein Dokument hat sich während der Suche geändert. Suchen Sie erneut.",
+      "conflictNeedsTwoSources": "Ein Widerspruch braucht zwei Quellen, die Unterschiedliches sagen.",
+      "notFromModel": "Direkt zitiert, kein Modell hat dies geschrieben.",
+      "modelUnavailable": "Das Modell auf diesem Gerät hat nicht geantwortet: {{reason}}",
+      "modelUnreadable": "Die Antwort des Modells war nicht lesbar, daher werden stattdessen die Dokumente zitiert.",
+      "model": "Modell: {{text}}",
+      "answerUnsupported": "Die Kurzantwort passte nicht zu ihren Quellen, daher wird stattdessen eine Quelle zitiert.",
+      "answerNotChecked": "Nur Antworten zu „erledigt oder nicht“ werden mit den Quellen abgeglichen. Bitte prüfen Sie diese selbst."
+    },
+    "actions": {
+      "goToLine": "Zur Zeile",
+      "goToLineHelp": "Zeigt im Transkript, wo dies gesagt wurde.",
+      "lookUp": "Nachschlagen",
+      "lookUpHelp": "Schlägt diese Frage jetzt in den Dokumenten nach.",
+      "again": "Erneut nachschlagen",
+      "againHelp": "Bricht diese Suche ab und beginnt mit den Dokumenten im aktuellen Stand neu.",
+      "skip": "Überspringen",
+      "skipHelp": "Entfernt diese Frage aus der Liste."
+    },
+    "docs": {
+      "count_one": "{{count}} Dokument",
+      "count_other": "{{count}} Dokumente",
+      "add": "Dokumente hinzufügen",
+      "addHelp": "Markdown- oder Textdateien, höchstens {{max}}. Sie werden nur für dieses Meeting gelesen.",
+      "reread": "Erneut lesen",
+      "rereadHelp": "Liest jedes Dokument erneut, damit Antworten den aktuellen Stand der Dateien zitieren.",
+      "remove": "{{name}} entfernen",
+      "removeHelp": "In diesem Dokument während dieses Meetings nicht mehr suchen.",
+      "listAria": "Dokumente dieses Meetings",
+      "pickTitle": "Dokumente für das Q&A-Radar",
+      "fileKind": "Markdown oder Text",
+      "failed": "{{name}}: {{error}}",
+      "onlyThisMeeting": "Nur für dieses Meeting behalten: nie gespeichert und an niemanden gesendet außer an ein Modell auf diesem Computer."
+    },
+    "settings": {
+      "title": "Namen und Antworten",
+      "toggleHelp": "Ihre Namen, die Namen Ihrer Kollegen und wie kurze Antworten verfasst werden.",
+      "selfNames": "Ihre Namen",
+      "selfNamesPlaceholder": "Alex, Al",
+      "selfNamesHelp": "Ihr Name und Spitznamen, durch Kommas getrennt. Eine Frage mit einem dieser Namen wird sofort nachgeschlagen.",
+      "otherNames": "Namen von Kollegen",
+      "otherNamesPlaceholder": "Sam, Robin",
+      "otherNamesHelp": "Eine Frage an eine dieser Personen wird ignoriert.",
+      "useModel": "Kurze Antworten von einem Modell auf dem Gerät",
+      "useModelHelp": "Nur ein Modell auf diesem Computer (Ollama oder LM Studio) schreibt sie, nie ein Cloud-Dienst. Aus: Das Radar zitiert die Dokumente."
+    }
   }
 }

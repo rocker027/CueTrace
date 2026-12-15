@@ -46,6 +46,9 @@ import { SHORT_ASSISTANT_PX, SHORT_TRANSCRIPT_PX, useElementSize } from "./useEl
 import { NotesPanel } from "./panels/NotesPanel";
 import { BriefPanel } from "./panels/BriefPanel";
 import { PointsPanel } from "./panels/PointsPanel";
+import { RadarPanel } from "../radar/RadarPanel";
+import { RadarHeaderButton } from "../radar/RadarHeaderButton";
+import { startRadarFeed } from "../radar/runtime";
 import {
   GripHorizontal,
   Minus,
@@ -148,6 +151,10 @@ export function OverlayView() {
     [writable],
   );
   const { state: dock, dispatch: dockDispatch } = useDockState(DEFAULT_PANELS, storage, 500, startup.dock);
+  // The Q&A radar runs for the window's whole life (not in the launcher's demo).
+  useEffect(() => {
+    if (writable) startRadarFeed();
+  }, [writable]);
   const layout = dock.layout;
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -240,6 +247,7 @@ export function OverlayView() {
   const bookmarksOpen = isShowing(layout, "bookmarks");
   const logOpen = isShowing(layout, "calllog");
   const devLogOpen = isShowing(layout, "devlog");
+  const radarOpen = isShowing(layout, "radar");
 
   const mutedYou = useConfigStore((s) => s.mutedYou);
   const mutedThem = useConfigStore((s) => s.mutedThem);
@@ -419,6 +427,7 @@ export function OverlayView() {
     notes: { title: t("panels.notes"), reading: true, node: <NotesPanel /> },
     brief: { title: t("panels.brief"), reading: true, node: <BriefPanel /> },
     points: { title: t("panels.points"), reading: true, node: <PointsPanel /> },
+    radar: { title: t("panels.radar"), reading: true, node: <RadarPanel /> },
     bookmarks: {
       title: t("panels.bookmarks"),
       node: (
@@ -545,6 +554,7 @@ export function OverlayView() {
           <HeaderBtn icon={<Activity className="h-3.5 w-3.5" />} active={logOpen} onClick={() => togglePanel("calllog")} label={t("header.callLog")} tip={<ActionTip name={t("header.callLog")} help={t("header.help.callLog")} />} />
           <HeaderBtn icon={<Terminal className="h-3.5 w-3.5" />} active={devLogOpen} onClick={() => togglePanel("devlog")} label={devLogLabel} tip={<ActionTip name={t("header.devLog")} shortcut={devLogKey} help={t("header.help.devLog")} />} />
           </>)}
+          <RadarHeaderButton open={radarOpen} onToggle={() => togglePanel("radar")} />
           {stealthAvailable && <HeaderBtn
             icon={stealthMode ? <ScreenShareOff className="h-3.5 w-3.5" /> : <ScreenShare className="h-3.5 w-3.5" />}
             active={stealthMode}

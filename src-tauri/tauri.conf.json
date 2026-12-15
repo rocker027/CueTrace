@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "NexQ",
   "version": "3.9.0",
-  "identifier": "com.nexq.app",
+  "identifier": "com.cuetrace.app",
   "build": {
     "beforeDevCommand": "node scripts/fetch-onnxruntime.mjs && npm run dev",
     "devUrl": "http://localhost:5173",
@@ -83,9 +83,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMzM0VGQzk0QTQwN0UyOUEKUldTYTRnZWtsUHcrTXcxenlTdlRkZGVtWEgwVUZlMmZxOWRzNktwWGZFeWxCVGY5R2Jycml2bFIK",
-      "endpoints": [
-        "https://github.com/naxhq/NexQ/releases/latest/download/latest.json"
-      ]
+      "endpoints": []
     }
   }
 }

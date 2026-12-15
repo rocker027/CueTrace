@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/meeting/a/release-report.md",
+    "name": "release-report.md",
+    "text": "# UED 1.7.4\n- abc123：只有 PR #42 合併",
+    "error": null
+  },
+  {
+    "path": "/meeting/a/notes.pdf",
+    "name": "notes.pdf",
+    "text": null,
+    "error": "radar.notText"
+  }
+]

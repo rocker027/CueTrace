@@ -1,0 +1,18 @@
+{
+  "request": {
+    "requestId": "r1",
+    "question": "新版 abc123 驗了嗎？",
+    "context": [
+      "我們看一下發版狀況。"
+    ],
+    "passages": [
+      {
+        "label": "S1",
+        "docName": "release-report.md",
+        "heading": "UED 1.7.4",
+        "version": "0011aabb22cc33dd",
+        "text": "abc123：只有 PR #42 合併，尚未驗收"
+      }
+    ]
+  }
+}

@@ -529,6 +529,15 @@
     "needsOk": "这场会议已设为不让 AI 使用，因此 NexQ 没有发送它。只有在 NexQ 自己的窗口中得到你的同意后，NexQ 才会把它发送给 AI 或云服务。",
     "refusal": "这场会议已设为不让 AI 使用。请先为这场会议关闭“不让 AI 使用”。"
   },
+  "radar": {
+    "cancelled": "已停止。",
+    "noModel": "还没有设置回答用的模型。请在设置中选择本机模型（Ollama 或 LM Studio）。",
+    "notOnDevice": "雷达只用本机上的模型回答。当前模型不在本机，因此改为引用文档原文。",
+    "notText": "不是 Markdown 或文本文件。",
+    "tooLarge": "此文件超过 2 MB。",
+    "unreadable": "无法读取此文件。",
+    "tooManyDocuments": "一次最多选择 {{max}} 个文件。"
+  },
   "rag": {
     "embedNone": "Ollama 没有为这次搜索返回嵌入。",
     "embedRefused": "Ollama 拒绝为文本生成嵌入（状态 {{status}}）：{{reason}}",

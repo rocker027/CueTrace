@@ -254,7 +254,8 @@
     "bookmarks": "书签",
     "stats": "统计",
     "calllog": "AI 调用日志",
-    "devlog": "开发日志"
+    "devlog": "开发日志",
+    "radar": "问答雷达"
   },
   "header": {
     "recording": "正在录制",
@@ -335,8 +336,11 @@
       "inline": "在每一行下方显示它的译文。",
       "hover": "指向某一行时显示它的译文。",
       "translateAll": "翻译这场会议中所有更早的行，而不只是新的行。",
-      "end": "停止转录和录音，并把这场会议保存到你的会议列表中。"
-    }
+      "end": "停止转录和录音，并把这场会议保存到你的会议列表中。",
+      "radar": "别人点名问你的问题，会到这场会议的文件里查找。新问题只在这里计数，不会抢走焦点。"
+    },
+    "radar": "问答雷达",
+    "radarUnread_other": "问答雷达，{{count}} 个新问题"
   },
   "toasts": {
     "meetingEnded": "会议已结束",
@@ -418,8 +422,11 @@
       "mode": "只对你选中的行运行“{{label}}”，而不是整个对话。",
       "ask": "打开一个框，让你就选中的行提出自己的问题。",
       "send": "把你有关选中行的问题发送给 AI。",
-      "clear": "取消选择所有行并关闭此栏。"
-    }
+      "clear": "取消选择所有行并关闭此栏。",
+      "lookUp": "到这场会议的文件里查找选中的句子，结果显示在问答雷达。"
+    },
+    "lookUp": "查这句",
+    "lookUpAria": "在雷达的文件里查找选中的句子"
   },
   "sideLanguage": {
     "default": "默认：{{language}}",
@@ -511,5 +518,108 @@
     "muted": "已静音",
     "level": "{{who}}：音频电平",
     "levels": "音频电平"
+  },
+  "radar": {
+    "list": "听到的问题",
+    "pickOne": "选择一个问题查看答案。",
+    "rowAria": "{{question}}，{{state}}，{{time}} 说的",
+    "detailAria": "选中的问题",
+    "empty": {
+      "noNames": "请在下方填写你的名字。有人点名问你时，雷达会到文件里查找。",
+      "noDocuments": "请加入这场会议要用的文件（Markdown 或文本），雷达才有地方可查。",
+      "noCards": "还没有问题。点名问你的会马上查；没有点名的会显示为提示。"
+    },
+    "state": {
+      "candidate": "提示",
+      "queued": "排队中",
+      "checking": "查找中",
+      "answerable": "找到答案",
+      "needs_confirmation": "需确认",
+      "conflict": "来源矛盾",
+      "not_found": "找不到",
+      "timeout": "超时"
+    },
+    "stateHelp": {
+      "candidate": "没有点名的问题。如果是问你的，可以手动查找。",
+      "queued": "已有两个查找在进行，这个排在下一个。",
+      "checking": "正在文件里查找。",
+      "answerable": "文件能回答，且引用的段落确实这样写。",
+      "needs_confirmation": "未确认。依赖之前请先看下方的出处，雷达不会替你下结论。",
+      "conflict": "两个来源说法不同。",
+      "not_found": "文件里没有能回答的内容。",
+      "timeout": "没有及时得到结果，不会猜测。"
+    },
+    "pending": {
+      "hint": "没有点名，所以没有自动查。如果是问你的，请手动查找。",
+      "candidate": "即将查找。",
+      "queued": "等待空出的查找位置。",
+      "checking": "正在文件里查找…"
+    },
+    "askedOf": "问 {{name}}",
+    "noName": "没有点名",
+    "lookedUpByYou": "你手动查的",
+    "saidAt": "{{time}} 说的",
+    "elapsed": "{{seconds}} 秒",
+    "noAnswer": "文件里没有能支持的答案。",
+    "source": {
+      "model": "由本机模型写的短答。已核对其中的精确标识，其余请自行确认。",
+      "fixed": "直接引用文件原文。"
+    },
+    "evidence": "来源",
+    "sourceN": "S{{n}}",
+    "cited": "已引用",
+    "version": "版本 {{version}}",
+    "otherVersions": "这一段讲的是 {{versions}}。",
+    "notes": {
+      "noDocuments": "还没有加入文件。",
+      "missingIdentifier": "没有文件提到 {{value}}。",
+      "otherVersionCited": "引用的段落讲的是 {{value}}，不是问的那个。",
+      "unverifiedIdentifier": "答案提到 {{value}}，但它的来源没有。",
+      "citationInvalid": "答案没有引用给它的任何来源。",
+      "versionChanged": "查找期间文件有变动，请重新查找。",
+      "conflictNeedsTwoSources": "要判定矛盾，需要两个说法不同的来源。",
+      "notFromModel": "直接引用，不是模型写的。",
+      "modelUnavailable": "本机模型没有回答：{{reason}}",
+      "modelUnreadable": "读不懂模型的回复，改为直接引用文件。",
+      "model": "模型：{{text}}",
+      "answerUnsupported": "短答与来源不符，改为引用来源原文。",
+      "answerNotChecked": "只有“完成了没有”这类答案会对照来源核对，这个请自行确认。"
+    },
+    "actions": {
+      "goToLine": "回原话",
+      "goToLineHelp": "在逐字稿里显示这句话的位置。",
+      "lookUp": "查找",
+      "lookUpHelp": "现在到文件里查这个问题。",
+      "again": "重查",
+      "againHelp": "停止这次查找，用现在的文件重新查。",
+      "skip": "略过",
+      "skipHelp": "把这个问题从列表移除。"
+    },
+    "docs": {
+      "count_other": "{{count}} 个文件",
+      "add": "加入文件",
+      "addHelp": "Markdown 或文本文件，最多 {{max}} 个，只在这场会议里读取。",
+      "reread": "重新读取",
+      "rereadHelp": "重新读取所有文件，让答案引用文件现在的内容。",
+      "remove": "移除 {{name}}",
+      "removeHelp": "这场会议不再查这个文件。",
+      "listAria": "这场会议的文件",
+      "pickTitle": "问答雷达的文件",
+      "fileKind": "Markdown 或文本",
+      "failed": "{{name}}：{{error}}",
+      "onlyThisMeeting": "只保留到这场会议结束：不存档，只会交给这台电脑上的模型。"
+    },
+    "settings": {
+      "title": "名字与回答",
+      "toggleHelp": "你的名字、同事的名字，以及短答怎么写。",
+      "selfNames": "你的名字",
+      "selfNamesPlaceholder": "小明, Alex",
+      "selfNamesHelp": "你的名字和昵称，用逗号分隔。点名其中一个的问题会马上查找。",
+      "otherNames": "同事的名字",
+      "otherNamesPlaceholder": "小王, Sam",
+      "otherNamesHelp": "问他们的问题不会处理。",
+      "useModel": "用本机模型写短答",
+      "useModelHelp": "只用这台电脑上的模型（Ollama 或 LM Studio），不会用云端服务。关闭时只引用文件原文。"
+    }
   }
 }

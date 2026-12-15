@@ -208,6 +208,7 @@ Ship it.".into() };
         let _: MemoryCreate = input("create_memory", "input");
         let _: MemoryUpdate = input("update_memory", "patch");
         let _: MemoryPatch = input("resolve_memory", "patch");
+        let _: crate::radar::RadarAnswerRequest = input("radar_answer", "request");
     }
 
     #[test]
@@ -220,11 +221,12 @@ Ship it.".into() };
     // ---- every command and event of the new features has a fixture
 
     /// Command modules and source folders of the features built on this branch.
-    const NEW_COMMAND_MODULES: &[&str] = &["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands"];
+    const NEW_COMMAND_MODULES: &[&str] = &["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands", "radar_commands"];
     const NEW_SOURCE_PATHS: &[&str] = &[
         "workspace/", "workspace_chat/", "workspace_search/", "workspace_memory/", "live_brief/", "live_common", "live_notes/",
         "live_runtime/", "ai_runs/", "store_guard", "commands/workspace_commands", "commands/workspace_chat_commands",
         "commands/db_recovery_commands",
+        "radar/", "commands/radar_commands",
     ];
 
     /// Commands of the new modules that still have no fixture. Each line names who owes it.
@@ -415,7 +417,7 @@ Ship it.".into() };
     #[test]
     fn a_command_fixture_has_exactly_the_arguments_of_its_command() {
         let mut all = std::collections::BTreeMap::new();
-        for f in ["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands", "meeting_commands"] {
+        for f in ["workspace_commands", "workspace_chat_commands", "db_recovery_commands", "live_commands", "meeting_commands", "radar_commands"] {
             let text = std::fs::read_to_string(src_dir().join("commands").join(format!("{f}.rs"))).unwrap();
             for (k, v) in command_args(&text) {
                 all.insert(k, v);

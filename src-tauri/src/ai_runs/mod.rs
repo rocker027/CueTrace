@@ -22,6 +22,7 @@
 pub mod chat_events;
 pub mod gate;
 pub mod models;
+pub mod on_device;
 pub mod windows;
 
 use crate::credentials::CredentialManager;
@@ -60,6 +61,8 @@ pub enum AiPurpose {
     Memory,
     /// A short AI title for a meeting.
     Title,
+    /// A Q&A radar lookup (TKT-48): on-device models only, see [`AiRuns::on_device`].
+    Radar,
 }
 
 impl AiPurpose {
@@ -70,6 +73,7 @@ impl AiPurpose {
             AiPurpose::Brief => "brief",
             AiPurpose::Memory => "memory",
             AiPurpose::Title => "title",
+            AiPurpose::Radar => "radar",
         }
     }
 
@@ -665,6 +669,15 @@ impl AiRuns {
     pub fn with_models_ttl(mut self, ttl: Duration) -> Self {
         self.models_ttl = ttl;
         self
+    }
+
+    /// Whether `selection` runs on this machine (see [`on_device::runs_on_device`]):
+    /// Ollama, LM Studio or a custom endpoint at a loopback address, and not one of
+    /// Ollama's cloud models. CLI agents and every API, even "local" in other senses, are not.
+    pub fn on_device(&self, selection: &ModelSelection) -> bool {
+        let Ok(ptype) = ProviderType::from_str(&selection.provider) else { return false };
+        let Ok(config) = self.configs.config_for(selection) else { return false };
+        on_device::runs_on_device(&ptype, config.base_url.as_deref(), &selection.model)
     }
 
     fn list_config(&self, provider: &str) -> Option<ProviderConfig> {

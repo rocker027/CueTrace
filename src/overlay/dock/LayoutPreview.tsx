@@ -16,6 +16,7 @@ const ROLE: Record<string, { letter: string; tint: string }> = {
   notes: { letter: "N", tint: "var(--info)" },
   brief: { letter: "B", tint: "var(--info)" },
   points: { letter: "P", tint: "var(--info)" },
+  radar: { letter: "R", tint: "var(--info)" },
   transcript: { letter: "T", tint: "var(--foreground)" },
   bookmarks: { letter: "K", tint: "var(--foreground)" },
   stats: { letter: "S", tint: "var(--foreground)" },

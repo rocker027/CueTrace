@@ -28,6 +28,7 @@ pub mod keep_on_top_commands;
 pub mod stealth_commands;
 pub mod stt_commands;
 pub mod rag_commands;
+pub mod radar_commands;
 pub mod recording_commands;
 pub mod retention_commands;
 pub mod translation_commands;

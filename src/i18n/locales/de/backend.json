@@ -876,5 +876,14 @@
     "thisMeetingRunning": "Dieses Meeting läuft gerade. Beenden Sie es zuerst.",
     "unavailable": "Arbeitsbereiche sind in dieser Sitzung nicht verfügbar.",
     "unavailableBecause": "Arbeitsbereiche sind nicht verfügbar: {{reason}}"
+  },
+  "radar": {
+    "cancelled": "Beendet.",
+    "noModel": "Für Antworten ist kein Modell eingerichtet. Wählen Sie in den Einstellungen ein Modell auf diesem Gerät (Ollama oder LM Studio).",
+    "notOnDevice": "Das Radar antwortet nur mit einem Modell auf diesem Computer. Ihr aktives Modell läuft nicht hier, daher zitiert es stattdessen die Dokumente.",
+    "notText": "Keine Markdown- oder Textdatei.",
+    "tooLarge": "Diese Datei ist größer als 2 MB.",
+    "unreadable": "Diese Datei kann nicht gelesen werden.",
+    "tooManyDocuments": "Wählen Sie höchstens {{max}} Dateien auf einmal."
   }
 }
