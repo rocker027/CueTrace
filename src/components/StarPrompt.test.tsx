@@ -16,7 +16,7 @@ vi.mock("../hooks/useStarPrompt", () => ({
 
 import { StarPrompt } from "./StarPrompt";
 import { useToastStore } from "../stores/toastStore";
-import { NEXQ_NEW_ISSUE_URL, NEXQ_REPO_URL } from "../lib/links";
+import { APP_NEW_ISSUE_URL, APP_REPO_URL } from "../lib/links";
 
 // The card's English words (the catalog's source text).
 const STAR_PROMPT_TITLE = "Is NexQ working for you?";
@@ -83,8 +83,8 @@ describe("StarPrompt", () => {
     fireEvent.click(screen.getByRole("button", { name: "Star on GitHub" }));
     await flush();
 
-    expect(shell.open).toHaveBeenCalledWith(NEXQ_REPO_URL);
-    expect(NEXQ_REPO_URL).toBe("https://github.com/naxhq/NexQ");
+    expect(shell.open).toHaveBeenCalledWith(APP_REPO_URL);
+    expect(APP_REPO_URL).toBe("https://github.com/rocker027/CueTrace");
     expect(prompt.acknowledge).toHaveBeenCalled();
     expect(onCard(STAR_PROMPT_THANKS)).toHaveLength(1);
     expect(STAR_PROMPT_THANKS).toBe("Thanks. GitHub is open in your browser.");
@@ -102,8 +102,8 @@ describe("StarPrompt", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
     await flush();
 
-    expect(shell.open).toHaveBeenCalledWith(NEXQ_NEW_ISSUE_URL);
-    expect(NEXQ_NEW_ISSUE_URL).toBe("https://github.com/naxhq/NexQ/issues/new/choose");
+    expect(shell.open).toHaveBeenCalledWith(APP_NEW_ISSUE_URL);
+    expect(APP_NEW_ISSUE_URL).toBe("https://github.com/rocker027/CueTrace/issues/new/choose");
     expect(prompt.acknowledge).toHaveBeenCalled();
     expect(onCard(STAR_PROMPT_THANKS)).toHaveLength(0);
     await advance(250);

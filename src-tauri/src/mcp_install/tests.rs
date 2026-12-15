@@ -39,7 +39,7 @@ impl Sandbox {
 
     fn backups(&self, app: App) -> Vec<PathBuf> {
         let p = self.path(app);
-        let prefix = format!("{}.nexq-backup-", p.file_name().unwrap().to_string_lossy());
+        let prefix = format!("{}.cuetrace-backup-", p.file_name().unwrap().to_string_lossy());
         match std::fs::read_dir(p.parent().unwrap()) {
             Ok(rd) => rd
                 .filter_map(|e| e.ok().map(|e| e.path()))
@@ -103,13 +103,13 @@ fn json_apps_get_a_merged_entry_a_backup_and_nothing_else_changes() {
         let v = json_of(&sb.text(app));
         assert_eq!(v["theme"], "dark");
         assert_eq!(v["mcpServers"]["github"]["command"], "gh-mcp");
-        assert_eq!(v["mcpServers"]["nexq"]["command"], EXE);
-        assert_eq!(v["mcpServers"]["nexq"]["args"], json!(["--mcp"]));
+        assert_eq!(v["mcpServers"]["cuetrace"]["command"], EXE);
+        assert_eq!(v["mcpServers"]["cuetrace"]["args"], json!(["--mcp"]));
         // The backup is the file as it was.
         let backups = sb.backups(app);
         assert_eq!(backups.len(), 1, "{app:?}");
         assert_eq!(std::fs::read_to_string(&backups[0]).unwrap(), original);
-        assert!(backups[0].to_string_lossy().contains("nexq-backup-T1"));
+        assert!(backups[0].to_string_lossy().contains("cuetrace-backup-T1"));
         assert_eq!(status(app, &sb.env, &NoCli, &exe()).state, EntryState::Installed);
     }
 }
@@ -136,7 +136,7 @@ fn a_missing_file_is_created_without_a_backup_and_remove_undoes_it() {
     assert!(serde_json::to_value(&st).unwrap()["problem_kind"].is_null());
     let change = install(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T1").unwrap();
     assert!(change.changed && change.backup.is_none());
-    assert_eq!(json_of(&sb.text(App::ClaudeDesktop))["mcpServers"]["nexq"]["command"], EXE);
+    assert_eq!(json_of(&sb.text(App::ClaudeDesktop))["mcpServers"]["cuetrace"]["command"], EXE);
     let removed = remove(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T2").unwrap();
     assert!(removed.changed);
     assert_eq!(json_of(&sb.text(App::ClaudeDesktop)), json!({ "mcpServers": {} }));
@@ -144,7 +144,7 @@ fn a_missing_file_is_created_without_a_backup_and_remove_undoes_it() {
 }
 
 #[test]
-fn remove_takes_out_only_nexq_and_is_a_no_op_when_it_is_not_there() {
+fn remove_takes_out_only_ours_and_is_a_no_op_when_it_is_not_there() {
     let sb = Sandbox::new("remove");
     sb.put(App::Cursor, "{ \"mcpServers\": { \"a\": { \"command\": \"a\" } } }");
     let none = remove(App::Cursor, &sb.env, &NoCli, &exe(), "T0").unwrap();
@@ -191,15 +191,15 @@ fn opencode_jsonc_keeps_comments_and_other_servers() {
     assert!(text.contains("// docs"), "{text}");
     let v = json_of(&text);
     assert_eq!(v["mcp"]["docs"]["url"], "https://x.example/mcp");
-    assert_eq!(v["mcp"]["nexq"]["type"], "local");
-    assert_eq!(v["mcp"]["nexq"]["command"], json!([EXE, "--mcp"]));
+    assert_eq!(v["mcp"]["cuetrace"]["type"], "local");
+    assert_eq!(v["mcp"]["cuetrace"]["command"], json!([EXE, "--mcp"]));
     assert_eq!(status(App::OpenCode, &sb.env, &NoCli, &exe()).state, EntryState::Installed);
     // The file is still opencode.jsonc, and no .json was made next to it.
     assert!(!dir.join("opencode.json").exists());
     remove(App::OpenCode, &sb.env, &NoCli, &exe(), "T2").unwrap();
     let back = sb.text(App::OpenCode);
     assert!(back.contains("// my opencode") && back.contains("// docs"), "{back}");
-    assert!(json_of(&back)["mcp"].get("nexq").is_none());
+    assert!(json_of(&back)["mcp"].get("cuetrace").is_none());
 }
 
 #[test]
@@ -208,11 +208,11 @@ fn opencode_uses_the_servers_layout_when_the_file_has_it() {
     sb.put(App::OpenCode, "{ \"mcp\": { \"servers\": { \"x\": { \"type\": \"local\", \"command\": [\"x\"] } } } }");
     install(App::OpenCode, &sb.env, &NoCli, &exe(), "T1").unwrap();
     let v = json_of(&sb.text(App::OpenCode));
-    assert_eq!(v["mcp"]["servers"]["nexq"]["command"], json!([EXE, "--mcp"]));
-    assert!(v["mcp"].get("nexq").is_none());
+    assert_eq!(v["mcp"]["servers"]["cuetrace"]["command"], json!([EXE, "--mcp"]));
+    assert!(v["mcp"].get("cuetrace").is_none());
     assert_eq!(status(App::OpenCode, &sb.env, &NoCli, &exe()).state, EntryState::Installed);
     remove(App::OpenCode, &sb.env, &NoCli, &exe(), "T2").unwrap();
-    assert!(json_of(&sb.text(App::OpenCode))["mcp"]["servers"].get("nexq").is_none());
+    assert!(json_of(&sb.text(App::OpenCode))["mcp"]["servers"].get("cuetrace").is_none());
 }
 
 #[test]
@@ -225,8 +225,8 @@ fn codex_toml_keeps_comments_and_other_servers() {
     assert!(text.starts_with("# my codex\nmodel = \"gpt-x\""), "{text}");
     assert!(text.contains("command = \"docs-mcp\" # keep"), "{text}");
     let doc: toml_edit::DocumentMut = text.parse().unwrap();
-    assert_eq!(doc["mcp_servers"]["nexq"]["command"].as_str(), Some(EXE));
-    assert_eq!(doc["mcp_servers"]["nexq"]["args"].as_array().unwrap().len(), 1);
+    assert_eq!(doc["mcp_servers"]["cuetrace"]["command"].as_str(), Some(EXE));
+    assert_eq!(doc["mcp_servers"]["cuetrace"]["args"].as_array().unwrap().len(), 1);
     assert_eq!(doc["mcp_servers"]["docs"]["command"].as_str(), Some("docs-mcp"));
     assert_eq!(std::fs::read_to_string(&sb.backups(App::Codex)[0]).unwrap(), original);
     // Twice: nothing changes.
@@ -243,19 +243,40 @@ fn codex_toml_is_created_and_removed_when_it_did_not_exist() {
     let sb = Sandbox::new("codex2");
     let c = install(App::Codex, &sb.env, &NoCli, &exe(), "T1").unwrap();
     assert!(c.changed && c.backup.is_none());
-    assert!(sb.text(App::Codex).contains("[mcp_servers.nexq]"), "{}", sb.text(App::Codex));
+    assert!(sb.text(App::Codex).contains("[mcp_servers.cuetrace]"), "{}", sb.text(App::Codex));
     remove(App::Codex, &sb.env, &NoCli, &exe(), "T2").unwrap();
-    assert!(!sb.text(App::Codex).contains("nexq"));
+    assert!(!sb.text(App::Codex).contains("cuetrace"));
 }
 
 #[test]
-fn an_entry_that_starts_another_nexq_is_reported_and_replaced() {
+fn an_entry_that_starts_another_copy_is_reported_and_replaced() {
     let sb = Sandbox::new("different");
-    sb.put(App::Cursor, "{ \"mcpServers\": { \"nexq\": { \"command\": \"D:\\\\old\\\\nexq.exe\", \"args\": [\"--mcp\"] } } }");
+    sb.put(App::Cursor, "{ \"mcpServers\": { \"cuetrace\": { \"command\": \"D:\\\\old\\\\nexq.exe\", \"args\": [\"--mcp\"] } } }");
     assert_eq!(status(App::Cursor, &sb.env, &NoCli, &exe()).state, EntryState::Different);
     install(App::Cursor, &sb.env, &NoCli, &exe(), "T1").unwrap();
-    assert_eq!(json_of(&sb.text(App::Cursor))["mcpServers"]["nexq"]["command"], EXE);
+    assert_eq!(json_of(&sb.text(App::Cursor))["mcpServers"]["cuetrace"]["command"], EXE);
     assert_eq!(status(App::Cursor, &sb.env, &NoCli, &exe()).state, EntryState::Installed);
+}
+
+#[test]
+fn upstream_nexqs_entry_is_never_taken_over_or_removed() {
+    let upstream = "{ \"mcpServers\": { \"nexq\": { \"command\": \"D:\\\\NexQ\\\\nexq.exe\", \"args\": [\"--mcp\"] } } }";
+    let sb = Sandbox::new("upstream");
+    sb.put(App::Cursor, upstream);
+    assert_eq!(status(App::Cursor, &sb.env, &NoCli, &exe()).state, EntryState::NotInstalled);
+    install(App::Cursor, &sb.env, &NoCli, &exe(), "T1").unwrap();
+    let v = json_of(&sb.text(App::Cursor));
+    assert_eq!(v["mcpServers"]["nexq"], json_of(upstream)["mcpServers"]["nexq"]);
+    assert_eq!(v["mcpServers"][SERVER_NAME]["command"], EXE);
+    remove(App::Cursor, &sb.env, &NoCli, &exe(), "T2").unwrap();
+    assert_eq!(json_of(&sb.text(App::Cursor)), json_of(upstream));
+
+    let codex = "[mcp_servers.nexq]\ncommand = \"D:\\\\NexQ\\\\nexq.exe\"\nargs = [\"--mcp\"]\n";
+    sb.put(App::Codex, codex);
+    install(App::Codex, &sb.env, &NoCli, &exe(), "T3").unwrap();
+    assert!(sb.text(App::Codex).starts_with(codex), "{}", sb.text(App::Codex));
+    remove(App::Codex, &sb.env, &NoCli, &exe(), "T4").unwrap();
+    assert_eq!(sb.text(App::Codex), codex);
 }
 
 #[test]
@@ -299,18 +320,18 @@ impl Cli for FakeCli {
             let command = args[args.iter().position(|a| a == "--").unwrap() + 1].clone();
             if self.app == App::Codex {
                 let mut doc: toml_edit::DocumentMut = old.parse().unwrap();
-                doc["mcp_servers"]["nexq"]["command"] = toml_edit::value(command);
-                doc["mcp_servers"]["nexq"]["args"] = toml_edit::value(toml_edit::Array::from_iter(["--mcp"]));
+                doc["mcp_servers"]["cuetrace"]["command"] = toml_edit::value(command);
+                doc["mcp_servers"]["cuetrace"]["args"] = toml_edit::value(toml_edit::Array::from_iter(["--mcp"]));
                 doc.to_string()
             } else {
-                jsonc::set(&old, &["mcpServers", "nexq"], &json!({ "type": "stdio", "command": command, "args": ["--mcp"] })).unwrap()
+                jsonc::set(&old, &["mcpServers", "cuetrace"], &json!({ "type": "stdio", "command": command, "args": ["--mcp"] })).unwrap()
             }
         } else if self.app == App::Codex {
             let mut doc: toml_edit::DocumentMut = old.parse().unwrap();
-            doc["mcp_servers"].as_table_mut().unwrap().remove("nexq");
+            doc["mcp_servers"].as_table_mut().unwrap().remove("cuetrace");
             doc.to_string()
         } else {
-            jsonc::remove(&old, &["mcpServers", "nexq"]).unwrap()
+            jsonc::remove(&old, &["mcpServers", "cuetrace"]).unwrap()
         };
         std::fs::create_dir_all(self.path.parent().unwrap()).unwrap();
         std::fs::write(&self.path, new).unwrap();
@@ -327,26 +348,26 @@ fn claude_code_uses_its_own_command_with_user_scope_and_backs_up_first() {
     assert_eq!(status(App::ClaudeCode, &sb.env, &cli, &exe()).method, "cli");
     let c = install(App::ClaudeCode, &sb.env, &cli, &exe(), "T1").unwrap();
     assert!(c.changed && c.method == "cli");
-    assert_eq!(cli.calls.borrow().as_slice(), [["mcp", "add", "--scope", "user", "nexq", "--", EXE, "--mcp"].map(String::from).to_vec()]);
+    assert_eq!(cli.calls.borrow().as_slice(), [["mcp", "add", "--scope", "user", "cuetrace", "--", EXE, "--mcp"].map(String::from).to_vec()]);
     assert_eq!(std::fs::read_to_string(&sb.backups(App::ClaudeCode)[0]).unwrap(), original);
     // Already there: the command is not run again.
     assert!(!install(App::ClaudeCode, &sb.env, &cli, &exe(), "T2").unwrap().changed);
     assert_eq!(cli.calls.borrow().len(), 1);
     let r = remove(App::ClaudeCode, &sb.env, &cli, &exe(), "T3").unwrap();
     assert!(r.changed);
-    assert_eq!(cli.calls.borrow().last().unwrap(), &["mcp", "remove", "--scope", "user", "nexq"].map(String::from).to_vec());
+    assert_eq!(cli.calls.borrow().last().unwrap(), &["mcp", "remove", "--scope", "user", "cuetrace"].map(String::from).to_vec());
     assert_eq!(json_of(&sb.text(App::ClaudeCode))["mcpServers"], json!({ "a": { "command": "a" } }));
 }
 
 #[test]
 fn codex_uses_its_own_command_and_a_moved_entry_is_removed_first() {
     let sb = Sandbox::new("cx");
-    sb.put(App::Codex, "[mcp_servers.nexq]\ncommand = \"D:\\\\old\\\\nexq.exe\"\nargs = [\"--mcp\"]\n");
+    sb.put(App::Codex, "[mcp_servers.cuetrace]\ncommand = \"D:\\\\old\\\\nexq.exe\"\nargs = [\"--mcp\"]\n");
     let cli = FakeCli::new(App::Codex, sb.path(App::Codex));
     install(App::Codex, &sb.env, &cli, &exe(), "T1").unwrap();
     let calls = cli.calls.borrow();
-    assert_eq!(calls[0], ["mcp", "remove", "nexq"].map(String::from).to_vec());
-    assert_eq!(calls[1], ["mcp", "add", "nexq", "--", EXE, "--mcp"].map(String::from).to_vec());
+    assert_eq!(calls[0], ["mcp", "remove", "cuetrace"].map(String::from).to_vec());
+    assert_eq!(calls[1], ["mcp", "add", "cuetrace", "--", EXE, "--mcp"].map(String::from).to_vec());
     drop(calls);
     assert_eq!(status(App::Codex, &sb.env, &cli, &exe()).state, EntryState::Installed);
 }
@@ -387,8 +408,8 @@ fn an_unreadable_file_stops_before_the_cli_runs() {
 #[test]
 fn copy_config_is_the_standard_mcp_servers_json() {
     let v = json_of(&copy_config(&exe()));
-    assert_eq!(v["mcpServers"]["nexq"]["command"], EXE);
-    assert_eq!(v["mcpServers"]["nexq"]["args"], json!(["--mcp"]));
+    assert_eq!(v["mcpServers"]["cuetrace"]["command"], EXE);
+    assert_eq!(v["mcpServers"]["cuetrace"]["args"], json!(["--mcp"]));
 }
 
 #[test]
@@ -516,7 +537,7 @@ fn the_store_build_writes_where_claude_keeps_its_data_candidate_a() {
     assert!(change.changed && change.backup.is_some(), "{change:?}");
     let v = json_of(&sb.text(App::ClaudeDesktop));
     assert_eq!(v["preferences"]["theme"], "dark", "Claude's own settings stay");
-    assert_eq!(v["mcpServers"]["nexq"]["args"][0], MCP_ARG);
+    assert_eq!(v["mcpServers"]["cuetrace"]["args"][0], MCP_ARG);
     assert_eq!(sb.backups(App::ClaudeDesktop).len(), 1);
     assert_eq!(std::fs::read_to_string(change.backup.unwrap()).unwrap(), original);
 
@@ -524,7 +545,7 @@ fn the_store_build_writes_where_claude_keeps_its_data_candidate_a() {
     assert!(!install(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T2").unwrap().changed);
     assert!(remove(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T3").unwrap().changed);
     let after = json_of(&sb.text(App::ClaudeDesktop));
-    assert!(after.get("mcpServers").is_none_or(|m| m.get("nexq").is_none()));
+    assert!(after.get("mcpServers").is_none_or(|m| m.get("cuetrace").is_none()));
     assert_eq!(after["preferences"]["theme"], "dark");
     // Nothing was created in the other candidates.
     assert!(!sb.dir.join("appdata").join("Claude").exists());

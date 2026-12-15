@@ -61,7 +61,7 @@ impl MeetingsServer {
 
 impl McpServer for MeetingsServer {
     fn server_name(&self) -> &str {
-        "nexq"
+        crate::mcp_install::SERVER_NAME
     }
 
     fn tool_list(&self) -> Value {
@@ -255,7 +255,7 @@ mod tests {
             ],
         );
         assert_eq!(replies.len(), 6, "the notification gets no reply");
-        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "nexq");
+        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "cuetrace");
         let names: Vec<&str> = replies[1]["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
         assert_eq!(names, TOOLS);
         for tool in replies[1]["result"]["tools"].as_array().unwrap() {

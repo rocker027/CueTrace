@@ -4,12 +4,14 @@
 //! Talks to the Secret Service over D-Bus directly, so secrets never appear on
 //! a command line, and they cross D-Bus encrypted (Diffie-Hellman session).
 //! Key naming matches the Windows and macOS backends: the item's `service`
-//! attribute is `NexQ:{provider}` and its `account` attribute is `{provider}`.
+//! attribute is scoped to the app identifier and its `account` attribute is the provider name.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
 use dbus_secret_service::{Collection, EncryptionType, Error, SecretService};
+
+use super::service_name;
 
 const CONTENT_TYPE: &str = "text/plain";
 
@@ -17,10 +19,6 @@ const CONTENT_TYPE: &str = "text/plain";
 /// call neither pays for a new D-Bus session and key exchange nor asks the keyring to unlock
 /// again just to find out whether a key exists. Calls take turns on it.
 static SERVICE: Mutex<Option<SecretService>> = Mutex::new(None);
-
-fn service_name(provider: &str) -> String {
-    format!("NexQ:{}", provider)
-}
 
 fn attributes<'a>(service: &'a str, provider: &'a str) -> HashMap<&'a str, &'a str> {
     HashMap::from([("service", service), ("account", provider)])
@@ -194,9 +192,9 @@ mod tests {
     #[test]
     fn items_are_named_like_the_other_backends() {
         let service = service_name("openai");
-        assert_eq!(service, "NexQ:openai");
+        assert_eq!(service, format!("{}:openai", crate::app_paths::identifier()));
         let attrs = attributes(&service, "openai");
-        assert_eq!(attrs["service"], "NexQ:openai");
+        assert_eq!(attrs["service"], service);
         assert_eq!(attrs["account"], "openai");
     }
 

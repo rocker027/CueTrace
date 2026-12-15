@@ -27,8 +27,7 @@ const ipc = vi.hoisted(() => ({ listModels: vi.fn(), listOpenRouterModels: vi.fn
 vi.mock("../lib/ipc", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/ipc")>()),
   testLLMConnection: async () => false,
-  hasApiKey: async () => false,
-  getApiKey: async () => "fake-test-key",
+  hasApiKey: async (name: string) => name === "anthropic" || name === "openrouter",
   storeApiKey: async () => {},
   listModels: (...a: unknown[]) => ipc.listModels(...a),
   listOpenRouterModels: (...a: unknown[]) => ipc.listOpenRouterModels(...a),
@@ -94,14 +93,14 @@ function pick(name: RegExp) {
 describe("LLM providers: help on every control", () => {
   it("API provider in use (key, connection, model)", async () => {
     const { container } = render(<LLMSettings />);
-    await screen.findByPlaceholderText(/API key$/);
+    await screen.findByLabelText("API key", { selector: "input" });
     expectHelpOnEveryControl(container, {});
   });
 
   it("a cloud provider that is only viewed (adds the Use buttons) with its models loaded", async () => {
     const { container } = render(<LLMSettings />);
     pick(/^Anthropic\b/);
-    await screen.findByPlaceholderText(/API key$/);
+    await screen.findByRole("button", { name: "Clear" });
     fireEvent.click(screen.getByRole("button", { name: /Load Models/ }));
     await screen.findByRole("combobox", { name: "Model" });
     expect(screen.getByRole("button", { name: "Use Anthropic" })).toBeInTheDocument();
@@ -129,7 +128,7 @@ describe("LLM providers: help on every control", () => {
   it("OpenRouter with the model catalog open", async () => {
     const { container } = render(<LLMSettings />);
     pick(/^OpenRouter\b/);
-    await screen.findByPlaceholderText(/API key$/);
+    await screen.findByRole("button", { name: "Clear" });
     fireEvent.click(screen.getByRole("button", { name: /Load Models/ }));
     await screen.findByPlaceholderText("Search models…");
     expectHelpOnEveryControl(container, {});

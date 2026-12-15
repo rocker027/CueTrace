@@ -49,7 +49,7 @@ NexQ has no command to call for OpenCode, so it edits the file itself. It keeps 
 
 How it edits:
 
-- **Your other entries stay as they are.** NexQ adds one entry called `nexq` and leaves everything else alone
+- **Your other entries stay as they are.** CueTrace adds one entry called `cuetrace` (not upstream NexQ's `nexq`) and leaves everything else alone
 - **A backup first.** A dated copy of the file is saved next to it before it changes. The message afterwards names the copy
 - **Adding twice does nothing.** If NexQ is already there, it says so
 - **A file it can't read is left alone.** If the file is damaged, NexQ refuses to edit it and tells you why. Use the **Copy config** button on that row and fix the file yourself

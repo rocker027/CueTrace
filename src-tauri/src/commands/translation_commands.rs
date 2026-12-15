@@ -25,7 +25,8 @@ pub async fn set_translation_provider(
                 .map_err(|_| UserError::busy())?;
 
             if let Ok(Some(key)) = cred.get_key("translation_microsoft") {
-                router.set_microsoft_credentials(key, region.clone());
+                let region = region.clone().or_else(|| cred.get_key("translation_microsoft_region").ok().flatten());
+                router.set_microsoft_credentials(key, region);
             }
             if let Ok(Some(key)) = cred.get_key("translation_google") {
                 router.set_google_credentials(key);

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping shape NexQ. Describing the **problem** first helps us find the best solution.
-        For open-ended ideas you would like to talk through first, [start a Discussion](https://github.com/naxhq/NexQ/discussions).
+        For open-ended ideas, describe the problem first; the request can stay open for discussion.
 
   - type: textarea
     id: problem

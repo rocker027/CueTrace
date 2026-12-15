@@ -322,5 +322,26 @@
       "reason": "Detail of a line for the developer log (Ctrl+Shift+L), not shown in the app."
     }
   ],
-  "unusedKeys": []
+  "unusedKeys": [
+    {
+      "key": "backend:mcpCheck.needsAuth",
+      "reason": "Older saved MCP Check results can still display this code from the Claude-based Check."
+    },
+    {
+      "key": "backend:mcpCheck.notStarted",
+      "reason": "Older saved MCP Check results can still display this code from the Claude-based Check."
+    },
+    {
+      "key": "backend:mcpCheck.pending",
+      "reason": "Older saved MCP Check results can still display this code from the Claude-based Check."
+    },
+    {
+      "key": "backend:mcpCheck.sessionFailed",
+      "reason": "Older saved MCP Check results can still display this code from the Claude-based Check."
+    },
+    {
+      "key": "backend:mcpCheck.statusOther",
+      "reason": "Older saved MCP Check results can still display this code from the Claude-based Check."
+    }
+  ]
 }

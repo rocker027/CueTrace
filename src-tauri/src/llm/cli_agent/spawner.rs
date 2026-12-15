@@ -180,9 +180,9 @@ pub fn opencode_launch(program: std::path::PathBuf, cfg: &SessionConfig) -> AcpL
     launch.mcp_servers = mcp_servers;
     launch.policy = policy;
     launch.profile = AcpProfile::OpenCode;
-    launch.keep_provider_env = true;
+    launch.keep_provider_env = !launch.has_third_party_stdio();
     launch.env_remove = OPENCODE_ENV_REMOVE.iter().map(|k| k.to_string()).collect();
-    launch.env_set = opencode_env(&isolation, &config, &uuid::Uuid::new_v4().to_string());
+    launch.env_set = opencode_env(&isolation, &config, &uuid::Uuid::new_v4().to_string(), launch.keep_provider_env);
     // Its own default is whatever its first provider offers (a free cloud model, or a
     // key from the environment that bills the user): a session runs the model NexQ picked.
     launch.require_model = true;
@@ -332,12 +332,14 @@ mod tests {
         assert_ne!(launch.cwd, session_dir(), "a new folder per session");
         let names: Vec<&str> = launch.mcp_servers.iter().map(|s| s["name"].as_str().unwrap()).collect();
         assert_eq!(names, ["mira", "nexq_notes"]);
+        assert!(launch.has_third_party_stdio());
         assert_eq!(launch.mcp_servers[0]["env"][0]["value"], "s3cret");
         assert_eq!(launch.mcp_servers[1]["args"], json!(["--notes-mcp"]));
         assert!(!format!("{launch:?}").contains("s3cret"));
         // A plain session has no servers and a policy that allows nothing.
         let plain = antigravity_launch(PathBuf::from("agy.exe"), &cfg(CliAgentKind::Antigravity, None));
         assert!(plain.mcp_servers.is_empty());
+        assert!(!plain.has_third_party_stdio());
         assert_eq!(plain.policy, crate::llm::cli_agent::acp::PermissionPolicy::deny_all());
     }
 
@@ -383,8 +385,9 @@ mod tests {
         assert!(!env_of(&launch, "OPENCODE_CONFIG_CONTENT").unwrap().contains("s3cret"));
         assert!(launch.args.iter().all(|a| !a.contains("s3cret")));
         assert!(!format!("{launch:?}").contains("s3cret") && !format!("{launch:?}").contains("default_agent"), "Debug hides the config and the secret");
-        // Provider keys of the environment are the user's own for OpenCode; the policy is the shared one.
-        assert!(launch.keep_provider_env);
+        // The third-party stdio child must not inherit the provider keys.
+        assert!(!launch.keep_provider_env);
+        assert!(env_of(&launch, "GOOGLE_GENERATIVE_AI_API_KEY").is_none());
         assert_eq!(launch.profile, AcpProfile::OpenCode);
         assert!(launch.policy.allows_opencode_call("mira_kb_search") && !launch.policy.allows_opencode_call("bash"));
         // A plain session allows no tool at all.
@@ -392,6 +395,7 @@ mod tests {
         let config: serde_json::Value = serde_json::from_str(env_of(&plain, "OPENCODE_CONFIG_CONTENT").unwrap()).unwrap();
         assert_eq!(config["permission"], json!({ "*": "deny" }));
         assert!(plain.mcp_servers.is_empty());
+        assert!(plain.keep_provider_env);
         // Every session gets its own folder and its own server password.
         assert_ne!(plain.cwd, launch.cwd);
         assert_ne!(env_of(&plain, "OPENCODE_SERVER_PASSWORD"), env_of(&launch, "OPENCODE_SERVER_PASSWORD"));

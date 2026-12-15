@@ -19,7 +19,7 @@
     "sectionLabel": "Servidores de herramientas",
     "title": "Herramientas (MCP)",
     "help": "Los servidores de herramientas (MCP) permiten que la IA llame a cosas como tus tareas o tu calendario mientras responde. Cada herramienta se puede desactivar y un servidor debe superar una comprobación antes de poder activarlo.",
-    "addHelp": "Agrega un servidor de herramientas a partir del JSON de su README, un formulario o Claude Code. NexQ lo comprueba al instante y muestra sus herramientas antes de activar nada.",
+    "addHelp": "Agrega un servidor de herramientas a partir del JSON de su README, un formulario o Claude Code. Elige Comprobar para iniciar el servidor y revisar sus herramientas antes de activarlo.",
     "add": "Agregar servidor",
     "empty": "Todavía no hay servidores. Agrega uno a partir del JSON de su README, un formulario o Claude Code."
   },
@@ -69,7 +69,7 @@
       },
       "add": {
         "title": "Cómo agregar uno",
-        "body": "Abre el README del servidor, copia su JSON de mcpServers, elige Agregar servidor y pégalo. También puedes rellenar un formulario o importar un servidor desde Claude Code. NexQ lo comprueba al instante y muestra sus herramientas, para que puedas mirarlas antes de activarlo."
+        "body": "Abre el README del servidor, copia su JSON de mcpServers, elige Agregar servidor y pégalo. También puedes rellenar un formulario o importar un servidor desde Claude Code. Elige Comprobar para iniciar el servidor y revisar sus herramientas antes de activarlo."
       }
     }
   },

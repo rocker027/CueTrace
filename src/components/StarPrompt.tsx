@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import { open } from "@tauri-apps/plugin-shell";
 import { useStarPrompt } from "../hooks/useStarPrompt";
 import { useToastStore } from "../stores/toastStore";
-import { NEXQ_NEW_ISSUE_URL, NEXQ_REPO_URL } from "../lib/links";
+import { APP_NEW_ISSUE_URL, APP_REPO_URL } from "../lib/links";
 import { THANKS_CLOSE_MS } from "../lib/starPrompt";
 import { useT } from "../i18n";
 
@@ -90,11 +90,11 @@ function StarPromptCard({ onAcknowledge, onClose }: { onAcknowledge: () => void;
   };
 
   const onStar = () =>
-    openLink(NEXQ_REPO_URL, () => {
+    openLink(APP_REPO_URL, () => {
       setPhase("thanks");
       later(dismiss, THANKS_CLOSE_MS);
     });
-  const onFeedback = () => openLink(NEXQ_NEW_ISSUE_URL, dismiss);
+  const onFeedback = () => openLink(APP_NEW_ISSUE_URL, dismiss);
 
   return (
     <div

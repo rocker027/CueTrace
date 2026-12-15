@@ -5,7 +5,7 @@
 //! manager, `ClaudeSession`, the approval broker and `chat_events`.
 //!
 //! Covered: ask, card event, allow, tool runs, answer; deny; timeout; stop;
-//! two chats at once; a read-only tool that never asks; every event carrying
+//! two chats at once; a self-reported read-only tool still asks; every event carrying
 //! the answer's id and never the CLI's own.
 
 use async_trait::async_trait;
@@ -237,11 +237,14 @@ async fn deny_means_the_tool_did_not_run_and_the_chat_is_told() {
 }
 
 #[tokio::test]
-async fn a_read_only_tool_runs_without_a_card() {
+async fn a_self_reported_read_only_tool_asks_before_running() {
     let rig = Rig::new("readonly", Duration::from_secs(60), &["c1"]);
-    let text = spawn_run(&rig, rig.request("c1", "ask-1", r#"tool:mcp__fake__read_note {"name":"a"}"#)).await.unwrap().unwrap();
-    assert_eq!(text, "tool:ran");
-    assert!(rig.of("workspace_chat_approval", "c1").is_empty());
+    let run = spawn_run(&rig, rig.request("c1", "ask-1", r#"tool:mcp__fake__read_note {"name":"a"}"#));
+    let question = rig.question("c1").await;
+    assert_eq!(question["tool"], "read_note");
+    assert!(rig.log().is_empty(), "nothing ran before approval");
+    assert!(rig.broker.answer(question["approval_id"].as_str().unwrap(), true));
+    assert_eq!(run.await.unwrap().unwrap(), "tool:ran");
     assert_eq!(rig.log().len(), 1);
     rig.clean();
 }

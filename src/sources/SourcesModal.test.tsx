@@ -79,9 +79,8 @@ describe("SourcesModal", () => {
     expect(screen.getByRole("button", { name: "Opener" })).toHaveFocus();
   });
 
-  it("the tools guide says a new server is checked right away", () => {
+  it("the tools guide says Check starts the server", () => {
     render(<SourcesGuideModal kind="tools" onClose={() => {}} />);
-    expect(screen.getByText(/NexQ checks it right away/)).toBeInTheDocument();
-    expect(screen.queryByText(/press Check/)).toBeNull();
+    expect(screen.getByText(/Choose Check to start the server/)).toBeInTheDocument();
   });
 });

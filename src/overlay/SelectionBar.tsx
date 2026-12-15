@@ -4,7 +4,7 @@
 // with the same names and keys.
 
 import { useEffect, useMemo, useState } from "react";
-import { HelpCircle, Send, X } from "lucide-react";
+import { HelpCircle, Radar, Send, X } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
 import { useT } from "../i18n";
 import { actionDisplayName } from "../lib/actionNames";
@@ -18,6 +18,7 @@ import { useAutoAnswerRunning } from "../lib/autoAnswer";
 import { modeHotkey } from "../lib/hotkeys";
 import { askAboutSelection, selectedLinesLabel, SELECTION_MODES } from "../lib/transcriptSelection";
 import type { IntelligenceMode } from "../lib/types";
+import { lookUpSelection, radarEngine } from "../radar/runtime";
 
 /** An action button of the bar: the look of the assistant's mode buttons. */
 const ACTION_BASE =
@@ -154,6 +155,15 @@ export function SelectionBar({ count }: { count: number }) {
               >
                 <HelpCircle className="h-3 w-3" aria-hidden="true" />
                 <span>{askName}</span>
+              </button>
+            </Tooltip>
+          )}
+          {/* The radar has its own lookups: an answer being written does not hold it up. */}
+          {radarEngine() && (
+            <Tooltip content={<ActionTip name={t("selectionBar.lookUp")} help={t("selectionBar.help.lookUp")} />}>
+              <button type="button" onClick={() => lookUpSelection()} aria-label={t("selectionBar.lookUpAria")} className={ACTION}>
+                <Radar className="h-3 w-3" aria-hidden="true" />
+                <span>{t("selectionBar.lookUp")}</span>
               </button>
             </Tooltip>
           )}

@@ -93,7 +93,7 @@ jobs:
           $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($files.Count -ne 1) { throw "Expected one installer, found $($files.Count)" }
           $name = $files[0].Name
-          if ($env:EVENT -eq 'push' -and $name -ne "NexQ_$($env:TAG.TrimStart('v'))_x64-setup.exe") {
+          if ($env:EVENT -eq 'push' -and $name -ne "CueTrace_$($env:TAG.TrimStart('v'))_x64-setup.exe") {
             throw "The installer $name doesn't match the tag $($env:TAG)"
           }
           "path=$($files[0].FullName)" >> $env:GITHUB_OUTPUT
@@ -133,7 +133,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'NexQ' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'CueTrace' }}
           signing-policy-slug: ${{ steps.signing.outputs.policy }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion: true
@@ -205,7 +205,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           $version = $env:TAG.TrimStart('v')
-          $name = "NexQ_${version}_x64-setup.exe"
+          $name = "CueTrace_${version}_x64-setup.exe"
           $exe = Join-Path dist $name
           if (-not (Test-Path $exe) -or -not (Test-Path "$exe.sig")) { throw "Missing $name or its .sig" }
           $notes = "See [CHANGELOG.md](https://github.com/$($env:REPO)/blob/main/CHANGELOG.md) for details."
@@ -228,7 +228,7 @@ jobs:
           }
           if ($check.version -ne $version) { throw 'latest.json has the wrong version' }
 
-          gh release create $env:TAG --repo $env:REPO --verify-tag --title "NexQ $($env:TAG)" --notes $notes $exe "$exe.sig" latest.json
+          gh release create $env:TAG --repo $env:REPO --verify-tag --title "CueTrace $($env:TAG)" --notes $notes $exe "$exe.sig" latest.json
 
       - name: Show latest.json
         continue-on-error: true
@@ -290,8 +290,8 @@ jobs:
           echo '{"bundle":{"createUpdaterArtifacts":false}}' > "$config"
           npx tauri build --config "$config"
 
-      # The files tauri-action used to upload: NexQ_<version>_aarch64.dmg and
-      # NexQ_<version>_aarch64.app.tar.gz (the .app in a gzipped tar, as the updater expects).
+      # The files tauri-action used to upload: CueTrace_<version>_aarch64.dmg and
+      # CueTrace_<version>_aarch64.app.tar.gz (the .app in a gzipped tar, as the updater expects).
       - name: Collect the Mac files
         shell: bash
         env:
@@ -300,17 +300,17 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           bundle=src-tauri/target/release/bundle
-          dmg="NexQ_${version}_aarch64.dmg"
+          dmg="CueTrace_${version}_aarch64.dmg"
           [ -f "$bundle/dmg/$dmg" ] || { echo "Expected $bundle/dmg/$dmg (does it match the tag $TAG?)"; ls "$bundle/dmg"; exit 1; }
-          [ -d "$bundle/macos/NexQ.app" ] || { echo "No NexQ.app in $bundle/macos"; exit 1; }
+          [ -d "$bundle/macos/CueTrace.app" ] || { echo "No CueTrace.app in $bundle/macos"; exit 1; }
           mkdir -p dist
           cp "$bundle/dmg/$dmg" "dist/$dmg"
           # COPYFILE_DISABLE keeps macOS metadata (._ files) out of the archive.
-          COPYFILE_DISABLE=1 tar -czf "dist/NexQ_${version}_aarch64.app.tar.gz" -C "$bundle/macos" NexQ.app
-          tar -tzf "dist/NexQ_${version}_aarch64.app.tar.gz" > "$RUNNER_TEMP/app-files.txt"
+          COPYFILE_DISABLE=1 tar -czf "dist/CueTrace_${version}_aarch64.app.tar.gz" -C "$bundle/macos" CueTrace.app
+          tar -tzf "dist/CueTrace_${version}_aarch64.app.tar.gz" > "$RUNNER_TEMP/app-files.txt"
           head -5 "$RUNNER_TEMP/app-files.txt"
           if grep -E '(^|/)\._' "$RUNNER_TEMP/app-files.txt"; then echo "macOS metadata files in the archive"; exit 1; fi
-          grep -q '^NexQ.app/Contents/MacOS/' "$RUNNER_TEMP/app-files.txt" || { echo "The archive has no app binary"; exit 1; }
+          grep -q '^CueTrace.app/Contents/MacOS/' "$RUNNER_TEMP/app-files.txt" || { echo "The archive has no app binary"; exit 1; }
           ls -l dist
 
       - name: Keep the Mac files
@@ -358,7 +358,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          file="dist/NexQ_${TAG#v}_aarch64.app.tar.gz"
+          file="dist/CueTrace_${TAG#v}_aarch64.app.tar.gz"
           [ -f "$file" ] || { echo "Missing $file"; exit 1; }
           rm -f "$file.sig"
           npx tauri signer sign "$file"
@@ -373,8 +373,8 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          dmg="dist/NexQ_${version}_aarch64.dmg"
-          app="dist/NexQ_${version}_aarch64.app.tar.gz"
+          dmg="dist/CueTrace_${version}_aarch64.dmg"
+          app="dist/CueTrace_${version}_aarch64.app.tar.gz"
           for f in "$dmg" "$app" "$app.sig"; do [ -s "$f" ] || { echo "Missing $f"; exit 1; }; done
           url="https://github.com/$REPO/releases/download/$TAG/$(basename "$app")"
           signature="$(tr -d '\r\n' < "$app.sig")"
@@ -488,7 +488,7 @@ jobs:
           [ "${#rpm[@]}" -eq 1 ] || { echo "Expected one .rpm, found ${#rpm[@]}"; ls -R "$bundle"; exit 1; }
           if [ "$EVENT" = push ]; then
             version="${TAG#v}"
-            [ "$(basename "${appimage[0]}")" = "NexQ_${version}_amd64.AppImage" ] || { echo "The AppImage ${appimage[0]} doesn't match the tag $TAG"; exit 1; }
+            [ "$(basename "${appimage[0]}")" = "CueTrace_${version}_amd64.AppImage" ] || { echo "The AppImage ${appimage[0]} doesn't match the tag $TAG"; exit 1; }
             [ "$(dpkg-deb -f "${deb[0]}" Version)" = "$version" ] || { echo "The .deb version doesn't match the tag $TAG"; exit 1; }
           fi
           head -c 4 "${appimage[0]}" | grep -q ELF || { echo "The AppImage is not an ELF file"; exit 1; }
@@ -543,7 +543,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          file="dist/NexQ_${TAG#v}_amd64.AppImage"
+          file="dist/CueTrace_${TAG#v}_amd64.AppImage"
           [ -f "$file" ] || { echo "Missing $file"; exit 1; }
           rm -f "$file.sig"
           npx tauri signer sign "$file"
@@ -558,7 +558,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          appimage="dist/NexQ_${version}_amd64.AppImage"
+          appimage="dist/CueTrace_${version}_amd64.AppImage"
           shopt -s nullglob
           debs=(dist/*.deb)
           rpms=(dist/*.rpm)

@@ -265,6 +265,27 @@ pub fn create_provider(config: &ProviderConfig) -> Result<Box<dyn LLMProvider>, 
                 Some("api_key") | Some("api-key") => custom::CustomAuthType::ApiKey,
                 _ => custom::CustomAuthType::None,
             };
+            let url = url::Url::parse(base_url.trim())
+                .map_err(|_| "Enter a valid HTTP or HTTPS address for the custom AI provider.".to_string())?;
+            if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none()
+                || !url.username().is_empty() || url.password().is_some()
+            {
+                return Err("Enter an HTTP or HTTPS address without credentials in the URL.".to_string());
+            }
+            let loopback = match url.host() {
+                Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
+                Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
+                Some(url::Host::Domain(name)) => name.eq_ignore_ascii_case("localhost"),
+                None => false,
+            };
+            if url.scheme() == "http"
+                && !loopback
+                && !matches!(auth_type, custom::CustomAuthType::None)
+                && config.auth_value.as_deref().is_some_and(|key| !key.trim().is_empty())
+            {
+                return Err("Use HTTPS to send a key to a custom AI provider outside this computer.".to_string());
+            }
+            let base_url = base_url.trim().to_string();
             Box::new(
                 custom::CustomClient::new(custom::CustomConfig {
                     base_url,
@@ -471,6 +492,27 @@ mod tests {
         assert!(LLMRouter::get_all_providers()
             .iter()
             .any(|p| p.provider_type == "claude_cli" && !p.requires_api_key && p.is_local));
+    }
+
+    #[test]
+    fn authenticated_custom_providers_require_https_outside_loopback() {
+        let mut config = cfg("custom", None, Some("http://192.0.2.1/v1"));
+        config.auth_type = Some("bearer".into());
+        config.auth_value = Some("unit-test-credential".into());
+        for url in ["http://192.0.2.1/v1", "http://0.0.0.0/v1", "http://foo.localhost/v1"] {
+            config.base_url = Some(url.into());
+            assert!(create_provider(&config).is_err(), "{url}");
+        }
+        for url in ["https://example.invalid/v1", "http://127.0.0.1:8080/v1", "http://localhost:8080/v1"] {
+            config.base_url = Some(url.into());
+            assert!(create_provider(&config).is_ok(), "{url}");
+        }
+        config.auth_type = None;
+        config.auth_value = None;
+        config.base_url = Some("http://192.0.2.1/v1".into());
+        assert!(create_provider(&config).is_ok());
+        config.base_url = Some("https://unit-test-user@example.invalid/v1".into());
+        assert!(create_provider(&config).is_err());
     }
 
     #[test]

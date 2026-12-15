@@ -321,7 +321,7 @@ fn takes_files(engine: &str) -> bool {
 
 /// The inventory of this app: stored keys, the Deepgram and Groq models in use, downloaded models.
 pub fn inventory(state: &AppState) -> Inventory {
-    use crate::stt::whisper_api::{BASE_URL_CREDENTIAL_KEY, CUSTOM_KEY_CREDENTIAL_KEY, MODEL_CREDENTIAL_KEY, OPENAI_KEY_CREDENTIAL_KEY};
+    use crate::stt::whisper_api::{custom_key_for, BASE_URL_CREDENTIAL_KEY, MODEL_CREDENTIAL_KEY, OPENAI_KEY_CREDENTIAL_KEY};
     let key = |name: &str| state.credentials.as_ref().and_then(|c| c.lock().ok()).and_then(|c| c.get_key(name).ok().flatten());
     let deepgram_model = state.stt.as_ref().and_then(|s| s.lock().ok().map(|r| r.deepgram_config.model.clone())).unwrap_or_default();
     let groq_model = state.shared_groq_config.read().map(|g| g.model.clone()).unwrap_or_default();
@@ -349,12 +349,14 @@ pub fn inventory(state: &AppState) -> Inventory {
         }
         sherpa_binary = crate::stt::sherpa_offline::find_offline_binary(manager.models_dir());
     }
+    let base_url = key(BASE_URL_CREDENTIAL_KEY);
+    let custom_key = custom_key_for(base_url.as_deref(), &key);
     Inventory {
         deepgram_key: key("deepgram"),
         deepgram_model,
         groq_key: key("groq_whisper"),
         groq_model,
-        openai: OpenAiSetting { base_url: key(BASE_URL_CREDENTIAL_KEY), model: key(MODEL_CREDENTIAL_KEY), openai_key: key(OPENAI_KEY_CREDENTIAL_KEY), custom_key: key(CUSTOM_KEY_CREDENTIAL_KEY) },
+        openai: OpenAiSetting { base_url, model: key(MODEL_CREDENTIAL_KEY), openai_key: key(OPENAI_KEY_CREDENTIAL_KEY), custom_key },
         local_models,
         sherpa_binary,
     }

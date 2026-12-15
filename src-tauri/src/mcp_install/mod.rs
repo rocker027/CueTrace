@@ -27,8 +27,9 @@ use std::path::{Path, PathBuf};
 
 use crate::user_error::UserError;
 
-/// The name the server has in every app's configuration.
-pub const SERVER_NAME: &str = "nexq";
+/// The name the server has in every app's configuration. Not upstream NexQ's `nexq`, so a PC
+/// with both apps keeps both entries and neither replaces or removes the other's.
+pub const SERVER_NAME: &str = "cuetrace";
 /// The argument that makes `nexq.exe` run as the meetings server.
 pub const MCP_ARG: &str = "--mcp";
 
@@ -368,7 +369,7 @@ pub enum EntryState {
     NotInstalled,
     /// NexQ's entry is there and starts this `nexq.exe`.
     Installed,
-    /// An entry named `nexq` is there but starts something else (NexQ moved).
+    /// An entry named [`SERVER_NAME`] is there but starts something else (the app moved).
     Different,
 }
 
@@ -527,7 +528,7 @@ fn add_entry(app: App, text: &str, exe: &str) -> Result<String, String> {
             if servers.get(SERVER_NAME).is_none() {
                 servers.insert(SERVER_NAME, Item::Table(Table::new()));
             }
-            let entry = servers[SERVER_NAME].as_table_mut().ok_or("`mcp_servers.nexq` is not a table")?;
+            let entry = servers[SERVER_NAME].as_table_mut().ok_or_else(|| format!("`mcp_servers.{SERVER_NAME}` is not a table"))?;
             entry.insert("command", value(exe));
             let mut args = Array::new();
             args.push(MCP_ARG);
@@ -575,13 +576,13 @@ fn read_file(path: &Path) -> Result<Option<String>, UserError> {
     }
 }
 
-/// A copy next to the file, named with the time (`config.json.nexq-backup-20261201-101500`).
+/// A copy next to the file, named with the time (`config.json.cuetrace-backup-20261201-101500`).
 fn backup(path: &Path, stamp: &str) -> Result<PathBuf, UserError> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let mut target = path.with_file_name(format!("{name}.nexq-backup-{stamp}"));
+    let mut target = path.with_file_name(format!("{name}.cuetrace-backup-{stamp}"));
     let mut n = 1;
     while target.exists() {
-        target = path.with_file_name(format!("{name}.nexq-backup-{stamp}-{n}"));
+        target = path.with_file_name(format!("{name}.cuetrace-backup-{stamp}-{n}"));
         n += 1;
     }
     std::fs::copy(path, &target).map_err(|e| UserError::because("mcp.backupFailed", e).with("path", path.display().to_string()))?;
@@ -594,7 +595,7 @@ fn write_file(path: &Path, text: &str) -> Result<(), UserError> {
         std::fs::create_dir_all(dir).map_err(|e| UserError::because("mcp.createFolderFailed", e).with("path", dir.display().to_string()))?;
     }
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let tmp = path.with_file_name(format!("{name}.nexq-tmp"));
+    let tmp = path.with_file_name(format!("{name}.cuetrace-tmp"));
     std::fs::write(&tmp, text).map_err(|e| UserError::because("mcp.writeFailed", e).with("path", path.display().to_string()))?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);

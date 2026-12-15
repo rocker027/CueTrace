@@ -185,27 +185,15 @@ function normalizeContextScope(value: Partial<ContextScopeSetting> | null | unde
   return { kind: value.kind as ContextScopeSetting["kind"], minutes: clampMinutes(value.minutes ?? DEFAULT_CONTEXT_SCOPE.minutes) };
 }
 
-/**
- * Backend config JSON for `provider` from what is stored: its API key, or for
- * the custom provider the persisted base URL, auth type and token (saved in
- * the credential manager under "custom").
- */
+/** Backend config holds connection settings. Rust resolves stored credentials. */
 async function storedProviderConfig(provider: LLMProviderType): Promise<string> {
-  const { getApiKey } = await import("../lib/ipc");
   const config: Record<string, unknown> = { provider_type: provider };
   const { llmThinking, llmExtraRequestJson } = useConfigStore.getState();
   Object.assign(config, requestOptionFields(provider, llmThinking[provider], llmExtraRequestJson[provider]));
   if (provider === "custom") {
     const { customLlmBaseUrl, customLlmAuthType } = useConfigStore.getState();
     if (customLlmBaseUrl) config.base_url = customLlmBaseUrl;
-    if (customLlmAuthType !== "none") {
-      config.auth_type = customLlmAuthType;
-      const token = await getApiKey("custom").catch(() => null);
-      if (token) config.auth_value = token;
-    }
-  } else if (!isCliAgent(provider)) {
-    const key = await getApiKey(provider).catch(() => null);
-    if (key) config.api_key = key;
+    if (customLlmAuthType !== "none") config.auth_type = customLlmAuthType;
   }
   return JSON.stringify(config);
 }

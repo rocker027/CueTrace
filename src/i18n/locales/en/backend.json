@@ -125,8 +125,8 @@
     "noteSmallWindow": "This model's window is small; only a little of the workspace fits.",
     "noteSourcesLeftOut": "Some sources were left out; the list shows the first 100.",
     "noteStillIndexing": "Still indexing: {{indexed}} of {{total}} meetings are searchable, so older meetings may be missing from this answer.",
-    "noteToolsAsk": "Tools that can change things ask you first (Allow once or Deny).",
-    "noteToolsOff": "{{number}} tool(s) that could change things are off in this chat. {{reason}}",
+    "noteToolsAsk": "External MCP tools ask before each call (Allow once or Deny).",
+    "noteToolsOff": "{{number}} external MCP tool(s) are off in this chat. {{reason}}",
     "nothingToAdd": "There is nothing to add.",
     "nothingToSave": "There is nothing to save.",
     "oneAnswerInMeeting": "A meeting is running, so only one chat answer runs at a time. Try again when the other one is done.",
@@ -175,6 +175,8 @@
     "terminalFailed": "Couldn't open a terminal: {{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "Enter a valid HTTP or HTTPS endpoint without credentials, a query, or a fragment.",
+    "insecureEndpoint": "An endpoint with a key must use HTTPS or an address on this computer.",
     "deleteFailed": "Couldn't delete the key: {{reason}}",
     "managedByNexQ": "That entry is managed by NexQ and can't be changed here.",
     "readFailed": "Couldn't read the saved key: {{reason}}",
@@ -529,6 +531,15 @@
     "needsOk": "This meeting is kept out of AI, so NexQ did not send it. NexQ sends it to an AI or cloud service only after you say yes in its own window.",
     "refusal": "This meeting is kept out of AI. Turn off \"Keep out of AI\" for the meeting first."
   },
+  "radar": {
+    "cancelled": "Stopped.",
+    "noModel": "No model is set up for answers. Pick an on-device model (Ollama) in Settings.",
+    "notOnDevice": "Radar needs a verified local Ollama model to answer. It quotes the documents instead.",
+    "notText": "Not a Markdown or text file.",
+    "tooLarge": "This file is larger than 2 MB.",
+    "unreadable": "This file can't be read.",
+    "tooManyDocuments": "Pick at most {{max}} files at a time."
+  },
   "rag": {
     "embedNone": "Ollama returned no embedding for the search.",
     "embedRefused": "Ollama refused to embed the text (status {{status}}): {{reason}}",
@@ -624,7 +635,7 @@
     "folderNotFound": "{{label}}: folder not found",
     "folderProblem": "{{label}}: {{reason}}",
     "formBadKey": "This server's key isn't valid.",
-    "formBadUrl": "The URL must start with http:// or https://.",
+    "formBadUrl": "Use HTTPS for remote servers. HTTP is only allowed on loopback addresses. Do not put credentials in the URL.",
     "formEnvBadName": "\"{{name}}\" isn't a valid environment variable name.",
     "formEnvNeedsName": "An environment variable needs a name.",
     "formEnvTwice": "{{name}} is listed twice.",
@@ -664,9 +675,8 @@
     "serversNotObject": "\"mcpServers\" must be an object of servers.",
     "sharedServerKey": "Two servers share the key \"{{key}}\".",
     "toolFailed": "{{label}} was not run or failed",
-    "tryingInMinutes": "Trying again in {{minutes}} min.",
-    "tryingNow": "Trying again now.",
-    "tryingSoon": "Trying again in under a minute.",
+    "tryingInMinutes": "You can retry in {{minutes}} min.",
+    "tryingSoon": "You can retry in under a minute.",
     "unavailableNotice": "Your sources weren't used for this answer. They only work in a meeting with a subscription provider (Claude, Antigravity or Codex) or OpenCode.",
     "workspacesUnavailable": "The workspaces are not available."
   },
@@ -714,6 +724,7 @@
     "noteX11": "Not available on X11, where any app can capture the whole screen. KDE Plasma 6.6 or later on Wayland can hide NexQ."
   },
   "stt": {
+    "endpointChanged": "The Whisper endpoint changed. Check the address and try again.",
     "autoDetect": {
       "needsSeparateSetup": "Auto-detect needs You and Them to be set up separately. Open Audio & Devices, choose a speech-to-text provider for each side, then start again.",
       "notTranscribed": "{{side}} won't be transcribed: {{name}} can't detect the language. Change it in Audio & Devices or pick a language.",

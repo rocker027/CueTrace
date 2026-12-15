@@ -3272,3 +3272,30 @@ export interface StatsLine {
   /** The last 12 weeks, oldest first, for the sparkline of the home card. */
   weeks: StatsWeek[];
 }
+
+// == Q&A RADAR (TKT-48) == mirrors src-tauri/src/radar/mod.rs
+
+/** One picked file: its text, or the code of why it can't be read. */
+export interface RadarDocumentText {
+  path: string;
+  name: string;
+  text: string | null;
+  /** `radar.notText`, `radar.tooLarge` or `radar.unreadable`. */
+  error: string | null;
+}
+
+export interface RadarPassage {
+  label: string;
+  docName: string;
+  heading: string | null;
+  version: string;
+  text: string;
+}
+
+/** What the radar asks the on-device model: the question, a few lines before it, the passages found. */
+export interface RadarAnswerRequest {
+  requestId: string;
+  question: string;
+  context: string[];
+  passages: RadarPassage[];
+}

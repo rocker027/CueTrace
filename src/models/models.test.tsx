@@ -46,13 +46,13 @@ describe("one vocabulary", () => {
 });
 
 describe("ModelField", () => {
-  it("lists a provider's own models with its key (not the active provider's) and skips embeddings", async () => {
+  it("lists models by provider name without reading its key and skips embeddings", async () => {
     const onChange = vi.fn();
     render(<ModelField value={{ provider: null, model: null, effort: null }} onChange={onChange} />);
     await userEvent.click(screen.getByRole("button", { name: "Model" }));
     expect(await screen.findByRole("option", { name: "GPT Mini" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Embedding" })).toBeNull();
-    expect(JSON.parse(h.configs[0])).toEqual({ provider_type: "openai", api_key: "sk-test" });
+    expect(JSON.parse(h.configs[0])).toEqual({ provider_type: "openai" });
     await userEvent.click(screen.getByRole("option", { name: "GPT Mini" }));
     expect(onChange).toHaveBeenCalledWith({ provider: "openai", model: "gpt-mini", effort: null });
   });

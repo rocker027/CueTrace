@@ -10,9 +10,9 @@
 //      help={{ term: "<id>" }} on a SettingRow.
 // Help that belongs to one control stays in that page's namespace, not here.
 
-import { NEXQ_REPO_URL } from "../lib/links";
+import { APP_REPO_URL } from "../lib/links";
 
-const DOCS = `${NEXQ_REPO_URL}/blob/main/docs/user-guide`;
+const DOCS = `${APP_REPO_URL}/blob/main/docs/user-guide`;
 
 export interface GlossaryEntry {
   /** "Learn more" target (opens in the browser). */

@@ -22,7 +22,7 @@ vi.mock("@tauri-apps/plugin-store", () => ({
 vi.mock("../lib/ipc", async (importOriginal) => ({
   ...(await importOriginal<typeof IPC>()),
   hasApiKey: async (key: string) => creds.map.has(key),
-  getApiKey: async (key: string) => creds.map.get(key) ?? null,
+  getCredentialSetting: async (key: string) => creds.map.get(key) ?? null,
   storeApiKey: async () => {},
   deleteApiKey: async () => {},
   testSTTConnection: async () => true,
@@ -172,7 +172,7 @@ describe("STT settings: help on every control (no allowlist)", () => {
     creds.map.set("whisper_api_custom_key", "server-key");
     use("whisper_api");
     const { container } = render(<STTSettings />);
-    await screen.findByText(/the key is sent unencrypted/);
+    await screen.findByText(/an endpoint with a key must use HTTPS/i);
     expect(screen.getByLabelText("API key for this server (optional)", { selector: "input" })).toBeInTheDocument();
     expectHelpOnEveryControl(container, {});
   });

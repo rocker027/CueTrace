@@ -117,15 +117,8 @@ function App() {
       const { provider } = useTranslationStore.getState();
       if (provider) {
         try {
-          const { setTranslationProvider, getApiKey } = await import("./lib/ipc");
-          // Microsoft needs region to authenticate — load from credential store
-          let region: string | undefined;
-          if (provider === "microsoft") {
-            try {
-              region = (await getApiKey("translation_microsoft_region")) || undefined;
-            } catch { /* region not stored yet */ }
-          }
-          await setTranslationProvider(provider, region).catch(() => {});
+          const { setTranslationProvider } = await import("./lib/ipc");
+          await setTranslationProvider(provider).catch(() => {});
         } catch { /* non-critical on startup */ }
       }
     });

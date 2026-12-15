@@ -22,6 +22,13 @@ use self::linux_secret_service as backend;
 #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
 use self::fallback_cred as backend;
 
+/// One service/target name across platforms, separate from upstream NexQ.
+/// The caller has already normalized and validated the provider name.
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+fn service_name(provider: &str) -> String {
+    format!("{}:{provider}", crate::app_paths::identifier())
+}
+
 /// A failure of the credential store as a message for the user: a sentence of the manager's own (a bad
 /// name) keeps its code, anything else is the system's reason inside `fallback`.
 pub(crate) fn coded(e: String, fallback: impl FnOnce(String) -> crate::user_error::UserError) -> crate::user_error::UserError {
@@ -150,6 +157,16 @@ impl CredentialManager {
 #[cfg(test)]
 mod backend_only_tests {
     use super::CredentialManager;
+
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    #[test]
+    fn provider_and_calendar_credentials_use_the_running_app_namespace() {
+        let app_id = crate::app_paths::identifier();
+        for name in ["openai", "calendar_feed_0", "nexq:openai"] {
+            assert_eq!(super::service_name(name), format!("{app_id}:{name}"));
+            assert_ne!(super::service_name(name), format!("NexQ:{name}"));
+        }
+    }
 
     #[test]
     fn backend_only_keys_match_every_spelling_a_read_would_normalize() {

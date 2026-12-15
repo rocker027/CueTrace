@@ -378,6 +378,18 @@ describe("persistence", () => {
     expect(shown("points")).toBe(false);
   });
 
+  it("a layout saved before the Q&A radar gets it hidden, and its header button shows it beside the rest", () => {
+    const old = JSON.parse(JSON.stringify(initialDockState(DEFAULT_PANELS.filter((p) => p !== "radar")))) as DockState;
+    useConfigStore.setState({ overlayDock: old });
+    renderOverlay();
+    expect(panel("radar")).toBeTruthy();
+    expect(shown("radar")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Q&A radar" }));
+    expect(shown("radar")).toBe(true);
+    expect(shown("transcript")).toBe(true);
+    expect(shown("assistant")).toBe(true);
+  });
+
   it("a new meeting closes what the last one opened on the fly but keeps the arrangement", () => {
     useConfigStore.setState({
       overlayDock: dockWith({ type: "preset", preset: "notes" }, { type: "show", panel: "stats" }),

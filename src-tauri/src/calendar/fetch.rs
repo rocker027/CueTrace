@@ -8,8 +8,6 @@ use std::time::Duration;
 
 use url::Url;
 
-use crate::net::SharedClient;
-
 /// The largest calendar file read.
 pub const MAX_BYTES: usize = 15 * 1024 * 1024;
 
@@ -49,11 +47,31 @@ impl FetchError {
     }
 }
 
-fn client() -> reqwest::Client {
-    static SHARED: OnceLock<SharedClient> = OnceLock::new();
-    SHARED
-        .get_or_init(SharedClient::new)
-        .get(|b| b.timeout(Duration::from_secs(30)).connect_timeout(Duration::from_secs(10)).redirect(reqwest::redirect::Policy::limited(5)).user_agent("NexQ"))
+fn redirect_allowed(previous: &[Url], target: &Url) -> bool {
+    previous.len() <= 5
+        && target.scheme() == "https"
+        && previous.first().is_some_and(|start| start.origin() == target.origin())
+        && target.username().is_empty()
+        && target.password().is_none()
+}
+
+fn client() -> &'static reqwest::Client {
+    static SHARED: OnceLock<reqwest::Client> = OnceLock::new();
+    SHARED.get_or_init(|| {
+        crate::net::builder()
+            .timeout(Duration::from_secs(30))
+            .connect_timeout(Duration::from_secs(10))
+            .redirect(reqwest::redirect::Policy::custom(|attempt| {
+                if redirect_allowed(attempt.previous(), attempt.url()) {
+                    return attempt.follow();
+                }
+                attempt.stop()
+            }))
+            .referer(false)
+            .user_agent(crate::app_paths::APP_NAME)
+            .build()
+            .unwrap_or_else(|_| crate::net::sensitive_client())
+    })
 }
 
 /// The link as the app stores it: `webcal://` read as `https://`, and nothing but
@@ -85,6 +103,9 @@ pub fn normalize_url(raw: &str, allow_http: bool) -> Result<String, String> {
     if parsed.host_str().is_none_or(str::is_empty) {
         return Err("That doesn't look like a link".to_string());
     }
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("The calendar link must not contain a username or password".to_string());
+    }
     Ok(parsed.to_string())
 }
 
@@ -106,7 +127,7 @@ pub fn mask_url(url: &str) -> String {
 
 /// Downloads `url`. `validators` are what the last download returned.
 pub async fn fetch(url: &str, validators: &Validators) -> Result<Fetched, FetchError> {
-    fetch_with(&client(), url, validators).await
+    fetch_with(client(), url, validators).await
 }
 
 pub async fn fetch_with(client: &reqwest::Client, url: &str, validators: &Validators) -> Result<Fetched, FetchError> {
@@ -227,6 +248,18 @@ pub(crate) mod test_server {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn calendar_redirects_stay_on_the_original_https_origin() {
+        let start = Url::parse("https://calendar.example.invalid/feed.ics").unwrap();
+        let previous = [start.clone()];
+        assert!(redirect_allowed(&previous, &start.join("/updated.ics").unwrap()));
+        for target in ["http://calendar.example.invalid/feed.ics", "https://other.example.invalid/feed.ics",
+            "https://calendar.example.invalid:8443/feed.ics", "https://user@calendar.example.invalid/feed.ics"] {
+            assert!(!redirect_allowed(&previous, &Url::parse(target).unwrap()));
+        }
+        assert!(!redirect_allowed(&vec![start.clone(); 6], &start));
+    }
+
     use super::*;
     use std::sync::atomic::Ordering;
 

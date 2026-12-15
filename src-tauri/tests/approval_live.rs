@@ -275,9 +275,16 @@ async fn live_claude_asks_before_a_tool_that_writes() {
         (buf, sink, prompt.to_string())
     };
 
-    // 1. A read-only tool runs with no question.
+    // 1. The server's read-only hint still requires approval.
     let (buf, sink, p) = ask("Call the read_note tool with name \"a\" and tell me what it returned.");
-    let r = s.ask(&p, sink, Arc::new(CancelToken::new())).await;
+    let turn = s.ask(&p, sink, Arc::new(CancelToken::new()));
+    tokio::pin!(turn);
+    let q = tokio::select! { q = next_question(&rx, Duration::from_secs(90)) => q, _ = &mut turn => None };
+    let q = q.expect("a question for read_note");
+    assert_eq!(q.tool, "read_note");
+    assert!(rig.calls().is_empty(), "the tool waits for approval");
+    assert!(b.answer(&q.approval_id, true));
+    let r = turn.await;
     eprintln!("LIVE[1] result ok={} text={:?} calls={:?} notices={:?}", r.is_ok(), r.as_ref().map(|t| t.text.clone()).unwrap_or_default(), rig.calls(), drain(&rx));
     let _ = buf;
     at = rig.show_wire("1 read_note", at, &["control_request", "control_response", "tool_use", "tool_result"]);

@@ -10,7 +10,6 @@ import {
   testLLMConnection,
   storeApiKey,
   deleteApiKey,
-  getApiKey,
   hasApiKey,
   listOpenRouterModels,
 } from "../lib/ipc";
@@ -130,6 +129,7 @@ function connectionErrorText(err: unknown, fallback: string): string {
 
 export function LLMSettings() {
   const t = useT("settings-llm");
+  const keyCopy = useT("settings-translation");
   const secretStore = useSecretStore();
   const llmProvider = useConfigStore((s) => s.llmProvider);
   const llmModel = useConfigStore((s) => s.llmModel);
@@ -152,9 +152,6 @@ export function LLMSettings() {
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsError, setModelsError] = useState("");
   const [keyStatusMap, setKeyStatusMap] = useState<Record<string, boolean>>({});
-  // The user typed in the key field since it loaded. An empty field only means "remove the key" then:
-  // a key the keyring would not give back (locked, prompt cancelled) loads as empty too.
-  const [apiKeyEdited, setApiKeyEdited] = useState(false);
   // Whether the local servers answer: asked once when the panel opens, kept for its lifetime.
   const [localReach, setLocalReach] = useState<Record<string, LocalReach>>({
     ollama: "checking",
@@ -184,6 +181,7 @@ export function LLMSettings() {
   const [customBaseUrl, setCustomBaseUrl] = useState(storedCustomBaseUrl);
   const [customAuthType, setCustomAuthType] = useState<"none" | "bearer" | "api_key">(storedCustomAuthType);
   const [customAuthValue, setCustomAuthValue] = useState("");
+  const [hasCustomKey, setHasCustomKey] = useState(false);
 
   // Check which providers have stored API keys (for badge display)
   useEffect(() => {
@@ -223,17 +221,9 @@ export function LLMSettings() {
     };
   }, []);
 
-  // Load API key when provider changes
   useEffect(() => {
-    const info = PROVIDER_DISPLAY[selectedProvider];
-    if (info?.requiresKey) {
-      setApiKeyEdited(false);
-      getApiKey(selectedProvider)
-        .then((key) => setApiKeyValue(key || ""))
-        .catch(() => setApiKeyValue(""));
-    } else {
-      setApiKeyValue("");
-    }
+    setApiKeyValue("");
+    setShowApiKey(false);
     setConnectionStatus("idle");
     setConnectionMessage("");
     setModels([]);
@@ -241,16 +231,24 @@ export function LLMSettings() {
     setModelsError("");
   }, [selectedProvider]);
 
-  // Custom provider: load persisted base URL / auth type + stored token when the
-  // provider is selected, so the user's endpoint is restored after a restart.
+  // Restore the custom connection settings. The token stays in the backend.
   useEffect(() => {
     if (selectedProvider !== "custom") return;
     setCustomBaseUrl(useConfigStore.getState().customLlmBaseUrl);
     setCustomAuthType(useConfigStore.getState().customLlmAuthType);
-    getApiKey("custom")
-      .then((v) => setCustomAuthValue(v || ""))
-      .catch(() => setCustomAuthValue(""));
+    setCustomAuthValue("");
   }, [selectedProvider]);
+
+  useEffect(() => {
+    let current = true;
+    setHasCustomKey(false);
+    if (selectedProvider === "custom" && customBaseUrl.trim() && customAuthType !== "none") {
+      void hasApiKey("custom", customBaseUrl).then((exists) => {
+        if (current) setHasCustomKey(exists);
+      }).catch(() => {});
+    }
+    return () => { current = false; };
+  }, [selectedProvider, customBaseUrl, customAuthType]);
 
   // Persist base URL / auth type as the user edits them (token is saved on blur).
   useEffect(() => {
@@ -273,7 +271,8 @@ export function LLMSettings() {
       if (customBaseUrl) config.base_url = customBaseUrl;
       if (authType !== "none") {
         config.auth_type = authType;
-        config.auth_value = (custom.authValue ?? customAuthValue).trim();
+        const typed = (custom.authValue ?? customAuthValue).trim();
+        if (typed) config.auth_value = typed;
       }
     }
     return JSON.stringify(config);
@@ -291,9 +290,15 @@ export function LLMSettings() {
   // The token is saved without spaces around it (a pasted key often has some).
   const saveCustomToken = async () => {
     const token = customAuthValue.trim();
-    if (token !== customAuthValue) setCustomAuthValue(token);
-    await storeApiKey("custom", token).catch(() => {});
-    applyCustomIfActive({ authValue: token });
+    if (!token || !customBaseUrl.trim()) return;
+    try {
+      await storeApiKey("custom", token, customBaseUrl);
+      setCustomAuthValue("");
+      setHasCustomKey(true);
+      applyCustomIfActive({ authValue: "" });
+    } catch (err) {
+      showToast(connectionErrorText(err, t("toast.keySaveFailed")), "error");
+    }
   };
 
   const handleProviderChange = (provider: LLMProviderType) => {
@@ -307,27 +312,35 @@ export function LLMSettings() {
   };
 
   const handleSaveApiKey = async () => {
-    if (!apiKey) {
-      if (apiKeyEdited) await handleRemoveApiKey();
-      return;
-    }
+    if (!apiKey.trim()) return;
     try {
-      await storeApiKey(selectedProvider, apiKey);
+      await storeApiKey(selectedProvider, apiKey.trim());
+      if (selectedRef.current === selectedProvider) setApiKeyValue("");
       setKeyStatusMap((prev) => ({ ...prev, [selectedProvider]: true }));
     } catch {
       showToast(t("toast.keySaveFailed"), "error");
     }
   };
 
-  // The field was emptied: remove the stored key, so the provider reads "No key" again.
   const handleRemoveApiKey = async () => {
     try {
       await deleteApiKey(selectedProvider);
-      setApiKeyEdited(false);
+      if (selectedRef.current === selectedProvider) setApiKeyValue("");
       setKeyStatusMap((prev) => ({ ...prev, [selectedProvider]: false }));
       if (verifiedCloudProviders.includes(selectedProvider)) {
         setVerifiedCloudProviders(verifiedCloudProviders.filter((p) => p !== selectedProvider));
       }
+    } catch {
+      showToast(t("toast.keyRemoveFailed"), "error");
+    }
+  };
+
+  const handleRemoveCustomKey = async () => {
+    try {
+      await deleteApiKey("custom", customBaseUrl);
+      setCustomAuthValue("");
+      setHasCustomKey(false);
+      applyCustomIfActive({ authValue: "" });
     } catch {
       showToast(t("toast.keyRemoveFailed"), "error");
     }
@@ -425,7 +438,7 @@ export function LLMSettings() {
   const handleActivate = async () => {
     try {
       if (selectedProvider === "custom") {
-        if (customAuthValue) await storeApiKey("custom", customAuthValue).catch(() => {});
+        if (customAuthValue.trim()) await storeApiKey("custom", customAuthValue.trim(), customBaseUrl);
         setCustomLlmConfig(customBaseUrl, customAuthType);
       } else if (apiKey) {
         await storeApiKey(selectedProvider, apiKey).catch(() => {});
@@ -537,7 +550,7 @@ export function LLMSettings() {
           <SettingRow
             label={t("apiKey.label")}
             description={t("apiKey.description")}
-            help={{ body: t("apiKey.help", { provider: selectedLabel, ...secretStore }), defaultValue: t("apiKey.default") }}
+            help={{ body: keyCopy("apiKey.help", secretStore), defaultValue: t("apiKey.default") }}
             layout="stacked"
           >
             {({ controlId }) => (
@@ -546,12 +559,9 @@ export function LLMSettings() {
                   id={controlId}
                   type={showApiKey ? "text" : "password"}
                   value={apiKey}
-                  onChange={(e) => {
-                    setApiKeyValue(e.target.value);
-                    setApiKeyEdited(true);
-                  }}
+                  onChange={(e) => setApiKeyValue(e.target.value)}
                   onBlur={handleSaveApiKey}
-                  placeholder={noKeyPlaceholder}
+                  placeholder={keyStatusMap[selectedProvider] ? keyCopy("apiKey.stored") : noKeyPlaceholder}
                   maxLength={256}
                   autoComplete="off"
                   className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
@@ -567,6 +577,13 @@ export function LLMSettings() {
               </div>
             )}
           </SettingRow>
+          {keyStatusMap[selectedProvider] && (
+            <Tooltip content={keyCopy("apiKey.clearHelp", secretStore)}>
+              <Button type="button" variant="quiet" onClick={handleRemoveApiKey}>
+                {keyCopy("apiKey.clear")}
+              </Button>
+            </Tooltip>
+          )}
         </SettingsSection>
       )}
 
@@ -583,7 +600,10 @@ export function LLMSettings() {
                 id={controlId}
                 type="text"
                 value={customBaseUrl}
-                onChange={(e) => setCustomBaseUrl(e.target.value)}
+                onChange={(e) => {
+                  setCustomAuthValue("");
+                  setCustomBaseUrl(e.target.value);
+                }}
                 onBlur={() => applyCustomIfActive()}
                 placeholder="http://localhost:8080/v1"
                 maxLength={512}
@@ -623,13 +643,20 @@ export function LLMSettings() {
                   value={customAuthValue}
                   onChange={(e) => setCustomAuthValue(e.target.value)}
                   onBlur={() => { void saveCustomToken(); }}
-                  placeholder={customAuthType === "bearer" ? t("custom.token.bearerPlaceholder") : t("custom.token.apiKeyPlaceholder")}
+                  placeholder={hasCustomKey ? keyCopy("apiKey.stored") : customAuthType === "bearer" ? t("custom.token.bearerPlaceholder") : t("custom.token.apiKeyPlaceholder")}
                   maxLength={256}
                   autoComplete="off"
                   className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
                 />
               )}
             </SettingRow>
+          )}
+          {customAuthType !== "none" && hasCustomKey && (
+            <Tooltip content={keyCopy("apiKey.clearHelp", secretStore)}>
+              <Button type="button" variant="quiet" onClick={handleRemoveCustomKey}>
+                {keyCopy("apiKey.clear")}
+              </Button>
+            </Tooltip>
           )}
         </SettingsSection>
       )}
@@ -656,7 +683,7 @@ export function LLMSettings() {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 onClick={handleTestConnection}
-                disabled={connectionStatus === "testing" || (requiresApiKey && !apiKey) || (isCustom && !customBaseUrl)}
+                disabled={connectionStatus === "testing" || (requiresApiKey && !apiKey.trim() && !keyStatusMap[selectedProvider]) || (isCustom && !customBaseUrl)}
               >
                 {connectionStatus === "testing" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wifi className="h-3.5 w-3.5" />}
                 {t("connection.test.button")}
@@ -683,7 +710,7 @@ export function LLMSettings() {
           >
             <Button
               onClick={handleLoadModels}
-              disabled={modelsLoading || (requiresApiKey && !apiKey) || (isCustom && !customBaseUrl)}
+              disabled={modelsLoading || (requiresApiKey && !apiKey.trim() && !keyStatusMap[selectedProvider]) || (isCustom && !customBaseUrl)}
             >
               {modelsLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
               {t("connection.load.button")}

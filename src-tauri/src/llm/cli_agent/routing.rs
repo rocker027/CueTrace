@@ -164,20 +164,18 @@ pub const SOURCES_COOLDOWN: Duration = Duration::from_secs(120);
 struct SourcesFailure {
     at: Instant,
     reason: String,
-    generation: u64,
 }
 
 /// With-sources sessions that just failed to start, one failure per session
 /// key (a Past or Deep failure does not push Live Fast answers to the plain
 /// session). For [`SOURCES_COOLDOWN`] after a failure, requests that ask for
 /// sources on that key go straight to the plain session (no waiting on a
-/// server that hangs); then one background retry runs. A key's failure is
-/// cleared when its start works; all of them when the sources or their secrets
-/// change or the user retries.
+/// server that hangs). The next user request after the cooldown may try again.
+/// A key's failure is cleared on a successful start, or all failures are
+/// cleared when sources change or the user retries.
 pub struct SourcesCooldown {
     cooldown: Duration,
     failures: Mutex<HashMap<SessionKey, SourcesFailure>>,
-    generation: std::sync::atomic::AtomicU64,
 }
 
 impl Default for SourcesCooldown {
@@ -188,31 +186,23 @@ impl Default for SourcesCooldown {
 
 impl SourcesCooldown {
     pub fn with_duration(cooldown: Duration) -> Self {
-        Self { cooldown, failures: Mutex::new(HashMap::new()), generation: Default::default() }
+        Self { cooldown, failures: Mutex::new(HashMap::new()) }
     }
 
-    pub fn duration(&self) -> Duration {
-        self.cooldown
-    }
-
-    /// A with-sources start of `key` failed. Returns this failure's generation,
-    /// for the retry timer ([`begin_retry`](Self::begin_retry)).
-    pub fn fail(&self, key: &SessionKey, reason: &str, now: Instant) -> u64 {
-        let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
+    /// A with-sources start of `key` failed.
+    pub fn fail(&self, key: &SessionKey, reason: &str, now: Instant) {
         self.failures
             .lock()
             .unwrap()
-            .insert(key.clone(), SourcesFailure { at: now, reason: reason.to_string(), generation });
-        generation
+            .insert(key.clone(), SourcesFailure { at: now, reason: reason.to_string() });
     }
 
-    /// Sources changed or the user asked to retry: forget every failure (and
-    /// make their pending retry timers stale).
+    /// Sources changed or the user asked to retry: forget every failure.
     pub fn clear(&self) {
         self.failures.lock().unwrap().clear();
     }
 
-    /// `key` started fine: forget its failure (and its pending retry timer).
+    /// `key` started fine: forget its failure.
     pub fn clear_key(&self, key: &SessionKey) {
         self.failures.lock().unwrap().remove(key);
     }
@@ -223,9 +213,10 @@ impl SourcesCooldown {
     pub fn gate(&self, key: &SessionKey, now: Instant) -> Option<UserError> {
         let failure = self.failures.lock().unwrap().get(key).cloned()?;
         let wait = (failure.at + self.cooldown).saturating_duration_since(now);
-        let when = if wait.is_zero() {
-            UserError::new("sources.tryingNow")
-        } else if wait < Duration::from_secs(60) {
+        if wait.is_zero() {
+            return None;
+        }
+        let when = if wait < Duration::from_secs(60) {
             UserError::new("sources.tryingSoon")
         } else {
             UserError::new("sources.tryingInMinutes").with("minutes", wait.as_secs().div_ceil(60))
@@ -244,16 +235,6 @@ impl SourcesCooldown {
         self.gate(key, now).map(|text| (key.sibling(), text))
     }
 
-    /// The cooldown of failure `generation` of `key` ended: true if it is still
-    /// that key's current failure (not cleared or replaced since), meaning the
-    /// caller runs the background retry.
-    pub fn begin_retry(&self, key: &SessionKey, generation: u64) -> bool {
-        self.failures.lock().unwrap().get(key).is_some_and(|f| f.generation == generation)
-    }
-
-    pub fn is_failed(&self, key: &SessionKey) -> bool {
-        self.failures.lock().unwrap().contains_key(key)
-    }
 }
 
 /// Modes that run by themselves, never because the user asked: they never use
@@ -2393,7 +2374,7 @@ mod tests {
     // ── the cooldown after a failed sources start ───────────────────────────
 
     #[test]
-    fn cooldown_gate_counts_down_then_says_trying_again() {
+    fn cooldown_gate_counts_down_then_allows_the_next_request() {
         let cd = SourcesCooldown::with_duration(Duration::from_secs(120));
         let key = SessionKey::sources(live(), Tier::Fast);
         let t0 = Instant::now();
@@ -2401,10 +2382,10 @@ mod tests {
         cd.fail(&key, "Mira didn't start", t0);
         let text = cd.gate(&key, t0 + Duration::from_secs(20)).unwrap().message;
         assert!(text.contains("didn't use them") && text.contains("Mira didn't start"), "{text}");
-        assert!(text.ends_with("Trying again in 2 min."), "{text}");
+        assert!(text.ends_with("You can retry in 2 min."), "{text}");
         assert!(!text.contains(" s."), "{text}");
-        assert!(cd.gate(&key, t0 + Duration::from_secs(100)).unwrap().message.ends_with("Trying again in under a minute."));
-        assert!(cd.gate(&key, t0 + Duration::from_secs(130)).unwrap().message.ends_with("Trying again now."));
+        assert!(cd.gate(&key, t0 + Duration::from_secs(100)).unwrap().message.ends_with("You can retry in under a minute."));
+        assert_eq!(cd.gate(&key, t0 + Duration::from_secs(120)), None);
         cd.clear();
         assert_eq!(cd.gate(&key, t0), None);
     }
@@ -2423,24 +2404,6 @@ mod tests {
         // A start that works clears only its key.
         cd.clear_key(&past);
         assert!(cd.gate(&past, t0).is_none() && cd.gate(&live_deep, t0).is_some());
-    }
-
-    #[test]
-    fn a_retry_timer_only_fires_for_the_current_failure_of_its_key() {
-        let cd = SourcesCooldown::default();
-        let key = SessionKey::sources(live(), Tier::Fast);
-        let other = SessionKey::sources(SessionScope::Past("m9".into()), Tier::Deep);
-        let first = cd.fail(&key, "a", Instant::now());
-        assert!(cd.begin_retry(&key, first));
-        let elsewhere = cd.fail(&other, "x", Instant::now());
-        assert!(cd.begin_retry(&key, first), "another key's failure doesn't cancel it");
-        assert!(cd.begin_retry(&other, elsewhere));
-        let second = cd.fail(&key, "b", Instant::now());
-        assert!(!cd.begin_retry(&key, first), "replaced by a newer failure");
-        assert!(cd.begin_retry(&key, second));
-        cd.clear();
-        assert!(!cd.begin_retry(&key, second), "cleared (config or secrets changed, or a retry)");
-        assert!(!cd.is_failed(&key) && !cd.is_failed(&other));
     }
 
     #[tokio::test]

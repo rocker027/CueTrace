@@ -125,8 +125,8 @@
     "noteSmallWindow": "La fenêtre de ce modèle est petite : seule une petite partie de l'espace de travail y tient.",
     "noteSourcesLeftOut": "Certaines sources ont été écartées. La liste affiche les 100 premières.",
     "noteStillIndexing": "Indexation en cours : {{indexed}} réunions sur {{total}} sont consultables, des réunions plus anciennes peuvent donc manquer dans cette réponse.",
-    "noteToolsAsk": "Les outils qui peuvent modifier des éléments vous demandent d'abord (Autoriser une fois ou Refuser).",
-    "noteToolsOff": "{{number}} outil(s) qui pourraient modifier des éléments sont désactivés dans ce chat. {{reason}}",
+    "noteToolsAsk": "Les outils MCP externes demandent votre accord avant chaque appel (Autoriser une fois ou Refuser).",
+    "noteToolsOff": "{{number}} outil(s) MCP externe(s) sont désactivés dans ce chat. {{reason}}",
     "nothingToAdd": "Il n'y a rien à ajouter.",
     "nothingToSave": "Il n'y a rien à enregistrer.",
     "oneAnswerInMeeting": "Une réunion est en cours, une seule réponse de chat peut donc être rédigée à la fois. Réessayez quand l'autre sera terminée.",
@@ -175,6 +175,8 @@
     "terminalFailed": "Impossible d'ouvrir un terminal : {{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "Saisissez une adresse HTTP ou HTTPS valide, sans identifiants, requête ni fragment.",
+    "insecureEndpoint": "Une adresse avec clé doit utiliser HTTPS ou pointer vers cet ordinateur.",
     "deleteFailed": "Impossible de supprimer la clé : {{reason}}",
     "managedByNexQ": "Cette entrée est gérée par NexQ et ne peut pas être modifiée ici.",
     "readFailed": "Impossible de lire la clé enregistrée : {{reason}}",
@@ -624,7 +626,7 @@
     "folderNotFound": "{{label}} : dossier introuvable",
     "folderProblem": "{{label}} : {{reason}}",
     "formBadKey": "La clé de ce serveur n'est pas valide.",
-    "formBadUrl": "L'URL doit commencer par http:// ou https://.",
+    "formBadUrl": "Utilisez HTTPS pour les serveurs distants. HTTP est réservé aux adresses de bouclage. Ne placez pas d’identifiants dans l’URL.",
     "formEnvBadName": "« {{name}} » n'est pas un nom de variable d'environnement valide.",
     "formEnvNeedsName": "Une variable d'environnement doit avoir un nom.",
     "formEnvTwice": "« {{name}} » apparaît deux fois.",
@@ -664,9 +666,8 @@
     "serversNotObject": "« mcpServers » doit être un objet contenant des serveurs.",
     "sharedServerKey": "Deux serveurs partagent la clé « {{key}} ».",
     "toolFailed": "{{label}} : cette étape n'a pas été exécutée ou a échoué",
-    "tryingInMinutes": "Nouvelle tentative dans {{minutes}} min.",
-    "tryingNow": "Nouvelle tentative en cours.",
-    "tryingSoon": "Nouvelle tentative dans moins d'une minute.",
+    "tryingInMinutes": "Vous pouvez réessayer dans {{minutes}} min.",
+    "tryingSoon": "Vous pouvez réessayer dans moins d’une minute.",
     "unavailableNotice": "Vos sources n'ont pas été utilisées pour cette réponse. Elles ne fonctionnent que dans une réunion avec un fournisseur par abonnement (Claude, Antigravity ou Codex) ou OpenCode.",
     "workspacesUnavailable": "Les espaces de travail ne sont pas disponibles."
   },
@@ -714,6 +715,7 @@
     "noteX11": "Non disponible sous X11, où toute application peut capturer l'écran entier. KDE Plasma 6.6 ou plus récent sous Wayland peut masquer NexQ."
   },
   "stt": {
+    "endpointChanged": "L’adresse de Whisper a changé. Vérifiez-la et réessayez.",
     "autoDetect": {
       "needsSeparateSetup": "La détection automatique exige que « Vous » et « Autres » soient configurés séparément. Ouvrez Audio et appareils, choisissez un fournisseur de reconnaissance vocale pour chaque côté, puis recommencez.",
       "notTranscribed": "Rien ne sera transcrit pour « {{side}} » : {{name}} ne peut pas détecter la langue. Changez cela dans Audio et appareils ou choisissez une langue.",
@@ -876,5 +878,14 @@
     "thisMeetingRunning": "Cette réunion est en cours. Terminez-la d'abord.",
     "unavailable": "Les espaces de travail ne sont pas disponibles pour cette session.",
     "unavailableBecause": "Les espaces de travail ne sont pas disponibles : {{reason}}"
+  },
+  "radar": {
+    "cancelled": "Arrêté.",
+    "noModel": "Aucun modèle n'est configuré pour les réponses. Choisissez un modèle sur l'appareil (Ollama) dans les paramètres.",
+    "notOnDevice": "Le radar a besoin d’un modèle Ollama local vérifié pour répondre. Il cite les documents à la place.",
+    "notText": "Ce n'est pas un fichier Markdown ou texte.",
+    "tooLarge": "Ce fichier dépasse 2 Mo.",
+    "unreadable": "Impossible de lire ce fichier.",
+    "tooManyDocuments": "Choisissez {{max}} fichiers au maximum à la fois."
   }
 }

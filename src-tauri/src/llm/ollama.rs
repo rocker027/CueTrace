@@ -266,11 +266,23 @@ impl OllamaClient {
     pub fn new(base_url: Option<&str>) -> Self {
         Self {
             base_url: base_url.unwrap_or("http://localhost:11434").to_string(),
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
             chat_client: crate::net::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .referer(false)
                 .connect_timeout(CHAT_CONNECT_TIMEOUT)
                 .read_timeout(CHAT_READ_TIMEOUT)
                 .build(),
+            options: RequestOptions::default(),
+        }
+    }
+
+    /// Radar supplies a local-only client for every request.
+    pub(crate) fn with_http_client(base_url: &str, client: reqwest::Client) -> Self {
+        Self {
+            base_url: base_url.to_string(),
+            client: client.clone(),
+            chat_client: Ok(client),
             options: RequestOptions::default(),
         }
     }

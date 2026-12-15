@@ -10,7 +10,7 @@
 //! `sources/mod.rs`.
 
 use super::config::{is_valid_tool_full_name, McpServer, McpTransport, NotesFolder, PersonalSourcesConfig};
-use super::mcp_json::{credential_id, header_credential_id};
+use super::mcp_json::{credential_id, header_credential_id, parse_mcp_url};
 use super::private_files::private_dir;
 use crate::llm::cli_agent::command::{SourcesLaunch, SOURCES_BUILTIN_TOOLS};
 use crate::user_error::UserError;
@@ -206,23 +206,6 @@ pub fn build_sources_launch(
     }))
 }
 
-/// The launch for checking one server (no model call): only that server in
-/// the mcp-config, no notes folders. Which of its tools are allowed does not
-/// matter: the check only reads the tool list the CLI reports at start.
-pub fn single_server_launch(
-    server: &McpServer,
-    secret: &dyn Fn(&str) -> Option<String>,
-) -> Result<SourcesLaunch, UserError> {
-    let entry = server_entry(server, secret)?;
-    let mut entries = Map::new();
-    entries.insert(server.key.clone(), entry);
-    Ok(SourcesLaunch {
-        mcp_config_json: Some(json!({ "mcpServers": Value::Object(entries) }).to_string()),
-        server_labels: vec![(server.key.clone(), server.label.clone())],
-        ..Default::default()
-    })
-}
-
 /// One server's entry in the mcp-config, with its own secret values inline.
 fn server_entry(
     server: &McpServer,
@@ -248,6 +231,7 @@ fn server_entry(
             Ok(entry)
         }
         McpTransport::Http { url, header_names } => {
+            parse_mcp_url(url)?;
             let mut headers = Map::new();
             for name in header_names {
                 let value = secret(&header_credential_id(&server.key, name))
@@ -515,10 +499,10 @@ mod tests {
         let cfg = PersonalSourcesConfig { notes_folders: vec![folder("N", &here)], ..Default::default() };
         let launch = build_sources_launch(&cfg, &no_secrets).unwrap().unwrap();
         let rules = &launch.disallowed_tools;
+        let private = resolve(&private_dir(), false).to_string_lossy().replace('\\', "/");
         assert_eq!(rules.len(), 3, "{rules:?}");
         for (rule, tool) in rules.iter().zip(["Read", "Grep", "Glob"]) {
-            assert!(rule.starts_with(&format!("{tool}(")) && rule.ends_with("/agent-private/**)"), "{rule}");
-            assert!(!rule.contains('\\'), "{rule}");
+            assert_eq!(*rule, format!("{tool}({private}/**)"));
         }
         // Tools only: the file tools are off, so no path rules.
         let tools_only = PersonalSourcesConfig {
@@ -614,6 +598,19 @@ mod tests {
         auth.needs_sign_in = true;
         let cfg = PersonalSourcesConfig { mcp_servers: vec![off, auth], ..Default::default() };
         assert_eq!(build_sources_launch(&cfg, &no_secrets), Ok(None));
+    }
+
+    #[test]
+    fn a_saved_insecure_server_does_not_receive_credentials_at_launch() {
+        let server = McpServer {
+            transport: McpTransport::Http {
+                url: "http://service.example/mcp".into(),
+                header_names: vec!["Authorization".into()],
+            },
+            ..Default::default()
+        };
+        let err = server_entry(&server, &|_| panic!("a rejected endpoint cannot load secrets")).unwrap_err();
+        assert!(err.is("sources.formBadUrl"));
     }
 
     #[test]

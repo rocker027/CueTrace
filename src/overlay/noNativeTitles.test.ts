@@ -11,7 +11,7 @@ async function sources(): Promise<{ file: string; text: string }[]> {
   const fs = await import("node:fs");
   // @ts-expect-error the node types are not part of the app's build
   const path = await import("node:path");
-  const roots = ["src/overlay", "src/components/ServiceStatusBar.tsx", "src/live-notes", "src/live-brief", "src/talking-points"];
+  const roots = ["src/overlay", "src/components/ServiceStatusBar.tsx", "src/live-notes", "src/live-brief", "src/talking-points", "src/radar"];
   const out: { file: string; text: string }[] = [];
   const walk = (p: string) => {
     const st = fs.statSync(p);

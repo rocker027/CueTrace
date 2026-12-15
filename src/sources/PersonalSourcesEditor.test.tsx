@@ -169,7 +169,7 @@ describe("PersonalSourcesEditor", () => {
     await waitFor(() => expect(useSourcesStore.getState().config.mcp_servers[0].enabled).toBe(true));
   });
 
-  it("a server that was just added is checked at once, its tools open, and it can then be switched on", async () => {
+  it("saving an imported server does not run it until the user chooses Check", async () => {
     ipc.importMcpServersJson.mockResolvedValue([server({ id: "n1", key: "notes", label: "Notes server", enabled: false })]);
     ipc.checkMcpServer.mockResolvedValue(
       server({
@@ -189,14 +189,33 @@ describe("PersonalSourcesEditor", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Server JSON" }), { target: { value: '{"mcpServers":{}}' } });
     fireEvent.click(screen.getByRole("button", { name: "Add servers" }));
 
+    expect(await screen.findByText("Not checked yet. Check it to switch it on")).toBeInTheDocument();
+    expect(ipc.checkMcpServer).not.toHaveBeenCalled();
+    expect(screen.getByRole("switch", { name: "Use Notes server" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(await screen.findByText("Ready with 2 tools")).toBeInTheDocument();
-    expect(ipc.checkMcpServer).toHaveBeenCalledWith("n1");
+    expect(ipc.checkMcpServer).toHaveBeenCalledExactlyOnceWith("n1");
     // The list is already open, so what the AI may call is in front of the user.
     expect(screen.getByText("get_note")).toBeInTheDocument();
     expect(screen.getByText("delete_note")).toBeInTheDocument();
     const sw = screen.getByRole("switch", { name: "Use Notes server" });
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(sw).toBeEnabled();
+  });
+
+  it("saving an edited server waits for the user to check the new command", async () => {
+    const edited = server({ transport: { type: "stdio", command: "node", args: ["updated.js"] } });
+    setConfig({ mcp_servers: [server()] });
+    ipc.saveMcpServerForm.mockResolvedValue(edited);
+    render(<PersonalSourcesEditor variant="full" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Mira" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(ipc.saveMcpServerForm).toHaveBeenCalledOnce();
+    expect(ipc.checkMcpServer).not.toHaveBeenCalled();
+    expect(screen.getByRole("switch", { name: "Use Mira" })).toBeDisabled();
   });
 
   it("a failed Check shows the error and keeps the server off", async () => {
@@ -243,6 +262,7 @@ describe("PersonalSourcesEditor", () => {
     ipc.checkMcpServer.mockReturnValue(new Promise<McpServer>((resolve) => (finish = resolve)));
     render(<PersonalSourcesEditor variant="full" />);
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(screen.getByRole("button", { name: "Edit Mira" })).toBeDisabled();
     // While it runs the user opens the list and switches a tool off.
     fireEvent.click(screen.getByText("2 of 2 tools allowed"));
     fireEvent.click(screen.getByRole("switch", { name: "Allow tasks" }));

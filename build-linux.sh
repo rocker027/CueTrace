@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build-linux.sh — one-command Linux build + install for NexQ.
+# build-linux.sh — one-command Linux build + install for CueTrace.
 #
 #   ./build-linux.sh                 Build (deb + rpm + AppImage) and install the AppImage
 #   ./build-linux.sh --no-install    Build only, don't install anything
@@ -22,7 +22,11 @@
 
 set -euo pipefail
 
-APP_NAME="NexQ"
+APP_NAME="CueTrace"
+# The file, menu entry and icon this script installs. Not upstream NexQ's
+# "nexq", so installing never replaces its AppImage or menu entry.
+INSTALL_NAME="cuetrace"
+# The binary inside the AppImage (the Cargo package), which names the window class.
 BIN_NAME="nexq"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -110,7 +114,7 @@ if [[ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
 fi
 
 # ── Build ────────────────────────────────────────────────────────────────────
-echo "▶ Building NexQ ($PROFILE) ..."
+echo "▶ Building $APP_NAME ($PROFILE) ..."
 if [[ ${#BUILD_ARGS[@]} -gt 0 ]]; then
   npm run tauri build -- "${BUILD_ARGS[@]}"
 else
@@ -142,23 +146,30 @@ if [[ ${#appimages[@]} -ne 1 ]]; then
   exit 1
 fi
 APP_SRC="${appimages[0]}"
-DEST_BIN="$INSTALL_DIR/$BIN_NAME"
+DEST_BIN="$INSTALL_DIR/$INSTALL_NAME"
 echo "▶ Installing to $DEST_BIN ..."
 
-# Quit a running copy so the file isn't busy.
-pkill -x "$BIN_NAME" >/dev/null 2>&1 || true
+# Quit a running copy of this install so the file isn't busy. The app process of an
+# AppImage carries APPIMAGE=<its file>, so only this install's copy is stopped and
+# upstream NexQ (also a process named "nexq") keeps running.
+DEST_REAL="$(readlink -f "$DEST_BIN" 2>/dev/null || printf '%s' "$DEST_BIN")"
+for pid in $(pgrep -x "$BIN_NAME" || true); do
+  if { tr '\0' '\n' < "/proc/$pid/environ"; } 2>/dev/null | grep -xF -e "APPIMAGE=$DEST_BIN" -e "APPIMAGE=$DEST_REAL" >/dev/null; then
+    kill "$pid" 2>/dev/null || true
+  fi
+done
 sleep 1
 
 mkdir -p "$INSTALL_DIR" "$DATA_HOME/applications" "$DATA_HOME/icons/hicolor/128x128/apps"
 install -m 755 "$APP_SRC" "$DEST_BIN"
-install -m 644 "$SCRIPT_DIR/src-tauri/icons/128x128.png" "$DATA_HOME/icons/hicolor/128x128/apps/$BIN_NAME.png"
-cat > "$DATA_HOME/applications/$BIN_NAME.desktop" <<EOF
+install -m 644 "$SCRIPT_DIR/src-tauri/icons/128x128.png" "$DATA_HOME/icons/hicolor/128x128/apps/$INSTALL_NAME.png"
+cat > "$DATA_HOME/applications/$INSTALL_NAME.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$APP_NAME
 Comment=AI meeting assistant
 Exec=$DEST_BIN
-Icon=$BIN_NAME
+Icon=$INSTALL_NAME
 Terminal=false
 Categories=Office;Utility;
 StartupWMClass=$BIN_NAME
@@ -167,7 +178,7 @@ if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$DATA_HOME/applications" >/dev/null 2>&1 || true
 fi
 
-echo "✔ Installed: $DEST_BIN (menu entry: $DATA_HOME/applications/$BIN_NAME.desktop)"
+echo "✔ Installed: $DEST_BIN (menu entry: $DATA_HOME/applications/$INSTALL_NAME.desktop)"
 case ":$PATH:" in
   *":$INSTALL_DIR:"*) ;;
   *) echo "  Note: $INSTALL_DIR is not on your PATH; the menu entry still works." ;;

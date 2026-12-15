@@ -203,12 +203,12 @@ pub fn parse_models_response(body: &serde_json::Value) -> Vec<OpenRouterModel> {
 pub async fn fetch_openrouter_models(
     api_key: &str,
 ) -> Result<Vec<OpenRouterModel>, UserError> {
-    let client = crate::net::client();
+    let client = crate::net::sensitive_client();
     let response = client
         .get("https://openrouter.ai/api/v1/models")
         .header("Authorization", format!("Bearer {}", api_key))
-        .header("HTTP-Referer", "https://nexq.app")
-        .header("X-Title", "NexQ")
+        .header("HTTP-Referer", crate::app_paths::APP_REPO_URL)
+        .header("X-Title", crate::app_paths::APP_NAME)
         .send()
         .await
         .map_err(|e| UserError::because("ai.openRouterUnreachable", e))?;

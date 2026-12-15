@@ -229,7 +229,7 @@ pub const OPENCODE_ENV_REMOVE: [&str; 13] = [
 
 /// The environment variables set for the child (`config` is the text for
 /// `OPENCODE_CONFIG_CONTENT`; `password` guards its loopback HTTP server).
-pub fn opencode_env(isolation: &Isolation, config: &str, password: &str) -> Vec<(String, String)> {
+pub fn opencode_env(isolation: &Isolation, config: &str, password: &str, keep_provider_env: bool) -> Vec<(String, String)> {
     let set = |k: &str, v: &str| (k.to_string(), v.to_string());
     let mut env = vec![
         set("OPENCODE_CONFIG_CONTENT", config),
@@ -244,7 +244,9 @@ pub fn opencode_env(isolation: &Isolation, config: &str, password: &str) -> Vec<
         set("OPENCODE_TEST_HOME", &isolation.home.to_string_lossy()),
         set("XDG_CONFIG_HOME", &isolation.config_home.to_string_lossy()),
     ];
-    env.extend(google_key_alias(|k| std::env::var(k).ok()));
+    if keep_provider_env {
+        env.extend(google_key_alias(|k| std::env::var(k).ok()));
+    }
     env
 }
 
@@ -847,7 +849,7 @@ mod tests {
         let at = |leaf: &str| root.join(leaf).to_string_lossy().into_owned();
         // The same kind of password the spawner makes.
         let pw = uuid::Uuid::new_v4().to_string();
-        let env = opencode_env(&isolation, "{}", &pw);
+        let env = opencode_env(&isolation, "{}", &pw, true);
         let get = |k: &str| env.iter().find(|(key, _)| key == k).map(|(_, v)| v.as_str());
         assert_eq!(get("OPENCODE_CONFIG_CONTENT"), Some("{}"));
         for flag in [

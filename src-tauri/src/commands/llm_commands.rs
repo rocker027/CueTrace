@@ -110,6 +110,37 @@ pub async fn check_meeting_ai(app: tauri::AppHandle, state: State<'_, AppState>)
     Ok(MeetingAiCheck::Ready)
 }
 
+/// Keep stored secrets in Rust and resolve their allowed destination before use.
+fn provider_config_from_ipc(mut config: ProviderConfig, state: &AppState) -> Result<ProviderConfig, UserError> {
+    let kind = ProviderType::from_str(&config.provider_type)
+        .map_err(|e| e.user_error(|reason| UserError::because("ai.setProviderFailed", reason)))?;
+    config.provider_type = kind.as_str().to_owned();
+    let stored = |slot: &str| -> Result<Option<String>, UserError> {
+        let cred = state.credentials.as_ref().ok_or_else(UserError::not_ready)?
+            .lock().map_err(|_| UserError::busy())?;
+        cred.get_key(slot).map_err(|e| crate::credentials::coded(e, |e| UserError::because("credentials.readFailed", e)))
+    };
+
+    if kind.requires_api_key() {
+        // The built-in vendor credentials can only go to the vendor endpoint.
+        config.base_url = None;
+        if config.api_key.as_deref().is_none_or(|key| key.trim().is_empty()) {
+            config.api_key = stored(kind.as_str())?;
+        }
+    } else if kind == ProviderType::Custom {
+        let raw = config.base_url.as_deref().ok_or_else(|| UserError::new("ai.customEndpointNoAddress"))?;
+        let base = super::credential_commands::endpoint_url(raw)?.to_string();
+        config.base_url = Some(base.trim_end_matches('/').to_owned());
+        if matches!(config.auth_type.as_deref(), Some("bearer" | "api_key" | "api-key")) {
+            let slot = super::credential_commands::endpoint_slot("custom", &base)?;
+            if config.auth_value.as_deref().is_none_or(|key| key.trim().is_empty()) {
+                config.auth_value = stored(&slot)?;
+            }
+        }
+    }
+    Ok(config)
+}
+
 /// Resolve the provider for a read-only operation (model listing, connection test).
 ///
 /// A JSON `ProviderConfig` builds a temporary provider and never touches the
@@ -117,8 +148,10 @@ pub async fn check_meeting_ai(app: tauri::AppHandle, state: State<'_, AppState>)
 fn resolve_provider(
     llm: &std::sync::Mutex<LLMRouter>,
     provider: &str,
+    state: &AppState,
 ) -> Result<Arc<TokioMutex<Box<dyn LLMProvider>>>, UserError> {
     if let Ok(config) = serde_json::from_str::<ProviderConfig>(provider) {
+        let config = provider_config_from_ipc(config, state)?;
         let temp = create_provider(&config).map_err(crate::llm::coded_setup_error)?;
         return Ok(Arc::new(TokioMutex::new(temp)));
     }
@@ -154,6 +187,7 @@ pub async fn set_llm_provider(
         }
     };
 
+    let config = provider_config_from_ipc(config, &state)?;
     let llm = state
         .llm
         .as_ref()
@@ -217,7 +251,7 @@ pub async fn list_models(
         .ok_or_else(UserError::not_ready)?;
 
     // A JSON config uses a temporary provider; the active provider is never switched.
-    let provider_arc = resolve_provider(llm, &provider)?;
+    let provider_arc = resolve_provider(llm, &provider, &state)?;
 
     let provider_guard = provider_arc.lock().await;
     let models = provider_guard
@@ -259,7 +293,7 @@ pub async fn test_llm_connection(
         .ok_or_else(UserError::not_ready)?;
 
     // A JSON config uses a temporary provider; the active provider is never switched.
-    let provider_arc = resolve_provider(llm, &provider)?;
+    let provider_arc = resolve_provider(llm, &provider, &state)?;
 
     let provider_guard = provider_arc.lock().await;
     provider_guard.test_connection_coded().await

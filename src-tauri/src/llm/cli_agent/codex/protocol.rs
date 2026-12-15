@@ -11,8 +11,8 @@
 
 use serde_json::{json, Map, Value};
 
-/// `clientInfo.name`; Codex reports it as the thread's `originator`.
-pub const CLIENT_NAME: &str = "nexq";
+/// `clientInfo.name`; Codex reports it as the thread's `originator`. Not upstream NexQ's `nexq`.
+pub const CLIENT_NAME: &str = "cuetrace";
 
 /// Approval policy of every NexQ thread. `untrusted` asks for anything but
 /// Codex's own list of side-effect-free commands, and every ask is answered by
@@ -35,7 +35,7 @@ pub fn initialize_request(id: u64, client_version: &str) -> String {
         id,
         "initialize",
         json!({
-            "clientInfo": { "name": CLIENT_NAME, "title": "NexQ", "version": client_version },
+            "clientInfo": { "name": CLIENT_NAME, "title": crate::app_paths::APP_NAME, "version": client_version },
             "capabilities": { "experimentalApi": false },
         }),
     )
@@ -640,7 +640,7 @@ mod tests {
         let v: Value = serde_json::from_str(&initialize_request(1, "2.43.0")).unwrap();
         assert_eq!(v["id"], 1);
         assert_eq!(v["method"], "initialize");
-        assert_eq!(v["params"]["clientInfo"]["name"], "nexq");
+        assert_eq!(v["params"]["clientInfo"]["name"], "cuetrace");
         assert!(v.get("jsonrpc").is_none());
         let n: Value = serde_json::from_str(&initialized_notification()).unwrap();
         assert_eq!(n, json!({ "method": "initialized" }));

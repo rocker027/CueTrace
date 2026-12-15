@@ -61,10 +61,11 @@ pub fn launched_hidden() -> bool {
     is_launched_hidden()
 }
 
-/// The name of the `Run` value. The real app uses the product name, which is also the value the
-/// installer's uninstaller deletes; another identifier gets a name of its own.
+/// The name of the `Run` value. This app ([`crate::app_paths::APP_IDENTIFIER`]) uses the product
+/// name, which is also the value the installer's uninstaller deletes; another identifier gets a
+/// name of its own.
 pub fn entry_name(product_name: &str, identifier: &str) -> String {
-    if identifier == crate::app_paths::DEFAULT_IDENTIFIER {
+    if identifier == crate::app_paths::APP_IDENTIFIER {
         product_name.to_string()
     } else {
         format!("{product_name} ({identifier})")
@@ -135,7 +136,7 @@ fn startup_file() -> Result<std::path::PathBuf, String> {
 
 /// The value name and exe of this run.
 fn this_run(app: &tauri::AppHandle) -> Result<(String, std::path::PathBuf), String> {
-    let product = app.config().product_name.clone().unwrap_or_else(|| "NexQ".to_string());
+    let product = app.config().product_name.clone().unwrap_or_else(|| crate::app_paths::APP_NAME.to_string());
     let exe = startup_file()?;
     Ok((entry_name(&product, &app.config().identifier), exe))
 }
@@ -245,7 +246,7 @@ mod xdg_autostart {
 
     fn contents(name: &str, command: &str) -> String {
         format!(
-            "[Desktop Entry]\nType=Application\nName={name}\nComment=Starts NexQ in the tray when you log in\nExec={command}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+            "[Desktop Entry]\nType=Application\nName={name}\nComment=Starts CueTrace in the tray when you log in\nExec={command}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
         )
     }
 
@@ -529,21 +530,23 @@ mod tests {
 
     #[test]
     fn the_real_app_uses_the_product_name_the_uninstaller_deletes() {
-        assert_eq!(entry_name("NexQ", "com.nexq.app"), "NexQ");
+        assert_eq!(entry_name("CueTrace", crate::app_paths::APP_IDENTIFIER), "CueTrace");
         let nsis = include_str!("../nsis/installer.nsi");
         assert!(
             nsis.contains(r#"DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}""#),
             "the uninstaller must delete the value named like the product"
         );
         let conf = include_str!("../tauri.conf.json");
-        assert!(conf.contains(r#""productName": "NexQ""#));
+        assert!(conf.contains(r#""productName": "CueTrace""#));
     }
 
     #[test]
     fn another_identifier_never_shares_the_real_apps_entry() {
-        let test_build = entry_name("NexQ", "com.nexq.r3ctest");
-        assert_ne!(test_build, entry_name("NexQ", "com.nexq.app"));
-        assert!(test_build.contains("com.nexq.r3ctest"));
+        let test_build = entry_name("CueTrace", "com.cuetrace.r3ctest");
+        assert_ne!(test_build, entry_name("CueTrace", crate::app_paths::APP_IDENTIFIER));
+        assert!(test_build.contains("com.cuetrace.r3ctest"));
+        // Upstream NexQ's bare `NexQ` value is never this app's.
+        assert_ne!(entry_name("NexQ", crate::app_paths::DEFAULT_IDENTIFIER), "NexQ");
     }
 
     #[test]

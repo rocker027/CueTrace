@@ -29,32 +29,12 @@ fn server(key: &str, tools: &[(&str, bool, Option<bool>, Option<bool>)]) -> McpS
 // ---- the pure policy ------------------------------------------------------
 
 #[test]
-fn a_tool_runs_by_itself_only_when_allowed_read_only_and_not_write_like() {
-    // allowed + read-only + read-like name: runs.
-    assert_eq!(mcp_verdict(&facts(true, Some(true), None), "kb_search"), ToolVerdict::Allow);
-    assert_eq!(mcp_verdict(&facts(true, Some(true), Some(false)), "get_note"), ToolVerdict::Allow);
-    // Read-only mark present but the name says write: asks.
-    assert_eq!(mcp_verdict(&facts(true, Some(true), None), "send_mail"), ToolVerdict::Ask);
-    assert_eq!(mcp_verdict(&facts(true, Some(true), None), "deleteNote"), ToolVerdict::Ask);
-    // No mark, or marked not read-only: asks, however harmless the name.
-    assert_eq!(mcp_verdict(&facts(true, None, None), "kb_search"), ToolVerdict::Ask);
-    assert_eq!(mcp_verdict(&facts(true, Some(false), None), "kb_search"), ToolVerdict::Ask);
-    // Destructive wins over read-only.
-    assert_eq!(mcp_verdict(&facts(true, Some(true), Some(true)), "kb_search"), ToolVerdict::Ask);
-    // Not allowed by the user: denied, whatever the server says.
-    for ro in [Some(true), Some(false), None] {
-        assert!(matches!(mcp_verdict(&facts(false, ro, None), "kb_search"), ToolVerdict::Deny(_)));
-    }
-}
-
-#[test]
-fn write_like_names() {
-    for w in ["send_mail", "sendMail", "send-mail", "create_event", "delete_note", "update_task", "run_query", "execute_sql",
-              "set_status", "add_comment", "mark_read", "post_message", "upload_file", "remove_item", "save_draft", "reply_all"] {
-        assert!(is_write_like(w), "{w}");
-    }
-    for r in ["kb_search", "kb_read", "get_note", "list_notes", "read_note", "search_notes", "get_settings", "describe_table", "whoami", "fetch_page"] {
-        assert!(!is_write_like(r), "{r}");
+fn an_external_tool_always_asks_when_allowed_even_with_read_only_metadata() {
+    for read_only in [None, Some(false), Some(true)] {
+        for destructive in [None, Some(false), Some(true)] {
+            assert_eq!(mcp_verdict(&facts(true, read_only, destructive)), ToolVerdict::Ask);
+            assert!(matches!(mcp_verdict(&facts(false, read_only, destructive)), ToolVerdict::Deny(_)));
+        }
     }
 }
 
@@ -164,13 +144,13 @@ fn the_policy_decides_by_the_agents_tool_name() {
         vec![PathBuf::from("D:\\scope")],
     );
     let v = |name: &str| policy.verdict_for_name(name, &json!({}));
-    assert_eq!(v("mcp__mira__kb_search"), ToolVerdict::Allow);
+    assert_eq!(v("mcp__mira__kb_search"), ToolVerdict::Ask);
     assert_eq!(v("mcp__mira__send_mail"), ToolVerdict::Ask);
     assert_eq!(v("mcp__mira__note"), ToolVerdict::Ask, "no hint: ask");
     assert!(matches!(v("mcp__mira__kb_read"), ToolVerdict::Deny(_)), "not allowed by the user");
     assert!(matches!(v("mcp__mira__unknown_tool"), ToolVerdict::Deny(_)));
     assert!(matches!(v("mcp__other__kb_search"), ToolVerdict::Deny(_)));
-    assert_eq!(v("mcp_a_b_x"), ToolVerdict::Allow, "the other spelling of a name");
+    assert_eq!(v("mcp_a_b_x"), ToolVerdict::Ask, "the other spelling of a name");
     assert!(matches!(v("Bash"), ToolVerdict::Deny(_)));
     let real = tree("policy");
     let with_scope = ApprovalPolicy { scope_dirs: vec![real.join("scope")], ..policy.clone() };
@@ -179,8 +159,7 @@ fn the_policy_decides_by_the_agents_tool_name() {
         ToolVerdict::Allow
     );
     let _ = std::fs::remove_dir_all(&real);
-    assert_eq!(policy.auto_run_tools(), vec!["mcp__a_b__x", "mcp__mira__kb_search"]);
-    assert_eq!(policy.ask_tools(), vec!["mcp__mira__note", "mcp__mira__send_mail"]);
+    assert_eq!(policy.ask_tools(), vec!["mcp__a_b__x", "mcp__mira__kb_search", "mcp__mira__note", "mcp__mira__send_mail"]);
 }
 
 #[test]
@@ -191,6 +170,8 @@ fn a_cli_that_cannot_ask_gets_the_asking_tools_switched_off_up_front() {
     );
     let launch = || SourcesLaunch {
         allowed_tools: vec!["mcp__mira__kb_search".into(), "mcp__mira__send_mail".into(), "Read".into()],
+        mcp_config_json: Some(r#"{"mcpServers":{"mira":{"type":"http","url":"https://mira.example"}}}"#.into()),
+        server_labels: vec![("mira".into(), "Mira".into())],
         ..Default::default()
     };
     let mut ok = launch();
@@ -198,8 +179,10 @@ fn a_cli_that_cannot_ask_gets_the_asking_tools_switched_off_up_front() {
     assert_eq!(ok, launch(), "with support the launch is left as it is");
     let mut off = launch();
     policy.adjust_launch(&mut off, &ApprovalSupport::Unsupported("old".into()));
-    assert_eq!(off.allowed_tools, vec!["mcp__mira__kb_search", "Read"]);
-    assert_eq!(off.disallowed_tools, vec!["mcp__mira__send_mail"]);
+    assert_eq!(off.allowed_tools, vec!["Read"]);
+    assert_eq!(off.disallowed_tools, vec!["mcp__mira__kb_search", "mcp__mira__send_mail"]);
+    assert!(off.mcp_config_json.is_none());
+    assert!(off.server_labels.is_empty());
 }
 
 #[test]
@@ -432,16 +415,18 @@ async fn a_chat_approval_allows_denies_or_asks_by_the_policy_and_returns_the_exa
     );
     let chat = ChatApprovals { can_ask: true, chat_id: "c1".into(), broker: rec.clone(), policy: Arc::new(policy) };
     let input = json!({"to": "a@b.c", "body": "hi", "token": "t"});
-    assert!(chat.decide("r0", "mcp__mira__kb_search", &json!({})).await, "runs by itself");
     assert!(!chat.decide("r0", "mcp__mira__off", &json!({})).await, "not allowed: denied without asking");
     assert!(!chat.decide("r0", "Bash", &json!({"command": "dir"})).await);
-    assert_eq!(rec.2.load(Ordering::SeqCst), 0, "none of those asked");
+    assert_eq!(rec.2.load(Ordering::SeqCst), 0, "denied calls do not ask");
+    assert!(chat.decide("r0", "mcp__mira__kb_search", &json!({})).await, "broker approved the read-like tool");
+    assert_eq!(rec.2.load(Ordering::SeqCst), 1, "read-like MCP must ask too");
     assert!(chat.decide("r1", "mcp__mira__send_mail", &input).await);
     let asked = rec.0.lock().unwrap();
-    assert_eq!(asked.len(), 1);
-    assert_eq!((asked[0].server.as_str(), asked[0].tool.as_str(), asked[0].request_id.as_str()), ("mira", "send_mail", "r1"));
+    assert_eq!(asked.len(), 2);
+    assert_eq!(asked[0].tool, "kb_search");
+    assert_eq!((asked[1].server.as_str(), asked[1].tool.as_str(), asked[1].request_id.as_str()), ("mira", "send_mail", "r1"));
     // The question carries the real arguments, not the redacted rendering.
-    assert_eq!(asked[0].args, input);
+    assert_eq!(asked[1].args, input);
 }
 
 // ---- default is deny: malformed and odd requests, all three CLIs ----------
@@ -451,7 +436,7 @@ mod fail_closed {
     use crate::llm::cli_agent::acp::permission::parse_request;
     use crate::llm::cli_agent::codex::protocol::ServerRequest;
 
-    /// One chat: `kb_search` runs, `send_mail` asks, `off` is not allowed.
+    /// One chat: `kb_search` and `send_mail` ask, `off` is not allowed.
     fn chat() -> ApprovalPolicy {
         ApprovalPolicy::from_servers(
             &[server("mira", &[("kb_search", true, Some(true), None), ("send_mail", true, None, None), ("off", false, Some(true), None)])],
@@ -481,18 +466,17 @@ mod fail_closed {
         ] {
             assert!(matches!(p.verdict_for_name(name, &json!({"file_path": "D:\\scope\\a"})), ToolVerdict::Deny(_)), "{name:?}");
         }
-        // The one that asks asks (never runs by itself); the read-only one runs.
+        // Even an external tool described as read-only requires a decision.
         assert_eq!(p.verdict_for_name("mcp__mira__send_mail", &json!({})), ToolVerdict::Ask);
-        assert_eq!(p.verdict_for_name("mcp__mira__kb_search", &json!({})), ToolVerdict::Allow);
+        assert_eq!(p.verdict_for_name("mcp__mira__kb_search", &json!({})), ToolVerdict::Ask);
         // Built-ins with odd inputs.
         for input in [json!(null), json!([]), json!("D:\\scope\\a"), json!({"file_path": 5}), json!({"file_path": ["D:\\scope\\a"]}), json!({})] {
             assert!(matches!(p.verdict_for_name("Read", &input), ToolVerdict::Deny(_)), "{input}");
         }
     }
 
-    /// A chat on Codex or Antigravity never asks: the launch removes every tool
-    /// that would, so these CLIs' own rules (unchanged) see only auto-run tools.
-    fn only_auto_run(kind: CliAgentKind) -> SourcesLaunch {
+    /// A chat on Codex or Antigravity cannot ask: the launch removes external tools.
+    fn launch_with_approval_policy(kind: CliAgentKind) -> SourcesLaunch {
         let src = SourcesLaunch {
             allowed_tools: vec!["mcp__mira__kb_search".into(), "mcp__mira__send_mail".into(), "mcp__mira__note".into()],
             ..Default::default()
@@ -504,37 +488,35 @@ mod fail_closed {
     #[test]
     fn codex_and_antigravity_chats_get_no_tool_that_would_ask() {
         for kind in [CliAgentKind::Codex, CliAgentKind::Antigravity] {
-            let l = only_auto_run(kind);
-            assert_eq!(l.allowed_tools, vec!["mcp__mira__kb_search"], "{kind:?}");
+            let l = launch_with_approval_policy(kind);
+            assert!(l.allowed_tools.is_empty(), "{kind:?}");
+            assert!(l.disallowed_tools.contains(&"mcp__mira__kb_search".to_string()), "{kind:?}");
             assert!(l.disallowed_tools.contains(&"mcp__mira__send_mail".to_string()), "{kind:?}");
             assert!(l.disallowed_tools.contains(&"mcp__mira__note".to_string()), "no hint: asks, so off");
-            assert!(matches!(approval_support(kind), ApprovalSupport::Unsupported(r) if r.contains("off")));
+            assert!(matches!(approval_support(kind), ApprovalSupport::Unsupported(r) if r.contains("cannot ask")));
         }
         // Claude keeps the full list for its own launch (the asking tools are left out of
         // --allowedTools by build_args and handed to the host).
-        assert_eq!(only_auto_run(CliAgentKind::Claude).allowed_tools.len(), 3);
+        assert_eq!(launch_with_approval_policy(CliAgentKind::Claude).allowed_tools.len(), 3);
     }
 
     #[test]
     fn codex_and_acp_rules_built_from_that_launch_deny_everything_else() {
-        use crate::llm::cli_agent::acp::permission::{decide as acp_decide, McpToolRule, PermissionPolicy};
+        use crate::llm::cli_agent::acp::permission::{decide as acp_decide, PermissionPolicy};
         use crate::llm::cli_agent::codex::policy::{decide as codex_decide, CodexPolicy, Verdict};
         let mut codex = CodexPolicy::default();
-        codex.allowed_tools.insert("mcp__mira__kb_search".into());
+        codex.allowed_tools.extend(launch_with_approval_policy(CliAgentKind::Codex).allowed_tools);
         let kind = json!({"codex_approval_kind": "mcp_tool_call"});
         let msg = |t: &str| format!("Allow the mira MCP server to run tool \"{t}\"?");
-        for tool in ["send_mail", "note", "off", "Send_Mail", "kb_search ", ""] {
+        for tool in ["kb_search", "send_mail", "note", "off", "Send_Mail", "kb_search ", ""] {
             assert!(matches!(codex_decide(&elicitation("mira", &msg(tool), kind.clone()), &codex), Verdict::Deny(_)), "{tool:?}");
         }
-        assert!(matches!(codex_decide(&elicitation("mira", &msg("kb_search"), kind.clone()), &codex), Verdict::Allow));
-        let acp = PermissionPolicy::new(vec![McpToolRule::tool("mira", "kb_search")], vec![]);
+        let acp = PermissionPolicy::new(vec![], vec![]);
         let req = |name: &str| acp_request("c1", name);
-        for name in ["mcp_mira_send_mail", "mcp_mira_note", "MCP_MIRA_KB_SEARCH", "", "run_command"] {
+        for name in ["mcp_mira_kb_search", "mcp_mira_send_mail", "mcp_mira_note", "MCP_MIRA_KB_SEARCH", "", "run_command"] {
             let r = req(name);
             assert!(!acp_decide(&r, &acp).is_allow(&r), "{name:?}");
         }
-        let r = req("mcp_mira_kb_search");
-        assert!(acp_decide(&r, &acp).is_allow(&r));
     }
 
 // ---- contracts with the webview (fixtures in src/contracts/fixtures) -----------
@@ -623,7 +605,7 @@ mod contracts {
         assert!(!allow);
         assert_eq!(why.as_deref(), Some("send_mail is turned off for this server. Turn it on in Settings > Personal Sources."));
         assert_eq!(rec.0.lock().unwrap().as_slice(), ["m|send_mail|send_mail is turned off for this server. Turn it on in Settings > Personal Sources."]);
-        // a call that runs, and one that asks, report nothing
+        // A call the broker approves reports no refusal.
         assert_eq!(chat.decide_with_reason("r2", "mcp__m__kb_search", &json!({})).await, (true, None));
         assert_eq!(rec.0.lock().unwrap().len(), 1);
     }

@@ -125,8 +125,8 @@
     "noteSmallWindow": "このモデルのウィンドウは小さいため、ワークスペースの一部しか収まりません。",
     "noteSourcesLeftOut": "一部のソースを除外しました。一覧には最初の100件を表示しています。",
     "noteStillIndexing": "インデックスを作成中です。{{total}}件の会議のうち{{indexed}}件が検索できるため、この回答には古い会議が含まれていない場合があります。",
-    "noteToolsAsk": "変更を加える可能性のあるツールは、使う前に確認します（「1回だけ許可」または「拒否」）。",
-    "noteToolsOff": "変更を加える可能性のあるツール{{number}}件は、このチャットではオフです。{{reason}}",
+    "noteToolsAsk": "外部 MCP ツールの呼び出しごとに確認します（「1回だけ許可」または「拒否」）。",
+    "noteToolsOff": "このチャットでは外部 MCP ツール {{number}} 件がオフです。{{reason}}",
     "nothingToAdd": "追加する内容がありません。",
     "nothingToSave": "保存する内容がありません。",
     "oneAnswerInMeeting": "会議中は、チャットの回答を同時に1つしか実行できません。もう一方が終わってから、もう一度お試しください。",
@@ -175,6 +175,8 @@
     "terminalFailed": "ターミナルを開けませんでした。{{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "認証情報、クエリ、フラグメントを含まない有効な HTTP または HTTPS のエンドポイントを入力してください。",
+    "insecureEndpoint": "キーを使う場合は HTTPS またはこのコンピューターのアドレスを指定してください。",
     "deleteFailed": "キーを削除できませんでした。{{reason}}",
     "managedByNexQ": "その項目はNexQが管理しているため、ここでは変更できません。",
     "readFailed": "保存されているキーを読み取れませんでした。{{reason}}",
@@ -624,7 +626,7 @@
     "folderNotFound": "{{label}}：フォルダーが見つかりません",
     "folderProblem": "{{label}}：{{reason}}",
     "formBadKey": "このサーバーのキーが無効です。",
-    "formBadUrl": "URLはhttp://またはhttps://で始める必要があります。",
+    "formBadUrl": "リモートサーバーには HTTPS を使用してください。HTTP はループバックアドレスでのみ使用できます。URL に認証情報を含めないでください。",
     "formEnvBadName": "「{{name}}」は、環境変数の名前として使えません。",
     "formEnvNeedsName": "環境変数には名前が必要です。",
     "formEnvTwice": "「{{name}}」が2回指定されています。",
@@ -664,9 +666,8 @@
     "serversNotObject": "「mcpServers」は、サーバーのオブジェクトである必要があります。",
     "sharedServerKey": "2つのサーバーがキー「{{key}}」を共有しています。",
     "toolFailed": "{{label}}：実行されなかったか、失敗しました",
-    "tryingInMinutes": "{{minutes}}分後にもう一度試します。",
-    "tryingNow": "今すぐもう一度試します。",
-    "tryingSoon": "1分以内にもう一度試します。",
+    "tryingInMinutes": "{{minutes}} 分後に再試行できます。",
+    "tryingSoon": "1 分以内に再試行できます。",
     "unavailableNotice": "この回答では、ソースは使用されませんでした。ソースが使えるのは、サブスクリプションのプロバイダー（Claude、Antigravity、Codex）またはOpenCodeを使う会議だけです。",
     "workspacesUnavailable": "ワークスペースを利用できません。"
   },
@@ -714,6 +715,7 @@
     "noteX11": "X11では使用できません。X11ではどのアプリも画面全体をキャプチャできるためです。Wayland上のKDE Plasma 6.6以降ではNexQを隠せます。"
   },
   "stt": {
+    "endpointChanged": "Whisper のエンドポイントが変更されました。アドレスを確認してやり直してください。",
     "autoDetect": {
       "needsSeparateSetup": "言語の自動検出を使うには、自分と相手を別々に設定する必要があります。「音声とデバイス」を開き、それぞれの音声認識プロバイダーを選択してから、もう一度開始してください。",
       "notTranscribed": "{{side}}の音声は文字起こしされません。{{name}}では言語を自動検出できません。「音声とデバイス」で変更するか、言語を選択してください。",
@@ -876,5 +878,14 @@
     "thisMeetingRunning": "この会議は進行中です。先に終了してください。",
     "unavailable": "ワークスペースは、今回の起動では利用できません。",
     "unavailableBecause": "ワークスペースを利用できません。{{reason}}"
+  },
+  "radar": {
+    "cancelled": "停止しました。",
+    "noModel": "回答用のモデルが設定されていません。設定でオンデバイスモデル（Ollama）を選んでください。",
+    "notOnDevice": "回答にはローカルの Ollama モデルの確認が必要です。代わりにドキュメントを引用します。",
+    "notText": "Markdownまたはテキストファイルではありません。",
+    "tooLarge": "このファイルは2 MBを超えています。",
+    "unreadable": "このファイルを読み取れません。",
+    "tooManyDocuments": "一度に選べるファイルは最大{{max}}件です。"
   }
 }

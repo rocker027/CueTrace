@@ -553,7 +553,7 @@ fn build_window(app: &AppHandle, id: u64, index: usize, rect: Rect) -> Result<()
     // The page is a small entry of its own (picker.html), not the app: it
     // loads in a fraction of the time.
     let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("picker.html".into()))
-        .title("NexQ")
+        .title(crate::app_paths::APP_NAME)
         .decorations(false)
         .resizable(false)
         .shadow(false)

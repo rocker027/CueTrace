@@ -93,7 +93,7 @@ describe("overlay header help", () => {
     expectHelpOnEveryControl(menu, {
       allow: [
         // The names of the panels are checkboxes whose label already says what they do.
-        /^(Transcript|Assistant|Live notes|Brief|Talking points|Bookmarks|Stats|AI Call Log|Dev Log)$/,
+        /^(Transcript|Assistant|Live notes|Brief|Talking points|Q&A radar|Bookmarks|Stats|AI Call Log|Dev Log)$/,
         // The name field of "save this layout" and its Save button explain themselves by their label.
         "Name for the new layout",
         "Save",

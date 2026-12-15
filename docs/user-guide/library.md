@@ -45,7 +45,7 @@ To stop using a folder, remove it from the Library.
 
 1. Choose **Add > Tool (MCP server)**.
 2. Paste the `mcpServers` JSON from the server's README, or follow the form.
-3. NexQ checks the server and lists its tools. Each tool has its own switch in **Settings > Personal Sources**, and tools whose names suggest they change something (add, send, edit, delete) start off. Use **Manage in Settings** on a row to get there.
+3. Use **Manage in Settings** on the server row, then choose **Check** to start the server and list its tools. Each tool has its own switch in **Settings > Personal Sources**, and tools whose names suggest they change something (add, send, edit, delete) start off.
 
 Tools work with a Claude, Codex or Antigravity subscription, or with OpenCode (Beta). Secret values such as keys and tokens are kept in the system credential store, not in NexQ's settings file.
 

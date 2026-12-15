@@ -13,7 +13,7 @@
 //! the next turn.
 
 use super::command::{
-    build_args, configure_session_command, configure_sources_env, sandbox_dir, SessionConfig,
+    build_args, configure_session_command, configure_session_proxy, configure_sources_env, retain_runtime_env, sandbox_dir, SessionConfig,
 };
 use super::approval::ChatApprovals;
 use super::protocol::{
@@ -22,7 +22,7 @@ use super::protocol::{
     ImageAttachment, McpServerState, ToolResult, ToolUse, TurnResult,
 };
 use crate::llm::provider::CancelToken;
-use crate::sources::private_files::{private_dir, remove_private_file, write_private_file};
+use crate::sources::private_files::{private_dir, remove_private_file, write_private_file, write_prompt_file};
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -413,26 +413,22 @@ impl ClaudeSession {
     /// [`spawn`](Self::spawn) with custom hang guards (tests use short ones).
     pub async fn spawn_with_timeouts(
         bin: PathBuf,
-        cfg: SessionConfig,
+        mut cfg: SessionConfig,
         timeouts: SessionTimeouts,
     ) -> Result<ClaudeSession, AgentError> {
-        let prompt_file =
-            std::env::temp_dir().join(format!("nexq-claude-sp-{}.txt", uuid::Uuid::new_v4()));
-        std::fs::write(&prompt_file, &cfg.system_prompt).map_err(|e| {
-            AgentError::Spawn(format!(
-                "cannot write system prompt file {}: {e}",
-                prompt_file.display()
-            ))
-        })?;
+        cfg.sources = super::approval::launch_sources(cfg.kind, cfg.sources.as_ref(), cfg.approvals.as_ref());
+        let private = private_dir();
+        let prompt_file = write_prompt_file(&private, &cfg.system_prompt)
+            .map_err(|e| AgentError::Spawn(format!("cannot write system prompt file: {e}")))?;
 
         // The mcp-config holds each server's own secret values, so it goes in
         // the private folder (never the sandbox the model can read) and never
         // in the process env.
         let mcp_config_file = match cfg.sources.as_ref().and_then(|s| s.mcp_config_json.as_deref()) {
-            Some(json) => match write_private_file(&private_dir(), json) {
+            Some(json) => match write_private_file(&private, json) {
                 Ok(path) => Some(path),
                 Err(e) => {
-                    let _ = std::fs::remove_file(&prompt_file);
+                    remove_private_file(&prompt_file);
                     return Err(AgentError::Spawn(format!("cannot write the sources config: {e}")));
                 }
             },
@@ -445,14 +441,15 @@ impl ClaudeSession {
         let server_labels = cfg.sources.as_ref().map(|s| s.server_labels.clone()).unwrap_or_default();
         // `Some(MCP_TIMEOUT override)` for a with-sources session.
         let with_sources = cfg.sources.as_ref().map(|s| s.mcp_startup_timeout_ms);
-        let started = tokio::task::spawn_blocking(move || start_process(&bin, &args, thinking, with_sources))
+        let restricted = cfg.sources.as_ref().is_some_and(|sources| sources.has_stdio_server());
+        let started = tokio::task::spawn_blocking(move || start_process(&bin, &args, thinking, with_sources, restricted))
             .await
             .map_err(|e| AgentError::Spawn(format!("spawn task failed: {e}")))
             .and_then(|r| r);
         let (shared, stdin_tx, events) = match started {
             Ok(parts) => parts,
             Err(e) => {
-                let _ = std::fs::remove_file(&prompt_file);
+                remove_private_file(&prompt_file);
                 if let Some(file) = &mcp_config_file {
                     remove_private_file(file);
                 }
@@ -627,7 +624,7 @@ impl ClaudeSession {
             }
         }
         self.shared.alive.store(false, Ordering::SeqCst);
-        remove_prompt_file(&self.prompt_file);
+        remove_private_file(&self.prompt_file);
         if let Some(file) = &self.mcp_config_file {
             remove_private_file(file);
         }
@@ -744,7 +741,7 @@ impl Drop for ClaudeSession {
             }
         }
         self.shared.alive.store(false, Ordering::SeqCst);
-        remove_prompt_file(&self.prompt_file);
+        remove_private_file(&self.prompt_file);
         if let Some(file) = &self.mcp_config_file {
             remove_private_file(file);
         }
@@ -858,14 +855,6 @@ fn into_outcome(result: Result<TurnResult, AgentError>) -> Result<TurnResult, Ag
     }
 }
 
-fn remove_prompt_file(path: &Path) {
-    if let Err(e) = std::fs::remove_file(path) {
-        if e.kind() != std::io::ErrorKind::NotFound {
-            log::warn!("cannot remove system prompt file {}: {e}", path.display());
-        }
-    }
-}
-
 type Started = (
     Arc<Shared>,
     std_mpsc::Sender<String>,
@@ -879,11 +868,15 @@ fn start_process(
     args: &[String],
     thinking: bool,
     with_sources: Option<Option<u32>>,
+    restricted: bool,
 ) -> Result<Started, AgentError> {
     let mut cmd = Command::new(bin);
     cmd.args(args);
+    if restricted {
+        retain_runtime_env(&mut cmd);
+    }
     configure_session_command(&mut cmd, &sandbox_dir(), thinking);
-    crate::net::apply_child_proxy_env(&mut cmd);
+    configure_session_proxy(&mut cmd, restricted);
     if let Some(startup_timeout_ms) = with_sources {
         configure_sources_env(&mut cmd, startup_timeout_ms);
     }
@@ -1267,22 +1260,30 @@ mod tests {
             panic!("no reply was written");
         }
 
+        async fn approval_at(ids: &Mutex<Vec<String>>, index: usize) -> String {
+            for _ in 0..200 {
+                if let Some(id) = ids.lock().unwrap().get(index).cloned() {
+                    return id;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            panic!("no approval was requested at index {index}");
+        }
+
         #[tokio::test]
-        async fn read_only_tools_run_without_a_question_and_the_rest_wait_for_the_user() {
+        async fn external_tools_wait_for_the_user_even_with_read_only_metadata() {
             let (ask, rx, broker, ids) = harness();
             ask.answer(question("r1", "mcp__mira__kb_search", json!({"q": "x"})));
-            assert_eq!(line(&rx).await["response"]["response"]["behavior"], "allow");
-            assert!(ids.lock().unwrap().is_empty(), "nobody was asked");
+            let first = approval_at(&ids, 0).await;
+            assert!(rx.try_recv().is_err(), "no answer yet: the read-like call must also wait");
+            assert!(broker.answer(&first, false));
+            assert_eq!(line(&rx).await["response"]["response"]["behavior"], "deny");
 
             let input = json!({"to": "a@b.c"});
             ask.answer(question("r2", "mcp__mira__send_mail", input.clone()));
-            for _ in 0..200 {
-                if !ids.lock().unwrap().is_empty() { break; }
-                tokio::time::sleep(Duration::from_millis(5)).await;
-            }
+            let id = approval_at(&ids, 1).await;
             assert_eq!(ask.open.load(Ordering::SeqCst), 1, "an open question counts as activity");
             assert!(rx.try_recv().is_err(), "no answer yet: nothing is sent");
-            let id = ids.lock().unwrap()[0].clone();
             assert!(broker.answer(&id, true));
             let reply = line(&rx).await;
             assert_eq!(reply["response"]["request_id"], "r2");
@@ -1372,6 +1373,7 @@ mod tests {
             // The next turn is a clean start.
             ask.begin_turn();
             ask.answer(question("t2", "mcp__mira__kb_search", json!({})));
+            assert!(broker.answer(&approval_at(&ids, 1).await, true));
             assert_eq!(line(&rx).await["response"]["response"]["behavior"], "allow");
         }
 
@@ -1394,6 +1396,7 @@ mod tests {
             broker.answer(&ids.lock().unwrap()[0].clone(), false);
             assert_eq!(line(&rx).await["response"]["response"]["behavior"], "deny");
             ask.answer(question("dup", "mcp__mira__kb_search", json!({})));
+            assert!(broker.answer(&approval_at(&ids, 1).await, true));
             assert_eq!(line(&rx).await["response"]["response"]["behavior"], "allow");
         }
     }

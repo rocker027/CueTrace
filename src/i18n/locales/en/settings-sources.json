@@ -19,7 +19,7 @@
     "sectionLabel": "Tool servers",
     "title": "Tools (MCP)",
     "help": "Tool servers (MCP) let the AI call things like your tasks or calendar while it answers. Each tool can be switched off, and a server must pass a Check before you can turn it on.",
-    "addHelp": "Add a tool server from its README JSON, a form, or Claude Code. NexQ checks it right away and shows its tools before anything is switched on.",
+    "addHelp": "Add a tool server from its README JSON, a form, or Claude Code. Choose Check to start the server and review its tools before switching it on.",
     "add": "Add server",
     "empty": "No servers yet. Add one from its README JSON, a form, or Claude Code."
   },
@@ -69,7 +69,7 @@
       },
       "add": {
         "title": "How to add one",
-        "body": "Open the server's README, copy its mcpServers JSON, choose Add server and paste it. You can also fill in a form, or import a server from Claude Code. NexQ checks it right away and shows its tools, so you can look before switching it on."
+        "body": "Open the server's README, copy its mcpServers JSON, choose Add server and paste it. You can also fill in a form, or import a server from Claude Code. Choose Check to start the server and review its tools before switching it on."
       }
     }
   },

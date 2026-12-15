@@ -3,7 +3,7 @@
     "windows": [
       {
         "label": "launcher",
-        "title": "NexQ",
+        "title": "CueTrace",
         "width": 900,
         "height": 650,
         "minWidth": 700,
@@ -18,7 +18,7 @@
       },
       {
         "label": "overlay",
-        "title": "NexQ Overlay",
+        "title": "CueTrace Overlay",
         "width": 500,
         "height": 700,
         "minWidth": 400,
@@ -41,6 +41,7 @@
     ],
     "resources": {
       "ort/libonnxruntime.dylib": "libonnxruntime.dylib",
+      "../LICENSE": "LICENSE",
       "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
     },
     "macOS": {
@@ -49,6 +50,6 @@
       "entitlements": "entitlements.plist",
       "signingIdentity": "-"
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": false
   }
 }

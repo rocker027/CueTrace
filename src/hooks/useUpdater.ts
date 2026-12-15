@@ -20,6 +20,7 @@ import { useMeetingStore } from "../stores/meetingStore";
 import { showToast } from "../stores/toastStore";
 import { meetingEndRoute } from "../lib/windows";
 import { compareVersions } from "../lib/changelog";
+import { APP_REPO_URL } from "../lib/links";
 import i18n from "../i18n";
 import { backendTextNow } from "../lib/backendMessage";
 import {
@@ -44,6 +45,15 @@ const STORE_NAME = "nexq-settings.json";
 const SKIPPED_VERSION_KEY = "skipped_version";
 const AUTO_UPDATE_KEY = "auto_update";
 
+/**
+ * CueTrace is a fork without a release feed of its own: `tauri.conf.json`
+ * lists no updater endpoint, so nothing checks on its own. A manual check in
+ * About fails with "Couldn't start the update check" (the updater refuses an
+ * empty endpoint list); it never reaches upstream's releases.
+ * shortcut: no release feed; revisit when CueTrace publishes its own latest.json.
+ */
+export const AUTOMATIC_UPDATE_CHECKS = false;
+
 const STARTUP_DELAY_MS = 10_000;
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
@@ -55,7 +65,7 @@ export const MEETING_END_TIMEOUT_MS = 60_000;
 export const UPDATE_CHECK_LIMIT_MS = 8_000;
 export const UPDATE_DOWNLOAD_LIMIT_MS = 120_000;
 
-export const RELEASES_URL = "https://github.com/naxhq/NexQ/releases";
+export const RELEASES_URL = `${APP_REPO_URL}/releases`;
 
 export function releaseNotesUrl(version: string): string {
   return `${RELEASES_URL}/tag/v${version}`;
@@ -386,8 +396,8 @@ export function useUpdater(): void {
       }
     }).then(keep);
 
-    const startupTimer = setTimeout(() => checkForUpdates(), STARTUP_DELAY_MS);
-    const intervalId = setInterval(() => checkForUpdates(), CHECK_INTERVAL_MS);
+    const startupTimer = AUTOMATIC_UPDATE_CHECKS ? setTimeout(() => checkForUpdates(), STARTUP_DELAY_MS) : undefined;
+    const intervalId = AUTOMATIC_UPDATE_CHECKS ? setInterval(() => checkForUpdates(), CHECK_INTERVAL_MS) : undefined;
 
     return () => {
       disposed = true;

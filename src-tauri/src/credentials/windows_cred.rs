@@ -1,18 +1,14 @@
 /// Windows Credential Manager via windows-rs crate.
-/// Key naming convention: `NexQ:{provider}`
+/// The credential target is scoped to the app identifier.
 use std::slice;
 
+use super::service_name as target_name;
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Foundation::ERROR_NOT_FOUND;
 use windows::Win32::Security::Credentials::{
     CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_FLAGS,
     CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC,
 };
-
-/// Format the credential target name.
-fn target_name(provider: &str) -> String {
-    format!("NexQ:{}", provider)
-}
 
 /// Convert a Rust string to a null-terminated wide (UTF-16) string.
 fn to_wide(s: &str) -> Vec<u16> {

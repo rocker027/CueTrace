@@ -115,7 +115,7 @@
     },
     "endpointError": "El punto de conexión debe empezar por http:// o https:// (por ejemplo http://127.0.0.1:8000/v1)",
     "needKey": "Escribe tu clave de API de OpenAI o establece un punto de conexión para tu propio servidor.",
-    "insecure": "Este punto de conexión usa http:// en otra máquina, así que la clave se envía sin cifrar."
+    "insecure": "Un endpoint con clave debe usar HTTPS o una dirección de este equipo."
   },
   "apiKey": {
     "label": "Clave de API",

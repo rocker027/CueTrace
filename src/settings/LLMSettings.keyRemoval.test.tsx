@@ -1,5 +1,4 @@
-// Settings > LLM providers: emptying the API key field removes the stored key (#229), and only then:
-// a key the keyring would not give back loads as an empty field too, and must not be deleted.
+// Settings show credential presence and require an explicit action to delete the stored key.
 
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -66,13 +65,19 @@ describe("LLM API key field", () => {
     useToastStore.setState({ toasts: [] });
   });
 
-  it("removes the stored key when the field is emptied", async () => {
+  it("shows a stored key without requesting or rendering its value", async () => {
     render(<LLMSettings />);
-    await waitFor(() => expect(keyField().value).toBe("gsk-stored"));
+    await waitFor(() => expect(ipc.hasApiKey).toHaveBeenCalledWith("groq"));
+    expect(keyField()).toHaveValue("");
+    expect(ipc.getApiKey).not.toHaveBeenCalled();
+  });
+
+  it("removes the stored key when Clear is pressed", async () => {
+    render(<LLMSettings />);
+    await screen.findByRole("button", { name: "Clear" });
     await waitFor(() => expect(groqCard()).toHaveAttribute("aria-label", expect.stringContaining("ready")));
 
-    fireEvent.change(keyField(), { target: { value: "" } });
-    fireEvent.blur(keyField());
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     await waitFor(() => expect(ipc.deleteApiKey).toHaveBeenCalledWith("groq"));
     expect(ipc.storeApiKey).not.toHaveBeenCalled();
@@ -81,9 +86,9 @@ describe("LLM API key field", () => {
   });
 
   it("keeps the key when the field is empty only because the key could not be read", async () => {
-    ipc.getApiKey.mockReset().mockRejectedValue(new Error("keyring locked"));
+    ipc.hasApiKey.mockReset().mockRejectedValue(new Error("keyring locked"));
     render(<LLMSettings />);
-    await waitFor(() => expect(ipc.getApiKey).toHaveBeenCalledWith("groq"));
+    await waitFor(() => expect(ipc.hasApiKey).toHaveBeenCalledWith("groq"));
 
     fireEvent.focus(keyField());
     fireEvent.blur(keyField());
@@ -95,7 +100,7 @@ describe("LLM API key field", () => {
 
   it("still saves a key that was typed", async () => {
     render(<LLMSettings />);
-    await waitFor(() => expect(keyField().value).toBe("gsk-stored"));
+    await screen.findByRole("button", { name: "Clear" });
 
     fireEvent.change(keyField(), { target: { value: "gsk-new" } });
     fireEvent.blur(keyField());
@@ -107,10 +112,9 @@ describe("LLM API key field", () => {
   it("says so when the key cannot be removed, and keeps the provider ready", async () => {
     ipc.deleteApiKey.mockRejectedValue(new Error("keyring locked"));
     render(<LLMSettings />);
-    await waitFor(() => expect(keyField().value).toBe("gsk-stored"));
+    await screen.findByRole("button", { name: "Clear" });
 
-    fireEvent.change(keyField(), { target: { value: "" } });
-    fireEvent.blur(keyField());
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message)).toContain("Failed to remove API key"));
     expect(useConfigStore.getState().verifiedCloudProviders).toContain("groq");

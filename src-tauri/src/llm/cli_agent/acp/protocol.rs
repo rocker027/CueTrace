@@ -42,7 +42,7 @@ pub fn initialize_params() -> Value {
     json!({
         "protocolVersion": PROTOCOL_VERSION,
         "clientCapabilities": { "fs": { "readTextFile": false, "writeTextFile": false }, "terminal": false },
-        "clientInfo": { "name": "NexQ", "title": "NexQ", "version": env!("CARGO_PKG_VERSION") },
+        "clientInfo": { "name": crate::app_paths::APP_NAME, "title": crate::app_paths::APP_NAME, "version": env!("CARGO_PKG_VERSION") },
     })
 }
 

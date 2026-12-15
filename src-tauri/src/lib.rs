@@ -1,5 +1,6 @@
 pub mod ai_privacy;
 pub mod ai_runs;
+pub mod radar;
 pub mod app_paths;
 #[cfg(target_os = "linux")]
 mod appimage;
@@ -110,6 +111,7 @@ use commands::keep_on_top_commands;
 use commands::gemini_cache_commands;
 // == MODULE COMMANDS: rag ==
 use commands::rag_commands;
+use commands::radar_commands;
 // == MODULE COMMANDS: recording ==
 use commands::recording_commands;
 // == MODULE COMMANDS: retention ==
@@ -1044,6 +1046,9 @@ pub fn run() {
             gemini_cache_commands::delete_gemini_context_cache,
             gemini_cache_commands::get_gemini_cache_status,
             // == COMMANDS: rag ==
+            radar_commands::radar_pick_documents,
+            radar_commands::radar_answer,
+            radar_commands::radar_cancel,
             rag_commands::rebuild_rag_index,
             rag_commands::rebuild_file_index,
             rag_commands::clear_rag_index,

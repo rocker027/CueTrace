@@ -85,14 +85,14 @@ pub fn transcribe(
             Ok(Transcribed { lines, diarized: false })
         }
         FileProvider::Deepgram(request) => {
-            let client = crate::net::client();
+            let client = crate::net::sensitive_client();
             // Ogg Opus, not a WAV: the upload is a tenth of the size and no second copy of the audio is held.
             let opus = crate::audio::encoder::encode_mono_samples_to_opus(samples).map_err(|e| JobError::Failed(UserError::because("import.uploadPrepareFailed", e)))?;
             let lines = handle.block_on(cloud::deepgram(&client, request, opus, check, progress))?;
             Ok(Transcribed { lines, diarized: true })
         }
         FileProvider::Whisper(request) => {
-            let client = crate::net::client();
+            let client = crate::net::sensitive_client();
             let lines = handle.block_on(cloud::whisper(&client, request, samples, cloud::UPLOAD_LIMIT_BYTES, check, progress))?;
             Ok(Transcribed { lines, diarized: false })
         }

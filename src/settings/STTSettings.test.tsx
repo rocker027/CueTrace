@@ -23,12 +23,13 @@ vi.mock("@tauri-apps/plugin-store", () => ({
 }));
 vi.mock("../lib/ipc", async (importOriginal) => ({
   ...(await importOriginal<typeof IPC>()),
-  hasApiKey: (provider: string) => azureMai.has(provider),
-  getApiKey: (provider: string) => azureMai.get(provider),
-  storeApiKey: (provider: string, key: string) => azureMai.store(provider, key),
-  deleteApiKey: (provider: string) => azureMai.delete(provider),
+  hasApiKey: (provider: string, endpoint?: string) => azureMai.has(endpoint ? provider + ":" + endpoint : provider),
+  getCredentialSetting: (provider: string) => azureMai.get(provider),
+  storeApiKey: (provider: string, key: string, endpoint?: string) => azureMai.store(endpoint ? provider + ":" + endpoint : provider, key),
+  deleteApiKey: (provider: string, endpoint?: string) => azureMai.delete(endpoint ? provider + ":" + endpoint : provider),
   testAzureMaiConnection: (key: string, region: string) => azureMai.probe(key, region),
-  testSTTConnection: (provider: string) => azureMai.sttTest(provider),
+  testSTTConnection: (provider: string, options?: { candidateKey?: string; expectedEndpoint?: string }) =>
+    options ? azureMai.sttTest(provider, options) : azureMai.sttTest(provider),
   listLocalSTTEngines: async () => [],
 }));
 
@@ -339,7 +340,7 @@ it("clears configured MAI credentials without ever reading the stored key value"
   expect(azureMai.get).not.toHaveBeenCalledWith("azure_mai_streaming");
 });
 
-it("keeps legacy Azure Speech readback and eastus region isolated from MAI region selection", async () => {
+it("keeps Azure Speech credentials and eastus region isolated from MAI region selection", async () => {
   azureMai.credentials.set("azure_mai_streaming", "mai-secret");
   azureMai.credentials.set("azure_mai_streaming_region", "swedencentral");
   azureMai.credentials.set("azure_speech", "legacy-key");
@@ -360,9 +361,10 @@ it("keeps legacy Azure Speech readback and eastus region isolated from MAI regio
 
   await user.click(screen.getByRole("button", { name: /Azure Speech/ }));
   const legacyKey = await screen.findByLabelText("API Key", INPUT);
-  await waitFor(() => expect(legacyKey).toHaveValue("legacy-key"));
+  await waitFor(() => expect(legacyKey).toHaveAttribute("placeholder", "Key stored. Type to replace"));
+  expect(legacyKey).toHaveValue("");
   expect(await screen.findByLabelText("Azure Region", INPUT)).toHaveValue("eastus");
-  expect(azureMai.get).toHaveBeenCalledWith("azure_speech");
+  expect(azureMai.get).not.toHaveBeenCalledWith("azure_speech");
   expect(azureMai.get).not.toHaveBeenCalledWith("azure_mai_streaming");
   expect(azureMai.credentials.get("azure_mai_streaming_region")).toBe("swedencentral");
 });
@@ -428,7 +430,7 @@ it("persists a successful in-flight MAI test to MAI without showing its result i
   expect(screen.queryByText("API key configured and stored securely")).toBeNull();
 });
 
-it("still reads back stored keys for non-MAI cloud providers", async () => {
+it("shows non-MAI key presence without retrieving stored secrets", async () => {
   azureMai.credentials.set("deepgram", "deepgram-key");
   useConfigStore.setState({
     meetingAudioConfig: {
@@ -438,8 +440,9 @@ it("still reads back stored keys for non-MAI cloud providers", async () => {
   });
 
   render(<STTSettings />);
-  await waitFor(() => expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("deepgram-key"));
-  expect(azureMai.get).toHaveBeenCalledWith("deepgram");
+  await waitFor(() => expect(screen.getByLabelText("API Key", INPUT)).toHaveAttribute("placeholder", "Key stored. Type to replace"));
+  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("");
+  expect(azureMai.get).not.toHaveBeenCalledWith("deepgram");
 });
 
 function useWhisperApiProvider(verified: boolean = false) {
@@ -531,10 +534,10 @@ it("lets Whisper API Save & Test run without any key when an endpoint is set", a
   await user.type(endpoint, "http://127.0.0.1:8000/v1");
   await user.click(screen.getByRole("button", { name: "Save & Test" }));
 
-  await waitFor(() => expect(azureMai.sttTest).toHaveBeenCalledWith("whisper_api"));
+  await waitFor(() => expect(azureMai.sttTest).toHaveBeenCalledWith("whisper_api", { expectedEndpoint: "http://127.0.0.1:8000/v1" }));
   expect(azureMai.credentials.get("whisper_api_base_url")).toBe("http://127.0.0.1:8000/v1");
   expect(azureMai.credentials.has("whisper_api")).toBe(false);
-  expect(azureMai.credentials.has("whisper_api_custom_key")).toBe(false);
+  expect(azureMai.credentials.has("whisper_api_custom_key:http://127.0.0.1:8000/v1")).toBe(false);
   await waitFor(() => expect(useConfigStore.getState().verifiedCloudProviders).toContain("whisper_api"));
 });
 
@@ -547,7 +550,7 @@ it("keeps the saved OpenAI key out of a custom endpoint: not shown, not stored o
   const key = screen.getByLabelText("API key for this server (optional)", INPUT);
   expect(key).toHaveValue("");
   await user.click(screen.getByRole("button", { name: "Save & Test" }));
-  await waitFor(() => expect(azureMai.sttTest).toHaveBeenCalledWith("whisper_api"));
+  await waitFor(() => expect(azureMai.sttTest).toHaveBeenCalledWith("whisper_api", { expectedEndpoint: "http://127.0.0.1:8000/v1" }));
 
   expect(azureMai.store.mock.calls.some(([p]) => p === "whisper_api")).toBe(false);
   expect(azureMai.delete.mock.calls.some(([p]) => p === "whisper_api")).toBe(false);
@@ -562,25 +565,27 @@ it("stores a typed key for a custom endpoint in its own slot, never the OpenAI o
 
   await user.type(screen.getByLabelText("API key for this server (optional)", INPUT), "server-key");
   await user.click(screen.getByRole("button", { name: "Save & Test" }));
-  await waitFor(() => expect(azureMai.credentials.get("whisper_api_custom_key")).toBe("server-key"));
+  await waitFor(() => expect(azureMai.credentials.get("whisper_api_custom_key:http://127.0.0.1:8000/v1")).toBe("server-key"));
   expect(azureMai.credentials.get("whisper_api")).toBe("sk-openai");
 });
 
-it("restores the previous custom key and shows the server's message when the test fails", async () => {
-  azureMai.credentials.set("whisper_api_custom_key", "old-key");
+it("preserves the previous custom key and shows the server's message when the test fails", async () => {
+  azureMai.credentials.set("whisper_api_custom_key:http://127.0.0.1:8000/v1", "old-key");
   azureMai.credentials.set("whisper_api_base_url", "http://127.0.0.1:8000/v1");
   azureMai.sttTest.mockRejectedValue("Couldn't reach http://127.0.0.1:8000/v1. Is the server running?");
   useWhisperApiProvider();
   const { user } = await renderWhisper();
 
   const key = screen.getByLabelText("API key for this server (optional)", INPUT);
-  await waitFor(() => expect(key).toHaveValue("old-key"));
+  await waitFor(() => expect(key).toHaveAttribute("placeholder", "Key stored. Type to replace"));
+  expect(key).toHaveValue("");
   await user.clear(key);
   await user.type(key, "new-key");
   await user.click(screen.getByRole("button", { name: "Save & Test" }));
 
   expect(await screen.findByText("Couldn't reach http://127.0.0.1:8000/v1. Is the server running?")).toBeInTheDocument();
-  expect(azureMai.credentials.get("whisper_api_custom_key")).toBe("old-key");
+  expect(azureMai.credentials.get("whisper_api_custom_key:http://127.0.0.1:8000/v1")).toBe("old-key");
+  expect(azureMai.get).not.toHaveBeenCalledWith("whisper_api_custom_key:http://127.0.0.1:8000/v1");
 });
 
 it("keeps a stored OpenAI key through a model-only change, even when the test fails", async () => {
@@ -617,63 +622,64 @@ it("keeps Whisper API key-required by default and rejects a non-http endpoint on
   expect(azureMai.credentials.has("whisper_api_base_url")).toBe(false);
 });
 
-it("warns that a key is sent unencrypted to a non-local http endpoint, but not to localhost", async () => {
+it("warns that keys need HTTPS on a remote endpoint", async () => {
   useWhisperApiProvider();
   const { user, endpoint } = await renderWhisper();
 
   await user.type(endpoint, "http://127.0.0.1:8000/v1");
   await user.type(screen.getByLabelText("API key for this server (optional)", INPUT), "k");
-  expect(screen.queryByText(/sent unencrypted/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/an endpoint with a key must use HTTPS/i)).not.toBeInTheDocument();
 
   await user.clear(endpoint);
   await user.type(endpoint, "http://192.168.1.20:8000/v1");
-  expect(await screen.findByText(/the key is sent unencrypted/)).toBeInTheDocument();
+  expect(await screen.findByText(/an endpoint with a key must use HTTPS/i)).toBeInTheDocument();
 });
 
 it("treats the OpenAI URL as the default: OpenAI key field and slot stay, nothing is stored", async () => {
   azureMai.credentials.set("whisper_api", "sk-openai");
   useWhisperApiProvider();
   const { user, endpoint } = await renderWhisper();
-  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("sk-openai");
+  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("");
 
   await user.type(endpoint, "HTTPS://api.openai.com/v1/audio/transcriptions/");
   await user.tab();
-  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("sk-openai");
+  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("");
   expect(screen.queryByLabelText("API key for this server (optional)", INPUT)).not.toBeInTheDocument();
   expect(azureMai.credentials.has("whisper_api_base_url")).toBe(false);
 });
 
-it("carries a typed, unsaved key over when the key slot swaps, but never a saved one", async () => {
+it("clears a typed or stored key display when the endpoint changes", async () => {
   azureMai.credentials.set("whisper_api", "sk-openai");
   useWhisperApiProvider();
   const first = await renderWhisper();
 
   // A saved key stays with its slot.
-  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("sk-openai");
+  expect(screen.getByLabelText("API Key", INPUT)).toHaveValue("");
   await first.user.type(first.endpoint, "http://127.0.0.1:8000/v1");
   const customKey = await screen.findByLabelText("API key for this server (optional)", INPUT);
   await waitFor(() => expect(customKey).toHaveValue(""));
   cleanup();
 
-  // A key typed but not saved moves with the user to the other slot.
+  // A key typed for another destination stays out of the new slot.
   azureMai.credentials.clear();
   useWhisperApiProvider();
   const second = await renderWhisper();
   await second.user.type(screen.getByLabelText("API Key", INPUT), "typed-key");
   await second.user.type(second.endpoint, "http://127.0.0.1:8000/v1");
   const swapped = await screen.findByLabelText("API key for this server (optional)", INPUT);
-  await waitFor(() => expect(swapped).toHaveValue("typed-key"));
+  await waitFor(() => expect(swapped).toHaveValue(""));
 });
 
 it("leaves the endpoint saved and the previous key intact when a test fails", async () => {
-  azureMai.credentials.set("whisper_api_custom_key", "old-key");
+  azureMai.credentials.set("whisper_api_custom_key:http://127.0.0.1:8000/v1", "old-key");
   azureMai.credentials.set("whisper_api_base_url", "http://127.0.0.1:8000/v1");
   azureMai.sttTest.mockRejectedValue("The server answered 404: not found");
   useWhisperApiProvider();
   const { user, endpoint } = await renderWhisper();
 
   const key = screen.getByLabelText("API key for this server (optional)", INPUT);
-  await waitFor(() => expect(key).toHaveValue("old-key"));
+  await waitFor(() => expect(key).toHaveAttribute("placeholder", "Key stored. Type to replace"));
+  expect(key).toHaveValue("");
   await user.clear(endpoint);
   await user.type(endpoint, "http://127.0.0.1:9000/v1");
   await user.clear(key);
@@ -682,7 +688,8 @@ it("leaves the endpoint saved and the previous key intact when a test fails", as
 
   expect(await screen.findByText("The server answered 404: not found")).toBeInTheDocument();
   expect(azureMai.credentials.get("whisper_api_base_url")).toBe("http://127.0.0.1:9000/v1");
-  expect(azureMai.credentials.get("whisper_api_custom_key")).toBe("old-key");
+  expect(azureMai.credentials.get("whisper_api_custom_key:http://127.0.0.1:8000/v1")).toBe("old-key");
+  expect(azureMai.credentials.has("whisper_api_custom_key:http://127.0.0.1:9000/v1")).toBe(false);
 });
 
 it("says the Whisper API key is stored, not verified, until a test passes", async () => {

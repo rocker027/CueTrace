@@ -27,8 +27,12 @@ pub enum Desktop {
 /// KWin's first release with `excludeFromCapture` (Plasma 6.6).
 const KWIN_MIN: (u32, u32) = (6, 6);
 
-/// The name the KWin script is loaded under, so the next change replaces it.
-const SCRIPT_NAME: &str = "nexq-hide-from-capture";
+/// The name the KWin script is loaded under, so the next change replaces it. It carries the app
+/// identifier, so this app never unloads upstream NexQ's `nexq-hide-from-capture` (or the other way
+/// round) while both run.
+fn script_name() -> String {
+    format!("{}-hide-from-capture", crate::app_paths::identifier())
+}
 
 impl Desktop {
     /// Whether NexQ can hide its windows from capture here.
@@ -148,14 +152,15 @@ mod kwin {
     /// Load `source` as NexQ's KWin script, replacing the one loaded before, and run it.
     pub fn run_script(source: &str) -> Result<(), String> {
         let dir = script_dir_in(std::env::var_os("XDG_RUNTIME_DIR"), std::env::temp_dir());
-        let path = dir.join(format!("{SCRIPT_NAME}-{}.js", std::process::id()));
+        let name = super::script_name();
+        let path = dir.join(format!("{name}-{}.js", std::process::id()));
         std::fs::write(&path, source).map_err(|e| format!("couldn't write the KWin script: {e}"))?;
         let conn = connect()?;
         let scripting = conn.with_proxy("org.kde.KWin", "/Scripting", TIMEOUT);
         let call = |e: dbus::Error| format!("KWin scripting failed: {e}");
-        let _: (bool,) = scripting.method_call("org.kde.kwin.Scripting", "unloadScript", (SCRIPT_NAME,)).map_err(call)?;
+        let _: (bool,) = scripting.method_call("org.kde.kwin.Scripting", "unloadScript", (name.as_str(),)).map_err(call)?;
         let (id,): (i32,) = scripting
-            .method_call("org.kde.kwin.Scripting", "loadScript", (path.to_string_lossy().as_ref(), SCRIPT_NAME))
+            .method_call("org.kde.kwin.Scripting", "loadScript", (path.to_string_lossy().as_ref(), name.as_str()))
             .map_err(call)?;
         if id < 0 {
             return Err("KWin refused the script".to_string());
@@ -168,6 +173,12 @@ mod kwin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_script_name_is_this_apps_own() {
+        assert_eq!(script_name(), "com.cuetrace.app-hide-from-capture");
+        assert_ne!(script_name(), "nexq-hide-from-capture");
+    }
     use std::collections::HashMap;
 
     fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {

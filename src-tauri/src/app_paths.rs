@@ -14,8 +14,21 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-/// The identifier of the real app (`tauri.conf.json`).
+/// The identifier of upstream NexQ, whose legacy folders (Windows paths,
+/// `~/.config/com.nexq.app`, `~/.nexq`) only that app owns. CueTrace runs
+/// under [`APP_IDENTIFIER`], so none of them are used or moved.
 pub const DEFAULT_IDENTIFIER: &str = "com.nexq.app";
+
+/// This app's identifier (`tauri.conf.json`), and the fallback before [`init`].
+pub const APP_IDENTIFIER: &str = "com.cuetrace.app";
+
+/// The name this app gives itself to other software (HTTP `User-Agent`, OpenRouter's `X-Title`,
+/// an agent's `clientInfo`), never upstream NexQ's, so its traffic isn't attributed to NexQ.
+pub const APP_NAME: &str = "CueTrace";
+
+/// This fork's public page, sent where a service asks for the app's site (OpenRouter's
+/// `HTTP-Referer`). There is no CueTrace website, so it is the repository.
+pub const APP_REPO_URL: &str = "https://github.com/rocker027/CueTrace";
 
 struct Resolved {
     /// Tauri's app data folder for this identifier.
@@ -45,16 +58,16 @@ pub fn init(data_dir: PathBuf, identifier: &str) {
     let _ = RESOLVED.set(Resolved { data_dir, identifier: identifier.to_string() });
 }
 
-/// The identifier this run was set up with (the real one before [`init`]).
+/// The identifier this run was set up with ([`APP_IDENTIFIER`] before [`init`]).
 pub fn identifier() -> &'static str {
-    RESOLVED.get().map(|r| r.identifier.as_str()).unwrap_or(DEFAULT_IDENTIFIER)
+    RESOLVED.get().map(|r| r.identifier.as_str()).unwrap_or(APP_IDENTIFIER)
 }
 
-/// This run's data folder and identifier (the real app's before [`init`]).
+/// This run's data folder and identifier ([`APP_IDENTIFIER`]'s before [`init`]).
 fn set() -> (PathBuf, &'static str) {
     match RESOLVED.get() {
         Some(r) => (r.data_dir.clone(), r.identifier.as_str()),
-        None => (data_dir_for(DEFAULT_IDENTIFIER), DEFAULT_IDENTIFIER),
+        None => (data_dir_for(APP_IDENTIFIER), APP_IDENTIFIER),
     }
 }
 
@@ -84,7 +97,7 @@ pub fn data_dir() -> PathBuf {
     if cfg!(test) {
         return test_root().join("data");
     }
-    RESOLVED.get().map(|r| r.data_dir.clone()).unwrap_or_else(|| data_dir_for(DEFAULT_IDENTIFIER))
+    RESOLVED.get().map(|r| r.data_dir.clone()).unwrap_or_else(|| data_dir_for(APP_IDENTIFIER))
 }
 
 /// Where the recordings go (`.../recordings`).
@@ -110,9 +123,11 @@ pub fn legacy_moves() -> Vec<(PathBuf, PathBuf)> {
     legacy_moves_impl(&data, id, &Env::current(), Os::current())
 }
 
-/// The folder NexQ's private session folders live in: `%LOCALAPPDATA%\NexQ`
-/// for the real app (unchanged), `...\NexQ\<identifier>` for any other
-/// identifier, so two builds never share (or clean up) each other's folders.
+/// The folder the private session folders live in: `%LOCALAPPDATA%\NexQ` for
+/// upstream NexQ (its layout, unchanged), `%LOCALAPPDATA%\<identifier>` for
+/// any other identifier, CueTrace included. So CueTrace's folders sit neither
+/// inside upstream's install folder nor beside its files, and its uninstaller's
+/// "delete app data" (`$LOCALAPPDATA\${BUNDLEID}`) removes them.
 pub fn local_root() -> PathBuf {
     local_root_impl(identifier(), &Env::current(), cfg!(test))
 }
@@ -191,8 +206,8 @@ pub fn local_root_impl(identifier: &str, env: &Env, isolate: bool) -> PathBuf {
     if isolate {
         return test_root().join("local");
     }
-    let base = env.localappdata.clone().unwrap_or_else(std::env::temp_dir).join("NexQ");
-    if identifier == DEFAULT_IDENTIFIER { base } else { base.join(identifier) }
+    let local = env.localappdata.clone().unwrap_or_else(std::env::temp_dir);
+    if identifier == DEFAULT_IDENTIFIER { local.join("NexQ") } else { local.join(identifier) }
 }
 
 #[cfg(test)]
@@ -212,6 +227,33 @@ mod tests {
     }
 
     #[test]
+    fn the_fork_never_uses_or_moves_upstream_folders() {
+        let data = PathBuf::from("H").join("Library").join("Application Support").join(APP_IDENTIFIER);
+        for os in [Os::Windows, Os::MacOs, Os::Linux] {
+            assert_eq!(recordings_impl(&data, APP_IDENTIFIER, &env(), os, false), data.join("recordings"));
+            assert_eq!(context_impl(&data, APP_IDENTIFIER, &env(), os, false), data.join("context"));
+            assert!(legacy_moves_impl(&data, APP_IDENTIFIER, &env(), os).is_empty());
+        }
+        let local = local_root_impl(APP_IDENTIFIER, &env(), false);
+        assert_eq!(local, PathBuf::from("L").join(APP_IDENTIFIER));
+        assert!(!local.starts_with(local_root_impl(DEFAULT_IDENTIFIER, &env(), false)), "{local:?}");
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(conf["identifier"], APP_IDENTIFIER);
+        assert_eq!(conf["productName"], APP_NAME);
+        assert_eq!(conf["plugins"]["updater"]["endpoints"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn the_updater_loads_without_a_feed_and_trusts_no_upstream_key() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        // Read the way the plugin reads it at start: an empty key is accepted there, and any
+        // update would then fail its signature check instead of trusting upstream NexQ's key.
+        let updater: tauri_plugin_updater::Config = serde_json::from_value(conf["plugins"]["updater"].clone()).unwrap();
+        assert!(updater.endpoints.is_empty());
+        assert!(updater.pubkey.is_empty());
+    }
+
+    #[test]
     fn another_identifier_never_uses_the_real_apps_folders() {
         let data = PathBuf::from("R").join("com.nexq.test");
         for os in [Os::Windows, Os::MacOs, Os::Linux] {
@@ -219,7 +261,7 @@ mod tests {
             assert_eq!(context_impl(&data, "com.nexq.test", &env(), os, false), data.join("context"));
             assert!(legacy_moves_impl(&data, "com.nexq.test", &env(), os).is_empty());
         }
-        assert_eq!(local_root_impl("com.nexq.test", &env(), false), PathBuf::from("L").join("NexQ").join("com.nexq.test"));
+        assert_eq!(local_root_impl("com.nexq.test", &env(), false), PathBuf::from("L").join("com.nexq.test"));
     }
 
     #[test]
