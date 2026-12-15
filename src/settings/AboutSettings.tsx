@@ -1,5 +1,6 @@
 import { FileText, AlertCircle, HelpCircle, FolderOpen, Copy, Check } from "lucide-react";
 import { GithubMark } from "../components/icons/GithubMark";
+import { APP_NEW_ISSUE_URL, APP_REPO_URL } from "../lib/links";
 import { NEXQ_VERSION, NEXQ_BUILD_DATE, NEXQ_DEVELOPER } from "../lib/version";
 import { useEffect, useState, type ReactNode } from "react";
 import { getLogInfo, getRecentLogs, openLogFolder, setVerboseLogging } from "../lib/ipc";
@@ -22,8 +23,6 @@ import { Button, SettingRow, Switch, Tooltip } from "../ui";
 import { SettingsSection } from "./SettingsSection";
 import { TruncatedText } from "../ui/TruncatedText";
 import { hostArch, platformLabel } from "../lib/hostPlatform";
-
-const GITHUB_URL = "https://github.com/naxhq/NexQ";
 
 function formatBuildDate(dateStr: string): string {
   try {
@@ -167,10 +166,10 @@ export function AboutSettings() {
   const canSkip = !!version && phase !== "checking" && phase !== "downloading" && skippedVersion !== version;
 
   const links: Array<{ id: string; icon: ReactNode; url: string }> = [
-    { id: "github", icon: <GithubMark className="h-4 w-4 text-muted-foreground" />, url: GITHUB_URL },
-    { id: "changelog", icon: <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />, url: `${GITHUB_URL}/blob/main/CHANGELOG.md` },
-    { id: "issue", icon: <AlertCircle className="h-4 w-4 text-muted-foreground" aria-hidden />, url: `${GITHUB_URL}/issues/new/choose` },
-    { id: "docs", icon: <HelpCircle className="h-4 w-4 text-muted-foreground" aria-hidden />, url: `${GITHUB_URL}/tree/main/docs/user-guide` },
+    { id: "github", icon: <GithubMark className="h-4 w-4 text-muted-foreground" />, url: APP_REPO_URL },
+    { id: "changelog", icon: <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />, url: `${APP_REPO_URL}/blob/main/CHANGELOG.md` },
+    { id: "issue", icon: <AlertCircle className="h-4 w-4 text-muted-foreground" aria-hidden />, url: APP_NEW_ISSUE_URL },
+    { id: "docs", icon: <HelpCircle className="h-4 w-4 text-muted-foreground" aria-hidden />, url: `${APP_REPO_URL}/tree/main/docs/user-guide` },
   ];
 
   return (
@@ -261,7 +260,7 @@ export function AboutSettings() {
         <Tooltip content={t("about.licenses.help")}>
           <button
             type="button"
-            onClick={() => open(`${GITHUB_URL}/blob/main/THIRD_PARTY_NOTICES.md`)}
+            onClick={() => open(`${APP_REPO_URL}/blob/main/THIRD_PARTY_NOTICES.md`)}
             className="ui-focus mt-2 cursor-pointer rounded text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
           >
             {t("about.licenses.label")}

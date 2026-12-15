@@ -1,7 +1,6 @@
-//! The chat's tool policy: MCP tools that only read run as before; any other
-//! tool asks first (Allow once / Deny) through the approval broker. A CLI
-//! that cannot ask has those tools switched off, and the composer says which
-//! and why. This is the one place that connects chat sessions to
+//! The chat's tool policy: every third-party MCP call asks first (Allow once /
+//! Deny) through the approval broker. A CLI that cannot ask has external tools
+//! switched off, and the composer says which and why. This connects chat sessions to
 //! `llm::cli_agent::approval`.
 
 use std::collections::HashMap;
@@ -197,7 +196,7 @@ mod tests {
         assert!(reg[0].can_ask);
         assert_eq!(reg[0].chat_id, "c1");
         // only the chat's own servers are in its policy
-        assert_eq!(reg[0].policy.mcp("kb", "search"), crate::llm::cli_agent::approval::ToolVerdict::Allow);
+        assert_eq!(reg[0].policy.mcp("kb", "search"), crate::llm::cli_agent::approval::ToolVerdict::Ask);
         assert_ne!(reg[0].policy.mcp("kb", "create_page"), crate::llm::cli_agent::approval::ToolVerdict::Allow);
         assert!(!reg[0].policy.tools.contains_key(&("other".to_string(), "delete_all".to_string())));
         let caps = p.describe(&ctx, &[]);
@@ -215,12 +214,13 @@ mod tests {
         assert!(l.disallowed_tools.contains(&"mcp__kb__create_page".to_string()));
         assert!(l.disallowed_tools.contains(&"mcp__other__delete_all".to_string()), "unknown tools ask, so they are off");
         assert!(!l.allowed_tools.contains(&"mcp__kb__create_page".to_string()));
-        assert!(l.allowed_tools.contains(&"mcp__kb__search".to_string()) && l.allowed_tools.contains(&"Read".to_string()));
+        assert_eq!(l.allowed_tools, vec!["Read"]);
+        assert!(l.disallowed_tools.contains(&"mcp__kb__search".to_string()));
         p.before_run(&ctx);
         assert!(!registry.registered.lock().unwrap()[0].can_ask);
         let caps = p.describe(&ctx, &[]);
         assert!(!caps.can_ask);
-        assert_eq!(caps.tools_off.len(), 2);
+        assert_eq!(caps.tools_off.len(), 3);
         assert!(caps.tools_off.iter().all(|t| t.reason.contains("Codex can't ask yet.")));
         assert!(caps.notes[0].code() == "chat.noteToolsOff");
     }

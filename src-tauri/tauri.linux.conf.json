@@ -8,6 +8,7 @@
     "category": "Productivity",
     "resources": {
       "ort/libonnxruntime.so": "libonnxruntime.so",
+      "../LICENSE": "LICENSE",
       "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
     },
     "linux": {
@@ -31,6 +32,6 @@
         "bundleMediaFramework": true
       }
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": false
   }
 }

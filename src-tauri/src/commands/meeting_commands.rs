@@ -444,54 +444,29 @@ fn start_session_attempt(
 }
 
 /// A with-sources session failed to start: answers that ask for sources use
-/// the plain session for [`routing::SOURCES_COOLDOWN`], then one background
-/// retry runs (unless the failure was cleared or replaced meanwhile).
+/// the plain session for [`routing::SOURCES_COOLDOWN`]. The next user request
+/// after that may start the sources again.
 pub(crate) fn note_sources_failure(app: &AppHandle, key: &SessionKey, reason: &str) {
     let state = app.state::<AppState>();
-    let generation = state.sources_cooldown.fail(key, reason, std::time::Instant::now());
-    let wait = state.sources_cooldown.duration();
-    // The retry starts the same session key (its start clears that key's failure).
-    let retry_key = key.clone();
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(wait).await;
-        let state = app.state::<AppState>();
-        if !state.sources_cooldown.begin_retry(&retry_key, generation) {
-            return;
-        }
-        retry_sources_key(&app, retry_key);
-    });
-}
-
-/// Start the with-sources session `key` again in the background (the result
-/// clears or renews the cooldown).
-fn retry_sources_key(app: &AppHandle, key: SessionKey) {
-    let state = app.state::<AppState>();
-    state.meeting_sessions.clear_sources(&key.scope);
-    match key.scope.clone() {
-        SessionScope::Live(_) => {
-            start_session_in_background(app, key.clone(), move |state| live_session_record_for(state, &key, &[]))
-        }
-        SessionScope::Past(id) => {
-            start_session_in_background(app, key.clone(), move |state| past_session_record_for(state, &id, &key))
-        }
-        SessionScope::Utility | SessionScope::Workspace(_) | SessionScope::Notes(_) | SessionScope::Brief(_) => {}
-    }
+    state.sources_cooldown.fail(key, reason, std::time::Instant::now());
 }
 
 /// The user asked to try the sources again (from the error state): forget the
 /// failure and restart the with-sources sessions now.
 #[command]
 pub fn retry_sources_session(app: AppHandle) -> Result<(), UserError> {
-    restart_sources_sessions(&app);
+    refresh_sources_sessions(&app, true);
     Ok(())
 }
 
 /// The sources changed: forget and close every with-sources session (their
-/// records are rebuilt from the new settings on the next request), and start
-/// the running meeting's Fast one again when sources are still enabled. All in
-/// the background; plain sessions are untouched.
+/// records are rebuilt from the new settings on the next request). Plain
+/// sessions are untouched.
 pub(crate) fn restart_sources_sessions(app: &AppHandle) {
+    refresh_sources_sessions(app, false);
+}
+
+fn refresh_sources_sessions(app: &AppHandle, retry_live: bool) {
     let state = app.state::<AppState>();
     // A new try: sources or secrets changed, or the user asked.
     state.sources_cooldown.clear();
@@ -510,7 +485,7 @@ pub(crate) fn restart_sources_sessions(app: &AppHandle) {
         state.meeting_sessions.clear_sources(scope);
     }
     let live = state.live_meeting.lock().ok().and_then(|m| m.as_ref().map(|m| m.id.clone()));
-    let rewarm = live.filter(|id| {
+    let rewarm = live.filter(|id| retry_live && {
         let held = held_sources(&state, &runtime::for_meeting(&state, id).scope);
         routing::cli_agent_is_active(&state) && (held.folders || held.servers)
     });
@@ -530,7 +505,7 @@ pub(crate) fn restart_sources_sessions(app: &AppHandle) {
 /// The scope of a meeting changed (a borrowed workspace added or removed, a
 /// new home, or its material or instructions edited): forget and close its
 /// sessions, which hold the old documents and sources, and warm the running
-/// meeting's Fast ones again with the new scope. Like a sources restart:
+/// meeting's plain Fast session with the new scope. Like a sources restart:
 /// in the background, requests in flight finish or restart on their own, and
 /// other meetings' sessions are untouched.
 pub(crate) fn restart_meeting_sessions(app: &AppHandle, meeting_id: &str) {
@@ -559,20 +534,11 @@ pub(crate) fn restart_meeting_sessions(app: &AppHandle, meeting_id: &str) {
         state.agent_sessions.detach_scope(scope);
     }
     let rewarm = is_live && routing::cli_agent_is_active(&state);
-    let with_sources = rewarm && {
-        let held = held_sources(&state, &runtime::for_meeting(&state, meeting_id).scope);
-        held.folders || held.servers
-    };
     let sessions = state.agent_sessions.clone();
     let app = app.clone();
-    let id = meeting_id.to_string();
     if rewarm {
-        let key = SessionKey::plain(SessionScope::Live(id.clone()), Tier::Fast);
+        let key = SessionKey::plain(live_scope.clone(), Tier::Fast);
         start_session_in_background(&app, key, |state| live_session_record(state, Tier::Fast, &[], false));
-        if with_sources {
-            let key = SessionKey::sources(SessionScope::Live(id), Tier::Fast);
-            start_session_in_background(&app, key, |state| live_session_record(state, Tier::Fast, &[], true));
-        }
     }
     tauri::async_runtime::spawn(async move {
         let bound = crate::llm::cli_agent::manager::DRAIN_TIMEOUT;
@@ -791,17 +757,6 @@ pub async fn start_meeting(
         start_session_in_background(&app, key, |state| {
             live_session_record(state, Tier::Fast, &[], false)
         });
-        // The with-sources Fast session warms beside it, so the first answer
-        // with a pill on finds it ready. Deep ones start on first use.
-        let scope = runtime::for_meeting(&state, &meeting.id).scope;
-        let held = held_sources(&state, &scope);
-        let has_sources = held.folders || held.servers;
-        if has_sources {
-            let key = SessionKey::sources(SessionScope::Live(meeting.id.clone()), Tier::Fast);
-            start_session_in_background(&app, key, |state| {
-                live_session_record(state, Tier::Fast, &[], true)
-            });
-        }
     }
 
     meeting_response(&meeting, workspace_notice)

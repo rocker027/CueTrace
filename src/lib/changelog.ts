@@ -2,6 +2,7 @@
 // the dialog shows every release between the running version and the update.
 
 import { parseChangelog, type ChangelogRelease } from "./releaseNotes.mjs";
+import { APP_REPO_SLUG } from "./links";
 
 export { formatReleaseDate, parseChangelog } from "./releaseNotes.mjs";
 export type { ChangelogRelease, ChangelogSection } from "./releaseNotes.mjs";
@@ -28,7 +29,7 @@ export function releasesBetween(
 }
 
 export function changelogUrl(version: string): string {
-  return `https://raw.githubusercontent.com/naxhq/NexQ/v${version}/CHANGELOG.md`;
+  return `https://raw.githubusercontent.com/${APP_REPO_SLUG}/v${version}/CHANGELOG.md`;
 }
 
 const FETCH_LIMIT_MS = 8_000;

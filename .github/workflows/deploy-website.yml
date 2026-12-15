@@ -27,6 +27,10 @@ concurrency:
 
 jobs:
   build:
+    # The site in website/ is upstream NexQ's (its name, domain and screenshots). This fork
+    # publishes nothing until the repository variable DEPLOY_WEBSITE is 'true'; the deploy job
+    # needs this one, so it is skipped too.
+    if: ${{ vars.DEPLOY_WEBSITE == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -78,7 +78,7 @@ const RESULT_TYPES: Record<string, string> = {
   list_chat_meeting_prefs_result: "ChatMeetingPref[]",
   list_workspace_chats_result: "WorkspaceChat[]",
   list_workspace_meetings_result: "WorkspaceMeetingPage",
-  radar_read_documents_result: "RadarDocumentText[]",
+  radar_pick_documents_result: "RadarDocumentText[]",
   list_workspace_messages_result: "WorkspaceMessage[]",
   preview_chat_context_result: "ContextReport",
   get_context_budget_result: "ContextBudget",

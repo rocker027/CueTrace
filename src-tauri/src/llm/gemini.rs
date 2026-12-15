@@ -72,7 +72,7 @@ impl GeminiClient {
             base_url: base_url
                 .unwrap_or("https://generativelanguage.googleapis.com")
                 .to_string(),
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
             options: RequestOptions::default(),
         }
     }

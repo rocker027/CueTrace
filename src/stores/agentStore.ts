@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { AgentSessionStatus, CliAgentKind, CliAgentStatus } from "../lib/types";
 import { cliAgentModels, cliAgentStatus, getAgentSessions } from "../lib/ipc";
-import { CLI_AGENTS } from "../lib/cliAgents";
+import { isCliAgent } from "../lib/cliAgents";
 import { isOutdated } from "../lib/agentUsage";
 import { onAgentSessionStatus } from "../lib/events";
 import { useConfigStore } from "./configStore";
@@ -162,21 +162,19 @@ export const useAgentStore = create<AgentState>((set) => ({
 }));
 
 /**
- * Once per app start (called by the launcher window): check every CLI agent
- * and refresh the model list of each one that is installed and logged in, so
- * the pickers always offer the CLIs' current models.
+ * Once per app start (called by the launcher window): refresh the chosen CLI.
+ * Settings and model pickers check other CLIs when opened.
  */
 export function refreshCliModelsOnStart(): void {
   if (startupModelsFetched) return;
   startupModelsFetched = true;
-  const store = useAgentStore.getState();
-  for (const { id } of CLI_AGENTS) {
-    void store.refreshStatus(id).then(() => {
-      const status = useAgentStore.getState().statuses[id];
-      // A Claude that is too old can't list models (it isn't started).
-      if (status?.installed && status.auth?.logged_in && !isOutdated(status)) return useAgentStore.getState().refreshModels(id);
-    });
-  }
+  const id = useConfigStore.getState().llmProvider;
+  if (!isCliAgent(id)) return;
+  void useAgentStore.getState().refreshStatus(id).then(() => {
+    const store = useAgentStore.getState();
+    const status = store.statuses[id];
+    if (status?.installed && status.auth?.logged_in && !isOutdated(status)) return store.refreshModels(id);
+  });
 }
 
 /** Test-only: forget the subscription and any in-flight check. */

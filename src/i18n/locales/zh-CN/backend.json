@@ -125,8 +125,8 @@
     "noteSmallWindow": "此模型的窗口较小，只能放入工作区中的一小部分内容。",
     "noteSourcesLeftOut": "部分来源被略去；列表显示前 100 个。",
     "noteStillIndexing": "仍在索引：{{total}} 场会议中有 {{indexed}} 场可以搜索，因此此回答可能缺少较早的会议。",
-    "noteToolsAsk": "可能更改内容的工具会先询问你（“允许一次”或“拒绝”）。",
-    "noteToolsOff": "此聊天中有 {{number}} 个可能更改内容的工具已关闭。{{reason}}",
+    "noteToolsAsk": "外部 MCP 工具每次调用前都会询问你（“允许一次”或“拒绝”）。",
+    "noteToolsOff": "此聊天中有 {{number}} 个外部 MCP 工具已关闭。{{reason}}",
     "nothingToAdd": "没有可添加的内容。",
     "nothingToSave": "没有可保存的内容。",
     "oneAnswerInMeeting": "会议正在进行，因此同一时间只能运行一个聊天回答。请在另一个完成后重试。",
@@ -175,6 +175,8 @@
     "terminalFailed": "无法打开终端：{{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "请输入有效的 HTTP 或 HTTPS 端点，不得含有凭证、查询参数或片段。",
+    "insecureEndpoint": "使用密钥时，端点必须为 HTTPS 或为本机地址。",
     "deleteFailed": "无法删除密钥：{{reason}}",
     "managedByNexQ": "该条目由 NexQ 管理，无法在这里更改。",
     "readFailed": "无法读取已保存的密钥：{{reason}}",
@@ -531,8 +533,8 @@
   },
   "radar": {
     "cancelled": "已停止。",
-    "noModel": "还没有设置回答用的模型。请在设置中选择本机模型（Ollama 或 LM Studio）。",
-    "notOnDevice": "雷达只用本机上的模型回答。当前模型不在本机，因此改为引用文档原文。",
+    "noModel": "还没有设置回答用的模型。请在设置中选择本机模型（Ollama）。",
+    "notOnDevice": "雷达需要验证过的本机 Ollama 模型才能回答。目前仅引用文件原文。",
     "notText": "不是 Markdown 或文本文件。",
     "tooLarge": "此文件超过 2 MB。",
     "unreadable": "无法读取此文件。",
@@ -633,7 +635,7 @@
     "folderNotFound": "{{label}}：找不到文件夹",
     "folderProblem": "{{label}}：{{reason}}",
     "formBadKey": "这个服务器的密钥无效。",
-    "formBadUrl": "URL 必须以 http:// 或 https:// 开头。",
+    "formBadUrl": "远程服务器必须使用 HTTPS。只有本机回环地址可以使用 HTTP。请勿在网址中填写凭据。",
     "formEnvBadName": "“{{name}}”不是有效的环境变量名称。",
     "formEnvNeedsName": "环境变量需要一个名称。",
     "formEnvTwice": "{{name}} 出现了两次。",
@@ -673,9 +675,8 @@
     "serversNotObject": "“mcpServers”必须是由服务器组成的对象。",
     "sharedServerKey": "有两个服务器使用了相同的键名“{{key}}”。",
     "toolFailed": "{{label}}：未运行或失败",
-    "tryingInMinutes": "将在 {{minutes}} 分钟后重试。",
-    "tryingNow": "现在会再试一次。",
-    "tryingSoon": "将在不到一分钟后重试。",
+    "tryingInMinutes": "可以在 {{minutes}} 分钟后重试。",
+    "tryingSoon": "不到一分钟后可以重试。",
     "unavailableNotice": "这个回答没有使用你的来源。它们只能在使用订阅提供商（Claude、Antigravity 或 Codex）或 OpenCode 的会议中生效。",
     "workspacesUnavailable": "工作区不可用。"
   },
@@ -723,6 +724,7 @@
     "noteX11": "在 X11 上不可用，因为任何应用都能捕获整个屏幕。Wayland 上的 KDE Plasma 6.6 或更高版本可以隐藏 NexQ。"
   },
   "stt": {
+    "endpointChanged": "Whisper 端点已更改。请核对地址后重试。",
     "autoDetect": {
       "needsSeparateSetup": "自动检测需要分别设置“你”和“对方”。请打开“音频和设备”，为两方各选择一个语音转文字提供商，然后重新开始。",
       "notTranscribed": "“{{side}}”不会被转录：{{name}} 无法检测语言。请在“音频和设备”中更改它，或选择一种语言。",

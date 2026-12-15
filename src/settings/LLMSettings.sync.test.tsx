@@ -137,11 +137,11 @@ describe("Settings ↔ footer sync of the active LLM", () => {
       fireEvent.blur(token);
       await waitFor(() =>
         expect(ipc.setLLMProvider).toHaveBeenLastCalledWith(
-          JSON.stringify({ ...OLLAMA_CLOUD, auth_type: "bearer", auth_value: "the-key" }),
+          JSON.stringify({ ...OLLAMA_CLOUD, auth_type: "bearer" }),
         ),
       );
-      expect(ipc.storeApiKey).toHaveBeenCalledWith("custom", "the-key");
-      expect(token).toHaveValue("the-key");
+      expect(ipc.storeApiKey).toHaveBeenCalledWith("custom", "the-key", OLLAMA_CLOUD.base_url);
+      expect(token).toHaveValue("");
     });
 
     it("a changed auth type applies at once", async () => {
@@ -159,7 +159,7 @@ describe("Settings ↔ footer sync of the active LLM", () => {
       const token = await screen.findByPlaceholderText("Bearer token…");
       fireEvent.change(token, { target: { value: "the-key" } });
       fireEvent.blur(token);
-      await waitFor(() => expect(ipc.storeApiKey).toHaveBeenCalledWith("custom", "the-key"));
+      await waitFor(() => expect(ipc.storeApiKey).toHaveBeenCalledWith("custom", "the-key", OLLAMA_CLOUD.base_url));
       expect(ipc.setLLMProvider).not.toHaveBeenCalled();
     });
   });

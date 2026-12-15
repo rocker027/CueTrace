@@ -617,13 +617,9 @@
       "count_other": "{{count}} documentos",
       "add": "Adicionar documentos",
       "addHelp": "Arquivos Markdown ou de texto, até {{max}}. Eles são lidos só para esta reunião.",
-      "reread": "Ler de novo",
-      "rereadHelp": "Lê todos os documentos de novo, para as respostas citarem o que os arquivos dizem agora.",
       "remove": "Remover {{name}}",
       "removeHelp": "Para de procurar neste documento durante esta reunião.",
       "listAria": "Documentos desta reunião",
-      "pickTitle": "Documentos para o radar de perguntas",
-      "fileKind": "Markdown ou texto",
       "failed": "{{name}}: {{error}}",
       "onlyThisMeeting": "Mantidos só para esta reunião: nunca são salvos e não são enviados a ninguém além de um modelo neste computador."
     },
@@ -637,7 +633,7 @@
       "otherNamesPlaceholder": "Sam, Robin",
       "otherNamesHelp": "Uma pergunta feita a um deles é deixada de lado.",
       "useModel": "Respostas curtas de um modelo no dispositivo",
-      "useModelHelp": "Só um modelo neste computador (Ollama ou LM Studio) as escreve, nunca um serviço na nuvem. Desativado: o radar cita os documentos."
+      "useModelHelp": "Só um modelo neste computador (Ollama) as escreve, nunca um serviço na nuvem. Desativado: o radar cita os documentos."
     }
   }
 }

@@ -10,8 +10,8 @@
 //! Platform library names:
 //!   - Windows:  `onnxruntime.dll` (bundled next to the executable)
 //!   - macOS:    `libonnxruntime.dylib` (bundled in `Contents/Resources`)
-//!   - Linux:    `libonnxruntime.so` (bundled in `/usr/lib/NexQ`, or
-//!     `$APPDIR/usr/lib/NexQ` in the AppImage)
+//!   - Linux:    `libonnxruntime.so` (bundled in `/usr/lib/<productName>`, or
+//!     `$APPDIR/usr/lib/<productName>` in the AppImage)
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -42,8 +42,9 @@ fn library_candidates(exe_dir: &Path) -> Vec<PathBuf> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         // Bundled layout (deb, rpm and AppImage alike): <prefix>/bin/<exe> →
-        // <prefix>/lib/NexQ/libonnxruntime.so, Tauri's resource directory.
-        candidates.push(exe_dir.join("../lib/NexQ/libonnxruntime.so"));
+        // <prefix>/lib/<productName>/libonnxruntime.so, Tauri's resource directory
+        // (named after `productName`, which `app_paths` tests keep equal to APP_NAME).
+        candidates.push(exe_dir.join("../lib").join(crate::app_paths::APP_NAME).join("libonnxruntime.so"));
         // Fallbacks: next to the executable, then the dev-staged copy.
         candidates.push(exe_dir.join("libonnxruntime.so"));
         candidates.push(staged.join("libonnxruntime.so"));
@@ -75,8 +76,9 @@ pub fn ensure_loaded() -> Result<(), String> {
                     .collect::<Vec<_>>()
                     .join(", ");
                 format!(
-                    "ONNX Runtime not found. Looked in: {} — reinstall NexQ to restore it",
-                    searched
+                    "ONNX Runtime not found. Looked in: {} — reinstall {} to restore it",
+                    searched,
+                    crate::app_paths::APP_NAME
                 )
             })?;
 
@@ -87,4 +89,14 @@ pub fn ensure_loaded() -> Result<(), String> {
         Ok(())
     })
     .clone()
+}
+
+#[cfg(all(test, unix, not(target_os = "macos")))]
+mod tests {
+    #[test]
+    fn the_bundled_library_is_looked_for_in_this_apps_resource_folder() {
+        let exe_dir = std::path::Path::new("/usr/bin");
+        let first = super::library_candidates(exe_dir).remove(0);
+        assert_eq!(first, exe_dir.join("../lib/CueTrace/libonnxruntime.so"));
+    }
 }

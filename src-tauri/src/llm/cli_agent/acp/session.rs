@@ -35,7 +35,7 @@
 use super::permission::{self, PermissionPolicy};
 use super::profile::AcpProfile;
 use super::protocol::{self as acp, AgentInit, Incoming, RpcError, Update};
-use crate::llm::cli_agent::command::{configure_command_with, sandbox_dir};
+use crate::llm::cli_agent::command::{configure_command_with, configure_session_proxy, retain_runtime_env, sandbox_dir};
 use crate::llm::cli_agent::manager::{OnDelta, SessionHandle};
 use crate::llm::cli_agent::process_tree::ProcessTree;
 use crate::llm::cli_agent::protocol::{AgentErrorKind, ImageAttachment, ToolResult, TurnResult};
@@ -173,6 +173,12 @@ impl AcpLaunch {
     /// The `name` of each MCP server, to recognise `mcp_<server>_<tool>` calls.
     fn server_names(&self) -> Vec<String> {
         self.mcp_servers.iter().filter_map(|s| s["name"].as_str().map(str::to_string)).collect()
+    }
+
+    pub(in crate::llm::cli_agent) fn has_third_party_stdio(&self) -> bool {
+        self.mcp_servers.iter().any(|server| {
+            server["name"].as_str() != Some(crate::notes_mcp::SERVER_KEY) && server["command"].is_string()
+        })
     }
 }
 
@@ -1162,6 +1168,7 @@ struct StartSpec {
     env_remove: Vec<String>,
     env_set: Vec<(String, String)>,
     keep_provider_env: bool,
+    restricted: bool,
     policy: Arc<PermissionPolicy>,
     owned_dir: Option<PathBuf>,
     profile: AcpProfile,
@@ -1169,13 +1176,15 @@ struct StartSpec {
 
 impl StartSpec {
     fn from_launch(launch: &AcpLaunch, policy: Arc<PermissionPolicy>) -> Self {
+        let restricted = launch.has_third_party_stdio();
         Self {
             program: launch.program.clone(),
             args: launch.args.clone(),
             cwd: launch.cwd.clone(),
             env_remove: launch.env_remove.clone(),
             env_set: launch.env_set.clone(),
-            keep_provider_env: launch.keep_provider_env,
+            keep_provider_env: launch.keep_provider_env && !restricted,
+            restricted,
             policy,
             owned_dir: launch.remove_cwd_on_close.then(|| launch.cwd.clone()),
             profile: launch.profile,
@@ -1203,14 +1212,16 @@ fn apply_env(cmd: &mut Command, keep_provider_env: bool, env_remove: &[String], 
 /// Spawn the child (no shell, no window, stripped env, in a job object) and its
 /// three pipe threads. Blocking; run on a blocking thread.
 fn start_process(spec: StartSpec) -> Result<Started, AgentError> {
-    let StartSpec { program, args, cwd, env_remove, env_set, keep_provider_env, policy, owned_dir, profile } = spec;
+    let StartSpec { program, args, cwd, env_remove, env_set, keep_provider_env, restricted, policy, owned_dir, profile } = spec;
     let (program, args, cwd) = (program.as_path(), args.as_slice(), cwd.as_path());
     let mut cmd = Command::new(program);
     cmd.args(args);
+    if restricted {
+        retain_runtime_env(&mut cmd);
+    }
     configure_command_with(&mut cmd, cwd, !keep_provider_env);
     apply_env(&mut cmd, keep_provider_env, &env_remove, &env_set);
-    // The proxy (manual mode) reaches the agent and its own network calls.
-    crate::net::apply_child_proxy_env(&mut cmd);
+    configure_session_proxy(&mut cmd, restricted);
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {

@@ -5,7 +5,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
-use tauri::{command, State};
+use tauri::{command, State, WebviewWindow};
+use tauri_plugin_dialog::DialogExt;
 
 use crate::ai_runs::{AiPurpose, AiRunError, AiRunRequest, ModelSelection};
 use crate::llm::provider::CancelToken;
@@ -16,16 +17,33 @@ use crate::user_error::UserError;
 /// Lookups in flight by request id, so `radar_cancel` can stop one.
 static IN_FLIGHT: LazyLock<Mutex<HashMap<String, Arc<CancelToken>>>> = LazyLock::new(Default::default);
 
-/// Reads the picked Markdown and text files. A file that can't be read says
-/// why in its entry; the others still come back.
-#[command]
-pub async fn radar_read_documents(paths: Vec<String>) -> Result<Vec<RadarDocumentText>, UserError> {
-    if paths.len() > radar::MAX_DOCUMENTS {
-        return Err(UserError::new("radar.tooManyDocuments").with("max", radar::MAX_DOCUMENTS as u64));
+fn require_overlay(window: &WebviewWindow) -> Result<(), UserError> {
+    if window.label() != "overlay" {
+        return Err(UserError::new("radar.unreadable"));
     }
-    tauri::async_runtime::spawn_blocking(move || paths.iter().map(|p| radar::read_document(p)).collect())
-        .await
-        .map_err(UserError::internal)
+    Ok(())
+}
+
+/// Read the result of the native picker directly. The WebView never supplies paths.
+#[command]
+pub async fn radar_pick_documents(window: WebviewWindow) -> Result<Vec<RadarDocumentText>, UserError> {
+    require_overlay(&window)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let picked = window.dialog().file()
+            .add_filter("Markdown and text", &["md", "markdown", "txt"])
+            .blocking_pick_files()
+            .unwrap_or_default();
+        if picked.len() > radar::MAX_DOCUMENTS {
+            return Err(UserError::new("radar.tooManyDocuments").with("max", radar::MAX_DOCUMENTS as u64));
+        }
+        picked.into_iter().map(|file| {
+            let path = file.into_path().map_err(|_| UserError::new("radar.unreadable"))?;
+            let path = path.to_str().ok_or_else(|| UserError::new("radar.unreadable"))?;
+            Ok(radar::read_document(path))
+        }).collect()
+    })
+    .await
+    .map_err(UserError::internal)?
 }
 
 /// The live provider and model, which the radar may use only when it runs on this machine.
@@ -41,9 +59,6 @@ fn active_selection(state: &AppState) -> Option<ModelSelection> {
 pub async fn radar_answer(request: RadarAnswerRequest, state: State<'_, AppState>) -> Result<String, UserError> {
     let runs = state.ai_runs.clone().ok_or_else(UserError::not_ready)?;
     let selection = active_selection(&state).ok_or_else(|| UserError::new("radar.noModel"))?;
-    if !runs.on_device(&selection) {
-        return Err(UserError::new("radar.notOnDevice"));
-    }
     if selection.model.trim().is_empty() {
         return Err(UserError::new("radar.noModel"));
     }

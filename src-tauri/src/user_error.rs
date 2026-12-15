@@ -495,11 +495,17 @@ mod tests {
     /// source, in Rust (`UserError::new("a.b")`, `Notice::coded("a.b")`) or in the window (`"a.b"`, `backend:a.b`).
     #[test]
     fn every_code_in_the_catalog_is_used() {
+        // These codes can still be present in a saved MCP check result.
+        const LEGACY_MCP_CHECK_CODES: &[&str] = &[
+            "mcpCheck.needsAuth", "mcpCheck.notStarted", "mcpCheck.pending",
+            "mcpCheck.sessionFailed", "mcpCheck.statusOther",
+        ];
         let sources = app_sources();
         assert!(sources.len() > 100_000, "found only {} bytes of source: has it moved?", sources.len());
         let unused: Vec<&str> = BACKEND_EN
             .iter()
             .map(|(code, _)| code.rsplit_once('_').filter(|(_, form)| ["one", "other", "few", "many", "zero", "two"].contains(form)).map_or(*code, |(base, _)| base))
+            .filter(|code| !LEGACY_MCP_CHECK_CODES.contains(code))
             .filter(|code| !sources.contains(&format!("\"{code}\"")) && !sources.contains(&format!("backend:{code}")) && !sources.contains(&format!("`{code}`")))
             .collect();
         assert!(unused.is_empty(), "these codes of en/backend.json are not used anywhere (remove them, or use them): {unused:?}");

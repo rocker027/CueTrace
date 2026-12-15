@@ -31,6 +31,23 @@ impl std::fmt::Debug for SecretValue {
     }
 }
 
+/// Validate the endpoint before saving it or forwarding credentials to it.
+pub(crate) fn parse_mcp_url(raw: &str) -> Result<url::Url, UserError> {
+    let invalid = || UserError::new("sources.formBadUrl");
+    let url = url::Url::parse(raw.trim()).map_err(|_| invalid())?;
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err(invalid());
+    }
+    let allowed = match (url.scheme(), url.host()) {
+        ("https", Some(_)) => true,
+        ("http", Some(url::Host::Ipv4(ip))) => ip.is_loopback(),
+        ("http", Some(url::Host::Ipv6(ip))) => ip.is_loopback(),
+        ("http", Some(url::Host::Domain(name))) => name.eq_ignore_ascii_case("localhost"),
+        _ => false,
+    };
+    if allowed { Ok(url) } else { Err(invalid()) }
+}
+
 /// Parse pasted JSON: `{"mcpServers": {...}}`, or just the `{name: {...}}` map.
 pub fn parse_mcp_json(text: &str) -> Result<Vec<(String, RawServer)>, UserError> {
     let root: Value =
@@ -100,11 +117,12 @@ fn parse_server(name: &str, entry: &Value, claude_code: bool) -> Result<RawServe
     }
     if kind == "http" || (kind.is_empty() && url.is_some() && command.is_none()) {
         let url = url.ok_or_else(|| UserError::new("sources.serverNoUrl").with("name", name))?;
+        parse_mcp_url(url)?;
         let headers = pairs("headers");
         let oauth = claude_code && (headers.is_empty() || obj.contains_key("oauth"));
         return Ok(RawServer {
             transport: McpTransport::Http {
-                url: url.to_string(),
+                url: url.trim().to_string(),
                 header_names: headers.iter().map(|(k, _)| k.clone()).collect(),
             },
             env: Vec::new(),
@@ -319,6 +337,23 @@ mod tests {
         assert_eq!(parse_mcp_json(r#"{"a":{"command":"node","args":["s.js"]}}"#).unwrap().len(), 1);
         assert!(parse_mcp_json("not json").unwrap_err().is("sources.invalidJson"));
         assert!(parse_mcp_json(r#"{"mcpServers":{}}"#).unwrap_err().is("sources.noServersFound"));
+    }
+
+    #[test]
+    fn imports_require_an_https_or_loopback_url_without_credentials() {
+        for url in [
+            "http://service.example/mcp",
+            "http://0.0.0.0/mcp",
+            "http://proxy.localhost/mcp",
+            "https://name:fixture@service.example/mcp",
+        ] {
+            let json = serde_json::json!({"a": {"type": "http", "url": url}});
+            assert!(parse_mcp_json(&json.to_string()).unwrap_err().is("sources.formBadUrl"), "{url}");
+        }
+        for url in ["https://service.example/mcp", "http://127.0.0.1:80/mcp", "http://[::1]:80/mcp", "http://localhost:80/mcp"] {
+            let json = serde_json::json!({"a": {"type": "http", "url": url}});
+            assert!(parse_mcp_json(&json.to_string()).is_ok(), "{url}");
+        }
     }
 
     #[test]

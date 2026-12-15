@@ -51,7 +51,7 @@ describe("About › Updates on a .deb or .rpm install", () => {
     expect(screen.queryByText("You're up to date")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Open release" }));
-    expect(shell.open).toHaveBeenCalledWith("https://github.com/naxhq/NexQ/releases/tag/v3.6.1");
+    expect(shell.open).toHaveBeenCalledWith("https://github.com/rocker027/CueTrace/releases/tag/v3.6.1");
   });
 
   it("has no Automatic updates switch", async () => {

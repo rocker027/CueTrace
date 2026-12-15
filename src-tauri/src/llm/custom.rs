@@ -127,7 +127,7 @@ impl CustomClient {
         log::info!("CustomLLM: {}", describe_auth(&config));
         Self {
             config,
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
             options: RequestOptions::default(),
         }
     }

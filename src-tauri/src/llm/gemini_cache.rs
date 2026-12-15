@@ -52,7 +52,7 @@ struct UsageMetadata {
 impl GeminiCacheClient {
     pub fn new(api_key: &str, base_url: Option<&str>) -> Self {
         Self {
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
             api_key: api_key.to_string(),
             base_url: base_url
                 .unwrap_or("https://generativelanguage.googleapis.com")
@@ -90,7 +90,7 @@ impl GeminiCacheClient {
 
         let mut body = json!({
             "model": model_id,
-            "displayName": "NexQ Meeting Context",
+            "displayName": format!("{} Meeting Context", crate::app_paths::APP_NAME),
             "contents": [
                 {
                     "role": "user",

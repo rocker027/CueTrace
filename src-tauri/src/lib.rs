@@ -1046,7 +1046,7 @@ pub fn run() {
             gemini_cache_commands::delete_gemini_context_cache,
             gemini_cache_commands::get_gemini_cache_status,
             // == COMMANDS: rag ==
-            radar_commands::radar_read_documents,
+            radar_commands::radar_pick_documents,
             radar_commands::radar_answer,
             radar_commands::radar_cancel,
             rag_commands::rebuild_rag_index,

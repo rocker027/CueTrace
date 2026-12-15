@@ -103,15 +103,21 @@ describe("configStore: LLM thinking and extra request JSON", () => {
     await vi.waitFor(() => expect(pushedConfigs().length).toBeGreaterThan(0));
     invoke.mockClear();
 
-    // Groq's credentials take a while to load: the option update is in flight.
-    let releaseKey!: (key: string) => void;
-    const keyLoaded = new Promise<string>((resolve) => (releaseKey = resolve));
-    invoke.mockImplementation(async (cmd: string) => (cmd === "get_api_key" ? keyLoaded : null));
+    // The backend applies Groq's settings while the provider changes.
+    let releaseConfig!: () => void;
+    const configPending = new Promise<void>((resolve) => (releaseConfig = resolve));
+    invoke.mockImplementation(async (cmd: string, args?: unknown) => {
+      const provider = (args as { provider?: unknown } | undefined)?.provider;
+      if (cmd === "set_llm_provider" && typeof provider === "string" && JSON.parse(provider).provider_type === "groq") {
+        await configPending;
+      }
+      return null;
+    });
 
     win.getState().setLlmThinking("groq", "off");
     // Meanwhile the user switches to Ollama.
     const switched = win.getState().activateLLMProvider("ollama", { model: "llama3.2" });
-    releaseKey("gsk-test");
+    releaseConfig();
     await switched;
     await vi.waitFor(() => expect(win.getState().llmProvider).toBe("ollama"));
     await new Promise((r) => setTimeout(r, 20));

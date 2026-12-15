@@ -19,7 +19,7 @@ impl DeepLTranslator {
         Self {
             api_key,
             base_url,
-            client: crate::net::client(),
+            client: crate::net::sensitive_client(),
         }
     }
 

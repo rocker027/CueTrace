@@ -1,8 +1,7 @@
 //! Checking an MCP server without any CLI: NexQ speaks the client side of MCP
 //! itself (`initialize`, `notifications/initialized`, `tools/list`).
 //!
-//! Used by `mcp_check` when Claude isn't installed, so a PC with only
-//! Antigravity or Codex can still Check a server and get its tool list.
+//! Used by the explicit Check action to list tools without a CLI subprocess.
 //! stdio servers talk newline-delimited JSON-RPC over their stdin and stdout;
 //! http servers get one POST per message (streamable HTTP), answered as plain
 //! JSON or as an SSE stream.
@@ -13,16 +12,15 @@
 //! saved secrets), and nothing it says is repeated in an error, only its
 //! JSON-RPC error code.
 
-use super::command::{configure_command, sandbox_dir};
 use super::mcp_check::CHECK_MCP_TIMEOUT_MS;
-use super::mcp_diagnose::{resolve_command, secret_variants};
+use super::mcp_diagnose::{http_client_builder, secret_variants, stdio_command};
 use super::process_tree::ProcessTree;
 use crate::sources::config::{McpServer, McpTransport, ToolHints};
-use crate::sources::mcp_json::{credential_id, header_credential_id};
+use crate::sources::mcp_json::{credential_id, header_credential_id, parse_mcp_url};
 use crate::user_error::UserError;
 use serde_json::{json, Value};
 use std::io::{BufRead, Read, Write};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -134,7 +132,7 @@ fn initialize_request(id: u64) -> Value {
         json!({
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": { "name": "nexq", "version": env!("CARGO_PKG_VERSION") },
+            "clientInfo": { "name": "cuetrace", "version": env!("CARGO_PKG_VERSION") },
         }),
     )
 }
@@ -548,8 +546,8 @@ fn finish_listed(tools: Vec<String>, mut hints: std::collections::HashMap<String
     (tools, hints)
 }
 
-/// Start the command like a session would (same folder, environment, shims and
-/// no console window) and run the handshake on its pipes. A watchdog ends the
+/// Start the server with a restricted environment and run the handshake on
+/// its pipes. A watchdog ends the
 /// command and everything it started at the deadline, so a server that never
 /// reads or never answers can't hold this up; they are ended afterwards too.
 fn stdio_check(
@@ -560,11 +558,8 @@ fn stdio_check(
     limit: Duration,
 ) -> Result<Listed, HandshakeError> {
     let deadline = Instant::now() + limit;
-    let path = env.iter().find(|(k, _)| k.eq_ignore_ascii_case("PATH")).map(|(_, v)| std::ffi::OsString::from(v));
-    let mut cmd = Command::new(resolve_command(command, path.as_deref()));
-    configure_command(&mut cmd, &sandbox_dir());
+    let mut cmd = stdio_command(command, env);
     cmd.args(args)
-        .envs(env.iter().map(|(k, v)| (k, v)))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
@@ -709,10 +704,8 @@ async fn http_handshake_hinted(
     headers: &[(String, String)],
     key: &str,
 ) -> Result<Listed, HandshakeError> {
-    // No redirects: the headers (saved secrets) go only to the URL that was saved.
-    let client = crate::net::builder()
+    let client = http_client_builder()
         .connect_timeout(Duration::from_secs(15))
-        .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| HandshakeError::Unreachable)?;
     let mut budget = Budget::new(MAX_BYTES);
@@ -800,6 +793,7 @@ pub async fn list_tools_with_hints(
                 .unwrap_or(Err(HandshakeError::Stopped))
         }
         McpTransport::Http { url, header_names } => {
+            let url = parse_mcp_url(url)?;
             let mut headers: Vec<(String, String)> = Vec::new();
             for name in header_names {
                 let value = secret(&header_credential_id(&server.key, name))
@@ -807,7 +801,7 @@ pub async fn list_tools_with_hints(
                 secrets.extend(secret_variants(&value));
                 headers.push((name.clone(), value));
             }
-            match tokio::time::timeout(limit, http_handshake_hinted(url, &headers, &server.key)).await {
+            match tokio::time::timeout(limit, http_handshake_hinted(url.as_str(), &headers, &server.key)).await {
                 Ok(result) => result,
                 Err(_) => Err(HandshakeError::Timeout),
             }
@@ -832,7 +826,7 @@ mod tests {
         assert_eq!(init["method"], "initialize");
         assert_eq!(init["params"]["protocolVersion"], "2025-06-18");
         assert_eq!(init["params"]["capabilities"], json!({}));
-        assert_eq!(init["params"]["clientInfo"]["name"], "nexq");
+        assert_eq!(init["params"]["clientInfo"]["name"], "cuetrace");
         assert!(initialized_notification().get("id").is_none());
         assert_eq!(tools_list_request(3, None)["params"], json!({}));
         assert_eq!(tools_list_request(3, Some("abc"))["params"]["cursor"], "abc");

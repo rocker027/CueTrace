@@ -19,7 +19,7 @@
     "sectionLabel": "Werkzeugserver",
     "title": "Werkzeuge (MCP)",
     "help": "Werkzeugserver (MCP) lassen die KI beim Antworten Dinge wie Ihre Aufgaben oder Ihren Kalender abrufen. Jedes Werkzeug lässt sich ausschalten, und ein Server muss eine Prüfung bestehen, bevor Sie ihn einschalten können.",
-    "addHelp": "Fügen Sie einen Werkzeugserver über sein README-JSON, ein Formular oder Claude Code hinzu. NexQ prüft ihn sofort und zeigt seine Werkzeuge, bevor etwas eingeschaltet wird.",
+    "addHelp": "Fügen Sie einen Werkzeugserver über sein README-JSON, ein Formular oder Claude Code hinzu. Wählen Sie danach „Prüfen“, um den Server zu starten und seine Werkzeuge vor dem Einschalten zu sehen.",
     "add": "Server hinzufügen",
     "empty": "Noch keine Server. Fügen Sie einen über sein README-JSON, ein Formular oder Claude Code hinzu."
   },
@@ -69,7 +69,7 @@
       },
       "add": {
         "title": "So fügen Sie einen hinzu",
-        "body": "Öffnen Sie die README des Servers, kopieren Sie sein mcpServers-JSON, wählen Sie Server hinzufügen und fügen Sie es ein. Sie können auch ein Formular ausfüllen oder einen Server aus Claude Code importieren. NexQ prüft ihn sofort und zeigt seine Werkzeuge, sodass Sie hineinsehen können, bevor Sie ihn einschalten."
+        "body": "Öffnen Sie die README des Servers, kopieren Sie sein mcpServers-JSON, wählen Sie Server hinzufügen und fügen Sie es ein. Sie können auch ein Formular ausfüllen oder einen Server aus Claude Code importieren. Wählen Sie danach „Prüfen“, um den Server zu starten und seine Werkzeuge vor dem Einschalten zu sehen."
       }
     }
   },

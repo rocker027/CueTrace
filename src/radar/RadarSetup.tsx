@@ -2,12 +2,12 @@
 // names that decide which questions are the user's.
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, FilePlus, RefreshCw, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FilePlus, X } from "lucide-react";
 import { Button, Switch, Tooltip, TruncatedText } from "../ui";
 import { ActionTip } from "../overlay/ActionTip";
 import { useT } from "../i18n";
 import { useRadarStore } from "../stores/radarStore";
-import { MAX_RADAR_DOCUMENTS, addDocuments, pickDocumentPaths, removeDocument, rereadDocuments } from "./documentActions";
+import { MAX_RADAR_DOCUMENTS, pickDocuments, removeDocument } from "./documentActions";
 import { fileName } from "./documents";
 import { parseNames, saveRadarSettings } from "./runtime";
 
@@ -66,11 +66,7 @@ function Documents() {
   const t = useT("overlay");
   const count = useRadarStore((s) => s.documents.length);
   const [busy, run] = useBusy();
-  const add = () =>
-    run(async () => {
-      const paths = await pickDocumentPaths();
-      if (paths) await addDocuments(paths);
-    });
+  const add = () => run(pickDocuments);
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-1">
@@ -81,14 +77,6 @@ function Documents() {
             {t("radar.docs.add")}
           </Button>
         </Tooltip>
-        {count > 0 && (
-          <Tooltip content={<ActionTip name={t("radar.docs.reread")} help={t("radar.docs.rereadHelp")} />}>
-            <Button size="sm" onClick={() => run(rereadDocuments)} disabled={busy}>
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              {t("radar.docs.reread")}
-            </Button>
-          </Tooltip>
-        )}
       </div>
       <DocumentChips />
       <DocumentErrors />

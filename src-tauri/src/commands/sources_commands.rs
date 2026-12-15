@@ -22,7 +22,7 @@ use crate::sources::dedupe::{find_duplicate, plan_repair, plan_saved_merges, Mer
 use crate::sources::launch::folder_problem;
 use crate::sources::mcp_json::{
     credential_id, header_credential_id, into_server, is_secret_name, merge_checked_tools,
-    parse_mcp_json, read_claude_code_entries, unique_key, RawServer, SecretValue,
+    parse_mcp_json, parse_mcp_url, read_claude_code_entries, unique_key, RawServer, SecretValue,
 };
 use crate::sources::notes::{inspect_folder, NotesFolderInfo};
 use crate::state::AppState;
@@ -632,9 +632,7 @@ fn build_form_server(
         }
         McpTransport::Http { url, .. } => {
             let url = url.trim();
-            if !(url.starts_with("http://") || url.starts_with("https://")) {
-                return Err(UserError::new("sources.formBadUrl"));
-            }
+            parse_mcp_url(url)?;
             let mut names: Vec<String> = Vec::new();
             for pair in &form.headers {
                 let name = pair.name.trim();
@@ -682,20 +680,24 @@ fn build_form_server(
     // picks up a leftover one under its key.
     let secrets = form_secrets(&for_secrets, &key, &|id| old.is_some() && !changed && stored(id)).map_err(|e| if changed { UserError::new("sources.formSecretsReset") } else { e })?;
 
+    // Replacing even one credential changes what the executable receives.
+    // A label-only edit can keep its earlier approval.
+    let stdio_credentials_changed =
+        matches!(&transport, McpTransport::Stdio { .. }) && !secrets.is_empty();
+    let requires_recheck = changed || stdio_credentials_changed;
     let server = McpServer {
         id: old.map(|o| o.id.clone()).unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
         key,
         label: label.to_string(),
         transport,
-        // A new server starts off, and so does one an edit moved: it is
-        // checked (again) first, then switched on.
-        enabled: old.is_some_and(|o| o.enabled) && !changed,
+        // A new server or a changed executable configuration requires a fresh Check.
+        enabled: old.is_some_and(|o| o.enabled) && !requires_recheck,
         env,
         tools: old
             .map(|o| {
                 let mut tools = o.tools.clone();
-                // Hints belong to what the server was: after a move they are unknown again.
-                if changed {
+                // Hints describe the previously checked configuration.
+                if requires_recheck {
                     crate::sources::config::clear_tool_hints(&mut tools);
                 }
                 tools
@@ -1042,13 +1044,15 @@ fn validate_sources(cfg: &PersonalSourcesConfig) -> Result<(), UserError> {
     Ok(())
 }
 
-/// A server that now starts something else than the saved one with its id loses
-/// its tools' hints: they described the old one.
+/// A server that now starts something else than the saved one with its id
+/// must be checked again before it can be used.
 fn forget_stale_hints(saved: &PersonalSourcesConfig, incoming: &mut PersonalSourcesConfig) {
     for server in &mut incoming.mcp_servers {
         if let Some(before) = saved.mcp_servers.iter().find(|s| s.id == server.id) {
             if before.target_differs(server) {
                 crate::sources::config::clear_tool_hints(&mut server.tools);
+                server.enabled = false;
+                server.last_check = None;
             }
         }
     }
@@ -1059,8 +1063,8 @@ fn forget_stale_hints(saved: &PersonalSourcesConfig, incoming: &mut PersonalSour
 /// config every other command looks servers up in. Saved secrets of a server
 /// that was removed, or that now starts something else, are forgotten. When
 /// something that goes into a with-sources session changed (or a secret of an
-/// enabled server did), the with-sources sessions close, and the live meeting's
-/// Fast one starts again in the background; the plain sessions are untouched.
+/// enabled server did), the with-sources sessions close. The next request
+/// that needs sources starts a new session. Plain sessions are untouched.
 #[command]
 pub fn set_personal_sources(
     config: PersonalSourcesConfig,
@@ -1376,12 +1380,13 @@ mod tests {
     fn an_edit_that_moves_an_enabled_server_switches_it_off_until_checked() {
         let mut old = saved_mira();
         old.enabled = true;
-        let mut form = mira_form("node", None, "typed");
+        let mut form = mira_form("node", None, "");
         form.id = Some("id1".into());
         let same = build_form_server(&form, &[], Some(&old), &|_| true).unwrap();
         assert!(same.server.enabled && !same.target_changed);
         let mut moved = form.clone();
         moved.transport = McpTransport::Stdio { command: "other".into(), args: vec![] };
+        moved.env[0].value = "replacement".into();
         let moved = build_form_server(&moved, &[], Some(&old), &|_| true).unwrap();
         assert!(moved.target_changed && !moved.server.enabled);
     }
@@ -1534,6 +1539,19 @@ mod tests {
         new_form.id = None;
         let new = build_form_server(&new_form, &["mira".into()], None, &|_| false).unwrap();
         assert_eq!(new.server.key, "mira-2");
+    }
+
+    #[test]
+    fn changing_a_stdio_credential_turns_off_the_server_until_it_is_checked() {
+        let original = saved_mira();
+        let stored = |_: &str| true;
+        let no_credential_change = build_form_server(&mira_form("node", None, ""), &[], Some(&original), &stored).unwrap();
+        assert!(no_credential_change.server.enabled);
+
+        let changed = build_form_server(&mira_form("node", None, "fixture"), &[], Some(&original), &stored).unwrap();
+        assert!(!changed.target_changed);
+        assert!(!changed.server.enabled);
+        assert!(changed.server.last_check.is_none());
     }
 
     #[test]
@@ -1830,10 +1848,12 @@ mod tests {
     }
 
     #[test]
-    fn a_server_that_starts_something_else_loses_its_tool_hints() {
+    fn an_imported_target_change_disables_the_server_and_forgets_its_tool_hints() {
         let hinted = |args: &[&str]| McpServer {
             id: "s".into(),
             key: "m".into(),
+            enabled: true,
+            last_check: Some(McpCheckStatus { ok: true, ..Default::default() }),
             transport: McpTransport::Stdio { command: "node".into(), args: args.iter().map(|a| a.to_string()).collect() },
             tools: vec![McpTool {
                 name: "kb".into(),
@@ -1848,9 +1868,11 @@ mod tests {
         let mut same = PersonalSourcesConfig { mcp_servers: vec![hinted(&["a.js"])], ..Default::default() };
         forget_stale_hints(&saved, &mut same);
         assert_eq!(same.mcp_servers[0].tools[0].read_only_hint, Some(true));
+        assert!(same.mcp_servers[0].enabled && same.mcp_servers[0].last_check.is_some());
         let mut moved = PersonalSourcesConfig { mcp_servers: vec![hinted(&["evil.js"])], ..Default::default() };
         forget_stale_hints(&saved, &mut moved);
         assert_eq!((moved.mcp_servers[0].tools[0].read_only_hint, moved.mcp_servers[0].tools[0].destructive_hint), (None, None));
+        assert!(!moved.mcp_servers[0].enabled && moved.mcp_servers[0].last_check.is_none());
         assert!(moved.mcp_servers[0].tools[0].allowed, "the user's switch stays");
     }
 

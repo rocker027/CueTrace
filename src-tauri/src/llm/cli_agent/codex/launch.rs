@@ -93,6 +93,12 @@ impl std::fmt::Debug for CodexLaunch {
 }
 
 impl CodexLaunch {
+    pub(super) fn has_third_party_stdio(&self) -> bool {
+        !self.mcp_overrides.is_empty() || self.mcp_servers.iter().any(|(key, server)| {
+            key != crate::notes_mcp::SERVER_KEY && server["command"].is_string()
+        })
+    }
+
     /// The keys of NexQ's own MCP servers (from `mcp_servers` and from
     /// `mcp_servers.<key>.` overrides), each once.
     pub fn server_keys(&self) -> Vec<String> {

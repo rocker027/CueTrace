@@ -1,5 +1,7 @@
 # Third-party notices
 
+CueTrace is a fork of [NexQ](https://github.com/naxhq/NexQ), which is MIT licensed, Copyright (c) 2026 Vahid Alizadeh ([LICENSE](LICENSE)). The components below came with NexQ and are unchanged by the fork; where this page says "NexQ", the same applies to CueTrace.
+
 NexQ is MIT licensed ([LICENSE](LICENSE)). It includes or links the software below. Each keeps its own license. This list covers the components added in 3.2.0 and 3.3.0, and the Linux build. The full list of Rust dependencies is in `src-tauri/Cargo.lock`, and each crate's license is in its own package.
 
 ## Included in the app

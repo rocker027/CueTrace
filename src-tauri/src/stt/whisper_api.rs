@@ -54,17 +54,24 @@ pub fn normalize_base_url(raw: &str) -> Result<String, UserError> {
         url = stripped.trim_end_matches('/').to_string();
     }
     let lower = url.to_ascii_lowercase();
-    let host = if lower.starts_with("http://") {
-        &url["http://".len()..]
-    } else if lower.starts_with("https://") {
-        &url["https://".len()..]
-    } else {
-        return Err(UserError::new("stt.endpointScheme"));
-    };
-    if host.is_empty() {
+    if matches!(lower.as_str(), "http:" | "https:") {
         return Err(UserError::new("stt.endpointHost"));
     }
-    Ok(url)
+    if !lower.starts_with("http://") && !lower.starts_with("https://") {
+        return Err(UserError::new("stt.endpointScheme"));
+    }
+    let parsed = crate::commands::credential_commands::endpoint_url(&url)?;
+    Ok(parsed.as_str().trim_end_matches('/').to_owned())
+}
+
+pub(crate) fn custom_key_slot(endpoint: &str) -> Result<String, UserError> {
+    let base = normalize_base_url(endpoint)?;
+    crate::commands::credential_commands::endpoint_slot(CUSTOM_KEY_CREDENTIAL_KEY, &base)
+}
+
+pub(crate) fn custom_key_for(base: Option<&str>, lookup: impl FnOnce(&str) -> Option<String>) -> Option<String> {
+    let slot = custom_key_slot(base?).ok()?;
+    lookup(&slot)
 }
 
 /// Resolve the optional endpoint/model settings into `(base_url, model)`.
@@ -107,8 +114,8 @@ fn with_auth(req: reqwest::RequestBuilder, api_key: &str) -> reqwest::RequestBui
 /// One shared HTTP client (connection reuse, bounded request time) for all
 /// segments; rebuilt when the proxy setting changes.
 fn http_client() -> reqwest::Client {
-    static CLIENT: crate::net::SharedClient = crate::net::SharedClient::new();
-    CLIENT.get(|b| b.timeout(std::time::Duration::from_secs(SEGMENT_TIMEOUT_SECS)))
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    CLIENT.get_or_init(crate::net::sensitive_client).clone()
 }
 
 /// Server body trimmed to at most 200 characters, for error messages.
@@ -295,11 +302,11 @@ impl WhisperApiSTT {
         p
     }
 
-    /// Like `from_settings`, reading the four credential-store slots through `lookup`.
+    /// Like `from_settings`, binding the custom key to the endpoint read from the store.
     pub fn from_store(lookup: impl Fn(&str) -> Option<String>, language: &str) -> Self {
         let openai = lookup(OPENAI_KEY_CREDENTIAL_KEY);
-        let custom = lookup(CUSTOM_KEY_CREDENTIAL_KEY);
         let base = lookup(BASE_URL_CREDENTIAL_KEY);
+        let custom = custom_key_for(base.as_deref(), &lookup);
         let model = lookup(MODEL_CREDENTIAL_KEY);
         Self::from_settings(
             openai.as_deref(),
@@ -429,6 +436,7 @@ impl WhisperApiSTT {
             &target.api_key,
         )
         .multipart(form)
+        .timeout(std::time::Duration::from_secs(SEGMENT_TIMEOUT_SECS))
         .send()
         .await;
 
@@ -645,6 +653,8 @@ impl STTProvider for WhisperApiSTT {
 
         let client = crate::net::builder()
             .timeout(std::time::Duration::from_secs(20))
+            .redirect(reqwest::redirect::Policy::none())
+            .referer(false)
             .build()?;
 
         if !custom {
@@ -979,11 +989,14 @@ mod tests {
     }
 
     #[test]
-    fn from_store_reads_the_four_slots() {
+    fn from_store_reads_only_the_key_bound_to_the_current_endpoint() {
+        let base = "http://127.0.0.1:8000/v1";
+        let slot = custom_key_slot(base).unwrap();
         let lookup = |k: &str| match k {
             "whisper_api" => Some("sk-openai".to_string()),
-            "whisper_api_custom_key" => Some("custom".to_string()),
-            "whisper_api_base_url" => Some("http://127.0.0.1:8000/v1".to_string()),
+            name if name == slot => Some("custom".to_string()),
+            "whisper_api_custom_key" => Some("foreign-key".to_string()),
+            "whisper_api_base_url" => Some(base.to_string()),
             "whisper_api_model" => Some("m".to_string()),
             _ => None,
         };
@@ -991,6 +1004,14 @@ mod tests {
         assert_eq!(p.api_key, "custom");
         assert_eq!(p.model, "m");
         assert_eq!(p.language, "fr");
+        let changed = WhisperApiSTT::from_store(|k| {
+            if k == BASE_URL_CREDENTIAL_KEY {
+                Some("http://127.0.0.1:8001/v1".to_string())
+            } else {
+                lookup(k)
+            }
+        }, "en");
+        assert!(changed.api_key.is_empty());
         let p = WhisperApiSTT::from_store(|k| (k == "whisper_api").then(|| "sk".to_string()), "en");
         assert_eq!(p.api_key, "sk");
         assert_eq!(p.base_url, DEFAULT_BASE_URL);

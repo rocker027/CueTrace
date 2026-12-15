@@ -20,6 +20,7 @@ import { useMeetingStore } from "../stores/meetingStore";
 import { showToast } from "../stores/toastStore";
 import { meetingEndRoute } from "../lib/windows";
 import { compareVersions } from "../lib/changelog";
+import { APP_REPO_URL } from "../lib/links";
 import i18n from "../i18n";
 import { backendTextNow } from "../lib/backendMessage";
 import {
@@ -64,7 +65,7 @@ export const MEETING_END_TIMEOUT_MS = 60_000;
 export const UPDATE_CHECK_LIMIT_MS = 8_000;
 export const UPDATE_DOWNLOAD_LIMIT_MS = 120_000;
 
-export const RELEASES_URL = "https://github.com/naxhq/NexQ/releases";
+export const RELEASES_URL = `${APP_REPO_URL}/releases`;
 
 export function releaseNotesUrl(version: string): string {
   return `${RELEASES_URL}/tag/v${version}`;

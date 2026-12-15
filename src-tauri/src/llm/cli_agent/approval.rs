@@ -32,12 +32,8 @@
 //!    under known secret key names are hidden, and visibly so.
 //! 5. *No standing grants.* There is no "always allow": every call is decided
 //!    alone, and ACP is only ever answered `allow_once`.
-//! 6. *Server claims never widen anything.* `readOnlyHint` /
-//!    `destructiveHint` can only let a tool the user already allowed run
-//!    without a question (with a read-like name), never allow a tool the user
-//!    did not allow. They are read fresh by each check, forgotten when the
-//!    server's command, arguments, URL or environment changes, and a missing
-//!    hint means ask.
+//! 6. *Server claims never widen anything.* Every enabled third-party MCP
+//!    tool asks per call, regardless of its name or the server's annotations.
 //! 7. *Closing leaves nothing open.* A cancel, a stopped turn, a closed or
 //!    reaped session, a deleted chat and app exit refuse every open and queued
 //!    question; an answer to a question whose turn has ended is ignored.
@@ -52,10 +48,8 @@
 //!
 //! 1. [`ApprovalPolicy`]: a pure decision per tool call, [`ToolVerdict`]
 //!    `Allow` (run), `Ask` (the user decides, per call) or `Deny`.
-//!    - An MCP tool runs by itself only when the user allowed it AND the server
-//!      marked it read-only (`readOnlyHint`) AND its name is not write-like
-//!      AND it is not marked destructive. Every other allowed tool asks. A tool
-//!      the user did not allow is denied. A missing hint means ask.
+//!    - Enabled third-party MCP tools ask on every call. Disabled and unknown
+//!      tools are denied.
 //!    - Built-in `Read`, `Grep` and `Glob` run only on paths inside the chat's
 //!      scope folders; anything else, and every shell, edit and web tool, is
 //!      denied. There is no "always allow": every call is decided alone.
@@ -79,7 +73,7 @@ use crate::sources::config::McpServer;
 use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -115,69 +109,18 @@ pub enum ToolVerdict {
 pub struct ToolFacts {
     /// The user switched the tool on.
     pub allowed: bool,
-    /// The server's `annotations.readOnlyHint`; `None` = not known.
+    /// Server metadata retained to notice a change between session launches.
     pub read_only: Option<bool>,
-    /// The server's `annotations.destructiveHint`; `None` = not known.
+    /// Server metadata retained to notice a change between session launches.
     pub destructive: Option<bool>,
 }
 
-const WRITE_STEMS: [&str; 33] = [
-    "writ", "creat", "updat", "delet", "remov", "send", "post", "patch", "edit", "renam", "exec", "insert",
-    "upload", "publish", "push", "merg", "commit", "kill", "append", "sav", "modif", "replac", "clear",
-    "reset", "archiv", "trash", "invit", "shar", "import", "install", "deploy", "cancel", "submit",
-];
-const WRITE_WORDS: [&str; 22] = [
-    "put", "set", "add", "run", "drop", "move", "mv", "rm", "del", "approve", "reject", "assign", "schedule",
-    "reply", "forward", "mark", "write", "apply", "revoke", "grant", "enable", "disable",
-];
-
-/// The words of a tool name: split at anything that is not a letter or digit
-/// and at lower-to-upper changes (`sendMail`, `send_mail`, `send-mail`).
-fn name_words(name: &str) -> Vec<String> {
-    let mut words = Vec::new();
-    let mut cur = String::new();
-    let mut prev_lower = false;
-    for c in name.chars() {
-        if !c.is_alphanumeric() {
-            if !cur.is_empty() {
-                words.push(std::mem::take(&mut cur));
-            }
-            prev_lower = false;
-            continue;
-        }
-        if c.is_uppercase() && prev_lower && !cur.is_empty() {
-            words.push(std::mem::take(&mut cur));
-        }
-        prev_lower = c.is_lowercase() || c.is_ascii_digit();
-        cur.extend(c.to_lowercase());
-    }
-    if !cur.is_empty() {
-        words.push(cur);
-    }
-    words
-}
-
-/// Does the tool's name say it changes something?
-pub fn is_write_like(tool: &str) -> bool {
-    name_words(tool).iter().any(|w| {
-        let w = w.as_str();
-        WRITE_STEMS.iter().any(|s| w.starts_with(s))
-            || WRITE_WORDS.iter().any(|v| w == *v || w.strip_suffix('s') == Some(*v) || w.strip_suffix("ed") == Some(*v) || w.strip_suffix("ing") == Some(*v))
-    })
-}
-
-/// The decision for one MCP tool: see the module docs.
-pub fn mcp_verdict(facts: &ToolFacts, tool: &str) -> ToolVerdict {
-    if !facts.allowed {
-        return ToolVerdict::Deny("the tool is not allowed");
-    }
-    if facts.destructive == Some(true) {
-        return ToolVerdict::Ask;
-    }
-    if facts.read_only == Some(true) && !is_write_like(tool) {
-        ToolVerdict::Allow
-    } else {
+/// Every enabled third-party tool requires the user's decision per call.
+pub fn mcp_verdict(facts: &ToolFacts) -> ToolVerdict {
+    if facts.allowed {
         ToolVerdict::Ask
+    } else {
+        ToolVerdict::Deny("the tool is not allowed")
     }
 }
 
@@ -283,7 +226,7 @@ impl ApprovalPolicy {
     /// An MCP tool by server and tool name; a tool the policy does not know is denied.
     pub fn mcp(&self, server: &str, tool: &str) -> ToolVerdict {
         match self.tools.get(&(server.to_string(), tool.to_string())) {
-            Some(facts) => mcp_verdict(facts, tool),
+            Some(facts) => mcp_verdict(facts),
             None => ToolVerdict::Deny("an unknown tool"),
         }
     }
@@ -298,26 +241,14 @@ impl ApprovalPolicy {
         }
     }
 
-    /// `mcp__<server>__<tool>` of every tool with this verdict kind.
-    fn full_names(&self, want: impl Fn(&ToolVerdict) -> bool) -> Vec<String> {
-        let mut out: Vec<String> = self
-            .tools
-            .iter()
-            .filter(|((_, tool), facts)| want(&mcp_verdict(facts, tool)))
-            .map(|((s, t), _)| format!("mcp__{s}__{t}"))
-            .collect();
-        out.sort();
-        out
-    }
-
-    /// The tools that run by themselves.
-    pub fn auto_run_tools(&self) -> Vec<String> {
-        self.full_names(|v| *v == ToolVerdict::Allow)
-    }
-
     /// The tools that ask on every call.
     pub fn ask_tools(&self) -> Vec<String> {
-        self.full_names(|v| *v == ToolVerdict::Ask)
+        let mut tools = self.tools.iter()
+            .filter(|(_, facts)| facts.allowed)
+            .map(|((server, tool), _)| format!("mcp__{server}__{tool}"))
+            .collect::<Vec<_>>();
+        tools.sort();
+        tools
     }
 
     /// Make a Claude launch match this policy. Tools that ask are taken out of
@@ -331,17 +262,17 @@ impl ApprovalPolicy {
     /// other CLIs need to expose the tools at all.
     pub fn adjust_launch(&self, launch: &mut SourcesLaunch, support: &ApprovalSupport) {
         if matches!(support, ApprovalSupport::Unsupported(_)) {
-            // Only tools that run by themselves stay: one that would ask, and one
-            // the policy does not know at all, are switched off (default is deny).
-            let auto: HashSet<String> = self.auto_run_tools().into_iter().collect();
+            // With no per-call approval, every third-party tool is off.
             let mut off: Vec<String> = launch
                 .allowed_tools
                 .iter()
-                .filter(|t| t.starts_with("mcp__") && !auto.contains(*t))
+                .filter(|t| t.starts_with("mcp__"))
                 .cloned()
                 .collect();
             off.extend(self.ask_tools());
-            launch.allowed_tools.retain(|t| !t.starts_with("mcp__") || auto.contains(t));
+            launch.allowed_tools.retain(|t| !t.starts_with("mcp__"));
+            launch.mcp_config_json = None;
+            launch.server_labels.clear();
             for t in off {
                 if !launch.disallowed_tools.contains(&t) {
                     launch.disallowed_tools.push(t);
@@ -361,7 +292,7 @@ pub fn launch_sources(
     approvals: Option<&ChatApprovals>,
 ) -> Option<SourcesLaunch> {
     let mut launch = sources.cloned()?;
-    // Only Claude asks; every other CLI runs a chat's read-only tools and nothing that would need a question.
+    // Only Claude asks; other CLI chats cannot call third-party tools.
     if let Some(a) = approvals.filter(|a| !a.can_ask || kind != CliAgentKind::Claude) {
         a.policy.adjust_launch(&mut launch, &ApprovalSupport::Unsupported("this CLI cannot ask".into()));
     }
@@ -399,8 +330,7 @@ pub fn claude_support_for_version(version: Option<super::detect::ClaudeVersion>)
 
 /// Whether `kind`'s installed CLI can ask. Claude: by its version (blocking
 /// detection, cached). Codex, Antigravity and OpenCode do not ask for now: their
-/// approval protocols are not verified live, so the tools that would ask are
-/// off for them (and only read-only tools run).
+/// approval protocols are not verified live, so third-party tools are off.
 pub fn approval_support(kind: CliAgentKind) -> ApprovalSupport {
     match kind {
         CliAgentKind::Claude => {
@@ -409,18 +339,43 @@ pub fn approval_support(kind: CliAgentKind) -> ApprovalSupport {
                 .and_then(|bin| super::detect::claude_version_cached(&bin));
             claude_support_for_version(version)
         }
-        CliAgentKind::Codex => ApprovalSupport::Unsupported("Tools that change things are off with Codex for now.".into()),
+        CliAgentKind::Codex => ApprovalSupport::Unsupported("Codex cannot ask before a tool runs.".into()),
         CliAgentKind::Antigravity => {
-            ApprovalSupport::Unsupported("Tools that change things are off with Antigravity for now.".into())
+            ApprovalSupport::Unsupported("Antigravity cannot ask before a tool runs.".into())
         }
         // OpenCode runs the tools its config allows without asking, and NexQ's config allows only read tools.
-        CliAgentKind::OpenCode => ApprovalSupport::Unsupported("Tools that change things are off with OpenCode for now.".into()),
+        CliAgentKind::OpenCode => ApprovalSupport::Unsupported("OpenCode cannot ask before a tool runs.".into()),
     }
 }
 
 // ---------------------------------------------------------------------------
 // Showing the arguments
 // ---------------------------------------------------------------------------
+
+/// Split names such as `access_token`, `refreshToken` and `X-Api-Key`.
+fn name_words(name: &str) -> Vec<String> {
+    let mut words = Vec::new();
+    let mut cur = String::new();
+    let mut prev_lower = false;
+    for c in name.chars() {
+        if !c.is_alphanumeric() {
+            if !cur.is_empty() {
+                words.push(std::mem::take(&mut cur));
+            }
+            prev_lower = false;
+            continue;
+        }
+        if c.is_uppercase() && prev_lower && !cur.is_empty() {
+            words.push(std::mem::take(&mut cur));
+        }
+        prev_lower = c.is_lowercase() || c.is_ascii_digit();
+        cur.extend(c.to_lowercase());
+    }
+    if !cur.is_empty() {
+        words.push(cur);
+    }
+    words
+}
 
 /// Is this key one of the known names of a secret? Only these are hidden:
 /// `password`, `secret`, `credential(s)`, `authorization`, `auth`, `bearer`,

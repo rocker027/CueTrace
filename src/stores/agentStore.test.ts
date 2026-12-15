@@ -101,39 +101,36 @@ describe("agentStore: per-agent status and models", () => {
   });
 
   describe("refreshCliModelsOnStart", () => {
-    it("refreshes the model list of every installed and logged-in agent", async () => {
-      statuses({ claude_cli: LOGGED_IN, antigravity_cli: LOGGED_IN, codex_cli: LOGGED_IN });
+    it("does not start any installed CLI when a local model is selected", async () => {
+      useConfigStore.setState({ llmProvider: "ollama" });
+      statuses({ claude_cli: LOGGED_IN, codex_cli: LOGGED_IN });
       refreshCliModelsOnStart();
-      await vi.waitFor(() => expect(ipc.cliAgentModels).toHaveBeenCalledTimes(3));
-      expect(modelCalls()).toEqual(
-        expect.arrayContaining([
-          ["claude_cli", true],
-          ["antigravity_cli", true],
-          ["codex_cli", true],
-        ]),
-      );
-      await vi.waitFor(() =>
-        expect(Object.keys(useConfigStore.getState().cliAgentModels).sort()).toEqual([
-          "antigravity_cli",
-          "claude_cli",
-          "codex_cli",
-        ]),
-      );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(ipc.cliAgentStatus).not.toHaveBeenCalled();
+      expect(ipc.cliAgentModels).not.toHaveBeenCalled();
     });
 
-    it("skips an agent that is not installed or not logged in", async () => {
-      statuses({ claude_cli: LOGGED_OUT, codex_cli: LOGGED_IN });
+    it("refreshes only the selected CLI model list", async () => {
+      useConfigStore.setState({ llmProvider: "codex_cli" });
+      statuses({ claude_cli: LOGGED_IN, antigravity_cli: LOGGED_IN, codex_cli: LOGGED_IN });
       refreshCliModelsOnStart();
       await vi.waitFor(() => expect(ipc.cliAgentModels).toHaveBeenCalledTimes(1));
-      // Give the other two their chance to (wrongly) ask.
-      await new Promise((r) => setTimeout(r, 20));
+      expect(ipc.cliAgentStatus.mock.calls).toEqual([["codex_cli"]]);
       expect(modelCalls()).toEqual([["codex_cli", true]]);
-      // Their status is still known, for the tiles.
-      expect(useAgentStore.getState().statuses.claude_cli).toEqual(LOGGED_OUT);
-      expect(useAgentStore.getState().statuses.antigravity_cli).toEqual(NOT_INSTALLED);
+      await vi.waitFor(() => expect(Object.keys(useConfigStore.getState().cliAgentModels)).toEqual(["codex_cli"]));
+    });
+
+    it("skips model refresh when the selected agent is logged out", async () => {
+      useConfigStore.setState({ llmProvider: "claude_cli" });
+      statuses({ claude_cli: LOGGED_OUT, codex_cli: LOGGED_IN });
+      refreshCliModelsOnStart();
+      await vi.waitFor(() => expect(useAgentStore.getState().statuses.claude_cli).toEqual(LOGGED_OUT));
+      expect(ipc.cliAgentStatus.mock.calls).toEqual([["claude_cli"]]);
+      expect(ipc.cliAgentModels).not.toHaveBeenCalled();
     });
 
     it("skips an agent whose status check failed", async () => {
+      useConfigStore.setState({ llmProvider: "claude_cli" });
       ipc.cliAgentStatus.mockImplementation(async (kind: CliAgentKind) => {
         if (kind === "claude_cli") throw new Error("boom");
         return NOT_INSTALLED;
@@ -144,12 +141,13 @@ describe("agentStore: per-agent status and models", () => {
     });
 
     it("runs once per app start", async () => {
+      useConfigStore.setState({ llmProvider: "codex_cli" });
       statuses({ codex_cli: LOGGED_IN });
       refreshCliModelsOnStart();
       await vi.waitFor(() => expect(ipc.cliAgentModels).toHaveBeenCalledTimes(1));
       refreshCliModelsOnStart();
       await new Promise((r) => setTimeout(r, 20));
-      expect(ipc.cliAgentStatus).toHaveBeenCalledTimes(4);
+      expect(ipc.cliAgentStatus).toHaveBeenCalledTimes(1);
       expect(ipc.cliAgentModels).toHaveBeenCalledTimes(1);
     });
   });

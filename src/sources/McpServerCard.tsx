@@ -87,7 +87,7 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
           </Button>
         </Tooltip>
         <Tooltip content={t("server.editHelp")}>
-          <Button size="sm" variant="ghost" onClick={onEdit} aria-label={t("server.edit", { name: server.label })}>
+          <Button size="sm" variant="ghost" onClick={onEdit} disabled={checking} aria-label={t("server.edit", { name: server.label })}>
             <Pencil className="h-3 w-3" />
             {t("server.editLabel")}
           </Button>

@@ -36,7 +36,7 @@ use crate::llm::cli_agent::session::{decode_activity, decode_tool_result, is_act
 use crate::sources::activity::{describe_tool_use, notice, SourceActivity};
 use crate::llm::cli_agent::{transcripts, CliAgentKind};
 use crate::llm::provider::{
-    CancelToken, CompletionStats, GenerationParams, LLMError, LLMMessage, ModelInfo, TokenSink,
+    CancelToken, CompletionStats, GenerationParams, LLMError, LLMMessage, LLMProvider, ModelInfo, TokenSink,
 };
 use crate::llm::thinking::ThinkingSetting;
 use crate::llm::tool_calls::{is_unsupported, ToolMsg, ToolRequest, ToolSpec, ToolTurn, TOOLS_UNSUPPORTED};
@@ -61,7 +61,7 @@ pub enum AiPurpose {
     Memory,
     /// A short AI title for a meeting.
     Title,
-    /// A Q&A radar lookup (TKT-48): on-device models only, see [`AiRuns::on_device`].
+    /// A Q&A radar lookup (TKT-48): verified on-device Ollama models only.
     Radar,
 }
 
@@ -439,6 +439,18 @@ pub trait ApiBackend: Send + Sync {
         sink: Option<TokenSink>,
     ) -> Result<CompletionStats, LLMError>;
 
+    /// A Radar completion with its own network restrictions. Backends must
+    /// explicitly support this mode, with no fallback to a general stream.
+    async fn stream_on_device(
+        &self,
+        _target: on_device::Target,
+        _messages: Vec<LLMMessage>,
+        _params: GenerationParams,
+        _sink: Option<TokenSink>,
+    ) -> Result<CompletionStats, LLMError> {
+        Err(LLMError::NotConfigured(UserError::new("radar.notOnDevice").message))
+    }
+
     async fn list_models(&self, config: ProviderConfig) -> Result<Vec<ModelInfo>, LLMError>;
 
     /// An Ollama model's real window (`/api/show`).
@@ -475,6 +487,25 @@ impl ApiBackend for LiveBackend {
     ) -> Result<CompletionStats, LLMError> {
         let provider = create_provider(&config).map_err(LLMError::NotConfigured)?;
         provider.stream_completion(messages, &model, params, self.app.clone(), sink).await
+    }
+
+    async fn stream_on_device(
+        &self,
+        target: on_device::Target,
+        messages: Vec<LLMMessage>,
+        mut params: GenerationParams,
+        sink: Option<TokenSink>,
+    ) -> Result<CompletionStats, LLMError> {
+        let client = on_device::Target::client()?;
+        let info = crate::llm::provider::cancellable(&params, target.local_model_info(&client))
+            .await?
+            .ok_or_else(|| LLMError::NotConfigured(UserError::new("radar.notOnDevice").message))?;
+        let window = windows::parse_ollama_show(&info);
+        let needed = messages.iter().map(|m| estimate_tokens(&m.content) + 4).sum::<u64>()
+            + params.max_tokens.unwrap_or_default();
+        params.num_ctx = Some(bucket_context(needed, window));
+        let provider = crate::llm::ollama::OllamaClient::with_http_client(target.base(), client);
+        provider.stream_completion(messages, target.model(), params, self.app.clone(), sink).await
     }
 
     async fn list_models(&self, config: ProviderConfig) -> Result<Vec<ModelInfo>, LLMError> {
@@ -671,15 +702,6 @@ impl AiRuns {
         self
     }
 
-    /// Whether `selection` runs on this machine (see [`on_device::runs_on_device`]):
-    /// Ollama, LM Studio or a custom endpoint at a loopback address, and not one of
-    /// Ollama's cloud models. CLI agents and every API, even "local" in other senses, are not.
-    pub fn on_device(&self, selection: &ModelSelection) -> bool {
-        let Ok(ptype) = ProviderType::from_str(&selection.provider) else { return false };
-        let Ok(config) = self.configs.config_for(selection) else { return false };
-        on_device::runs_on_device(&ptype, config.base_url.as_deref(), &selection.model)
-    }
-
     fn list_config(&self, provider: &str) -> Option<ProviderConfig> {
         if !models::keeps_list(provider) {
             return None;
@@ -793,6 +815,9 @@ impl AiRuns {
         }
         let ptype = ProviderType::from_str(&req.selection.provider)
             .map_err(|e| AiRunError::Other { message: e.to_string() })?;
+        if req.purpose == AiPurpose::Radar && !matches!(ptype, ProviderType::Ollama) {
+            return Err(AiRunError::Coded(UserError::new("radar.notOnDevice")));
+        }
         match ptype.cli_agent_kind() {
             Some(kind) => self.run_cli(kind, req, sink).await,
             None => self.run_api(ptype, req, sink).await,
@@ -830,7 +855,14 @@ impl AiRuns {
         sink: Option<TokenSink>,
     ) -> Result<AiRunResult, AiRunError> {
         let config = self.configs.config_for(&req.selection)?;
-        let local = local_server_id(&ptype, config.base_url.as_deref());
+        let target = if req.purpose == AiPurpose::Radar {
+            Some(on_device::Target::new(&ptype, config.base_url.as_deref(), &req.selection.model)
+                .ok_or_else(|| AiRunError::Coded(UserError::new("radar.notOnDevice")))?)
+        } else {
+            None
+        };
+        let base = target.as_ref().map(on_device::Target::base).or(config.base_url.as_deref());
+        let local = local_server_id(&ptype, base);
         self.admit(&req, local.as_deref()).await?;
 
         // Size: what goes in plus what may come out, against the real window.
@@ -839,9 +871,12 @@ impl AiRuns {
             estimate_tokens(&system) + req.messages.iter().map(|m| estimate_tokens(&m.content) + 4).sum::<u64>()
         });
         let needed = input + req.max_output;
-        let mut window = self.model_window(&req.selection).await;
-        // A num_ctx the user set in the provider's extra JSON wins over ours.
-        let user_ctx = user_num_ctx(config.extra_request_json.as_deref());
+        // Radar probes the model using the same restricted transport as the
+        // completion. Do not use the general model-list and window clients.
+        let mut window = if target.is_some() { None } else { self.model_window(&req.selection).await };
+        // A num_ctx the user set in the provider's extra JSON wins over ours
+        // on normal runs. Radar sends no extra parameters or tool declarations.
+        let user_ctx = if target.is_some() { None } else { user_num_ctx(config.extra_request_json.as_deref()) };
         if let Some(user) = user_ctx {
             window = Some(window.map_or(user, |w| w.min(user)));
         }
@@ -850,7 +885,7 @@ impl AiRuns {
                 return Err(AiRunError::TooLong { needed, window: w });
             }
         }
-        let num_ctx = (matches!(ptype, ProviderType::Ollama) && user_ctx.is_none())
+        let num_ctx = (target.is_none() && matches!(ptype, ProviderType::Ollama) && user_ctx.is_none())
             .then(|| self.sticky_context(&config, &req.selection.model, needed, window));
 
         let mut messages = Vec::with_capacity(req.messages.len() + 1);
@@ -878,13 +913,13 @@ impl AiRuns {
 
         let collector = Collector::new(sink);
         let started = Instant::now();
-        let work = self.api.stream(
-            config,
-            messages,
-            req.selection.model.clone(),
-            params,
-            Some(collector.sink()),
-        );
+        let token_sink = Some(collector.sink());
+        let work = async {
+            match target {
+                Some(target) => self.api.stream_on_device(target, messages, params, token_sink).await,
+                None => self.api.stream(config, messages, req.selection.model.clone(), params, token_sink).await,
+            }
+        };
         tokio::pin!(work);
 
         let watch_live = local.as_deref().is_some_and(|s| self.gate.shares_server(s));

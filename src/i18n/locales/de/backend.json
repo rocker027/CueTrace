@@ -125,8 +125,8 @@
     "noteSmallWindow": "Das Fenster dieses Modells ist klein, deshalb passt nur wenig vom Arbeitsbereich hinein.",
     "noteSourcesLeftOut": "Einige Quellen wurden ausgelassen. Die Liste zeigt die ersten 100.",
     "noteStillIndexing": "Die Indizierung läuft noch: {{indexed}} von {{total}} Meetings sind durchsuchbar, deshalb fehlen in dieser Antwort möglicherweise ältere Meetings.",
-    "noteToolsAsk": "Werkzeuge, die etwas ändern können, fragen vorher bei Ihnen nach („Einmal zulassen“ oder „Ablehnen“).",
-    "noteToolsOff": "{{number}} Werkzeug(e), die etwas ändern könnten, sind in diesem Chat ausgeschaltet. {{reason}}",
+    "noteToolsAsk": "Externe MCP-Werkzeuge fragen vor jedem Aufruf nach („Einmal zulassen“ oder „Ablehnen“).",
+    "noteToolsOff": "{{number}} externe(s) MCP-Werkzeug(e) sind in diesem Chat ausgeschaltet. {{reason}}",
     "nothingToAdd": "Es gibt nichts hinzuzufügen.",
     "nothingToSave": "Es gibt nichts zu speichern.",
     "oneAnswerInMeeting": "Ein Meeting läuft, deshalb wird immer nur eine Chat-Antwort gleichzeitig geschrieben. Versuchen Sie es erneut, wenn die andere fertig ist.",
@@ -175,6 +175,8 @@
     "terminalFailed": "Es konnte kein Terminal geöffnet werden: {{reason}}"
   },
   "credentials": {
+    "invalidEndpoint": "Gib einen gültigen HTTP- oder HTTPS-Endpunkt ohne Zugangsdaten, Abfrage oder Fragment ein.",
+    "insecureEndpoint": "Ein Endpunkt mit Schlüssel muss HTTPS oder eine Adresse auf diesem Computer verwenden.",
     "deleteFailed": "Der Schlüssel konnte nicht gelöscht werden: {{reason}}",
     "managedByNexQ": "Dieser Eintrag wird von NexQ verwaltet und kann hier nicht geändert werden.",
     "readFailed": "Der gespeicherte Schlüssel konnte nicht gelesen werden: {{reason}}",
@@ -624,7 +626,7 @@
     "folderNotFound": "{{label}}: Ordner nicht gefunden",
     "folderProblem": "{{label}}: {{reason}}",
     "formBadKey": "Der Schlüssel dieses Servers ist ungültig.",
-    "formBadUrl": "Die URL muss mit http:// oder https:// beginnen.",
+    "formBadUrl": "Verwende für entfernte Server HTTPS. HTTP ist nur für lokale Loopback-Adressen erlaubt. Zugangsdaten gehören nicht in die URL.",
     "formEnvBadName": "„{{name}}“ ist kein gültiger Name für eine Umgebungsvariable.",
     "formEnvNeedsName": "Eine Umgebungsvariable braucht einen Namen.",
     "formEnvTwice": "„{{name}}“ ist doppelt aufgeführt.",
@@ -664,9 +666,8 @@
     "serversNotObject": "„mcpServers“ muss ein Objekt mit Servern sein.",
     "sharedServerKey": "Zwei Server haben denselben Schlüssel „{{key}}“.",
     "toolFailed": "Nicht ausgeführt oder fehlgeschlagen: {{label}}",
-    "tryingInMinutes": "Nächster Versuch in {{minutes}} Min.",
-    "tryingNow": "Es wird jetzt erneut versucht.",
-    "tryingSoon": "Es wird in weniger als einer Minute erneut versucht.",
+    "tryingInMinutes": "Ein erneuter Versuch ist in {{minutes}} Min. möglich.",
+    "tryingSoon": "Ein erneuter Versuch ist in weniger als einer Minute möglich.",
     "unavailableNotice": "Ihre Quellen wurden für diese Antwort nicht verwendet. Sie funktionieren nur in einem Meeting mit einem Abo-Anbieter (Claude, Antigravity oder Codex) oder mit OpenCode.",
     "workspacesUnavailable": "Die Arbeitsbereiche sind nicht verfügbar."
   },
@@ -714,6 +715,7 @@
     "noteX11": "Unter X11 nicht verfügbar, da dort jede App den ganzen Bildschirm aufnehmen kann. KDE Plasma 6.6 oder neuer unter Wayland kann NexQ verbergen."
   },
   "stt": {
+    "endpointChanged": "Der Whisper-Endpunkt hat sich geändert. Prüfe die Adresse und versuche es erneut.",
     "autoDetect": {
       "needsSeparateSetup": "Die automatische Erkennung braucht getrennte Einstellungen für „Ich“ und „Andere“. Öffnen Sie „Audio und Geräte“, wählen Sie für jede Seite einen Anbieter für die Spracherkennung und starten Sie dann erneut.",
       "notTranscribed": "„{{side}}“ wird nicht transkribiert: {{name}} kann die Sprache nicht erkennen. Ändern Sie das unter „Audio und Geräte“ oder wählen Sie eine Sprache.",
@@ -879,8 +881,8 @@
   },
   "radar": {
     "cancelled": "Beendet.",
-    "noModel": "Für Antworten ist kein Modell eingerichtet. Wählen Sie in den Einstellungen ein Modell auf diesem Gerät (Ollama oder LM Studio).",
-    "notOnDevice": "Das Radar antwortet nur mit einem Modell auf diesem Computer. Ihr aktives Modell läuft nicht hier, daher zitiert es stattdessen die Dokumente.",
+    "noModel": "Für Antworten ist kein Modell eingerichtet. Wählen Sie in den Einstellungen ein Modell auf diesem Gerät (Ollama).",
+    "notOnDevice": "Das Radar benötigt für Antworten ein geprüftes lokales Ollama-Modell. Es zitiert stattdessen die Dokumente.",
     "notText": "Keine Markdown- oder Textdatei.",
     "tooLarge": "Diese Datei ist größer als 2 MB.",
     "unreadable": "Diese Datei kann nicht gelesen werden.",

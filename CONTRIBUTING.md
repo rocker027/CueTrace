@@ -2,7 +2,7 @@
 
 Thank you for considering a contribution. NexQ is a community project, and every bug report, docs fix, translation, test and pull request makes it better for the people who rely on it in their most important meetings.
 
-This guide covers everything you need to go from idea to merged pull request. If anything here is unclear, that is a docs bug: please [open an issue](https://github.com/naxhq/NexQ/issues/new/choose) or ask in [Discussions](https://github.com/naxhq/NexQ/discussions).
+This guide covers everything you need to go from idea to merged pull request. If anything here is unclear, that is a docs bug: please [open an issue](https://github.com/rocker027/CueTrace/issues/new/choose).
 
 By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -24,14 +24,14 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 You do not need to write Rust to help.
 
-- **Report bugs.** Use the [bug report form](https://github.com/naxhq/NexQ/issues/new?template=bug_report.yml). Your NexQ version, OS, providers and log make a bug fixable: copy the log from **Settings → About → Diagnostics** ([details](docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)).
+- **Report bugs.** Use the [bug report form](https://github.com/rocker027/CueTrace/issues/new?template=bug_report.yml). Your NexQ version, OS, providers and log make a bug fixable: copy the log from **Settings → About → Diagnostics** ([details](docs/user-guide/troubleshooting.md#collecting-logs-for-a-bug-report)).
 - **Test on macOS or Linux.** macOS (Apple Silicon) and Linux (x86_64) support are in beta. Real-world reports on different Macs, distributions, desktops (GNOME, KDE, Wayland or X11), audio setups and meeting apps are very valuable.
 - **Improve the docs.** The [user guide](docs/user-guide/) and developer docs ([architecture](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md)) always need clearer steps and fresh screenshots.
-- **Suggest features.** Use the [feature request form](https://github.com/naxhq/NexQ/issues/new?template=feature_request.yml) and describe the problem before the solution.
+- **Suggest features.** Use the [feature request form](https://github.com/rocker027/CueTrace/issues/new?template=feature_request.yml) and describe the problem before the solution.
 - **Translate NexQ.** Adding a language is a folder of JSON files and one command, and you can send it one screen at a time. See [Adding a language](docs/contributing-translations.md).
 - **Teach question detection a language.** Finding a question that has no question mark is a word list per language, written as two text files. See [Adding a language to question detection](#adding-a-language-to-question-detection).
 - **Add providers.** New STT languages, translation targets, and STT or LLM providers are well-scoped contributions.
-- **Fix issues.** Look for [`good first issue`](https://github.com/naxhq/NexQ/labels/good%20first%20issue) and [`help wanted`](https://github.com/naxhq/NexQ/labels/help%20wanted).
+- **Fix issues.** Look for [`good first issue`](https://github.com/rocker027/CueTrace/labels/good%20first%20issue) and [`help wanted`](https://github.com/rocker027/CueTrace/labels/help%20wanted).
 - **Review pull requests.** Trying a branch locally and reporting what you saw is real help.
 
 For larger changes (a new provider, a new window, a database migration, or anything touching audio capture), please open an issue or discussion first so we can agree on the approach before you invest the time.
@@ -248,7 +248,7 @@ NexQ is released under the [MIT License](LICENSE). There is no CLA or DCO sign-o
 
 ## Getting help
 
-- **Stuck on setup or have a question?** Ask in [Discussions](https://github.com/naxhq/NexQ/discussions).
+- **Stuck on setup or have a question?** Open an [issue](https://github.com/rocker027/CueTrace/issues/new/choose).
 - **Want to pick up an issue?** Comment on it so others know it is taken.
 - **Security issue?** Do not open a public issue; follow [SECURITY.md](SECURITY.md).
 
