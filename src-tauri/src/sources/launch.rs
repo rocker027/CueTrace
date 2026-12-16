@@ -49,6 +49,14 @@ impl Protected {
             credentials.push(h.join(".claude.json"));
             credentials.push(h.join(".codex"));
             credentials.push(h.join(".gemini"));
+            credentials.push(h.join(".ssh"));
+            credentials.push(h.join(".aws"));
+            credentials.push(h.join(".gnupg"));
+            credentials.push(h.join(".kube"));
+            credentials.push(h.join(".config").join("gh"));
+            credentials.push(h.join(".docker"));
+            credentials.push(h.join(".npmrc"));
+            credentials.push(h.join(".netrc"));
         }
         if let Some(appdata) = appdata {
             credentials.push(appdata.join("Claude"));
@@ -553,6 +561,10 @@ mod tests {
         // Credential folders, or a folder holding them.
         assert!(refused(&base.join("home/.claude")).contains("sign-in"));
         assert!(refused(&base.join("roaming")).contains("sign-in"));
+        for dir in [".ssh", ".aws", ".gnupg", ".kube", ".config/gh", ".docker"] {
+            let err = folder_problem_with(&base.join("home").join(dir), &prot).unwrap_or_else(|| panic!("accepted {dir}"));
+            assert!(err.is("sources.folderHoldsSignIn"), "{dir}: {}", err.message);
+        }
         // A `..` path cannot sneak past.
         assert!(refused(&vault.join("..").join("..").join("..")).contains("user folder"));
         let _ = std::fs::remove_dir_all(&base);

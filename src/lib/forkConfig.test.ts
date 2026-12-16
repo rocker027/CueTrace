@@ -46,4 +46,12 @@ describe("fork configuration", () => {
       expect(url).not.toContain("naxhq");
     }
   });
+
+  it("disables global Tauri injection and enforces a strict CSP", () => {
+    expect(tauriConf.app.withGlobalTauri).toBe(false);
+    const csp = tauriConf.app.security.csp;
+    expect(typeof csp).toBe("string");
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+  });
 });

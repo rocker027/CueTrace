@@ -226,7 +226,7 @@ impl Service {
             }
             (0..MAX_FEEDS).find(|s| state.feeds.iter().all(|f| f.slot != *s)).ok_or_else(|| UserError::new("calendar.tooMany").with("max", MAX_FEEDS))?
         };
-        let (text, validators) = match fetch::fetch(&url, &Validators::default()).await {
+        let (text, validators) = match fetch::fetch_checked(&url, &Validators::default(), self.allow_http).await {
             Ok(Fetched::Body { text, validators }) => (text, validators),
             Ok(Fetched::NotModified) => return Err(UserError::from("Couldn't read the calendar")),
             Err(e) => return Err(UserError::from(e.message())),
@@ -259,7 +259,7 @@ impl Service {
             self.lock().feeds.iter().map(|f| (f.slot, f.url.clone(), f.validators.clone(), f.body.clone())).collect();
         for (slot, url, validators, cached) in jobs {
             let now = Utc::now();
-            let fetched = fetch::fetch(&url, &validators).await;
+            let fetched = fetch::fetch_checked(&url, &validators, self.allow_http).await;
             let window = (now - Duration::days(DAYS_BEFORE), now + Duration::days(DAYS_AFTER));
             let result: Result<(String, Option<Validators>, Vec<CalendarEvent>), &'static str> = (|| {
                 let (text, validators) = match fetched {

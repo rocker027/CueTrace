@@ -74,6 +74,41 @@ fn client() -> &'static reqwest::Client {
     })
 }
 
+fn is_disallowed_ip(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => {
+            v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_broadcast()
+                || v4.is_unspecified()
+                || v4.is_multicast()
+                || v4.is_documentation()
+                || (v4.octets()[0] == 100 && (v4.octets()[1] & 0b1100_0000) == 64)
+        }
+        std::net::IpAddr::V6(v6) => {
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || v6.is_unique_local()
+                || v6.is_unicast_link_local()
+                || v6.to_ipv4_mapped().is_some_and(|v4| is_disallowed_ip(std::net::IpAddr::V4(v4)))
+        }
+    }
+}
+
+fn is_disallowed_host(url: &Url) -> bool {
+    match url.host() {
+        Some(url::Host::Ipv4(v4)) => is_disallowed_ip(std::net::IpAddr::V4(v4)),
+        Some(url::Host::Ipv6(v6)) => is_disallowed_ip(std::net::IpAddr::V6(v6)),
+        Some(url::Host::Domain(d)) => {
+            let d = d.trim_end_matches('.').to_ascii_lowercase();
+            d == "localhost" || d.ends_with(".localhost") || d.ends_with(".local") || d.ends_with(".internal")
+        }
+        None => true,
+    }
+}
+
 /// The link as the app stores it: `webcal://` read as `https://`, and nothing but
 /// `https` accepted (a secret link must not travel in the clear). `allow_http`
 /// is for tests against a local server.
@@ -106,6 +141,9 @@ pub fn normalize_url(raw: &str, allow_http: bool) -> Result<String, String> {
     if !parsed.username().is_empty() || parsed.password().is_some() {
         return Err("The calendar link must not contain a username or password".to_string());
     }
+    if !allow_http && is_disallowed_host(&parsed) {
+        return Err("Calendar links must point to a public server".to_string());
+    }
     Ok(parsed.to_string())
 }
 
@@ -125,8 +163,33 @@ pub fn mask_url(url: &str) -> String {
     format!("{host}/…{end}")
 }
 
+async fn check_public_target(url: &str) -> Result<(), FetchError> {
+    let parsed = Url::parse(url).map_err(|_| FetchError::Unreachable)?;
+    if is_disallowed_host(&parsed) {
+        log::info!("Calendar: refused private host");
+        return Err(FetchError::Unreachable);
+    }
+    if let Some(url::Host::Domain(domain)) = parsed.host() {
+        let port = parsed.port_or_known_default().unwrap_or(443);
+        if let Ok(addrs) = tokio::net::lookup_host((domain, port)).await {
+            if addrs.into_iter().any(|addr| is_disallowed_ip(addr.ip())) {
+                log::info!("Calendar: refused private address");
+                return Err(FetchError::Unreachable);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Downloads `url`. `validators` are what the last download returned.
 pub async fn fetch(url: &str, validators: &Validators) -> Result<Fetched, FetchError> {
+    fetch_checked(url, validators, false).await
+}
+
+pub async fn fetch_checked(url: &str, validators: &Validators, allow_local: bool) -> Result<Fetched, FetchError> {
+    if !allow_local {
+        check_public_target(url).await?;
+    }
     fetch_with(client(), url, validators).await
 }
 
@@ -277,6 +340,41 @@ mod tests {
         assert!(normalize_url("javascript:alert(1)", false).is_err());
         assert!(normalize_url("not a link", false).is_err());
         assert!(normalize_url(&format!("https://example.com/{}", "a".repeat(MAX_URL_CHARS)), false).is_err());
+        for private_url in [
+            "https://127.0.0.1/a.ics",
+            "https://localhost/a.ics",
+            "https://sub.localhost/a.ics",
+            "https://169.254.169.254/a.ics",
+            "https://10.0.0.1/a.ics",
+            "https://192.168.1.1/a.ics",
+            "https://[::1]/a.ics",
+        ] {
+            assert!(normalize_url(private_url, false).is_err(), "expected rejection for {private_url}");
+        }
+    }
+
+    #[test]
+    fn private_and_loopback_ips_are_disallowed() {
+        use std::net::IpAddr;
+        for blocked in [
+            "127.0.0.1",
+            "10.0.0.1",
+            "172.16.0.1",
+            "192.168.1.1",
+            "169.254.169.254",
+            "100.64.0.1",
+            "::1",
+            "fc00::1",
+            "fe80::1",
+            "::ffff:127.0.0.1",
+        ] {
+            let ip: IpAddr = blocked.parse().unwrap();
+            assert!(is_disallowed_ip(ip), "expected {blocked} to be disallowed");
+        }
+        for public in ["1.1.1.1", "8.8.8.8", "2606:4700:4700::1111"] {
+            let ip: IpAddr = public.parse().unwrap();
+            assert!(!is_disallowed_ip(ip), "expected {public} to be allowed");
+        }
     }
 
     #[test]

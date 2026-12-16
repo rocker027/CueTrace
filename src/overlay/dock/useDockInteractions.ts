@@ -286,7 +286,9 @@ export function useDockInteractions(ctx: InteractionCtx) {
       if (ghostDoRef.current) ghostDoRef.current.textContent = i18n.t("overlay:dock.overArea");
       if (ghostIconRef.current) {
         const icon = (e.currentTarget as HTMLElement).querySelector("[data-tab-icon]");
-        ghostIconRef.current.innerHTML = icon?.innerHTML ?? "";
+        ghostIconRef.current.replaceChildren(
+          ...(icon ? Array.from(icon.childNodes, (node) => node.cloneNode(true)) : []),
+        );
       }
       if (ghostRef.current) {
         ghostRef.current.style.display = "block";
