@@ -179,12 +179,13 @@ describe("termbase.json", () => {
     const values = (lang: string) =>
       termbase.terms.filter((t) => t.tr[lang] !== KEEP).map((t) => [t.id, t.tr[lang]] as const);
 
-    it("uses full-width parentheses in zh-CN and ja", () => {
-      for (const lang of ["zh-CN", "ja"]) {
+    it("uses full-width parentheses in zh-CN, zh-TW and ja", () => {
+      for (const lang of ["zh-CN", "zh-TW", "ja"]) {
         for (const [id, v] of values(lang)) expect(v, `${id}.${lang}`).not.toMatch(/[()]/);
       }
       expect(termbase.terms.find((t) => t.id === "stt")!.tr.ja).toBe("音声認識（STT）");
       expect(termbase.terms.find((t) => t.id === "stt")!.tr["zh-CN"]).toBe("语音转文字（STT）");
+      expect(termbase.terms.find((t) => t.id === "stt")!.tr["zh-TW"]).toBe("語音轉文字（STT）");
     });
 
     it("puts no space between Latin letters or digits and Japanese, or before （", () => {
@@ -196,9 +197,11 @@ describe("termbase.json", () => {
     });
 
     it("keeps a space between Latin letters and Chinese, but none before （", () => {
-      for (const [id, v] of values("zh-CN")) {
-        expect(v, `${id}.zh-CN`).not.toMatch(/\s+（/);
-        expect(v, `${id}.zh-CN`).not.toMatch(new RegExp(`[A-Za-z][${cjk}]|[${cjk}][A-Za-z]`));
+      for (const lang of ["zh-CN", "zh-TW"]) {
+        for (const [id, v] of values(lang)) {
+          expect(v, `${id}.${lang}`).not.toMatch(/\s+（/);
+          expect(v, `${id}.${lang}`).not.toMatch(new RegExp(`[A-Za-z][${cjk}]|[${cjk}][A-Za-z]`));
+        }
       }
     });
   });
@@ -236,6 +239,7 @@ describe("termbase.json", () => {
     it("avoids the polite pronouns the style guide rules out", () => {
       const you = termbase.terms.find((t) => t.id === "you")!;
       expect(you.tr["zh-CN"]).not.toContain("您");
+      expect(you.tr["zh-TW"]).not.toContain("您");
       expect(you.tr.ja).not.toContain("あなた");
       expect(you.tr.de).not.toBe("Sie");
     });

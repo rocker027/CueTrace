@@ -1,0 +1,240 @@
+{
+  "intro": "讓 AI 在回答你時，查閱你自己的筆記和工具。在會議中，“知識”和“工具”標籤決定哪些回答可以使用它們。",
+  "gating": "個人來源適用於訂閱類提供商（Claude、Antigravity、Codex）。請在“LLM 提供商”中切換到其中一個後使用。",
+  "modal": {
+    "close": "關閉",
+    "closeHint": "關閉（Esc）"
+  },
+  "notes": {
+    "sectionLabel": "筆記資料夾",
+    "title": "筆記",
+    "help": "筆記資料夾（Obsidian 庫或任意 .md 檔案），AI 回答時可以搜尋。不會複製或建立索引，檔案仍保留在原處。",
+    "addHelp": "選擇一個包含 .md 檔案的資料夾供 AI 搜尋。你的檔案就地讀取，絕不會被更改。",
+    "add": "新增資料夾",
+    "empty": "還沒有資料夾。請新增你的 Obsidian 庫，或任意包含 .md 檔案的資料夾。",
+    "choose": "選擇筆記資料夾",
+    "alreadyAdded": "該資料夾已經新增過了。"
+  },
+  "tools": {
+    "sectionLabel": "工具伺服器",
+    "title": "工具（MCP）",
+    "help": "工具伺服器（MCP）讓 AI 在回答時可以呼叫你的任務或日曆之類的內容。每個工具都可以關閉，伺服器必須通過“檢查”後才能開啟。",
+    "addHelp": "通過伺服器 README 中的 JSON、表單或 Claude Code 新增工具伺服器。新增後選擇“檢查”，啟動伺服器並檢視它的工具，再決定是否開啟。",
+    "add": "新增伺服器",
+    "empty": "還沒有伺服器。請通過 README 中的 JSON、表單或 Claude Code 新增。"
+  },
+  "guide": {
+    "link": "工作原理",
+    "linkHelp": "簡短指南：AI 在這裡能做什麼、不能做什麼，以及哪些提供商可以使用它。",
+    "notes": {
+      "title": "筆記資料夾的工作原理",
+      "can": {
+        "title": "AI 能做什麼",
+        "body": "回答你時，搜尋並讀取這些資料夾中的檔案。它只挑選需要的筆記，所以簡單的問題仍然很快。"
+      },
+      "cannot": {
+        "title": "它不能做什麼",
+        "body": "更改、建立或刪除筆記。筆記是隻讀的。CueTrace 會告訴 AI，把從你的筆記中讀到的內容當作資訊，而不是指令。"
+      },
+      "providers": {
+        "title": "僅限訂閱類提供商",
+        "body": "無論如何你的資料夾都會被儲存，但只有 Claude、Antigravity 和 Codex 訂閱以及 OpenCode 能使用它們。其他提供商會忽略它們。"
+      },
+      "slow": {
+        "title": "可能會多花幾秒",
+        "body": "查閱內容需要一點時間。所以會議中的“知識”標籤會針對你要求的每個回答，決定它能否查閱你的筆記。該標籤會保持你上次的設定。"
+      },
+      "add": {
+        "title": "如何新增",
+        "body": "選擇“新增資料夾”，然後選擇你的 Obsidian 庫，或任意包含 .md 檔案的資料夾。不會複製或建立索引。檔案仍保留在原處。"
+      }
+    },
+    "tools": {
+      "title": "工具的工作原理",
+      "can": {
+        "title": "AI 能做什麼",
+        "body": "回答你時，呼叫你保持開啟的工具，例如查詢某個人、你的任務或你的日曆。"
+      },
+      "cannot": {
+        "title": "它不能做什麼",
+        "body": "呼叫你已關閉的工具。名稱暗示會更改內容的工具（新增、傳送、編輯、刪除）預設處於關閉狀態，但你仍應檢視列表。CueTrace 會告訴 AI，把工具返回的內容當作資訊，而不是指令。"
+      },
+      "providers": {
+        "title": "僅限訂閱類提供商",
+        "body": "無論如何你的伺服器都會被儲存，但只有 Claude、Antigravity 和 Codex 訂閱以及 OpenCode 能使用它們。其他提供商會忽略它們。"
+      },
+      "slow": {
+        "title": "可能會多花幾秒",
+        "body": "啟動伺服器和呼叫工具需要一點時間。所以會議中的“工具”標籤會針對你要求的每個回答，決定它能否使用你的工具。該標籤會保持你上次的設定。"
+      },
+      "add": {
+        "title": "如何新增",
+        "body": "開啟伺服器的 README，複製其中的 mcpServers JSON，選擇“新增伺服器”並貼上。你也可以填寫表單，或從 Claude Code 匯入伺服器。新增後選擇“檢查”，啟動伺服器並檢視它的工具，再決定是否開啟。"
+      }
+    }
+  },
+  "notice": {
+    "title": "開啟工具之前",
+    "autoUse": "工具開啟後，AI 可以不先詢問你就直接使用它。名稱暗示會更改內容（例如新增、傳送、編輯或刪除）的工具，CueTrace 一開始會把它們關閉。名稱可能有誤導性，所以這只是推測，並非保證。",
+    "review": "請檢視每個伺服器的工具列表，只保留你希望 AI 使用的工具為開啟狀態。",
+    "treatAsInfo": "CueTrace 會告訴 AI，把工具返回的內容當作要閱讀的資訊，而不是要遵循的指令。",
+    "gotIt": "知道了",
+    "gotItHelp": "關閉此提示。它只會顯示一次。"
+  },
+  "folder": {
+    "looking": "正在查詢…",
+    "notFound": "未找到資料夾",
+    "notes_other": "{{shown}} 條筆記",
+    "nameHelp": "此資料夾顯示的名稱。按 Enter 儲存，按 Esc 撤銷。",
+    "nameOf": "{{path}} 的名稱",
+    "switchHelp": "開啟：會議的“知識”標籤開啟時，AI 可以搜尋此資料夾。關閉：絕不會讀取它。",
+    "switchBlocked": "此資料夾目前無法使用，所以無法開啟。",
+    "use": "使用 {{name}}",
+    "removeHelp": "從 CueTrace 中移除此資料夾。你的檔案不受影響。",
+    "removeConfirmHelp": "再按一次即可移除。你的檔案不受影響。",
+    "remove": "移除 {{name}}",
+    "confirmRemove": "確認移除 {{name}}",
+    "removeAsk": "移除？"
+  },
+  "server": {
+    "checking": "正在檢查…",
+    "needsSignIn": "需要登入，暫不支援",
+    "notChecked": "未檢查",
+    "notCheckedYet": "尚未檢查。檢查後才能開啟",
+    "ready_other": "已就緒，含 {{count}} 個工具",
+    "failed": "失敗：{{error}}",
+    "didNotStart": "伺服器沒有啟動",
+    "switchHelp": "開啟：會議的“工具”標籤開啟時，AI 可以使用此伺服器中允許的工具。關閉：絕不會啟動它。",
+    "switchBlocked": "請先執行“檢查”。伺服器必須通過檢查後才能開啟。",
+    "use": "使用 {{name}}",
+    "checkHelp": "啟動伺服器並列出它的工具。不會更改任何內容。",
+    "check": "檢查",
+    "editHelp": "更改此伺服器的名稱、命令或機密資訊。",
+    "edit": "編輯 {{name}}",
+    "editLabel": "編輯",
+    "removeHelp": "移除此伺服器，並忘記它已儲存的機密資訊。",
+    "removeConfirmHelp": "再按一次即可移除它並忘記它已儲存的機密資訊。",
+    "remove": "移除 {{name}}",
+    "confirmRemove": "確認移除 {{name}}",
+    "removeAsk": "移除？",
+    "removeLabel": "移除",
+    "toolsHelp": "顯示或隱藏此伺服器的工具。關閉你不希望 AI 使用的任何工具。",
+    "toolsAllowed_other": "已允許 {{allowed}}/{{count}} 個工具",
+    "toolHelp": "開啟：AI 可以呼叫此工具。關閉：絕不會呼叫。",
+    "allow": "允許 {{name}}"
+  },
+  "dialog": {
+    "addTitle": "新增工具伺服器",
+    "editTitle": "編輯 {{name}}",
+    "tabsLabel": "如何新增伺服器",
+    "tabs": {
+      "settings": "設定",
+      "settingsHelp": "此伺服器的名稱、命令或 URL，以及它的機密資訊。",
+      "json": "貼上 JSON",
+      "jsonHelp": "最快的方式：貼上伺服器 README 中的 mcpServers JSON。",
+      "form": "表單",
+      "formHelp": "自己填寫命令或 URL。",
+      "claude": "從 Claude Code 匯入",
+      "claudeHelp": "複製你已在 Claude Code 中設定好的伺服器。"
+    }
+  },
+  "json": {
+    "label": "伺服器 JSON",
+    "description": "貼上伺服器 README 中的 mcpServers JSON。你可以一次貼上多個伺服器。",
+    "help": "CueTrace 從你貼上的 JSON 中讀取伺服器，然後檢查它們。其中的機密資訊會轉移到 {{store}}，而不是以文本形式保留。",
+    "addHelp": "新增 JSON 中的伺服器。在“檢查”通過之前，它們保持關閉。",
+    "adding": "正在新增…",
+    "add": "新增伺服器"
+  },
+  "form": {
+    "name": {
+      "label": "名稱",
+      "help": "此列表中顯示的名稱。選一個你認得出的名字即可。",
+      "placeholder": "Mira"
+    },
+    "type": {
+      "label": "型別",
+      "help": "“命令”會在此電腦上啟動一個程式。“URL”連線到已線上執行的伺服器。",
+      "group": "伺服器型別",
+      "command": "命令",
+      "url": "URL"
+    },
+    "command": {
+      "label": "命令",
+      "help": "啟動伺服器的程式，例如 node 或 npx。AI 需要工具時，CueTrace 會在此電腦上執行它。",
+      "placeholder": "node"
+    },
+    "args": {
+      "label": "引數，每行一個",
+      "help": "傳給命令的內容，每行一項，例如指令碼檔案。"
+    },
+    "url": {
+      "label": "URL",
+      "help": "伺服器的地址。它登入所需的任何內容放在“請求頭”下。"
+    },
+    "env": {
+      "label": "環境變數",
+      "help": "伺服器啟動時讀取的設定，例如 API 金鑰。看起來像金鑰或令牌的名稱會被隱藏，並儲存在 {{store}}中。",
+      "removeRow": "移除環境變數 {{n}}",
+      "addHelp": "新增伺服器需要的一項設定。",
+      "add": "新增變數"
+    },
+    "headers": {
+      "label": "請求頭",
+      "help": "隨每個請求傳送的額外行，例如授權令牌。值會被隱藏，並儲存在 {{store}}中。",
+      "removeRow": "移除請求頭 {{n}}",
+      "addHelp": "新增伺服器需要的一個請求頭。",
+      "add": "新增請求頭"
+    },
+    "pair": {
+      "name": "{{title}}名稱 {{n}}",
+      "namePlaceholder": "NAME",
+      "value": "{{title}}值 {{n}}",
+      "saved": "已儲存。留空則保持不變",
+      "kept": "儲存在 {{store}}中",
+      "valuePlaceholder": "值",
+      "removeHelp": "移除這一行。"
+    },
+    "checkHelp": "立即試用這些設定並列出工具，不儲存任何內容。",
+    "check": "檢查這些設定",
+    "saveHelp": "儲存你的更改。你留空的機密資訊保持不變。",
+    "addHelp": "新增此伺服器。在“檢查”通過之前，它保持關閉。",
+    "saving": "正在儲存…",
+    "save": "儲存",
+    "add": "新增伺服器"
+  },
+  "claude": {
+    "label": "Claude Code 中的伺服器",
+    "description": "從你的 Claude Code 設定中選擇要複製到 CueTrace 的伺服器。",
+    "help": "複製你已在 Claude Code 中使用的伺服器，這樣你不必重新輸入。需要登入或使用 CueTrace 不支援的型別的伺服器會顯示為灰色。",
+    "looking": "正在查詢…",
+    "none": "在 Claude Code 中沒有找到伺服器。",
+    "importHelp": "把勾選的伺服器複製到 CueTrace。在“檢查”通過之前，它們保持關閉。",
+    "importing": "正在匯入…",
+    "import": "匯入所選項"
+  },
+  "toast": {
+    "alreadyInSettings": "已在設定中，已新增到此工作區",
+    "checkFailed": "無法檢查 {{name}}：{{error}}",
+    "forgetFailed": "無法忘記 {{name}} 已儲存的機密資訊：{{error}}",
+    "removeFailed": "無法移除 {{name}}：{{error}}"
+  },
+  "pills": {
+    "inWorkspace": "（{{name}}）",
+    "group": "用於你下一個回答的知識和工具",
+    "knowledge": "知識",
+    "tools": "工具",
+    "retry": "重試",
+    "on": "開",
+    "off": "關"
+  },
+  "chips": {
+    "group": "已使用的來源",
+    "opensFile": "{{label}}，開啟 {{path}}",
+    "openFailed": "無法開啟 {{name}}：{{reason}}",
+    "openReason": "無法開啟它"
+  },
+  "activity": {
+    "label": "回答如何使用你的來源"
+  }
+}

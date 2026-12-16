@@ -1,0 +1,477 @@
+{
+  "app": {
+    "starting": "正在啟動 CueTrace…",
+    "couldntEndMeeting": "無法結束會議",
+    "errorApp": "CueTrace 遇到錯誤",
+    "errorOverlay": "無法載入懸浮窗",
+    "errorLauncher": "無法載入啟動器",
+    "errorWizard": "無法載入設定嚮導",
+    "errorSettings": "無法載入設定",
+    "transcriptLinesUnsaved_other": "有 {{count}} 行逐字稿未能儲存。會議仍處於開啟狀態。請再次點選“結束”。"
+  },
+  "common": {
+    "close": "關閉",
+    "copy": "複製"
+  },
+  "audioPlayer": {
+    "play": "播放",
+    "pause": "暫停",
+    "volume": "音量",
+    "volumeValue": "音量：{{percent}}%",
+    "cycleSpeed": "切換播放速度",
+    "download": "下載錄音",
+    "processing": "正在處理音訊…",
+    "cantLoad": "無法載入這條錄音。",
+    "tooLarge": "這條錄音太大，無法在此播放（{{size}}）。請下載後用其他應用開啟。",
+    "help": {
+      "play": "播放錄音。",
+      "pause": "暫停錄音。",
+      "speed": "點選以加快速度",
+      "download": "下載錄音。把音訊檔案的副本儲存到你選擇的位置。"
+    },
+    "fileFilter": "音訊"
+  },
+  "colorPicker": {
+    "pick": "選擇顏色",
+    "custom": "自定義",
+    "colors": {
+      "White": "白色",
+      "Warm": "暖色",
+      "Snow": "雪白",
+      "Cyan": "青色",
+      "Sky": "天藍",
+      "Amber": "琥珀",
+      "Orange": "橙色",
+      "Emerald": "翠綠",
+      "Lime": "青檸",
+      "Rose": "玫紅",
+      "Pink": "粉色",
+      "Lavender": "薰衣草紫",
+      "Indigo": "靛藍",
+      "Peach": "蜜桃",
+      "Teal": "藍綠"
+    }
+  },
+  "databaseDamage": {
+    "title": "你的會議檔案有損壞",
+    "keepsWorking": "CueTrace 仍可繼續使用它，沒有做任何更改。",
+    "copies_other": "應用資料資料夾中有 {{count}} 份會議副本：{{folder}}",
+    "noCopy": "尚未找到會議副本。該檔案位於應用資料資料夾：{{folder}}"
+  },
+  "devLog": {
+    "windowTitle": "CueTrace 開發日誌",
+    "resize": "調整開發日誌面板大小",
+    "title": "開發日誌",
+    "filterAll": "全部",
+    "copyAll": "全部複製",
+    "clear": "清除",
+    "openSeparate": "在單獨視窗中開啟",
+    "closeEsc": "關閉（Esc）",
+    "closeLabel": "關閉開發日誌",
+    "waiting": "正在等待語音事件…",
+    "noEntries": "沒有“{{category}}”條目"
+  },
+  "errorBoundary": {
+    "title": "出了點問題",
+    "unexpected": "發生了意外錯誤。",
+    "retry": "重試"
+  },
+  "noticeStack": {
+    "label": "通知"
+  },
+  "starPrompt": {
+    "title": "CueTrace 對你有幫助嗎？",
+    "body": "它免費且開源。在 GitHub 上點一個星標，能幫助更多人發現它。",
+    "thanks": "謝謝。已在你的瀏覽器中開啟 GitHub。",
+    "openFailed": "無法開啟你的瀏覽器。",
+    "dontShowAgain": "不再顯示",
+    "sendFeedback": "傳送反饋",
+    "star": "在 GitHub 上點星標"
+  },
+  "storeRecovery": {
+    "holds": {
+      "settings": "你的設定",
+      "updatePreferences": "你的更新偏好",
+      "translationSettings": "你的翻譯設定"
+    },
+    "restored": "包含{{what}}的檔案已損壞。CueTrace 已恢復為上一份完好的副本。",
+    "reset": "包含{{what}}的檔案已損壞，且沒有完好的副本，因此將從預設值重新開始。",
+    "kept": "損壞的檔案保留在應用資料資料夾中，名為 {{files}}。",
+    "titleRestored": "設定已恢復",
+    "titleReset": "部分設定已重置"
+  },
+  "streamLatency": {
+    "thinking": "思考 {{seconds}} 秒",
+    "writing": "撰寫 {{seconds}} 秒",
+    "answering": "正在回答…"
+  },
+  "toast": {
+    "dismiss": "忽略通知",
+    "notifications": "通知"
+  },
+  "selectionToolbar": {
+    "translate": "翻譯",
+    "copy": "複製",
+    "translateHelp": "用設定中選定的翻譯服務翻譯所選文字。如果文字來自不讓 AI 使用的會議，且該服務是線上的，CueTrace 會先詢問。"
+  },
+  "updateToast": {
+    "ready": "CueTrace v{{version}} 已就緒",
+    "installOrQuit": "請從頁尾安裝，否則會在你退出時安裝。",
+    "install": "請從頁尾安裝。",
+    "whatsNew": "新增內容",
+    "dismiss": "忽略"
+  },
+  "updateDialog": {
+    "loadingNotes": "正在載入發行說明",
+    "notesFailed": "無法載入此更新的說明。你仍可以安裝它，也可以到 GitHub 上閱讀。",
+    "nothingToCallOut": "一些小改進，沒有需要特別說明的新內容。",
+    "showOlder_other": "顯示 {{count}} 個更早的版本",
+    "youreOn": "你當前使用的是 {{version}}",
+    "releasesSince_other": "自你的版本以來發布了 {{count}} 個版本",
+    "released": "釋出於 {{date}}",
+    "installAndRestart": "安裝並重啟",
+    "restarting": "正在重啟…",
+    "checkingNewer": "正在檢查更新版本…",
+    "gettingVersionPct": "正在獲取 {{version}} · {{percent}}%",
+    "gettingVersion": "正在獲取 {{version}}…",
+    "gettingLatestPct": "正在獲取最新版本 · {{percent}}%",
+    "gettingLatest": "正在獲取最新版本…",
+    "ready": "更新已就緒",
+    "fullNotes": "完整發行說明",
+    "later": "稍後",
+    "laterHelp": "你結束 CueTrace 時會自動安裝"
+  },
+  "select": {
+    "choose": "選擇",
+    "nothingMatches": "沒有匹配項",
+    "filter": "篩選",
+    "filterLabel": "篩選{{label}}"
+  },
+  "answerLink": {
+    "title": "在瀏覽器中開啟此連結嗎？",
+    "cancel": "取消",
+    "open": "開啟連結"
+  },
+  "answerImage": {
+    "withAlt": "[圖片：{{alt}}]",
+    "plain": "[圖片]"
+  },
+  "models": {
+    "customServer": "自定義伺服器",
+    "provider": "提供商",
+    "capability": {
+      "tools": "自行讀取會議和資料夾",
+      "ask": "可以索取更多資料",
+      "passages": "使用搜尋找到的段落"
+    },
+    "toolsOff": "此版本下，會更改內容的工具已關閉",
+    "group": {
+      "subscription": "訂閱",
+      "cloud": "雲",
+      "local": "在此電腦上"
+    },
+    "listFailed": "無法讀取模型列表。",
+    "defaultModel": "預設",
+    "automaticLookupFailed": "無法查詢自動選擇的模型。"
+  },
+  "modelField": {
+    "model": "模型",
+    "automatic": "自動",
+    "automaticWith": "自動：{{label}}",
+    "defaultModelOf": "{{provider}} 的預設模型",
+    "chooseAutomatically": "自動選擇模型",
+    "effort": "思考強度",
+    "defaultEffort": "預設思考強度"
+  },
+  "modelPicker": {
+    "filterModels": "篩選模型",
+    "noProvider": "尚未設定提供商。請在設定的“LLM 提供商”下新增金鑰或登入。",
+    "capabilityToolsOff": "{{capability}}。{{toolsOff}}",
+    "loading": "正在載入模型",
+    "listFailed": "無法列出模型。",
+    "openSettings": "開啟提供商設定"
+  },
+  "cli": {
+    "effort": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "超高",
+      "max": "最高",
+      "ultra": "極致"
+    },
+    "noModelPicked": "未選擇模型",
+    "defaultModel": "預設",
+    "outdated": {
+      "line": "{{product}} {{version}} 版本過舊",
+      "lineNoVersion": "{{product}} 版本過舊",
+      "needsRelease": "需要 OpenCode {{line}}",
+      "noteRelease": "CueTrace 已針對 OpenCode {{line}} 測試。請用 `{{command}}` 安裝它，然後檢查連線。",
+      "noteMinimum": "CueTrace 需要 Claude Code {{version}} 或更高版本。請更新它，然後檢查連線。",
+      "noteNewer": "CueTrace 需要更新版本的 Claude Code。請更新它，然後檢查連線。"
+    },
+    "codexApiKey": "此 Codex 登入使用的是 API 金鑰。CueTrace 需要用你的 ChatGPT 帳戶登入的 Codex：請執行 `codex login`，並選擇“Sign in with ChatGPT”。"
+  },
+  "actionItems": {
+    "none": "此會議中沒有找到待辦事項",
+    "found_other": "找到 {{count}} 個待辦事項",
+    "parseFailed": "無法從 AI 的回覆中解析出待辦事項，請重試。"
+  },
+  "bookmarks": {
+    "notEnoughContent": "此會議的內容不足，無法建議書籤。你可以在“逐字稿”選項卡中手動新增書籤。",
+    "parseFailed": "無法解析書籤建議，請重試。"
+  },
+  "detected": {
+    "tooLateToUndo": "已來不及撤銷。你可以改為結束會議。",
+    "undoFailed": "無法撤銷該會議"
+  },
+  "shortcuts": {
+    "saveFailed": "無法完成會議的儲存",
+    "stealthOn": "已對螢幕共用隱藏",
+    "stealthOff": "螢幕共用中可見",
+    "stealthFailed": "無法更改螢幕共用可見性：{{error}}",
+    "keyTaken": "{{key}} 已被其他應用佔用，因此“{{action}}”已關閉。請在“設定 > 快速鍵”中選擇其他按鍵。"
+  },
+  "modelDownload": {
+    "unknownError": "未知錯誤",
+    "failed": "下載失敗：{{error}}"
+  },
+  "sttStatus": {
+    "error": "STT（{{party}}）：{{message}}",
+    "connected": "STT：{{provider}} 已連線（{{party}}）"
+  },
+  "transcriptEdit": {
+    "saveFailed": "無法儲存此更改。該行保持原樣。",
+    "restoreFailed": "無法恢復原始逐字稿。"
+  },
+  "updater": {
+    "unknownError": "未知錯誤",
+    "endMeetingBody": "你的會議將被儲存，然後 CueTrace 會以新版本重新啟動。",
+    "endMeetingTitle": "結束會議並更新？",
+    "endMeetingOk": "結束並更新",
+    "saveFailed": "無法完成會議的儲存。更新已推遲。",
+    "notInstalled": "更新未安裝：{{error}}"
+  },
+  "screenshot": {
+    "notAttached": "無法附加截圖。請開啟提問框後重試。",
+    "captureFailed": "無法擷取螢幕",
+    "pickerHint": "拖動以選擇區域 · 按 Enter 選擇整個螢幕 · 按 Esc 取消"
+  },
+  "vocabulary": {
+    "dropped": "Deepgram 未接受你的詞彙表，此會議將在沒有詞彙表的情況下進行"
+  },
+  "export": {
+    "done": "匯出成功",
+    "failed": "匯出失敗：請檢查磁碟空間",
+    "privateSkipped": "此會議不讓 AI 使用，而你的 AI 聊天會讀取這個資料夾。請選擇另一個匯出資料夾。"
+  },
+  "selection": {
+    "stillTranscribing": "這些行仍在轉錄中，請稍後重試。",
+    "generateFailed": "無法生成 AI 回覆",
+    "notOnScreen": "這些行不在螢幕上。請開啟逐字稿檢視。",
+    "tooManyLines": "一次最多可選擇 {{max}} 行逐字稿。請清除一些後再新增。",
+    "tooMuchText": "文字量超出一次請求可承載的範圍。請少選幾行。",
+    "selectedLines_other": "已選擇 {{count}} 行"
+  },
+  "postMeeting": {
+    "unknownError": "未知錯誤",
+    "exportFailed": "無法把“{{title}}”儲存到 {{folder}}：{{reason}}",
+    "chooseFolder": "選擇資料夾",
+    "summaryFailed": "無法寫出摘要",
+    "tryAgain": "重試"
+  },
+  "jobs": {
+    "retranscribed": "“{{title}}”的新逐字稿已就緒。請在會議中開啟“版本”，以便比較或使用它。",
+    "imported": "已把“{{title}}”新增為會議",
+    "speakersFound": "已在“{{title}}”中找到發言人。之前的轉寫文本保留在“版本”中。",
+    "speakersFoundKept": "已在“{{title}}”中找到發言人。新的轉寫文本在該會議的“版本”中。",
+    "recognizedUndone": "已撤銷“識別人員”新增的內容。",
+    "recognizedNothingToUndo": "沒有可撤銷的內容了。",
+    "recognizedUndoFailed": "無法撤銷。",
+    "recognizeReady": "“{{title}}”的“識別人員”已完成。請確認誰說過話。",
+    "recognizeNothing": "“{{title}}”中沒有需要確認的內容。",
+    "review": "檢視"
+  },
+  "callLog": {
+    "stalled": "尚無響應"
+  },
+  "meeting": {
+    "extraWorkspacesFailed": "已在沒有額外工作區的情況下開始：{{error}}",
+    "aiNotAnswering": "AI 沒有響應。{{reason}} 請確認它正在執行，或選擇其他 AI。",
+    "aiSlowToLoad": "AI 載入較慢，第一個回答可能需要多等一會兒。",
+    "openAiSettings": "開啟 AI 設定",
+    "openSttSettings": "開啟 STT 設定",
+    "captureFailed": "音訊採集失敗：{{error}}",
+    "drainFailed": "Azure MAI Streaming 無法完成逐字稿的收尾。會議仍處於開啟狀態。請再按一次“結束”。",
+    "closeFailed": "無法在資料庫中關閉此會議。它仍處於開啟狀態。請再按一次“結束”。"
+  },
+  "rag": {
+    "ollamaConnected_other": "Ollama 已連線：有 {{count}} 個模型可用",
+    "ollamaUnreachable": "無法連線到 Ollama",
+    "ollamaConnectFailed": "連線 Ollama 失敗",
+    "indexRebuilt": "索引已重建",
+    "indexCleared": "索引已清除",
+    "pulling": "正在拉取模型“{{model}}”…",
+    "pulled": "模型“{{model}}”已拉取",
+    "pullFailed": "拉取模型失敗：{{error}}"
+  },
+  "config": {
+    "cliNotApplied": "未應用 {{agent}} 的設定：{{error}}",
+    "aiSettingNotApplied": "無法應用 AI 設定：{{error}}",
+    "exportFolderUnusable": "該資料夾無法用於匯出",
+    "engineMoved": "此係統無法執行的語音引擎已切換為本機上的 Parakeet。你可以在設定中更改。"
+  },
+  "liveBriefStore": {
+    "noMeeting": "沒有正在進行的會議，所以沒有可更改的內容。",
+    "unreadable": "無法讀取簡報，請重試。",
+    "offUnconfirmed": "無法確認簡報是否已關閉。使用前請再檢查一次。",
+    "mayStillRun": "簡報可能仍在執行。請再試著關閉一次。"
+  },
+  "capture": {
+    "reconnecting": {
+      "you": "正在重新連線你的麥克風…",
+      "them": "正在重新連線對方的音訊…"
+    },
+    "back": {
+      "you": "你的麥克風已恢復。",
+      "them": "對方的音訊已恢復。"
+    },
+    "keepsSetup": "你的會議保持當前設定。",
+    "switchFailed": "無法切換語音轉文字：{{error}}",
+    "side": {
+      "you": "你",
+      "them": "對方",
+      "room": "現場"
+    },
+    "webSpeechAdvice": "請選擇一種語言（立即生效），或為“{{side}}”選擇其他提供商。",
+    "webSpeechStopped": "已停止轉錄“{{side}}”：Web Speech 無法偵測語言。{{advice}}",
+    "webSpeechNotStarted": "不會轉錄“{{side}}”：Web Speech 無法偵測語言。{{advice}}"
+  },
+  "scope": {
+    "chip": {
+      "default": "操作預設",
+      "sinceLastAny": "自上次回答",
+      "sinceLastSame": "自上次同類",
+      "minutes": "最近 {{minutes}} 分鐘",
+      "all": "整場會議"
+    },
+    "hint": {
+      "sinceLastAny": "自上次回答",
+      "sinceLastSame": "自上次“{{action}}”",
+      "minutes": "最近 {{minutes}} 分鐘",
+      "all": "整場會議"
+    },
+    "wholeFirstAnswer": "整場會議（首次回答）",
+    "sinceLastAction": "自上次“{{action}}”",
+    "wholeFirstAction": "整場會議（首次“{{action}}”）"
+  },
+  "postMeetingNotice": {
+    "customServer": "你的自定義 AI 伺服器",
+    "yourProvider": "你的 AI 提供商",
+    "both": {
+      "after": "自動摘要和 AI 標題現在會在每場會議結束後使用 {{provider}} 執行。",
+      "live": "自動摘要和 AI 標題現在會在每場會議期間及結束後使用 {{provider}} 執行。"
+    },
+    "summary": {
+      "after": "自動摘要現在會在每場會議結束後使用 {{provider}} 執行。"
+    },
+    "titles": {
+      "after": "AI 標題現在會在每場會議結束後使用 {{provider}} 執行。",
+      "live": "AI 標題現在會在每場會議期間及結束後使用 {{provider}} 執行。"
+    },
+    "settings": "設定"
+  },
+  "pills": {
+    "documents_other": "{{count}} 份文件",
+    "notes_other": "{{count}} 條筆記",
+    "folders_other": "{{count}} 個資料夾（{{labels}}）",
+    "serverTools": "{{label}}（{{allowed}}/{{total}} 個工具）",
+    "knowledge": {
+      "title": "知識",
+      "includesOff": "{{includes}}。已在“設定”中關閉：{{labels}}",
+      "on": "你的下一個回答可以使用這些內容。",
+      "off": "不會隨你的下一個回答傳送其中任何內容。"
+    },
+    "tools": {
+      "title": "工具",
+      "on": "你的下一個回答可以呼叫允許的工具。",
+      "off": "你的下一個回答不會啟動任何工具伺服器。"
+    },
+    "limit": {
+      "knowledgeCli": "{{agent}} 會自行讀取這些資料夾中的檔案。",
+      "knowledgeSearch": "使用此提供商時，CueTrace 會搜尋這些資料夾，並把最匹配的段落連同你的問題一起傳送。",
+      "tools": "工具可配合 Claude、Codex 或 Antigravity 訂閱使用。請在“設定”中切換提供商以使用它們。"
+    }
+  },
+  "reservedShortcuts": {
+    "demoMode": "演示模式"
+  },
+  "requestJson": {
+    "notValid": "不是有效的 JSON：{{reason}}",
+    "notObject": "必須是 JSON 物件，例如 {\"top_p\": 0.9}"
+  },
+  "hotkeys": {
+    "keyCantBeUsed": "不能使用該按鍵",
+    "names": {
+      "mode_assist": "協助",
+      "mode_say": "說什麼",
+      "mode_shorten": "精簡",
+      "mode_followup": "追問",
+      "mode_recap": "回顧",
+      "mode_ask": "提問",
+      "startEnd": "開始 / 結束會議",
+      "switchView": "在懸浮窗和儀表板之間切換",
+      "settings": "開啟設定",
+      "assistAnyApp": "在任意應用中協助",
+      "capture": "把螢幕截圖放入提問框",
+      "stealth": "共用螢幕時隱藏",
+      "bookmark": "新增書籤",
+      "stats": "說話人統計",
+      "bookmarks": "書籤面板",
+      "mute": "靜音",
+      "notes": "立即更新筆記",
+      "closePanels": "關閉已開啟的面板",
+      "workspaceSwitcher": "切換工作區",
+      "workspaceCreate": "新建工作區",
+      "workspaceLibrary": "顯示資料庫",
+      "devLog": "開發日誌"
+    },
+    "editing": {
+      "copy": "複製",
+      "paste": "貼上",
+      "cut": "剪下",
+      "selectAll": "全選",
+      "undo": "撤銷",
+      "redo": "重做"
+    }
+  },
+  "scenarios": {
+    "builtin": {
+      "team_meeting": {
+        "name": "團隊會議",
+        "description": "跟蹤決定、待辦事項和發言歸屬"
+      },
+      "lecture": {
+        "name": "講座",
+        "description": "提取關鍵概念、定義和問答"
+      },
+      "interview": {
+        "name": "面試",
+        "description": "問題、回答和追問"
+      },
+      "webinar": {
+        "name": "網路研討會",
+        "description": "演示要點和觀眾問答"
+      },
+      "oral_exam": {
+        "name": "口語考試練習",
+        "description": "模擬口語考試：練習問題、對你回答的反饋，以及知識盲點"
+      }
+    }
+  },
+  "agentFallback": {
+    "limit": "已達到 {{agent}} 的使用限額",
+    "limitUsing": "已達到 {{agent}} 的使用限額：改用 {{provider}}",
+    "unavailableUsing": "{{agent}} 不可用（{{reason}}）：改用 {{provider}}"
+  }
+}

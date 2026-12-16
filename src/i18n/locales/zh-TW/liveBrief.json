@@ -1,0 +1,119 @@
+{
+  "title": "簡報",
+  "emptyBeforeMeeting": "會議開始後，簡報會顯示在這裡。",
+  "actions": {
+    "refresh": "重新整理",
+    "resume": "繼續",
+    "resumeLabel": "繼續簡報",
+    "startAgain": "重新開始",
+    "startAgainSr": "重新開始簡報",
+    "turnOn": "開啟簡報",
+    "keepGoing": "繼續（+{{more}}）",
+    "stop": "停止",
+    "changeModel": "更改模型",
+    "tryAgain": "重試",
+    "dismiss": "忽略",
+    "done": "完成"
+  },
+  "menu": {
+    "label": "簡報選項",
+    "pause": "暫停簡報",
+    "settings": "模型和上限",
+    "off": "關閉簡報"
+  },
+  "help": {
+    "refresh": "根據剛才說的內容，以及工作區中相關的已知資訊，生成一份新的簡報頁。",
+    "briefOptions": "簡報選項。暫停簡報、更改它的模型和上限，或將其關閉。",
+    "age": "這張簡報生成的時間。",
+    "resume": "從暫停處繼續簡報。",
+    "startAgain": "為這場會議重新開始簡報。",
+    "turnOn": "為這個工作區開啟簡報。",
+    "keepGoing": "再增加 {{more}} 個 Token，讓簡報繼續。",
+    "stop": "暫停簡報。你可以稍後繼續。",
+    "changeModel": "開啟簡報的模型和上限設定。",
+    "tryAgain": "再次請模型生成這張簡報。",
+    "dismiss": "隱藏這條訊息。",
+    "done": "關閉設定。",
+    "pin": "即使談話繼續往下進行，也讓這個話題保持在頂部並展開。",
+    "unpin": "談話往下進行後，讓這個話題重新摺疊起來。",
+    "ask": "就這個話題向助手提問。它會收到話題、要點和這些事實。",
+    "askBusy": "正在撰寫回答。等它完成後再提問。",
+    "fold": "把這個話題摺疊成一行。",
+    "unfold": "顯示這個話題的要點和事實。"
+  },
+  "card": {
+    "pin": "固定",
+    "unpin": "取消固定",
+    "ask": "就此提問",
+    "askLabel": "就此話題提問：{{topic}}",
+    "pinLabel": "固定此話題：{{topic}}",
+    "unpinLabel": "取消固定此話題：{{topic}}"
+  },
+  "ask": {
+    "failed": "無法傳送關於此話題的問題。",
+    "question": "請詳細講講會議中的這個話題：{{topic}}。",
+    "questionPoint": "請詳細講講會議中的這個話題：{{topic}}。要點：{{point}}",
+    "questionFacts": "請詳細講講會議中的這個話題：{{topic}}。工作區裡的內容：{{facts}}",
+    "questionPointFacts": "請詳細講講會議中的這個話題：{{topic}}。要點：{{point}} 工作區裡的內容：{{facts}}"
+  },
+  "capped": {
+    "text": "已達到 Token 上限（{{used}}）。",
+    "help": "它已用掉 {{used}} 個 Token，達到你設定的上限。"
+  },
+  "failed": {
+    "stopped": "簡報因此停止。請重試或更換模型。",
+    "paused": "簡報因此暫停。請重試或更換模型。",
+    "noAnswer": "模型無法回答。"
+  },
+  "intro": {
+    "body": "你說話時，CueTrace 會在此工作區中查詢與話題相關的已知資訊，並整理成一份簡短的簡報頁，即時回答會用到它。它會把逐字稿和匹配的段落髮送給你選擇的模型。"
+  },
+  "sheet": {
+    "finding": "正在查詢新話題的已知資訊",
+    "listening": "暫時沒有可顯示的內容",
+    "hidden": "舊的簡報頁已隱藏，回答不會使用它。",
+    "findingLate": "還沒有找到新話題的相關內容",
+    "findingLateBody": "耗時比預期更長。點選“重新整理”再查詢一次。",
+    "first": "簡報會隨著會議進行逐步充實。每個話題都有自己的卡片。",
+    "nothingYet": "你的工作區裡暫時還沒有關於這個話題的內容",
+    "facts": "關於此話題的事實",
+    "stale": "太舊，回答不會使用。重新整理後可再次使用。",
+    "fresh": "簡報在保持最新期間，回答會使用它。",
+    "openSource": "開啟來源：{{title}}",
+    "cut": "內容很長，已縮短。開啟來源可閱讀其餘內容。",
+    "cutLabel": "已縮短",
+    "nowDiscussing": "正在討論",
+    "topics": "本次會議的話題",
+    "earlierTopics": "更早的話題"
+  },
+  "dialog": {
+    "title": "簡報設定"
+  },
+  "age": {
+    "justNow": "剛剛",
+    "seconds": "{{n}} 秒前",
+    "minutes": "{{n}} 分鐘前",
+    "hours": "{{n}} 小時前"
+  },
+  "source": {
+    "kind": {
+      "meeting": "會議",
+      "document": "文件",
+      "folder": "資料夾中的檔案",
+      "talkingPoint": "談話要點"
+    },
+    "kindAt": "{{kind}}，{{time}}",
+    "opens": {
+      "meetingAt": "在主視窗中開啟這場會議，定位到 {{time}}。",
+      "meeting": "在主視窗中開啟這場會議。",
+      "document": "在資料庫中開啟這個文件。",
+      "file": "在主視窗中顯示你資料夾裡的這個檔案。",
+      "folder": "在資料庫中開啟這個資料夾。",
+      "talkingPoint": "在主視窗中開啟這個談話要點。"
+    },
+    "opensStealth": "“共用螢幕時隱藏”已開啟，所以主視窗保持隱藏。會先在那裡準備好，供之後檢視。",
+    "noTarget": "無法開啟這個來源。CueTrace 沒有儲存它來自哪裡。",
+    "label": "來源：{{title}}",
+    "readyToast": "已在主視窗準備好。“共用螢幕時隱藏”已開啟，所以那個視窗保持隱藏。"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "section": "上下文",
+  "nothingYet": "暫無",
+  "strip": {
+    "label": "{{heading}}：{{numbers}}。顯示詳情。",
+    "tokens": "{{used}} / {{budget}}",
+    "help": "下一條回答會佔用多少 Token 預算。點選可在資料庫的“上下文”部分檢視詳情。",
+    "helpEstimate": "對下一條回答會佔用多少 Token 預算的估算，實際數量可能更高。點選可在資料庫的“上下文”部分檢視詳情。"
+  },
+  "heading": {
+    "estimate": "下一個回答會看到什麼",
+    "answer": "上一個回答看到了什麼",
+    "live": "此回答正在看到什麼"
+  },
+  "numbers": "{{used}}/{{budget}}",
+  "numbersEstimate": "約 {{used}}/{{budget}}（估算）",
+  "estimating": "正在估算",
+  "noEstimate": "無法估算",
+  "strategy": {
+    "full": "整個工作區都放得下，所以全部發送。",
+    "ladder": "小專案會整個放入。最近 10 個會議和相符的較早會議會發送各自的摘要；沒有摘要的會議則傳送逐字稿的簡短摘錄。其餘部分會用你的問題和模型建議的相關詞進行搜尋。",
+    "ladder_agent": "訂閱代理從你的指令、固定專案和一份會議列表（含日期和一行摘要）開始。回答之前，它會自行搜尋並讀取完整的逐字稿和你的資料夾。",
+    "ladder_tools": "此模型從最近 10 個會議的摘要和與你的問題相符的內容開始。作答時它可以索取更多：搜尋、列出會議，以及讀取完整的逐字稿和檔案。每一步都會顯示在回答下方。",
+    "ladder_plain": "小專案會整個放入。最近 10 個會議和相符的較早會議會發送各自的摘要；沒有摘要的會議則傳送逐字稿的簡短摘錄。其餘部分會用你的問題中的詞進行搜尋。"
+  },
+  "omitted_other": "有 {{count}} 個較小的專案被略去。",
+  "empty": {
+    "failed": "暫時無法估算。",
+    "estimating": "正在估算將傳送的內容。",
+    "idle": "開始輸入，即可看到將傳送的內容。"
+  },
+  "inspector": {
+    "label": "{{layer}}專案",
+    "why": {
+      "newest": "最近",
+      "matches": "與你的問題相符"
+    },
+    "close": "關閉",
+    "open": "開啟",
+    "pin": "固定",
+    "unpin": "取消固定",
+    "useInChat": "在此聊天中使用",
+    "leaveOut": "在此聊天中不使用",
+    "tokens": "{{tokens}} 個 Token",
+    "tokensPinned": "{{tokens}} 個 Token，已固定",
+    "tokensLeftOut": "{{tokens}} 個 Token，已排除",
+    "tokensPinnedLeftOut": "{{tokens}} 個 Token，已固定，已排除",
+    "tokensDidntFit": "{{tokens}} 個 Token，放不下",
+    "tokensPinnedDidntFit": "{{tokens}} 個 Token，已固定，放不下",
+    "more_other": "另外 {{count}} 個。",
+    "keptOutOfAi": "不讓 AI 使用",
+    "keptOutOfAiHelp": "此會議為私密會議，工作區聊天絕不會使用它。可在該會議自己的頁面中更改。",
+    "summariesTitle": "隨此問題傳送的會議摘要",
+    "summariesTitle_agent": "隨此問題傳送的會議列表",
+    "summariesLabel": "隨此問題傳送的會議摘要",
+    "summariesLabel_agent": "隨此問題傳送的會議列表",
+    "summariesHelp": "每個會議會發送它的摘要；沒有摘要的會議則傳送逐字稿的簡短摘錄（標題、日期、關鍵詞和幾行內容）。最近的 10 個會議始終會發送；較早的會議在逐字稿含有你問題中的詞時才會傳送。固定某個會議可傳送它的完整逐字稿，在此聊天中不使用可跳過它，標為私密則不會自動傳送給 AI。",
+    "summariesHelp_agent": "每個會議都會列出日期、時長和一行摘要。完整的逐字稿是一個檔案，在你的問題需要時由代理自行開啟。固定會議可一開始就傳送其完整逐字稿，排除會議可在此聊天中跳過它，標為私密則不會自動傳送給 AI。",
+    "kind": {
+      "summary": "摘要",
+      "extract": "摘錄"
+    },
+    "kindHelp": {
+      "summary": "這場會議有摘要，所以會發送它的摘要。",
+      "extract": "這場會議沒有摘要，所以 CueTrace 會發送它逐字稿的簡短摘錄：標題、日期、關鍵詞和幾行內容。為會議生成摘要後，就會改為傳送摘要。"
+    }
+  },
+  "prefs": {
+    "label": "已固定和已排除",
+    "pinned": "已固定",
+    "leftOut": "已排除",
+    "unpin": "取消固定",
+    "useAgain": "重新使用"
+  },
+  "scope": {
+    "meetingsOff": "會議已關閉",
+    "allMeetings": "所有會議",
+    "meetingsLeftOut": "會議，已排除 {{count}} 個",
+    "dialog": "此聊天可使用的會議",
+    "useMeetings": "使用過去的會議",
+    "useMeetingsDescription": "回答可以參考此工作區的會議。其他工作區的會議永遠不會被使用。",
+    "search": "搜尋會議",
+    "list": "會議",
+    "untitled": "無標題會議",
+    "loading": "正在載入會議",
+    "loadFailed": "無法載入會議。",
+    "noMatch": "沒有匹配的會議。",
+    "noMeetings": "此工作區還沒有會議。",
+    "leftOut": "已排除 {{count}} 個",
+    "allUsed": "全部 {{count}} 個均已使用",
+    "showMore": "顯示更多",
+    "useAll": "全部重新使用"
+  },
+  "help": {
+    "open": "開啟此專案以便閱讀。這不會改變模型看到的內容。",
+    "pin": "在此聊天中始終隨你的問題一起傳送此專案，即使它不是最匹配的。已固定的專案會佔用一部分 Token 預算。",
+    "unpin": "恢復為只在此專案與問題相關時才傳送。",
+    "useInChat": "讓此聊天重新使用此專案。",
+    "leaveOutMeeting": "不讓此聊天使用這場會議。其他聊天仍可使用它。",
+    "leaveOutItem": "不讓此聊天把此專案發給模型。其他聊天仍可使用它。",
+    "useAgain": "把此專案恢復原狀，這樣在與問題相關時會再次被使用。",
+    "scope": "選擇此聊天可使用哪些過去的會議。會議越多，回答可能越好，但會佔用更多 Token 預算。",
+    "useMeetings": "開啟時，此聊天中的回答可以參考此工作區的會議。關閉時，不會向模型傳送任何會議文本。",
+    "search": "按會議標題篩選列表。它只縮小列表範圍，不會改變被使用的內容。",
+    "meeting": "勾選後，此聊天可使用這場會議。取消勾選則只在此聊天的回答中排除它。",
+    "showMore": "把更多會議載入到列表中。",
+    "useAll": "把你排除的所有會議放回此聊天。",
+    "estimate": "在你提出第一個問題之前，這是根據工作區內容做出的估算。其中不含會議摘要、摘錄和逐字稿的大小，也不含問題本身，因此實際數字可能更高。",
+    "estimatePreview": "根據此聊天的內容和你目前輸入的文字，預覽下一個回答的起點。實際數字可能不同：它取決於你最終提出的問題，回答期間模型查閱的內容也會計入。"
+  }
+}

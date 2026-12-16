@@ -1,0 +1,197 @@
+{
+  "badge": {
+    "rebuild": "重建"
+  },
+  "strategy": {
+    "label": "上下文策略",
+    "description": "會議期間你的文件如何送到 AI 那裡。",
+    "help": "本地 RAG 在此電腦上搜尋你的文件，只發送最匹配的部分；Gemini 上下文快取會把它們一次性上傳到 Google。兩者都不選時，CueTrace 會把文件整份傳送。",
+    "localRag": {
+      "title": "本地 RAG",
+      "description": "通過 Ollama 在本地為文件生成嵌入向量，使用語義和關鍵詞混合搜尋"
+    },
+    "geminiCache": {
+      "title": "Gemini 上下文快取",
+      "description": "把文件一次性快取到 Gemini，完全跳過本地嵌入"
+    }
+  },
+  "presets": {
+    "title": "快速預設",
+    "subtitle": "每次查詢的預期搜尋延遲",
+    "label": "搜尋預設",
+    "help": "一次性設定搜尋模式、結果數量、片段大小和嵌入模型。較快的預設回答更早，較準確的預設能找到更多內容，但可能需要重建。",
+    "note": "延遲 = 查詢嵌入 + 片段搜尋。“最快”只使用關鍵詞（不做嵌入）。“準確”類預設會生成更小的片段並檢索更多結果，這需要重建索引。",
+    "fastest": {
+      "label": "最快",
+      "description": "僅關鍵詞搜尋，查詢時無需嵌入"
+    },
+    "faster": {
+      "label": "較快",
+      "description": "使用小型嵌入模型的混合搜尋"
+    },
+    "default": {
+      "label": "預設",
+      "description": "速度與準確度的最佳平衡"
+    },
+    "accurate": {
+      "label": "準確",
+      "description": "更多結果、更細的片段、更好的覆蓋面"
+    },
+    "most_accurate": {
+      "label": "最準確",
+      "description": "高維度模型、精細的片段、最大的上下文"
+    }
+  },
+  "connection": {
+    "title": "連線",
+    "connected": "Ollama 已連線",
+    "models_other": "（{{count}} 個模型）",
+    "disconnected": "Ollama 未連線",
+    "startOllama": "請啟動 Ollama 以使用嵌入",
+    "modelAvailable": "{{model}} 可用",
+    "modelMissing": "未找到 {{model}}，請在下方拉取",
+    "embeddingModel": {
+      "label": "嵌入模型",
+      "help": "用此電腦上的 Ollama，把你的文件和每個問題變成數字編碼，讓 CueTrace 能夠匹配它們。更改它需要重建索引。"
+    },
+    "test": {
+      "label": "Ollama 連線",
+      "description": "檢查 Ollama 是否正在執行且可以訪問。",
+      "button": "測試連線",
+      "help": "檢查 Ollama 是否正在執行並有響應。嵌入向量由此電腦上的 Ollama 生成，所以不會向網上傳送任何內容。"
+    },
+    "pull": {
+      "label": "嵌入模型下載",
+      "description": "把所選模型下載到 Ollama 中。",
+      "button": "拉取模型",
+      "pulling": "正在拉取…",
+      "connecting": "正在連線…",
+      "help": "把所選的嵌入模型下載到 Ollama 中。需要聯網一次，並佔用一些磁碟空間。"
+    }
+  },
+  "search": {
+    "title": "搜尋設定",
+    "topK": {
+      "label": "檢索結果數（top-K）",
+      "option_other": "{{count}} 個片段",
+      "help": "有多少個匹配的段落會連同你的問題一起發給 AI。段落越多，涵蓋的範圍越廣，但消耗的 Token 更多，回答也稍慢。"
+    },
+    "mode": {
+      "label": "搜尋模式",
+      "hybrid": "混合（推薦）",
+      "semantic": "僅語義",
+      "keyword": "僅關鍵詞（最快）",
+      "help": "混合搜尋結合基於含義的搜尋和精確詞語搜尋，對大多數文件效果最好。僅關鍵詞最快，但會漏掉換了說法的問題；僅語義可能漏掉精確的名稱。"
+    }
+  },
+  "index": {
+    "title": "索引狀態",
+    "stale": "設定已更改：需要重建",
+    "files": "已索引的檔案",
+    "chunks": "片段總數",
+    "tokens": "Token 總數",
+    "tokensValue": "約 {{k}}k",
+    "lastIndexed": "上次索引",
+    "never": "從未",
+    "progress": "{{done}}/{{total}} 個檔案",
+    "build": {
+      "label": "為你的文件建立索引",
+      "description": "讀取文件併為搜尋做好準備。",
+      "confirm": "確認重建",
+      "required": "需要重建",
+      "rebuild": "重建索引",
+      "build": "構建索引",
+      "help": "重新讀取你的文件並更新搜尋索引。更改嵌入模型、片段大小或重疊之後需要這樣做。"
+    },
+    "clear": {
+      "label": "清除索引",
+      "description": "移除所有已建立的索引。你的檔案保持原樣。",
+      "button": "清除索引",
+      "confirm": "確認清除",
+      "help": "刪除搜尋索引，因此在你再次構建之前不會搜尋文件。你的原始檔案不受影響。"
+    }
+  },
+  "advanced": {
+    "title": "進階設定",
+    "help": "片段大小、重疊、閾值和批大小。預設值適合大多數文件。",
+    "tokens_other": "{{count}} 個 Token",
+    "chunkSize": {
+      "label": "片段大小",
+      "low": "128 · 精確",
+      "high": "2048 · 寬泛",
+      "help": "每個索引片段包含多少 Token。小片段更精確，大片段保留更多上下文；更改它需要重建。"
+    },
+    "overlap": {
+      "label": "片段重疊",
+      "low": "0 · 無重疊",
+      "high": "512 · 最大連續性",
+      "help": "相鄰片段之間重複的 Token，避免一個想法在邊緣被截斷。重疊越多，索引越大；更改它需要重建。"
+    },
+    "threshold": {
+      "label": "相似度閾值",
+      "only": "僅語義",
+      "low": "0.0 · 包含全部",
+      "high": "0.9 · 嚴格",
+      "help": "段落要被使用所需的最低匹配分數。它只適用於“僅語義”搜尋；在混合搜尋中請保持較低。"
+    },
+    "weight": {
+      "label": "語義權重",
+      "only": "僅混合",
+      "readout": "語義 {{semantic}}% / 關鍵詞 {{keyword}}%",
+      "low": "0.0 · 關鍵詞",
+      "high": "1.0 · 語義",
+      "help": "混合搜尋中含義與精確詞語之間的平衡。數值越高越偏重含義，越低越偏重名稱和程式碼。"
+    },
+    "url": {
+      "label": "Ollama URL",
+      "help": "Ollama 執行的位置。只有當 Ollama 使用其他埠或執行在另一臺電腦上時才需要更改。"
+    },
+    "batch": {
+      "label": "批大小",
+      "option_other": "{{count}} 個片段/請求",
+      "help": "建立索引時，每次請求發給 Ollama 多少個片段。批次越大，索引越快，但佔用的記憶體越多；不影響搜尋速度。"
+    },
+    "reset": {
+      "label": "搜尋預設值",
+      "description": "把所有搜尋設定恢復為預設值。",
+      "button": "重置為預設值",
+      "help": "把分塊、搜尋和 Ollama 設定恢復為預設值。你的文件和索引會保留，但可能需要重建。"
+    }
+  },
+  "meetingNote": {
+    "lead": "會議期間：",
+    "body": "即時逐字稿以滾動上下文視窗的方式傳送（在“設定 → AI 操作”中配置），不會存入 RAG 索引。RAG 會從你預先建立索引的文件中檢索最相關的前 {{count}} 個片段。兩者會一起注入 LLM 提示詞。"
+  },
+  "gemini": {
+    "title": "Gemini 上下文快取",
+    "description": "把你的上下文文件一次性上傳到 Gemini 的伺服器。每次查詢都完全跳過本地嵌入，在只有 CPU 的電腦上，每次回答大約快 3 到 5 秒。",
+    "active": "使用中 · 將於 {{time}} 過期",
+    "created": "快取已建立，已快取 {{tokens}} 個 Token",
+    "cleared": "Gemini 快取已清除",
+    "model": {
+      "label": "模型",
+      "help": "用來儲存你快取文件的 Gemini 模型。提問時必須使用同一個模型才能受益。"
+    },
+    "ttl": {
+      "label": "TTL",
+      "min30": "30 分鐘",
+      "hour1": "1 小時",
+      "hour2": "2 小時",
+      "hour24": "24 小時",
+      "help": "Google 保留快取的時長。之後你需要重新建立。"
+    },
+    "create": {
+      "label": "快取你的上下文文件",
+      "description": "一次性上傳，這樣每個問題都可以跳過本地搜尋。",
+      "button": "用上下文文件建立快取",
+      "help": "把你的上下文文件一次性上傳到 Google 的伺服器。它們會離開此電腦，所以只用於你願意傳送的文件。"
+    },
+    "cached": {
+      "label": "已快取的上下文",
+      "model": "模型：",
+      "tokens": "已快取的 Token：",
+      "clear": "清除",
+      "help": "Google 目前為你儲存的文件。清除會刪除 Google 上的快取；你隨時可以重新建立。"
+    }
+  }
+}

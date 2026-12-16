@@ -1,0 +1,212 @@
+{
+  "title": "訂閱（本地 CLI）",
+  "beta": {
+    "label": "測試版",
+    "help": "仍在測試中。它可以使用，但可能還有不完善之處。"
+  },
+  "intro": "使用你在此電腦上自己的 {{agents}} 登入。CueTrace 永遠看不到你的憑據。",
+  "tile": {
+    "help": "在下方顯示 {{name}} 的連線、模型和備用設定。"
+  },
+  "state": {
+    "checking": "正在檢查…",
+    "failed": "無法檢查",
+    "connected": "已連線",
+    "api_billed": "API 帳戶",
+    "logged_out": "已退出登入",
+    "unknown": "登入狀態未知",
+    "not_installed": "未安裝",
+    "npm_only": "需要原生安裝",
+    "outdated": "需要更新",
+    "pick_model": "選擇模型",
+    "limited": "使用限額",
+    "error": "會話錯誤"
+  },
+  "line": {
+    "checking": "正在查詢 {{product}}…",
+    "failed": "無法檢查 {{product}}",
+    "notInstalled": "未安裝",
+    "npmOnly": "偵測到通過 npm 安裝的 Claude Code。CueTrace 需要原生安裝程式。",
+    "pickModel": "已登入。請在下方為每個檔位選擇模型。",
+    "unknown": "已安裝。無法獲取登入狀態。",
+    "apiKeyLogin": "使用 API 金鑰登入，需要 ChatGPT",
+    "loggedOut": "未登入",
+    "limited": "已達到使用限額",
+    "stopped": "會話已停止",
+    "google": "已用 Google 登入",
+    "provider": "已登入某個提供商",
+    "loggedIn": "已登入",
+    "notSubscription": "不是訂閱帳戶"
+  },
+  "outdated": {
+    "line": "{{product}} {{version}} 版本過舊",
+    "lineNoVersion": "{{product}} 版本過舊",
+    "needsRelease": "需要 OpenCode {{line}}",
+    "noteRelease": "CueTrace 已針對 OpenCode {{line}} 測試。請用 `{{command}}` 安裝它，然後檢查連線。",
+    "noteMinimum": "CueTrace 需要 Claude Code {{version}} 或更高版本。請更新它，然後檢查連線。",
+    "noteNewer": "CueTrace 需要更新版本的 Claude Code。請更新它，然後檢查連線。",
+    "in": "在{{where}}中：",
+    "terminal": "終端"
+  },
+  "result": {
+    "couldntCheckWhy": "無法檢查：{{error}}",
+    "couldntCheck": "無法檢查",
+    "connected": "✓ 已連線",
+    "notSubscription": "未使用你的訂閱",
+    "notLoggedIn": "未登入",
+    "loginUnavailable": "無法獲取登入狀態",
+    "npmOnly": "偵測到 npm 安裝。CueTrace 需要原生安裝程式。",
+    "updateNeeded": "需要更新",
+    "pickModel": "選擇模型",
+    "notInstalled": "未安裝",
+    "checked": "{{ago}}檢查"
+  },
+  "ago": {
+    "justNow": "剛剛",
+    "minutes": "{{count}} 分鐘前",
+    "hours": "{{count}} 小時前",
+    "days": "{{count}} 天前"
+  },
+  "binary": {
+    "version": "v{{version}}",
+    "help": "CueTrace 在此電腦上找到該程式的位置：{{path}}"
+  },
+  "viewing": {
+    "line": "正在檢視 {{name}}。CueTrace 正在使用 {{inUse}}。",
+    "anotherProvider": "另一個提供商",
+    "use": "使用 {{name}}",
+    "useHelp": "讓 {{name}} 成為在 CueTrace 中回答的 AI。在 {{name}} 安裝並登入之前，它保持關閉。",
+    "switchFailed": "無法切換到 {{name}}：{{message}}"
+  },
+  "check": {
+    "button": "檢查連線",
+    "busy": "正在檢查…",
+    "help": "重新查詢 {{name}} 和你的登入狀態，並重新整理它的模型列表。"
+  },
+  "install": {
+    "npmNote": "CueTrace 執行的是 Claude Code 的原生應用，而不是 npm 包。請用原生安裝程式安裝它，登入一次，然後檢查連線。",
+    "linkHelp": "在瀏覽器中開啟 {{name}} 的安裝頁面。",
+    "linkDefault": "安裝 {{name}}",
+    "openFailed": "無法開啟瀏覽器：{{message}}"
+  },
+  "login": {
+    "open": "開啟終端以登入",
+    "help": "開啟一個終端，讓你登入 {{name}}。CueTrace 看不到你在其中輸入的內容。",
+    "waiting": "正在等待登入…",
+    "openFailed": "無法開啟終端：{{message}}"
+  },
+  "apiBilled": {
+    "note": "此 {{name}} 登入按 API 帳戶計費，而不是按你的訂閱。",
+    "hint": {
+      "claude_cli": "它仍可使用，但按 API 價格計費。要使用你的訂閱，請在終端中用你的 {{name}} 帳戶登入（在那裡執行 /login）。",
+      "codex_cli": "它仍可使用，但按 API 價格計費。要使用你的訂閱，請在終端中用你的 {{name}} 帳戶登入，並選擇“Sign in with ChatGPT”。",
+      "other": "它仍可使用，但按 API 價格計費。要使用你的訂閱，請在終端中用你的 {{name}} 帳戶登入。"
+    }
+  },
+  "codexApiKey": "此 Codex 登入使用的是 API 金鑰。CueTrace 需要用你的 ChatGPT 帳戶登入的 Codex：請執行 `codex login`，並選擇“Sign in with ChatGPT”。",
+  "agents": {
+    "claude_cli": {
+      "loginHint": "在終端中登入一次：Claude 會在那裡開啟並引導你完成。你的登入資訊只在你和 Claude 之間。",
+      "installHint": "此電腦上沒有安裝 Claude Code。請安裝它，登入一次，然後檢查連線。",
+      "installLink": "安裝 Claude Code"
+    },
+    "antigravity_cli": {
+      "loginHint": "在終端中登入一次：Antigravity 會在那裡開啟，並請你用 Google 登入。你的登入資訊只在你和 Google 之間。",
+      "installHint": "此電腦上沒有安裝 Antigravity。請從 antigravity.google 安裝它，登入一次，然後檢查連線。",
+      "installLink": "獲取 Antigravity",
+      "effortNote": "Antigravity 把思考強度寫在模型名稱裡，所以沒有單獨的思考強度設定。"
+    },
+    "codex_cli": {
+      "loginHint": "在終端中登入一次：在那裡選擇“Sign in with ChatGPT”。你的登入資訊只在你和 OpenAI 之間。",
+      "installHint": "此電腦上沒有安裝 Codex。請用 `npm i -g @openai/codex` 安裝它，登入一次，然後檢查連線。"
+    },
+    "opencode_cli": {
+      "loginHint": "在終端中登入一次：執行 `opencode auth login` 並選擇一個提供商。你的憑據由 OpenCode 保管。CueTrace 只使用你已登入的提供商的模型，也絕不會替你選擇。",
+      "installHint": "此電腦上沒有安裝 OpenCode。請安裝 CueTrace 測試所用的版本（`{{command}}`），執行一次 `opencode auth login`，然後檢查連線。",
+      "installLink": "獲取 OpenCode",
+      "effortNote": "OpenCode 讓每個模型按它自己的思考強度執行，所以沒有單獨的思考強度設定。"
+    }
+  },
+  "models": {
+    "title": "模型",
+    "appliesNext": "應用於下一個會話",
+    "unavailableClaude": "無法獲取模型列表。顯示的是標準模型。",
+    "unavailableOther": "無法獲取模型列表。請登入並檢查連線。",
+    "stale": "無法重新整理模型列表。顯示的是最近一次的列表。",
+    "latest": "最新",
+    "pinned": "固定版本",
+    "perUseGroup": "{{label}}（按用量付費）",
+    "pick": "選擇模型",
+    "none": "沒有可用的模型",
+    "defaultModel": "預設模型",
+    "noLongerClaude": "已不再提供",
+    "noLongerPick": "已不再提供。請選擇其他模型。",
+    "noLongerUsing": "已不再提供，正在使用 {{model}}",
+    "notSupported": "不支援",
+    "effortNone": "此模型不支援設定思考強度。",
+    "defaultFirst": "列表中的第一個模型",
+    "defaultNone": "無，由你選擇",
+    "fast": {
+      "model": {
+        "label": "快速模型",
+        "description": "即時回答和快速操作",
+        "help": "在會議進行時回答並執行快速操作的模型。模型越小，速度越快。"
+      },
+      "effort": {
+        "label": "快速模型思考強度",
+        "description": "回答前思考得多深",
+        "help": "快速模型在回答前投入多少思考。越低越快，越高越細緻。"
+      },
+      "thinking": {
+        "label": "快速模型擴充套件思考",
+        "help": "讓快速模型在回答前逐步推理。關閉時回覆最快；開啟時回答更有深度，但稍慢。"
+      }
+    },
+    "deep": {
+      "model": {
+        "label": "深度模型",
+        "description": "回顧和過往會議",
+        "help": "用於回顧和詢問過往會議的模型。模型越大，讀得越仔細，也越耗時。"
+      },
+      "effort": {
+        "label": "深度模型思考強度",
+        "description": "回答前思考得多深",
+        "help": "深度模型在回答前投入多少思考。越低越快，越高越細緻。"
+      },
+      "thinking": {
+        "label": "深度模型擴充套件思考",
+        "help": "讓深度模型在回答前逐步推理。關閉時回覆最快；開啟時回答更有深度，但稍慢。"
+      }
+    },
+    "thinkingHint": "關閉：回覆最快 · 開啟：推理更深入，但較慢"
+  },
+  "effort": {
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "xhigh": "超高",
+    "max": "最高",
+    "ultra": "極致"
+  },
+  "opencode": {
+    "privacy": "OpenCode 不會保留你會議的任何內容：它的會話只存在於記憶體中。",
+    "noProvider": "尚未連線任何提供商。請執行 `opencode auth login`，然後檢查連線。",
+    "connected": "已連線：{{providers}}。請為每個檔位選擇模型；CueTrace 絕不會替你選擇。",
+    "perUseKey": "{{label}}（此電腦上的金鑰，按用量付費）"
+  },
+  "fallback": {
+    "title": "備用",
+    "description": "在 {{name}} 不可用時（未登入、達到使用限額、崩潰）負責回答。",
+    "none": "無",
+    "firstModel": "提供商的第一個模型",
+    "loading": "正在載入模型…",
+    "provider": {
+      "label": "備用提供商",
+      "help": "當 {{name}} 無法回答時，由另一個 AI 替你回答，這樣會議就不會沒有幫助。它需要在“設定 > LLM 提供商”中單獨設定。"
+    },
+    "model": {
+      "label": "備用模型",
+      "help": "備用提供商使用的模型。保持為第一個模型，即由提供商自行選擇。"
+    }
+  }
+}

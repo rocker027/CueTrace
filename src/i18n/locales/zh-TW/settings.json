@@ -1,0 +1,795 @@
+{
+  "hotkeys": {
+    "search": {
+      "placeholder": "按操作或按鍵搜尋",
+      "aria": "搜尋快速鍵",
+      "help": "輸入操作名稱或按鍵的一部分,例如“書籤”或“ctrl+m”,即可縮小列表範圍。"
+    },
+    "empty": {
+      "title": "沒有與“{{query}}”匹配的快速鍵",
+      "body": "試試操作名稱，例如書籤，或按鍵，例如 Ctrl+M。",
+      "clear": "清除搜尋"
+    },
+    "reset": {
+      "all": "全部重置",
+      "allAria": "把所有快速鍵重置為預設值",
+      "allHelp": "把每個快速鍵恢復為原來的按鍵。把按鍵還給其他應用的開關保持不變。",
+      "row": "把{{action}}重置為 {{keys}}"
+    },
+    "groups": {
+      "meetings": {
+        "title": "會議",
+        "description": "開始、結束和標記會議。"
+      },
+      "windows": {
+        "title": "視窗和檢視",
+        "description": "在 CueTrace 的視窗和設定之間切換。"
+      },
+      "ai": {
+        "title": "AI 和提問",
+        "description": "在 CueTrace 或任意應用中執行 AI 操作。"
+      },
+      "privacy": {
+        "title": "隱私",
+        "description": "讓 CueTrace 不出現在螢幕共用中。"
+      },
+      "panels": {
+        "title": "懸浮窗面板",
+        "description": "在會議懸浮窗中開啟和關閉面板。"
+      }
+    },
+    "scope": {
+      "anyApp": "任意應用",
+      "overlay": "懸浮窗",
+      "meetingWindow": "會議視窗",
+      "inApp": "在 CueTrace 中"
+    },
+    "badKey": "不能使用該按鍵。請試試字母、數字、符號、Space、F 鍵或方向鍵。",
+    "layoutKey": "在你的鍵盤佈局上，這個鍵不在系統級快速鍵所需的位置。請試試字母、數字、Space、F 鍵或方向鍵。",
+    "needsModifier": "在所有應用中使用的按鍵需要同時按住 Ctrl、Alt、Cmd 或 Win。試試 Ctrl+Shift 加一個字母。",
+    "overlayKey": "此按鍵單獨生效，請使用一個字母或數字，不要加 Ctrl、Alt 或 Shift。",
+    "alreadyUsed": "{{keys}} 已被“{{action}}”使用",
+    "osRefused": "{{keys}} 已被其他應用佔用。請換一個按鍵。",
+    "nowIs": "“{{action}}”現在是 {{keys}}",
+    "resetDone": "快速鍵已重置為預設值",
+    "pressFor": "請為“{{action}}”按一個鍵。按 Esc 取消。",
+    "pressKey": "請按鍵…",
+    "notSet": "未設定",
+    "changeFor": "更改“{{action}}”的快速鍵，當前為 {{keys}}",
+    "cancel": "取消",
+    "switchAria": "{{action}}：在所有應用中有效",
+    "locked": "此按鍵由 CueTrace 自用，無法更改。",
+    "portalHeld": "此快速鍵由你的桌面環境管理：{{keys}}。如需更改，請在系統設定中修改（GNOME：設定 > 應用 > CueTrace；KDE Plasma：系統設定 > 鍵盤 > 快速鍵）。",
+    "portalChange": "在此桌面上，該快速鍵需在系統設定中更改，而不是在這裡。GNOME：設定 > 應用 > CueTrace。KDE Plasma：系統設定 > 鍵盤 > 快速鍵。",
+    "lockedAria": "{{action}}：{{keys}}，固定",
+    "link": {
+      "change": "在快速鍵中更改",
+      "aria": "在快速鍵中更改{{action}}，當前為 {{keys}}",
+      "stealthLabel": "共用螢幕時隱藏的快速鍵"
+    },
+    "capture": {
+      "noImages": "已關閉：此 AI 無法讀取圖片。請使用 Claude（訂閱）或 OpenCode。"
+    },
+    "footer": "更改會立即儲存。在文本框中輸入時，CueTrace 內和懸浮窗的按鍵不會觸發。標有“任意應用”的按鍵在 CueTrace 執行期間會從其他所有應用中取走：關閉它的開關即可歸還。如果其他應用已佔用某個按鍵，CueTrace 會告訴你。",
+    "actions": {
+      "startEnd": {
+        "description": "開始一場會議，或結束正在進行的會議。",
+        "help": "在任意應用中開始會議，或結束正在進行的會議。關閉後，{{keys}} 會還給其他應用。"
+      },
+      "bookmark": {
+        "description": "標記會議中的這一刻。",
+        "help": "標記會議的這一刻，方便你之後找到它。"
+      },
+      "mute": {
+        "description": "靜音或取消靜音你的麥克風。",
+        "help": "為 CueTrace 靜音或取消靜音你的麥克風。通話中的其他人不受影響。"
+      },
+      "notes": {
+        "description": "立即更新即時筆記。",
+        "help": "讓即時筆記立即更新，而不是等待。"
+      },
+      "switchView": {
+        "description": "在懸浮窗和儀表板之間切換。",
+        "help": "在小型會議懸浮窗和完整視窗之間切換。關閉後，{{keys}} 會還給其他應用，例如在 Word 中它用來加粗文字。"
+      },
+      "settings": {
+        "description": "開啟或關閉設定。",
+        "help": "在 CueTrace 的任何位置開啟此“設定”介面。關閉後，{{keys}} 會還給其他應用。"
+      },
+      "mode_assist": {
+        "description": "回答剛才所說的內容。",
+        "help": "請 AI 給出最符合當前對話的回答。CueTrace 視窗處於焦點時可用。"
+      },
+      "mode_say": {
+        "description": "建議接下來要說的話。",
+        "help": "根據最近幾行，寫出一段你可以大聲說出的回覆。這只是建議，說什麼仍由你決定。"
+      },
+      "mode_shorten": {
+        "description": "把上一個回答變短。",
+        "help": "用更少的字重寫上一個回答。需要快速作答時很有用。"
+      },
+      "mode_followup": {
+        "description": "建議一個追問的問題。",
+        "help": "根據到目前為止的對話，建議接下來可以問的問題。"
+      },
+      "mode_recap": {
+        "description": "總結到目前為止的會議。",
+        "help": "給出到目前為止所說內容的簡短回顧。它只使用逐字稿，不使用你的文件。"
+      },
+      "mode_ask": {
+        "description": "輸入你自己的問題。",
+        "help": "開啟提問框，讓你為 AI 輸入問題。按 Enter 傳送。"
+      },
+      "assistAnyApp": {
+        "description": "會議期間，不用切換到 CueTrace 就能請求回答。空格鍵只在懸浮窗中有效。",
+        "help": "在另一個應用位於前臺時請 AI 給出回答，這樣你在通話中無需切換視窗。"
+      },
+      "capture": {
+        "description": "會議期間，讓你選擇螢幕上的一塊區域並附加到提問框。由你自己傳送。",
+        "help": "在你的螢幕上開啟區域選擇：拖動選出一塊區域，把它的截圖放入提問框，或按 Enter 選擇整個螢幕。在你按下發送之前不會發送任何內容。"
+      },
+      "stealth": {
+        "description": "在螢幕共用和錄製中顯示或隱藏 CueTrace。",
+        "help": "在任意應用中開啟或關閉“共用螢幕時隱藏”的按鍵。請選一個沒有其他程式使用的按鍵。"
+      },
+      "stats": {
+        "description": "顯示誰說了多少。",
+        "help": "顯示到目前為止每個人說了多少話。"
+      },
+      "bookmarks": {
+        "description": "開啟你標記的時刻列表。",
+        "help": "開啟你標記的時刻列表。"
+      },
+      "closePanels": {
+        "description": "關閉所有已開啟的面板。"
+      },
+      "workspaceSwitcher": {
+        "description": "搜尋工作區並開啟其中一個。",
+        "help": "在啟動器的任何位置開啟一個框，按名稱查詢並開啟工作區。"
+      },
+      "workspaceCreate": {
+        "description": "新建一個工作區。",
+        "help": "在啟動器的任何位置新建一個工作區。"
+      },
+      "workspaceLibrary": {
+        "description": "視窗太窄、無法在聊天旁顯示資料庫時，顯示或隱藏資料庫。",
+        "help": "視窗太窄、無法把資料庫放在聊天旁邊時，顯示或隱藏資料庫。"
+      },
+      "devLog": {
+        "description": "顯示或隱藏開發日誌面板。",
+        "help": "在會議視窗中顯示或隱藏開發日誌面板。"
+      }
+    },
+    "chordModifier": "此按鍵需要同時按住 Ctrl、Alt 或 Cmd，這樣不會干擾輸入。請試試 Ctrl+Shift 加一個字母。"
+  },
+  "retention": {
+    "title": "保留錄音和逐字稿",
+    "description": "除非你選擇一個期限，否則不會刪除任何內容。CueTrace 每天檢查一次，絕不會在會議期間檢查。你用“保留”固定的會議不會受影響，儲存到你的匯出資料夾的副本也不會。錄音會移到{{trash}}。",
+    "previewFailed": "無法檢查將會移除什麼，所以沒有更改任何內容",
+    "periods": {
+      "forever": "永久",
+      "1y": "1 年",
+      "3m": "3 個月",
+      "1m": "1 個月",
+      "1w": "1 周",
+      "1d": "1 天"
+    },
+    "audio": {
+      "label": "保留音訊錄音",
+      "help": "會議的音訊在此電腦上保留多久。較舊的錄音會移到{{trash}}，所以你仍可以找回。"
+    },
+    "transcripts": {
+      "label": "保留逐字稿",
+      "help": "會議的文字逐字稿保留多久。期限越短越能釋放空間，但逐字稿一旦消失就無法恢復。"
+    },
+    "deleteMeeting": {
+      "label": "改為刪除整場會議",
+      "description": "逐字稿過期時，會議會隨之一起刪除：摘要、筆記、待辦事項和錄音。",
+      "foreverNote": "在逐字稿不是永久保留時適用。",
+      "help": "逐字稿過期時，移除整場會議，而不只是逐字稿。保持關閉則會保留摘要、筆記和待辦事項。"
+    },
+    "confirm": {
+      "titleSave": "儲存這個期限？",
+      "titleRemove": "移除比這更早的內容？",
+      "save": "儲存",
+      "saveAndRemove": "儲存並移除",
+      "summary": "錄音：{{audio}}。逐字稿：{{transcripts}}。",
+      "summary_wholeMeeting": "錄音：{{audio}}。逐字稿：{{transcripts}}，並刪除整場會議。",
+      "nothingYet": "目前還沒有這麼舊的內容，所以現在不會移除任何內容。更早的內容會從下一次每日檢查起被移除。",
+      "willRemove": "CueTrace 會在下一次每日檢查時移除以下內容，之後隨著內容變舊，會再次移除：",
+      "listLabel": "將被移除的內容"
+    }
+  },
+  "stealth": {
+    "toggleFailed": "無法更改螢幕共用可見性：{{error}}",
+    "hide": {
+      "label": "共用螢幕時隱藏",
+      "description": "CueTrace 仍顯示在你的螢幕上，但不會出現在螢幕共用、錄製或截圖中（Zoom、Teams、Meet、OBS 等）。請僅在允許的場合使用。",
+      "help": "讓別人看不到 CueTrace 的視窗，而你仍能看到它們。它適用於大多數螢幕共用和錄製工具。",
+      "unsupported": "此電腦上不可用。"
+    },
+    "keepOnTop": {
+      "label": "讓 CueTrace 保持置頂",
+      "description": "CueTrace 保持在其他應用之上，這樣你檢視別的應用時不會丟失會議視窗。關閉後，其他應用可以覆蓋 CueTrace。",
+      "help": "預設只有正在進行的會議視窗保持置頂。關閉後，CueTrace 的視窗都不會置頂；再次開啟後，儀表板也會保持置頂。"
+    }
+  },
+  "network": {
+    "title": "網路",
+    "description": "CueTrace 如何連線 AI、語音和翻譯服務。Ollama 和 LM Studio 等本地應用從不使用代理。",
+    "webViewNote": "Web Speech、Azure MAI Streaming 和更新說明執行在應用的網頁檢視中。無論你在這裡選哪種模式，它們都只遵循系統的代理設定。",
+    "mode": {
+      "label": "代理模式",
+      "system": "系統",
+      "none": "不使用代理",
+      "manual": "手動",
+      "systemNote": "使用系統設定以及 HTTPS_PROXY、HTTP_PROXY 和 NO_PROXY 中的代理。不支援代理自動配置指令碼（PAC、WPAD）：請使用“手動”並輸入代理地址。",
+      "noneNote": "直接連線，忽略此電腦上的任何代理。",
+      "manualNote": "讓 AI、語音和翻譯的流量通過下方的代理。",
+      "help": "代理是你的網路用來轉發網際網路流量的伺服器。“系統”會遵循此電腦的設定，對大多數人來說是正確的選擇。"
+    },
+    "url": {
+      "label": "代理地址",
+      "description": "http、https 或 socks5。不帶字首時使用 http。",
+      "help": "你的代理伺服器地址，例如 proxy.company.com:8080。你離開此欄位時就會生效。",
+      "placeholder": "http://proxy.company.com:8080"
+    },
+    "user": {
+      "label": "使用者名稱（可選）",
+      "none": "無",
+      "help": "只有在你的代理要求登入時才需要。否則請留空。"
+    },
+    "password": {
+      "label": "密碼",
+      "description": "密碼儲存在系統憑據儲存中，而不是設定裡。",
+      "help": "你離開此欄位時會儲存到 {{store}}，絕不會儲存在 CueTrace 的設定檔案裡。CueTrace 無法再把它顯示給你。",
+      "saved": "已儲存。輸入新密碼可取代",
+      "remove": "移除已儲存的密碼",
+      "saveFailed": "無法儲存密碼：{{error}}",
+      "removeFailed": "無法移除密碼：{{error}}"
+    },
+    "bypass": {
+      "label": "不使用代理的地址（可選）",
+      "none": "無",
+      "description": "用逗號分隔。主機名、*.domain、IP 地址和範圍都可以。",
+      "help": "CueTrace 不經過代理直接訪問的地址，例如公司伺服器。其他所有內容仍通過代理。",
+      "placeholder": "intranet.company.com, *.internal, 10.0.0.0/8"
+    },
+    "test": {
+      "label": "測試連線",
+      "testing": "正在測試…",
+      "help": "應用你輸入的內容，然後像 CueTrace 那樣發出一個測試請求。它會顯示是否成功以及速度如何。",
+      "okDirect": "已直接連線，用時 {{ms}} 毫秒。",
+      "okVia": "已通過 {{via}} 連線，用時 {{ms}} 毫秒。",
+      "failed": "連線失敗。"
+    }
+  },
+  "thinking": {
+    "label": "思考",
+    "description": "關閉時回答更快。並非每個模型都支援；CueTrace 會自動回退。",
+    "help": "讓推理模型在回答前先思考。思考得越多，回答可能越好，但耗時更長、費用更高。",
+    "options": {
+      "auto": "自動",
+      "off": "關",
+      "low": "低",
+      "high": "高"
+    },
+    "advanced": "高階：額外的請求 JSON",
+    "advancedHelp": "顯示一個欄位，用於填寫隨每個請求傳送給此 AI 的額外設定。大多數人都用不到。",
+    "json": {
+      "label": "額外的請求 JSON",
+      "description": "合併到每個請求中的 JSON 物件，位於 CueTrace 自己的欄位之後。",
+      "ollamaNote": "“options”會逐鍵合併。",
+      "ignored": "“model”、“messages”和“stream”會被忽略。",
+      "invalid": "{{error}}。在修正之前不會發送任何內容。",
+      "help": "此 AI 的額外選項，例如更大的上下文長度。只有有效的 JSON 才會被儲存或傳送；留空則不傳送任何額外內容。",
+      "empty": "空",
+      "placeholder": "{\"top_p\": 0.9}",
+      "placeholderOllama": "{\"options\": {\"num_ctx\": 8192}}"
+    }
+  },
+  "detection": {
+    "unsupported": "目前僅在 Windows 上可用；macOS 支援即將推出。",
+    "unsupportedLinux": "Linux 上暫不可用。目前可在 Windows 上使用。",
+    "policy": {
+      "ask": "詢問",
+      "auto": "自動開始",
+      "autoAria": "自動開始",
+      "off": "不詢問"
+    },
+    "enabled": {
+      "label": "偵測會議",
+      "description": "當這些應用中開始通話時，會彈出一個小提示，詢問是否啟動 CueTrace，並以該通話命名。CueTrace 只檢查哪個應用在使用你的麥克風；在你開始之前絕不會收聽。",
+      "help": "監視哪些應用在使用你的麥克風，並在通話類應用使用時提示你開始會議。在你說開始之前，它絕不會錄音或收聽。"
+    },
+    "apps": {
+      "label": "在以下應用中開始通話時",
+      "groupLabel": "每個應用的處理方式",
+      "description": "“詢問”會顯示提示。“自動開始”不經詢問就開始會議，“不詢問”則不理會該應用。聊天類應用預設是“不詢問”，因為那裡的通話只是附帶功能。瀏覽器中的通話會根據當前標籤頁識別。",
+      "help": "按應用選擇：“詢問”會顯示提示，“自動開始”會立即開始會議，“不詢問”則忽略該應用。會議類應用預設為“詢問”，聊天類應用預設為“不詢問”。"
+    },
+    "endWhenCallEnds": {
+      "label": "通話結束時結束會議",
+      "description": "只適用於從偵測到的通話開始的會議，絕不適用於手動或線下會議。先會有 30 秒倒計時通知，選擇“繼續”可以取消。",
+      "help": "當通話應用不再使用麥克風時，替你結束會議。30 秒的通知讓你可以選擇讓會議繼續。"
+    },
+    "startAs": {
+      "label": "開始為",
+      "description": "偵測到的會議會歸入你的預設工作區 {{workspace}}，並在它設有場景時使用該場景開始。你可以在提示中選擇其他工作區。",
+      "help": "偵測到的會議開始時使用的場景，它決定 AI 如何提供幫助。預設工作區自己設有場景時，以它的場景為準。"
+    },
+    "dismiss": {
+      "label": "提示顯示時長",
+      "help": "開始提示在自行消失之前會等待多久。選擇“通話結束前”則會在整個通話期間一直顯示。",
+      "options": {
+        "0": "通話結束前",
+        "30": "30 秒",
+        "60": "1 分鐘",
+        "120": "2 分鐘"
+      }
+    },
+    "check": {
+      "label": "檢查通話",
+      "description": "每次檢查只需幾毫秒。越頻繁，通話開始後提示出現得越快。",
+      "help": "CueTrace 多久檢視一次哪些應用在使用麥克風。檢查越快，越早發現通話，而且幾乎沒有開銷。",
+      "options": {
+        "1": "每 1 秒",
+        "2": "每 2 秒",
+        "3": "每 3 秒",
+        "5": "每 5 秒",
+        "10": "每 10 秒"
+      }
+    }
+  },
+  "general": {
+    "language": {
+      "label": "語言",
+      "description": "CueTrace 自己介面的語言。預設是英語。",
+      "help": "立即更改 CueTrace 介面中的文字，無需重啟。標有“預覽”的語言由機器翻譯，尚未經過審閱；授權和隱私文本仍保持英文。",
+      "preview": "{{name}}（預覽）"
+    },
+    "theme": {
+      "label": "主題",
+      "description": "選擇你偏好的外觀",
+      "help": "深色、淺色，或跟隨 Windows。它只更改顏色。",
+      "dark": "深色",
+      "light": "淺色",
+      "system": "系統"
+    },
+    "behavior": {
+      "title": "行為"
+    },
+    "autoSummary": {
+      "label": "每場會議結束後生成摘要",
+      "description": "會議結束時，CueTrace 會生成摘要。很短的會議和已設為不讓 AI 使用的會議會被跳過。",
+      "help": "會議結束時，CueTrace 會用你選擇的 AI 模型生成與“摘要”選項卡相同的摘要，並儲存到該會議中。它會把逐字稿傳送給該模型，所以對已設為不讓 AI 使用的會議和很短的會議（不足 2 分鐘或只有幾行）絕不會這樣做。如果失敗，該會議的“摘要”選項卡會顯示錯誤並提供“重試”。關閉後，只有在你提出時才會生成摘要。沒有摘要的會議隨時可以手動生成。"
+    },
+    "aiTitles": {
+      "label": "AI 標題",
+      "description": "根據所說的內容為每場會議命名。你自己輸入的標題絕不會被更改。",
+      "help": "用對話中提取的簡短名稱給每場會議命名，而不是用日期。你自己輸入的標題會保持不變。"
+    },
+    "startOnLogin": {
+      "label": "登入時啟動",
+      "description": "登入時自動啟動 CueTrace",
+      "helpLinux": "你登入時，CueTrace 會通過桌面的自啟動列表在系統匣中開啟。不會顯示任何視窗，也絕不會自行開始錄音。",
+      "help": "你登入 Windows 時，CueTrace 會在系統匣中開啟。不會顯示任何視窗，也絕不會自行開始錄音。"
+    },
+    "export": {
+      "title": "匯出",
+      "label": "把會議儲存到資料夾",
+      "description": "每場會議結束後，把它寫入你選擇的資料夾",
+      "help": "把每場已結束會議的副本寫入你選擇的資料夾，供筆記應用或備份使用。即使之後保留期限把會議刪除，這份副本仍會保留。",
+      "folder": {
+        "label": "資料夾",
+        "none": "尚未選擇資料夾",
+        "pick": "選擇",
+        "choose": "選擇一個資料夾以開始儲存。",
+        "help": "副本寫入的位置。CueTrace 會記住該資料夾，並且每種格式生成一個檔案。"
+      },
+      "formats": {
+        "label": "格式",
+        "groupLabel": "匯出格式",
+        "pickOne": "請至少選擇一種格式。",
+        "default": "Markdown",
+        "help": "要寫入哪些檔案型別。Markdown 用於閱讀，SRT 和 WebVTT 是字幕檔案，JSON 保留每個欄位。",
+        "names": {
+          "markdown": "Markdown",
+          "srt": "SRT",
+          "vtt": "WebVTT",
+          "json": "JSON"
+        }
+      }
+    },
+    "moved": "上下文視窗、問題偵測、自動回答和 AI 指令已移到“AI 操作”選項卡。",
+    "window": {
+      "title": "視窗"
+    },
+    "opacity": {
+      "label": "懸浮窗透明度",
+      "description": "你能透過會議視窗看到多少內容。數值越低，越能真正看到後面的內容，包括面板。文字會保留一圈細細的視窗顏色輪廓，以保持可讀。會議視窗中的眼睛按鈕會依次切換 100%、85%、65%、45% 和 30%。",
+      "help": "會議視窗有多透明。越低，越能看到它後面的內容，但也越難閱讀。",
+      "transparent": "透明",
+      "solid": "不透明"
+    },
+    "positions": {
+      "label": "視窗位置",
+      "description": "CueTrace 會為每種顯示器設定記住每個視窗的位置。如果某個視窗跑到了夠不到的地方，可以把兩個視窗都放回主螢幕。",
+      "help": "把主視窗和會議懸浮窗移回你的主螢幕。顯示器變化後視窗跑到螢幕之外時使用。",
+      "reset": "重置視窗位置"
+    },
+    "dataDir": {
+      "title": "儲存",
+      "label": "資料目錄",
+      "description": "會議資料和錄音的儲存位置",
+      "help": "儲存你的會議、錄音和設定的資料夾。更改它不會移動現有資料。",
+      "default": "預設的應用資料目錄",
+      "change": "更改",
+      "pickerTitle": "選擇資料目錄"
+    }
+  },
+  "about": {
+    "tagline": "AI 會議助手與即時面試副駕駛",
+    "chips": {
+      "tauri": "Tauri 2",
+      "stack": "React + Rust"
+    },
+    "facts": {
+      "buildDate": "構建日期",
+      "developer": "開發者",
+      "architecture": "架構",
+      "license": "授權",
+      "licenseValue": "MIT"
+    },
+    "updates": {
+      "title": "更新",
+      "help": "顯示此 CueTrace 副本是否為最新版本，並讓你手動檢查。更新從 GitHub 下載，並在安裝前用 CueTrace 的簽名驗證。",
+      "justNow": "剛剛",
+      "lastChecked": "上次檢查：{{when}}",
+      "notChecked": "尚未檢查",
+      "upToDate": "你使用的已是最新版本",
+      "checking": "正在檢查更新…",
+      "connecting": "正在連線 GitHub",
+      "downloading": "正在下載更新",
+      "downloadingVersion": "正在下載 v{{version}}",
+      "inBackground": "在後臺進行",
+      "ready": "v{{version}} 已可安裝",
+      "installsOnQuit": "結束 CueTrace 時安裝",
+      "openToInstall": "開啟即可安裝",
+      "downloadFailed": "下載失敗",
+      "checkFailed": "檢查更新失敗",
+      "unknownError": "未知錯誤",
+      "available": "v{{version}} 可用",
+      "autoOff": "自動更新已關閉",
+      "check": "檢查更新",
+      "checkHelp": "向 GitHub 詢問是否有更新的版本。在你同意之前，或在開啟自動更新時退出之前，不會安裝任何內容。",
+      "whatsNew": "新增內容",
+      "whatsNewHelp": "顯示新版本中的更改，並附帶安裝它的按鈕。",
+      "retry": "重試",
+      "retryHelp": "再次嘗試下載。",
+      "download": "下載",
+      "downloadHelp": "立即下載新版本。它會在你結束 CueTrace 時安裝，或從“新增內容”視窗安裝。",
+      "packageInstall": "安裝新的 .deb 或 .rpm 進行更新",
+      "openRelease": "打開發布頁",
+      "openReleaseHelp": "開啟 GitHub 上的釋出頁面，其中有新的 .deb 和 .rpm。",
+      "skip": {
+        "label": "跳過此版本",
+        "action": "跳過此版本",
+        "help": "不再提示此版本。有更新的版本釋出時會再次通知你。"
+      },
+      "auto": {
+        "label": "自動更新",
+        "description": "在後臺下載，並在你退出時安裝",
+        "help": "在後臺悄悄下載新版本，並在你結束 CueTrace 時安裝，絕不會在會議進行中安裝。關閉後，只有在你選擇時才會更新。"
+      }
+    },
+    "diagnostics": {
+      "title": "診斷",
+      "description": "CueTrace 會在此電腦上保留一份日誌，幫助診斷問題。API 金鑰會被自動移除；報告問題時請附上它。",
+      "copyFailed": "無法複製日誌：{{error}}",
+      "folder": {
+        "label": "日誌資料夾",
+        "open": "開啟日誌資料夾",
+        "help": "在資源管理器中開啟儲存 CueTrace 日誌檔案的資料夾。"
+      },
+      "copy": {
+        "label": "最近的日誌",
+        "action": "複製最近的日誌",
+        "done": "已複製",
+        "help": "把日誌的最後 400 行復制到剪貼簿，可直接貼上到問題報告中。API 金鑰已被移除。"
+      },
+      "verbose": {
+        "label": "詳細日誌",
+        "description": "在你重現問題時記錄更多細節。之後請把它關閉。",
+        "help": "把更多細節寫入日誌，方便找出問題。日誌會增長得更快，所以用完請關閉。"
+      }
+    },
+    "links": {
+      "github": {
+        "label": "GitHub",
+        "help": "在瀏覽器中開啟 CueTrace 在 GitHub 上的專案頁面。"
+      },
+      "changelog": {
+        "label": "更新日誌",
+        "help": "開啟每個版本的更改列表。"
+      },
+      "issue": {
+        "label": "報告問題",
+        "help": "開啟 GitHub 上用於報告 bug 或請求功能的表單。"
+      },
+      "docs": {
+        "label": "文件",
+        "help": "在瀏覽器中開啟使用者指南。"
+      }
+    },
+    "footer": "CueTrace 是一款開源桌面應用。所有處理都可以通過 Ollama 或 LM Studio 在本地執行，也可以選擇連線雲端 AI 提供商。",
+    "upstream": "CueTrace 是基於 Vahid Alizadeh 的 NexQ 專案的分支，依 MIT 授權使用。",
+    "licenses": {
+      "label": "開源授權",
+      "help": "開啟 CueTrace 所用開源專案及其授權的列表。"
+    }
+  },
+  "scenarios": {
+    "cancel": "取消",
+    "save": "儲存",
+    "modified": "已修改",
+    "customBadge": "自定義",
+    "customSuffix": "{{name}}（自定義）",
+    "builtin": {
+      "team_meeting": {
+        "name": "團隊會議",
+        "description": "跟蹤決定、待辦事項和發言歸屬"
+      },
+      "lecture": {
+        "name": "講座",
+        "description": "提取關鍵概念、定義和問答"
+      },
+      "interview": {
+        "name": "面試",
+        "description": "問題、回答和追問"
+      },
+      "webinar": {
+        "name": "網路研討會",
+        "description": "演示要點和觀眾問答"
+      },
+      "oral_exam": {
+        "name": "口語考試練習",
+        "description": "模擬口語考試：練習問題、對你回答的反饋，以及知識盲點"
+      }
+    },
+    "custom": {
+      "description": "自定義場景"
+    },
+    "active": {
+      "label": "當前場景",
+      "description": "決定 AI 如何理解會議上下文",
+      "help": "AI 假定的會議型別。它會改變即時回答、摘要和問題偵測背後的指令。"
+    },
+    "clone": {
+      "label": "建立副本",
+      "help": "為當前場景建立一份可編輯的副本，這樣你可以更改它的提示詞，而不動原件。"
+    },
+    "create": {
+      "label": "新建自定義",
+      "help": "新建一個你自己的場景，附帶可編輯的簡單起始提示詞。"
+    },
+    "delete": {
+      "aria": "刪除此自定義場景",
+      "help": "刪除此自定義場景。內建場景無法刪除。"
+    },
+    "resetAll": {
+      "label": "全部重置",
+      "help": "把此場景的每個提示詞恢復為 CueTrace 的原始文本。"
+    },
+    "form": {
+      "cloneLabel": "把場景複製為：",
+      "createLabel": "新場景名稱：",
+      "cloneHelp": "副本的名稱。你之後可以通過編輯自定義場景來重新命名。",
+      "createHelp": "顯示在場景列表和啟動視窗中的名稱。",
+      "placeholder": "例如：銷售通話、一對一會議",
+      "clone": "建立副本",
+      "create": "建立",
+      "copyName": "{{name}}（副本）"
+    },
+    "prompts": {
+      "title": "提示詞",
+      "resetHelp": "把此提示詞恢復為 CueTrace 的原始文本。",
+      "resetAria": "把{{prompt}}重置為預設值",
+      "editHelp": "開啟此提示詞進行編輯。更改會應用到下一個回答。",
+      "editAria": "編輯{{prompt}}",
+      "showHelp": "顯示此提示詞的當前文本。",
+      "hideHelp": "隱藏此提示詞的文本。",
+      "showAria": "顯示{{prompt}}",
+      "hideAria": "隱藏{{prompt}}",
+      "system_prompt": {
+        "label": "系統提示詞",
+        "description": "會議期間 AI 的角色和行為指令",
+        "help": "告訴 AI 它是誰，以及在這類會議中該如何回答。提示詞越清晰，回答越一致。"
+      },
+      "summary_prompt": {
+        "label": "摘要提示詞",
+        "description": "會後摘要的結構和重點",
+        "help": "決定會後摘要包含什麼，以及如何排版。"
+      },
+      "question_detection_prompt": {
+        "label": "問題偵測",
+        "description": "從逐字稿中偵測問題並排定優先順序的規則",
+        "help": "AI 遵循的規則，用來發現對話中的問題，並判斷哪些問題重要。"
+      }
+    }
+  },
+  "noise": {
+    "label": "噪聲環境",
+    "description": "主要影響線下會議",
+    "help": "調整 CueTrace 對語音的靈敏度，以及它忽略多少背景噪聲。請選擇你所在的房間型別；不確定時保持“預設”。",
+    "none": {
+      "name": "預設",
+      "description": "不做噪聲過濾，使用提供商的預設設定"
+    },
+    "summary": "{{name}}：語音靈敏度 {{vad}}%，噪聲門限 {{gate}} dB",
+    "presets": {
+      "quiet_office": {
+        "name": "安靜的辦公室",
+        "description": "噪聲低，靈敏度高，能捕捉輕聲說話"
+      },
+      "classroom": {
+        "name": "教室",
+        "description": "噪聲適中，能容忍回聲，可應對挪動聲和交談聲"
+      },
+      "conference_hall": {
+        "name": "會議廳",
+        "description": "噪聲高，強力過濾，適合大房間和混響"
+      },
+      "cafe": {
+        "name": "咖啡館 / 開放空間",
+        "description": "噪聲多變，靈敏度均衡，附近有音樂和交談聲"
+      }
+    }
+  },
+  "liveNotes": {
+    "notesTitle": "即時筆記",
+    "notesDescription": "一頁整潔的筆記，在你說話時寫出主題、決定、任務和問題。",
+    "briefTitle": "簡報",
+    "briefDescription": "一頁簡短資料，彙總工作區對該主題的已知內容，併為即時回答保持最新。請在“簡報”面板中按工作區開啟。",
+    "enabled": {
+      "label": "記錄即時筆記",
+      "description": "只把通話的逐字稿傳送給你選擇的模型，絕不會發送你的文件、資料夾或工作區。",
+      "help": "在會議進行時寫筆記。只有通話的逐字稿會發送給你選擇的 AI，不會發送你電腦上的任何其他內容。"
+    },
+    "scope": {
+      "label": "開啟範圍",
+      "meeting": "這場會議",
+      "every": "每場會議",
+      "help": "即時筆記只對當前會議開始，還是從現在起對每場會議都開始。"
+    },
+    "updates": {
+      "label": "更新",
+      "automatic": "自動",
+      "manual": "手動",
+      "description": "手動更新：點選“立即更新”，或在會議視窗中按 N。",
+      "help": "“自動”會在會議進行時讓筆記保持最新。“手動”只在你要求時更新，使用的 AI 用量更少。"
+    },
+    "detail": {
+      "label": "詳細程度",
+      "brief": "簡要",
+      "standard": "標準",
+      "detailed": "詳細",
+      "help": "筆記包含多少內容。“詳細”更長，佔用更多 AI 額度。"
+    },
+    "language": {
+      "label": "筆記語言",
+      "help": "筆記所用的書寫語言。預設跟隨會議中說的語言。"
+    },
+    "languages": {
+      "meeting": "會議所用的語言",
+      "en": "英語",
+      "es": "西班牙語",
+      "fr": "法語",
+      "de": "德語",
+      "it": "義大利語",
+      "pt": "葡萄牙語",
+      "nl": "荷蘭語",
+      "ja": "日語",
+      "ko": "韓語",
+      "zh": "中文",
+      "ar": "阿拉伯語",
+      "hi": "印地語"
+    },
+    "model": {
+      "label": "模型",
+      "default": "自動",
+      "help": "用哪個 AI 寫筆記。“自動”會替你選擇模型；雲端模型會把逐字稿傳送給該提供商。"
+    },
+    "briefModel": {
+      "help": "用哪個 AI 寫簡報。“自動”會替你選擇模型；雲端模型會把工作區所瞭解的內容傳送給該提供商。"
+    },
+    "cap": {
+      "label": "每場會議的上限",
+      "tokens": "{{amount}} 個 Token",
+      "notesDescription": "達到上限時，筆記會暫停並詢問是否繼續。",
+      "briefDescription": "達到上限時，簡報會暫停並詢問是否繼續。",
+      "help": "一場會議最多可為筆記使用多少 AI 文本。這讓費用可以預測。",
+      "briefHelp": "一場會議最多可為簡報使用多少 AI 文本。這讓費用可以預測。"
+    },
+    "colors": {
+      "label": "為人物和地點著色",
+      "description": "無論是否著色，日期和數字都會用較粗的字型顯示。",
+      "help": "用顏色突出顯示人名和地名，方便在筆記中一眼看到。"
+    }
+  },
+  "nav": {
+    "title": "設定",
+    "navLabel": "設定導覽",
+    "back": "返回",
+    "backAria": "返回啟動器",
+    "backHelp": "離開設定，回到你之前所在的位置。",
+    "wizard": "執行設定嚮導",
+    "wizardAria": "執行設定嚮導",
+    "wizardHelp": "重新開啟首次執行嚮導，以選擇你的麥克風、語音和 AI。你當前的設定會保留，直到你更改它們。",
+    "closeAria": "關閉設定",
+    "closeHelp": "關閉設定（Esc）。",
+    "groups": {
+      "meeting": "會議",
+      "providers": "提供商",
+      "intelligence": "智慧",
+      "system": "系統"
+    },
+    "tabs": {
+      "meeting_audio": "音訊和裝置",
+      "vocabulary": "詞彙表",
+      "calendar": "日曆",
+      "speakers": "說話人和人員",
+      "llm": "LLM 提供商",
+      "stt": "STT 提供商",
+      "translation": "翻譯",
+      "ai_actions": "AI 操作",
+      "context_strategy": "上下文策略",
+      "personal_sources": "個人來源",
+      "live_notes": "即時筆記和簡報",
+      "other_apps": "連線 AI 應用",
+      "scenarios": "AI 場景",
+      "noise_presets": "噪聲預設",
+      "confidence": "置信度",
+      "hotkeys": "快速鍵",
+      "general": "常規",
+      "about": "關於"
+    },
+    "intros": {
+      "meeting_audio": "選擇 CueTrace 在通話兩方各聽什麼。",
+      "vocabulary": "讓 CueTrace 學會你的會議中使用的名稱和術語。",
+      "calendar": "新增日曆連結，顯示你即將進行的會議。",
+      "speakers": "區分不同的聲音，並管理 CueTrace 記住的人員。",
+      "llm": "選擇回答問題和撰寫摘要的 AI。",
+      "stt": "選擇把音訊變成文字的語音轉文字引擎。",
+      "translation": "在人們說話時翻譯逐字稿。",
+      "ai_actions": "設定 AI 如何撰寫回答，以及它提供哪些操作。",
+      "context_strategy": "決定你的文件如何提供給 AI。",
+      "personal_sources": "讓 AI 讀取你的筆記資料夾和已連線的工具。",
+      "live_notes": "在你說話時同步更新的筆記和簡報。",
+      "other_apps": "讓 Claude、Cursor、Codex 等應用讀取你的會議。",
+      "scenarios": "選擇會議型別並編輯它的指令。",
+      "noise_presets": "讓 CueTrace 適應你所在的房間。",
+      "confidence": "標出逐字稿不確定的詞。",
+      "hotkeys": "所有鍵盤快速鍵集中在一處：更改按鍵、歸還全域性按鍵，或搜尋。",
+      "general": "外觀、隱私、儲存和日常行為。",
+      "about": "版本、更新和幫助。"
+    }
+  },
+  "confidence": {
+    "title": "置信度高亮",
+    "enabled": {
+      "label": "高亮低置信度",
+      "description": "在可能有誤的文字下加點狀下劃線",
+      "help": "給語音引擎不確定的詞加下劃線，讓你知道該在哪裡再核對。它只改變逐字稿的外觀。"
+    },
+    "threshold": {
+      "label": "置信度閾值",
+      "description": "低於此分數的詞會加點狀下劃線",
+      "help": "引擎要有多大把握，一個詞才不被標記。數值越高，加下劃線的詞越多；越低，則只標出可疑的詞。",
+      "disabledReason": "請先開啟高亮才能更改。",
+      "never": "0%（從不）",
+      "half": "50%",
+      "always": "100%（始終）"
+    }
+  }
+}

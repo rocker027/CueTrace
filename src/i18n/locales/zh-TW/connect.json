@@ -1,0 +1,70 @@
+{
+  "subtitle": "讓 Claude、Cursor、Codex 等應用讀取你的會議",
+  "intro": "Claude、Cursor、Codex 和 OpenCode 可以搜尋你的會議，讀取摘要和逐字稿，即使 CueTrace 已關閉也可以。它們唯讀取，CueTrace 不會更改任何內容。",
+  "dataFlow": "你連線的應用會把讀取到的內容傳送給它們自己的 AI 服務。",
+  "loading": "正在載入…",
+  "access": {
+    "section": "讓其他 AI 應用讀取你的會議",
+    "label": "讓其他 AI 應用讀取你的會議",
+    "description": "在你開啟之前保持關閉。關閉時，這些應用會收到一條錯誤，說明如何開啟。",
+    "help": "讓 Claude、Cursor、Codex 和 OpenCode 通過 CueTrace 的會議伺服器搜尋和讀取你的會議。它們唯讀取。",
+    "workspaces": "它們可以讀取的工作區",
+    "workspacesGroup": "其他應用可以讀取的工作區",
+    "workspacesHelp": "可以選擇全部工作區，也可以只選一部分。其他工作區中的會議對這些應用完全不可見。",
+    "all": "全部工作區",
+    "only": "僅限這些",
+    "lastPicked": "請先選擇另一個，或選擇“全部工作區”",
+    "chipHelp": "選中的工作區可被其他應用讀取。最後一個無法取消選中，因為空列表表示所有工作區。",
+    "noteOnly": "只有選中的工作區可以被讀取。其他會議完全不會顯示。要停止所有訪問，請關閉開關。",
+    "noteAll": "每個工作區都可以被讀取。"
+  },
+  "apps": {
+    "heading": "把 CueTrace 新增到應用",
+    "intro": "每個按鈕會先顯示檔案，在你確認之前不會更改任何內容。你的其他條目保持不變，並且在更改之前，會在檔案旁邊儲存一份帶日期的副本。",
+    "restart": "新增 CueTrace 後請重啟該應用，使更改生效。",
+    "state": {
+      "installed": "已新增",
+      "different": "指向另一個 CueTrace",
+      "not_installed": "未新增"
+    },
+    "rowHelp": "把 CueTrace 的會議伺服器新增到此應用自己的配置檔案中，或再把它移除。會先顯示檔案，並在檔案旁邊儲存一份帶日期的副本。",
+    "add": "新增",
+    "update": "更新",
+    "remove": "移除",
+    "addTo": "新增到 {{app}}",
+    "updateIn": "更新 {{app}}",
+    "removeFrom": "從 {{app}} 移除",
+    "copyConfigFor": "複製 {{app}} 的配置",
+    "copyConfig": "複製配置",
+    "copyHelp": "複製 JSON，由你自己貼上到此應用中。不會替你寫入任何內容。",
+    "copyAnyHelp": "複製 JSON，可貼上到任何從檔案讀取 MCP 伺服器的應用中。不會替你寫入任何內容。",
+    "confirmFor": "為 {{app}} 確認",
+    "willAdd": "CueTrace 將把自己新增到 <path>{{path}}</path>{{via}}。{{fileNote}}",
+    "willRemove": "CueTrace 將把自己從 <path>{{path}}</path> 中移除{{via}}。{{fileNote}}",
+    "viaCli": "，使用 {{app}} 自帶的命令",
+    "fileExists": "檔案會先按現狀複製一份。",
+    "fileNew": "檔案尚不存在，將會建立。",
+    "quitClaude": "請退出 Claude Desktop（包括系統匣中的圖示），然後重新開啟。",
+    "confirmAdd": "新增 CueTrace",
+    "confirmRemove": "移除 CueTrace",
+    "confirmAddHelp": "在儲存帶日期的副本之後，把 CueTrace 的條目寫入上方顯示的檔案。",
+    "confirmRemoveHelp": "在儲存帶日期的副本之後，從上方顯示的檔案中取出 CueTrace 的條目。",
+    "cancel": "取消",
+    "cancelHelp": "關閉此視窗，不更改任何內容。",
+    "copyFallback": "你可以複製下方的配置，自行新增。"
+  },
+  "change": {
+    "alreadyHas": "{{app}} 已經有 CueTrace。",
+    "didNotHave": "{{app}} 裡沒有 CueTrace。",
+    "added": "已把 CueTrace 新增到 {{app}}。",
+    "removed": "已把 CueTrace 從 {{app}} 中移除。",
+    "backup": "原檔案已儲存在它旁邊，名為 {{backup}}。"
+  },
+  "any": {
+    "heading": "其他應用",
+    "intro": "對於從 JSON 檔案讀取 MCP 伺服器的應用，請複製這段內容。它會用 <code>--mcp</code> 啟動 <code>{{exe}}</code>。"
+  },
+  "copied": "已複製{{what}}",
+  "copiedConfig": "配置",
+  "copyFailed": "無法複製。請自行選中文本後複製。"
+}

@@ -1,6 +1,6 @@
 # Translating NexQ
 
-`src/i18n/termbase.json` is the one list of product words that must be translated the same way everywhere, plus the words that must never be translated and the style of each language. Read it before you translate, review or machine-translate any catalog in `src/i18n/locales/`. It covers every language folder in `src/i18n/locales/` (today German (de), Spanish (es), French (fr), Brazilian Portuguese (pt-BR), Simplified Chinese (zh-CN), Japanese (ja) and Russian (ru)). To add a language, follow [contributing-translations.md](contributing-translations.md).
+`src/i18n/termbase.json` is the one list of product words that must be translated the same way everywhere, plus the words that must never be translated and the style of each language. Read it before you translate, review or machine-translate any catalog in `src/i18n/locales/`. It covers every language folder in `src/i18n/locales/` (today German (de), Spanish (es), French (fr), Brazilian Portuguese (pt-BR), Simplified Chinese (zh-CN), Traditional Chinese Taiwan (zh-TW), Japanese (ja) and Russian (ru)). To add a language, follow [contributing-translations.md](contributing-translations.md).
 
 ## What is in the file
 
@@ -35,6 +35,7 @@ The two sides of an online meeting appear in the transcript, in stats and in err
 | fr | Vous | Autres | Matches the formal address, as Teams does. `Autres` stays neutral. |
 | pt-BR | Você | Outros | Matches the address. Avoids gendered `eles`. |
 | zh-CN | 你 | 对方 | 你 is the Windows and Microsoft form. 对方 means the other side and leaves number and gender open. |
+| zh-TW | 你 | 對方 | Same as zh-CN, in Traditional Chinese for Taiwan. Never 您. |
 | ja | 自分 | 相手 | Avoids あなた. 自分 is the self, 相手 is the other party. |
 | ru | Вы | Другие | Matches the formal address (вы). Другие works for one or many. Avoids the pronoun Они and the single-person Собеседник. |
 

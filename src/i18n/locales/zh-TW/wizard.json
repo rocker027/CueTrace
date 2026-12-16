@@ -1,0 +1,278 @@
+{
+  "chrome": {
+    "setup": "設定",
+    "stepOf": "第 {{current}} 步，共 {{total}} 步",
+    "stepName": "第 {{n}} 步：{{name}}",
+    "steps": {
+      "welcome": "歡迎",
+      "audio": "音訊",
+      "stt": "語音轉文字",
+      "llm": "AI 模型",
+      "ready": "就緒"
+    },
+    "back": "返回",
+    "backHelp": "回到上一步。你已選的內容不會丟失。",
+    "skip": "跳過",
+    "skipHelp": "跳到最後一步，並保留當前的設定。你可以稍後在設定中完成其餘設定。",
+    "next": "下一步",
+    "nextHelp": "儲存這一步並繼續。"
+  },
+  "stt": {
+    "title": "語音轉文字",
+    "intro": "選擇把會議音訊轉成文字的位置。除非你在下方選擇線上服務，否則不會向網上傳送任何內容。",
+    "local": {
+      "heading": "在此電腦上（推薦）",
+      "recommended": "推薦",
+      "blurb": "免費且私密。你的音訊不會離開這臺電腦。下載一次，之後即可離線使用。",
+      "help": "Parakeet 在你自己的處理器上執行，所以無需帳戶、無需金鑰，也沒有按小時計費的費用。代價是需要一次性下載，並且會議期間會佔用你電腦的一部分效能。",
+      "modelsLabel": "要下載的模型",
+      "modelsHelp": "較大的模型更準確，並且支援 25 種語言。較小的模型僅支援英語，在較舊的電腦上更輕量。",
+      "model": {
+        "large": {
+          "name": "Parakeet TDT 0.6B v3",
+          "detail": "465 MB，25 種語言，最準確",
+          "help": "CueTrace 在此電腦上能提供的最高準確度。會議進行時，每一方大約需要 750 MB 記憶體。"
+        },
+        "small": {
+          "name": "較小：Parakeet 110M",
+          "detail": "英語，100 MB，更輕量",
+          "help": "體積只有四分之一，僅支援英語。適合較舊的電腦，或磁碟空間緊張時選用。"
+        }
+      },
+      "usedFor": {
+        "both": "用於“你”和“對方”。",
+        "you": "僅用於“你”。“對方”已設為下方的線上服務。",
+        "them": "僅用於“對方”。“你”已設為下方的線上服務。",
+        "none": "尚未使用。兩方都已設為下方的線上服務。"
+      },
+      "use": "兩方都使用它",
+      "useHelp": "把“你”和“對方”都切換回這個在此電腦上執行的模型。",
+      "status": {
+        "ready": "已下載並就緒。可離線使用。",
+        "needsDownload": "尚未下載。下載完成之前，無法用它開始會議。",
+        "starting": "正在開始下載…",
+        "verifying": "正在檢查下載內容…",
+        "extracting": "正在解壓…",
+        "cancelling": "正在取消…",
+        "cancelled": "下載已取消。沒有保留任何內容。",
+        "failed": "下載未完成。請檢查你的網路連線，然後重試。",
+        "failedReason": "下載未完成：{{reason}}"
+      },
+      "download": "下載 {{size}}",
+      "downloadHelp": "從網際網路把模型下載到此電腦一次。之後無需聯網。",
+      "cancel": "取消",
+      "cancelHelp": "停止下載並刪除已下載的部分。你隨時可以重新開始。",
+      "retry": "重試",
+      "retryHelp": "從頭重新開始下載。",
+      "progress": "{{done}}/{{total}}",
+      "progressLabel": "下載進度",
+      "keepsGoing": "你可以繼續下一步。下載會繼續進行，完成後“開始”按鈕會解鎖。"
+    },
+    "online": {
+      "heading": "或者把音訊傳送到線上服務",
+      "blurb": "這些服務都會把那一方的聲音傳送到某家公司的伺服器，並且大多需要帳戶和金鑰。",
+      "headingHelp": "線上服務可能稍快一些，或對某些口音效果更好，你需要向它們付費，或使用它們的免費額度。代價是你的音訊會離開這臺電腦。",
+      "you": "你（你的麥克風）",
+      "them": "對方（另一方）",
+      "themNoWebSpeech": "“對方”不提供 Web Speech：它只能收聽麥克風。",
+      "keyOk": "API 金鑰已儲存",
+      "keyMissing": "缺少 API 金鑰",
+      "needsKey": "{{name}} 需要 API 金鑰。請在“設定 > STT 提供商”中新增。或者使用上方“在此電腦上”的選項，它不需要金鑰。",
+      "needsKeyMai": "{{name}} 需要經過測試的 API 金鑰和語音資源區域。請在“設定 > STT 提供商”中設定這兩項。或者使用上方“在此電腦上”的選項，它不需要金鑰。",
+      "free": "免費",
+      "preview": "公開預覽版",
+      "provider": {
+        "web_speech": {
+          "audio": "你的麥克風音訊會發送到瀏覽器引擎內建的線上語音服務。",
+          "help": "免費且無需金鑰，但只適用於你的麥克風。你的聲音會離開這臺電腦。"
+        },
+        "deepgram": {
+          "audio": "音訊會發送到 Deepgram（線上）。",
+          "help": "流式語音轉文字，準確度高。需要你的 Deepgram 金鑰，按音訊小時數計費。"
+        },
+        "whisper_api": {
+          "audio": "音訊會發送到 OpenAI，或你輸入的伺服器地址。",
+          "help": "適用於 OpenAI 或任何相容的伺服器，包括你自己執行的伺服器。使用 OpenAI 需要金鑰。"
+        },
+        "azure_mai_streaming": {
+          "audio": "音訊會發送到 Microsoft Azure（線上）。",
+          "help": "Microsoft 的 MAI-Transcribe-2-Streaming 模型，處於公開預覽階段。需要金鑰和語音資源區域。"
+        },
+        "groq_whisper": {
+          "audio": "音訊會發送到 Groq（線上）。",
+          "help": "速度非常快的 Whisper。需要你的 Groq 金鑰；它按短片段工作，所以文字出現的時間比流式服務稍晚。"
+        },
+        "cartesia": {
+          "audio": "音訊會發送到 Cartesia（線上）。",
+          "help": "在一個想法結束的地方結束每一行的 Ink-2 流式模型。需要你的 Cartesia 金鑰，並對它收到的每一秒音訊計費。"
+        }
+      },
+      "youBadge": "你",
+      "themBadge": "對方"
+    }
+  },
+  "ready": {
+    "title": "一切就緒。",
+    "subtitle": "CueTrace 已準備好成為你的 AI 會議助手。",
+    "consent": "請確認你的通話允許這樣做，並在轉錄或錄製他人時告知相關的人。",
+    "audioHeading": "音訊配置",
+    "you": "你：",
+    "them": "對方：",
+    "onThisPc": "{{name}}，在此電腦上",
+    "online": "{{name}}，線上",
+    "needsSetup": "需要設定",
+    "start": "開始會議",
+    "startHelp": "立即用上面設定的音訊開始你的第一場會議。",
+    "startBlockedHelp": "在每一方都有可執行的語音引擎之前，“開始”不可用。下方的提示會說明缺少什麼。",
+    "launcher": "前往啟動器",
+    "launcherHelp": "完成設定並開啟主視窗。你可以從那裡開始會議。",
+    "resume": "上傳你的簡歷，獲得個性化回答",
+    "resumeHelp": "完成設定，然後開啟“設定”，以便新增你的簡歷或其他文件。",
+    "blocked": {
+      "model": "在下載好“{{sides}}”的語音模型之前，無法開始。",
+      "other": "在“{{sides}}”的語音引擎可以執行之前，無法開始。",
+      "downloading": "模型正在下載（{{percent}}%）。完成後“開始”會解鎖。",
+      "fix": "回到語音步驟",
+      "fixHelp": "開啟語音步驟，下載模型或選擇線上服務。",
+      "sides": {
+        "you": "你",
+        "them": "對方",
+        "both": "你和對方"
+      }
+    },
+    "shortcuts": "鍵盤快速鍵",
+    "shortcutList": {
+      "during": "會議期間",
+      "global": "全域性",
+      "assist": "觸發 AI 協助",
+      "assistAnywhere": "在任意應用中協助",
+      "startEnd": "開始 / 結束會議",
+      "say": "“說什麼”模式",
+      "shorten": "“精簡”模式",
+      "followUp": "“追問”模式",
+      "recap": "“回顧”模式",
+      "ask": "“提問”模式",
+      "settings": "開啟設定"
+    }
+  },
+  "audio": {
+    "title": "音訊設定",
+    "intro": "選擇 CueTrace 收聽你和對方的位置。",
+    "smartDetect": "智慧偵測來源",
+    "smartDetectHelp": "對每個裝置各聽一會兒，並選出有聲音的裝置。它只在此電腦上收聽，不保留任何內容。",
+    "scanning": "正在掃描裝置…",
+    "youBadge": "你",
+    "themBadge": "對方",
+    "source": "音訊來源",
+    "youSourceLabel": "你的音訊來源",
+    "youSourceHelp": "收錄你自己聲音的麥克風。對大多數人來說，預設麥克風就是正確的選擇。",
+    "themSourceLabel": "對方的音訊來源",
+    "themSourceHelp": "其他人的聲音來自哪裡。預設輸出可以採集電腦播放的聲音，例如通話，無需麥克風。",
+    "detecting": "正在偵測裝置…",
+    "defaultMic": "預設麥克風",
+    "defaultOutput": "預設輸出（環回）",
+    "refresh": "重新整理裝置",
+    "refreshHelp": "重新查詢麥克風和揚聲器，例如在插上耳機之後。",
+    "testHeading": "麥克風測試",
+    "test": "測試音訊",
+    "testHelp": "收聽你的麥克風五秒鐘並顯示電平，讓你看到它是否正常。不會儲存或傳送任何內容。",
+    "stop": "停止（{{seconds}} 秒）",
+    "speakNow": "請現在說話以驗證你的麥克風…",
+    "testPrompt": "點選“測試音訊”並說話進行檢查",
+    "levelLabel": "麥克風音訊電平",
+    "mic": "麥克風",
+    "scanResults": "掃描結果",
+    "active": "有聲音",
+    "silent": "無聲音",
+    "microphones": "麥克風",
+    "speakersOutput": "揚聲器 / 輸出"
+  },
+  "llm": {
+    "title": "AI 模型",
+    "intro": "選擇在會議期間回答你問題的 AI。",
+    "localProviders": "在此電腦上",
+    "cloudProviders": "線上提供商",
+    "recommended": "推薦",
+    "help": {
+      "ollama": "通過 Ollama 在此電腦上執行模型。你的問題和會議文本不會離開這臺電腦。",
+      "lm_studio": "通過 LM Studio 在此電腦上執行模型。你的問題和會議文本不會離開這臺電腦。",
+      "agent": "使用此電腦上已有的 {{name}}，以及你在那裡登入的帳戶。CueTrace 看不到你的登入資訊。",
+      "anthropic": "把你的問題和會議文本傳送到 Anthropic 的伺服器以獲得回答。需要你自己的 Anthropic API 金鑰。",
+      "openai": "把你的問題和會議文本傳送到 OpenAI 的伺服器以獲得回答。需要你自己的 OpenAI API 金鑰。",
+      "groq": "把你的問題和會議文本傳送到 Groq 的伺服器以獲得回答。需要你自己的 Groq API 金鑰。"
+    },
+    "apiKey": "API 金鑰",
+    "apiKeyHelp": "你在此提供商的金鑰。CueTrace 把它儲存在此電腦的 {{store}}中，並且只發送給該提供商。",
+    "showKey": "顯示 API 金鑰",
+    "hideKey": "隱藏 API 金鑰",
+    "keyStored": "儲存在此電腦的 {{store}}中",
+    "test": "測試連線",
+    "testHelp": "向提供商傳送一個很小的測試請求，檢查金鑰是否有效。不會發送會議中的任何內容。",
+    "loadModels": "載入模型",
+    "loadModelsHelp": "詢問提供商你的金鑰可以使用哪些模型，並在下方列出。",
+    "selectModel": "模型",
+    "selectModelHelp": "回答你問題的模型。選擇一個模型，就會讓此提供商成為你的 AI。",
+    "chooseModel": "選擇模型…",
+    "useAgent": "使用 {{name}}",
+    "useAgentHelp": "讓 {{name}} 成為你的 AI。它使用你在此電腦上已有的登入資訊。",
+    "openTerminal": "開啟終端以登入",
+    "openTerminalHelp": "開啟一個終端，讓你登入 {{name}}。CueTrace 看不到你在其中輸入的內容。",
+    "checkAgain": "再次檢查",
+    "checkAgainHelp": "重新查詢 {{name}} 和你的登入，例如在你登入之後。",
+    "fastModel": "快速模型",
+    "fastModelHelp": "會議進行時用於快速回答的模型。由你選擇；CueTrace 絕不會替你選擇。",
+    "deepModel": "深度模型",
+    "deepModelHelp": "用於摘要等更長、更慢的回答的模型。由你選擇；CueTrace 絕不會替你選擇。",
+    "pickModel": "選擇模型",
+    "localDetected": "偵測到本地 LLM",
+    "ollamaRunning_other": "Ollama 正在執行，有 {{count}} 個模型。",
+    "lmStudioRunning_other": "LM Studio 正在執行，有 {{count}} 個模型。",
+    "dataStaysLocal": "你的資料保留在你的電腦上。",
+    "modelsAvailable_other": "有 {{count}} 個模型可用",
+    "cloud": {
+      "anthropic": "Claude Sonnet、Opus、Haiku",
+      "openai": "GPT-4o、GPT-4 等",
+      "groq": "超高速推理"
+    },
+    "sectionOwnAccounts": "你自己的提供商帳戶",
+    "sectionSubscription": "訂閱",
+    "beta": "測試版",
+    "agent": {
+      "outdatedInstall": "{{line}}：請安裝 {{release}} 才能使用",
+      "outdatedUpdate": "{{line}}：請更新後再使用",
+      "loggedInOpencode": "你在 OpenCode 中登入的提供商",
+      "loggedIn": "你的 {{name}} 登入資訊",
+      "loggedInEmail": "你的 {{name}} 登入資訊（{{email}}）",
+      "foundLogIn": "已找到 {{name}}。請登入後使用。",
+      "note": "使用你在此電腦上的 {{name}} 登入資訊。CueTrace 永遠看不到你的憑據。",
+      "noteOpencode": "使用你在此電腦上提供給 OpenCode 的提供商帳戶或金鑰。CueTrace 永遠看不到你的憑據。",
+      "pickTiers": "已登入，但尚未就緒：請為每個檔位選擇模型。CueTrace 絕不會替你選擇。",
+      "loadingModels": "正在載入模型…",
+      "noModels": "OpenCode 沒有列出任何模型。{{hint}}",
+      "isYourProvider": "{{name}} 是你的 AI 提供商",
+      "switchFailed": "無法切換到 {{name}}"
+    },
+    "apiKeyPlaceholder": "輸入你的 {{provider}} API 金鑰",
+    "connected": "連線成功",
+    "connectionFailed": "連線失敗",
+    "switchFailed": "無法切換提供商",
+    "contextSize": "（{{size}}K 上下文）",
+    "tip": "提示：",
+    "tipLocal": "為了隱私和速度，我們建議使用 Ollama 搭配 llama3.2。你的對話永遠不會離開你的電腦。",
+    "tipCloud": "為了獲得最佳體驗，我們建議使用 Anthropic Claude。若要本地保護隱私，請安裝 Ollama，並在啟動 CueTrace 之前執行它。"
+  },
+  "welcome": {
+    "title": "歡迎使用 CueTrace",
+    "intro": "我們來設定你的 AI 會議助手，只需一分鐘。",
+    "audioDevices": "音訊裝置",
+    "microphones_other": "{{count}} 個麥克風",
+    "speakers_other": "{{count}} 個揚聲器",
+    "audioSummary": "{{microphones}}，{{speakers}}",
+    "ollama": "Ollama（本地 LLM）",
+    "lmStudio": "LM Studio（本地 LLM）",
+    "running_other": "正在執行，有 {{count}} 個模型",
+    "notDetected": "未偵測到",
+    "localFound": "偵測到本地 LLM。你無需聯網即可使用 AI 功能。",
+    "noLocal": "未找到本地 LLM。你可以在接下來的步驟中配置雲提供商，或稍後安裝 Ollama。"
+  }
+}

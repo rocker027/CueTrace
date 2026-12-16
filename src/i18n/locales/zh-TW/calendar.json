@@ -1,0 +1,47 @@
+{
+  "title": "日曆",
+  "intro": "貼上日曆的私密連結。會議開始時，CueTrace 會以對應的日程命名，並記住受邀的人，主頁上會顯示你的下一場會議和“加入”按鈕。CueTrace 每 15 分鐘通過你的網路設定讀取一次連結。無需登入，沒有提醒，也不會有其他內容離開你的電腦。連結儲存在 {{store}}中，而不是設定裡。",
+  "list": "日曆",
+  "remove": "移除",
+  "removeNamed": "移除日曆 {{name}}",
+  "removeHelpLabel": "移除日曆",
+  "removeHelp": "忘記此日曆，並從 {{storeFrom}}中刪除其連結。已經以它命名的會議會保留名稱。",
+  "link": {
+    "label": "日曆連結",
+    "description": "你的日曆的私密 ICS 地址。",
+    "full": "最多可新增 {{max}} 個日曆。請先移除一個再新增。",
+    "help": "日曆的私密地址（ICS 連結）。CueTrace 讀取它來為會議命名並顯示你的下一場會議。任何拿到連結的人都能讀取該日曆，所以 CueTrace 把它儲存在 {{store}}中，不再完整顯示，只顯示一段遮蓋後的簡短形式。",
+    "default": "沒有日曆"
+  },
+  "add": "新增",
+  "adding": "正在新增…",
+  "refresh": {
+    "label": "檢查新日程",
+    "description": "CueTrace 也會每 15 分鐘自動讀取一次每個連結。",
+    "button": "立即更新",
+    "updating": "正在更新…",
+    "help": "立即重新讀取所有日曆連結，例如在你新增日程之後。它使用你的網路設定，不會發送任何關於你的資訊。"
+  },
+  "where": {
+    "summary": "在哪裡能找到連結？",
+    "googleName": "Google Calendar。",
+    "google": "在網頁上開啟 Google Calendar。依次選擇“設定”，在“我的日曆設定”下選擇該日曆，再選擇“整合日曆”。複製 iCal 格式的私密地址。",
+    "outlookName": "Outlook。",
+    "outlook": "在網頁上開啟 Outlook。依次選擇“設定”、“日曆”、“共享日曆”、“釋出日曆”。選擇該日曆和“可檢視所有詳細資料”，選擇“釋出”，然後複製 ICS 連結。有些組織已關閉釋出功能。",
+    "secret": "任何拿到連結的人都能讀取該日曆，請妥善保管。如果連結洩露，請在日曆設定中重置，然後把新連結貼上到這裡。"
+  },
+  "status": {
+    "updated": "上次更新：{{time}}",
+    "reading": "正在讀取日曆…",
+    "withError": "{{error}}。{{updated}}"
+  },
+  "next": {
+    "now": "現在",
+    "next": "下一個",
+    "untitled": "無標題日程",
+    "until": "至 {{time}}",
+    "at": "{{time}}",
+    "tomorrowAt": "明天 {{time}}",
+    "dayAt": "{{day}} {{time}}"
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "words_other": "{{count}} 字",
+  "actions": {
+    "cancel": "取消",
+    "tryAgain": "重試"
+  },
+  "dialog": {
+    "title": "談話要點",
+    "close": "關閉"
+  },
+  "editor": {
+    "loading": "正在載入談話要點",
+    "loadFailed": "談話要點未能載入",
+    "importMarkdown": "匯入 Markdown",
+    "allNotes": "所有筆記",
+    "newNote": "新建筆記",
+    "searchNotes": "搜尋筆記",
+    "sortNotes": "為筆記排序",
+    "sortButton": "為筆記排序：{{sort}}",
+    "noMatch": "沒有筆記匹配“{{query}}”。",
+    "emptyTitle": "寫下你的第一份談話要點",
+    "emptyBody": "你想說的話，通話時就在眼前。",
+    "writeNote": "寫一條筆記",
+    "copyTitle": "複製到另一個工作區",
+    "copyDescription": "會把“{{title}}”的一份副本新增到你選擇的工作區。原件保留在這裡。",
+    "copyNote": "複製筆記",
+    "noOtherWorkspace": "還沒有其他工作區。",
+    "workspace": "工作區",
+    "chooseWorkspace": "選擇工作區"
+  },
+  "delete": {
+    "title": "刪除“{{title}}”？",
+    "titleFallback": "刪除筆記",
+    "body": "這會把筆記從工作區中移除。用過它的會議會保留它們當時儲存的內容。",
+    "confirm": "刪除筆記"
+  },
+  "sort": {
+    "menu": {
+      "manual": "手動排序（拖動）",
+      "newest": "最新優先",
+      "oldest": "最早優先",
+      "edited": "最近編輯",
+      "az": "按名稱 A 到 Z"
+    },
+    "short": {
+      "manual": "手動排序",
+      "newest": "最新優先",
+      "oldest": "最早優先",
+      "edited": "最近編輯",
+      "az": "按名稱 A 到 Z"
+    }
+  },
+  "list": {
+    "notes": "筆記",
+    "movedTo": "{{title}} 已移到第 {{position}} 位，共 {{total}} 條",
+    "duplicate": "建立副本",
+    "copyToWorkspace": "複製到另一個工作區",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "delete": "刪除",
+    "reorder": "重新排序 {{title}}。按上或下方向鍵，或拖動。",
+    "actionsFor": "{{title}} 的操作",
+    "aiContext": "AI 上下文",
+    "reorderName": "重新排序"
+  },
+  "pane": {
+    "editing": "正在編輯 {{title}}",
+    "titleField": "筆記標題",
+    "untitledPlaceholder": "無標題筆記",
+    "useAsContext": "用作 AI 上下文",
+    "contextInfoLabel": "把此筆記用作 AI 上下文",
+    "contextInfo": "即時回答和工作區聊天可以參考這條筆記。",
+    "moreMenu": "此筆記的更多操作",
+    "exportMarkdown": "匯出為 Markdown",
+    "copyMarkdown": "複製 Markdown",
+    "copied": "已複製",
+    "body": "筆記正文",
+    "textOf": "{{title}} 的文本",
+    "opening": "正在開啟編輯器"
+  },
+  "save": {
+    "saving": "正在儲存…",
+    "unsaved": "有未儲存的更改",
+    "saved": "已儲存",
+    "failed": "未儲存。將繼續嘗試。",
+    "failedWith": "未儲存：{{error}}。將繼續嘗試。",
+    "failedShort": "未儲存",
+    "needsLook": "需要檢視",
+    "tryNow": "立即重試"
+  },
+  "conflict": {
+    "changed": "已在另一個視窗中更改。",
+    "keepMine": "保留我的",
+    "useTheirs": "採用另一版本",
+    "seeBoth": "檢視兩者",
+    "theirVersion": "另一視窗的版本",
+    "loadingTheirs": "正在載入另一視窗的版本",
+    "empty": "（空）",
+    "promptBody": "自你開始這次編輯以來，這條筆記在另一個視窗中被更改過。沒有任何內容被覆蓋。"
+  },
+  "import": {
+    "title": "匯入 Markdown",
+    "description": "貼上 Markdown 或選擇一個檔案。標題、列表、粗體和斜體會保留；連結會變成文本，圖片會被略去。",
+    "chooseFile": "選擇檔案",
+    "fileHint": "Markdown 或純文本",
+    "fileLabel": "Markdown 檔案",
+    "textLabel": "要匯入的 Markdown",
+    "placeholder": "# 開場\n\n- 我希望他們記住的內容\n- 唯一重要的數字",
+    "willImport_other": "將匯入 {{count}} 字。",
+    "nothing": "暫無可匯入的內容。",
+    "submit": "匯入為新筆記",
+    "tooLarge": "該檔案大於 2 MB。筆記是用來朗讀的，所以請保持簡短。",
+    "unreadable": "無法讀取該檔案。",
+    "fallbackTitle": "匯入的筆記",
+    "failed": "無法匯入。"
+  },
+  "section": {
+    "title": "談話要點",
+    "info": "通話時放在你面前的筆記。開啟“用作 AI 上下文”後，回答也可以參考它們。",
+    "infoLabel": "談話要點",
+    "newNote": "新建筆記",
+    "loadFailed": "談話要點未能載入：{{error}}",
+    "none": "還沒有筆記。",
+    "notes": "筆記",
+    "noun": "筆記",
+    "kind": "筆記",
+    "open": "開啟",
+    "useAsContext": "用作 AI 上下文",
+    "duplicate": "建立副本",
+    "delete": "刪除",
+    "actionsFor": "{{title}} 的操作",
+    "aiContext": "AI 上下文"
+  },
+  "toolbar": {
+    "label": "文本格式",
+    "bold": "粗體",
+    "italic": "斜體",
+    "underline": "下劃線",
+    "heading1": "標題 1",
+    "heading2": "標題 2",
+    "heading3": "標題 3",
+    "bulletList": "專案符號列表",
+    "numberedList": "編號列表",
+    "colour": "顏色",
+    "colourGroup": "文本顏色",
+    "clear": "清除",
+    "size": "大小",
+    "sizeGroup": "文本大小",
+    "undo": "撤銷",
+    "redo": "重做",
+    "colours": {
+      "blue": "藍色",
+      "green": "綠色",
+      "amber": "琥珀色",
+      "red": "紅色",
+      "violet": "紫羅蘭色",
+      "quiet": "淡色"
+    },
+    "sizes": {
+      "small": "小",
+      "normal": "正常",
+      "large": "大",
+      "xlarge": "特大"
+    }
+  },
+  "richEditor": {
+    "placeholder": "寫下你想說的話",
+    "counts_other": "{{count}} 字，說完約需 {{time}}"
+  },
+  "time": {
+    "seconds": "{{n}} 秒",
+    "minutes": "{{n}} 分鐘",
+    "hours": "{{h}} 小時",
+    "hoursMinutes": "{{h}} 小時 {{m}} 分鐘"
+  },
+  "panelEmpty": {
+    "loading": "正在載入你的筆記",
+    "loadFailed": "你的筆記未能載入",
+    "title": "寫下你的第一份談話要點",
+    "body": "把你想說的話放在面前。CueTrace 可以跟隨你的聲音，並勾掉你已經講過的內容。",
+    "write": "寫一條筆記"
+  },
+  "promptEditor": {
+    "edit": "編輯 {{title}}",
+    "onlyThisMeeting": "僅限本場會議",
+    "saveToWorkspace": "儲存到工作區",
+    "couldNotSave": "無法儲存",
+    "couldNotSaveDot": "無法儲存。"
+  },
+  "reader": {
+    "howMoves": "筆記的滾動方式",
+    "manual": "手動",
+    "auto": "自動",
+    "voice": "我的聲音",
+    "followVoice": "跟隨我的聲音",
+    "followVoiceUnavailable": "跟隨我的聲音，不可用。{{message}}",
+    "pause": "暫停",
+    "play": "播放",
+    "pauseAuto": "暫停自動滾動",
+    "startAuto": "開始自動滾動",
+    "wpm": "每分鐘 {{wpm}} 字",
+    "following": "正在跟隨你",
+    "unsure": "正在聆聽",
+    "lost": "跟丟了位置。請滾動讓我知道。",
+    "paused": "等你繼續"
+  },
+  "offers": {
+    "goTo": "跳到：{{text}}",
+    "back": "回到我剛才的位置",
+    "resume": "繼續",
+    "nextPoint": "下一個要點"
+  },
+  "settings": {
+    "textSize": "文字大小",
+    "decreaseTextSize": "減小文字大小",
+    "increaseTextSize": "增大文字大小",
+    "pixels": "{{n}} 畫素",
+    "lineSpacing": "行距",
+    "decreaseLineSpacing": "減小行距",
+    "increaseLineSpacing": "增大行距",
+    "timesTextSize": "文字大小的 {{n}} 倍",
+    "speed": "速度",
+    "decreaseSpeed": "減慢速度",
+    "increaseSpeed": "加快速度",
+    "wpmValue": "每分鐘 {{n}} 字",
+    "speedNote": "速度以每分鐘字數計，供自動滾動使用。",
+    "tickSaid": "勾掉我說過的內容",
+    "tickSaidDefault": "你說完的行會自動歸位。點選勾號可更改。",
+    "suggest": "提示我所在的位置",
+    "suggestHint": "當你轉到另一個要點時，提供跳轉選項，而不是自行移動。",
+    "textStyle": "文字樣式",
+    "textStyleHint": "你講到哪裡時各行的樣子：剩下的、已經過去的、已經說過的。"
+  },
+  "textStyle": {
+    "selected": "已選中",
+    "card": "{{name}}。{{blurb}}",
+    "classic": {
+      "name": "經典",
+      "blurb": "經過的行會逐漸變淡"
+    },
+    "checked": {
+      "name": "已勾選",
+      "blurb": "你說過的內容會用綠色劃掉"
+    },
+    "highlight": {
+      "name": "高亮",
+      "blurb": "在你所在的行上加一道淡淡的標記"
+    },
+    "focus": {
+      "name": "聚焦",
+      "blurb": "當前行突出顯示，其餘部分淡化"
+    },
+    "contrast": {
+      "name": "高對比度",
+      "blurb": "所有文字都不淡化，改用線條標記"
+    },
+    "preview": {
+      "line1": "以新聞開場",
+      "line2": "收入增長 12%",
+      "line3": "流失率降至 2%",
+      "line4": "申請預算"
+    }
+  },
+  "switcher": {
+    "find": "查詢筆記",
+    "notes": "筆記",
+    "noMatch": "沒有匹配的筆記。"
+  },
+  "language": {
+    "names": {
+      "en": "英語",
+      "fr": "法語",
+      "es": "西班牙語",
+      "pt": "葡萄牙語",
+      "de": "德語",
+      "ar": "阿拉伯語",
+      "ja": "日語",
+      "zh": "中文",
+      "ko": "韓語",
+      "other": "這種語言"
+    },
+    "rephrased": "在{{name}}中，換了說法的行常常無法被自動勾選。",
+    "missed": "在{{name}}中，可能會漏掉勾選。"
+  },
+  "voice": {
+    "inPerson": "線下會議中只轉錄現場，所以你自己的聲音沒有被單獨分出來。",
+    "muted": "你的麥克風已靜音。請取消靜音以跟隨你的聲音。",
+    "noEngine": "你這一方沒有語音引擎。請在“設定”的“STT 提供商”中選擇一個。"
+  },
+  "doc": {
+    "saidIt": "已說過：{{text}}",
+    "saidItVoice": "已說過：{{text}}，通過聲音識別",
+    "emptyLine": "空行",
+    "tickName": "已說過"
+  },
+  "help": {
+    "importMarkdown": "把 Markdown 檔案或貼上的文本變成新筆記。",
+    "reorder": "拖動以移動這條筆記，或使用上下方向鍵。該順序只適用於手動排序。",
+    "rowActions": "建立副本、複製到另一個工作區、移動或刪除這條筆記。",
+    "moreMenu": "把這條筆記匯出為 Markdown，或複製到剪貼簿。",
+    "pause": "讓筆記停止自行滾動。",
+    "play": "按閱讀設定中設定的速度，讓筆記自行滾動。",
+    "tick": "把這一行標記為已說或未說。由你的聲音設定的勾號可以在這裡撤銷。"
+  },
+  "store": {
+    "noteVanished": "該筆記已在另一個視窗中刪除。",
+    "couldNotSave": "無法儲存",
+    "changedElsewhere": "已在另一個視窗中更改",
+    "deletedElsewhere": "此筆記已在另一個視窗中刪除"
+  }
+}

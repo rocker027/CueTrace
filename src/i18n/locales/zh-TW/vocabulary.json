@@ -1,0 +1,142 @@
+{
+  "intro": "人名、行話和公司術語。語音識別會優先採用它們，AI 也會按你的寫法拼寫。更改會應用到你的下一場會議。",
+  "loading": "正在載入",
+  "terms_other": "{{count}} 個詞條",
+  "usedNow": {
+    "heading": "當前使用情況",
+    "help": "會議的每一方在你所選的引擎下，如何使用這份列表。請在“STT 提供商”下更改引擎。",
+    "sides": {
+      "you": "你",
+      "them": "對方",
+      "room": "現場",
+      "ai": "AI"
+    },
+    "aiDetail": "一份簡短的拼寫參考：{{total}} 箇中的前 {{n}} 個，約 800 個字元。",
+    "aiDetailLoading": "一份簡短的拼寫參考，約 800 個字元。"
+  },
+  "used": {
+    "deepgram_other": "{{engine}}：{{count}} 個關鍵詞（前 {{max}} 個）。",
+    "deepgramNoList": "{{engine}} 沒有關鍵詞。請在“STT 提供商”中選擇 Nova-3 或 Flux。",
+    "whisper": "{{engine}}：作為提示詞傳送，{{total}} 個詞條中的 {{n}} 個（約 {{tokens}} 個 Token）。",
+    "noList": "{{engine}} 無法使用詞表。",
+    "notTranscribed": "線下會議中不會轉錄。"
+  },
+  "providers": {
+    "heading": "所有提供商",
+    "intro": "每個提供商從列表中取用什麼（列表中靠前的詞條優先使用）。",
+    "deepgramName": "Deepgram（Nova-3 和 Flux）",
+    "deepgramDetail": "使用前 {{max}} 個。",
+    "deepgramDetailCount": "使用前 {{max}} 個：你的 {{total}} 箇中的 {{n}} 個。",
+    "deepgramNoList": "你的 Deepgram 模型沒有關鍵詞。請在“STT 提供商”中選擇 Nova-3 或 Flux。",
+    "groqName": "Groq Whisper 和相容 OpenAI 的 Whisper",
+    "groqDetail": "作為提示詞傳送，約 {{tokens}} 個 Token。你的額外提示詞文本在前，然後是列表。",
+    "groqDetailCount": "作為提示詞傳送，約 {{tokens}} 個 Token：{{total}} 箇中的 {{n}} 個。你的額外提示詞文本在前，然後是列表。",
+    "whisperName": "本地 Whisper（whisper.cpp）",
+    "whisperDetail": "作為起始提示詞傳送，約 {{tokens}} 個 Token。",
+    "whisperDetailCount": "作為起始提示詞傳送，約 {{tokens}} 個 Token：{{total}} 箇中的 {{n}} 個。",
+    "aiName": "AI 回答、摘要和聊天",
+    "unsupported": "不支援",
+    "azure": "Azure Speech",
+    "azureWhy": "其語音轉文字網頁 API 不支援短語列表",
+    "mai": "Azure MAI Transcribe",
+    "maiWhy": "它不接受短語列表",
+    "cartesia": "Cartesia",
+    "cartesiaWhy": "它不接受詞表",
+    "local": "本地流式模型（Zipformer、Nemotron、Parakeet、Sherpa）",
+    "localWhy": "無法為它們指定要優先識別的詞",
+    "webSpeech": "Web Speech",
+    "webSpeechWhy": "瀏覽器的語音引擎在這裡不接受列表",
+    "windows": "Windows Speech",
+    "windowsWhy": "Windows 引擎在這裡不接受列表"
+  },
+  "scope": {
+    "label": "列表",
+    "select": "詞彙表列表",
+    "help": "工作區可以有自己的詞條。它們排在適用於每場會議的詞條之前，所以引擎會優先採用它們。",
+    "every": "每場會議",
+    "everyDescription": "在所有地方使用，排在工作區自己的詞條之後",
+    "workspaceDescription": "在此工作區的會議中優先使用",
+    "hintGlobal": "這些詞條用於每場會議。工作區可以新增自己的詞條，它們排在前面。",
+    "hintWorkspace": "此工作區中會議的詞條。它們排在適用於每場會議的詞條之前。"
+  },
+  "add": {
+    "label": "新增詞條",
+    "help": "容易被聽錯的名稱、產品或短語。按 Enter 新增，或貼上多行以新增多個詞條。",
+    "placeholder": "一個名稱、產品或短語",
+    "button": "新增",
+    "buttonHelp": "把你輸入的內容新增到此列表。重複項（無論大小寫）會被跳過。",
+    "hint": "按 Enter 新增。貼上多行可新增多個詞條。每個最多 {{max}} 個字元。"
+  },
+  "list": {
+    "label": "詞條",
+    "help": "此列表中的每個詞條。點選詞條上的叉號即可移除它。當引擎只取用一部分時，列表中靠前的詞條優先使用。",
+    "empty": "還沒有詞條。請新增容易被聽錯的名稱和詞語：人名、產品、縮寫。",
+    "remove": "移除 {{term}}",
+    "importCsv": "匯入 CSV",
+    "importHelp": "讀取每行一個詞條的 CSV，並先顯示預覽。在你確認之前不會新增任何內容。",
+    "exportCsv": "匯出 CSV",
+    "exportHelp": "把此列表儲存為帶有“詞條”列的 CSV 檔案。Excel 可以正確開啟它。",
+    "removeAll": "全部移除",
+    "removeAllHelp": "在你確認後清空此列表。你之後可以再次匯入 CSV。",
+    "chooseFile": "選擇要匯入的 CSV 檔案"
+  },
+  "preview": {
+    "label": "匯入預覽",
+    "toAdd": "待新增",
+    "duplicate": "重複",
+    "invalid": "無效",
+    "overLimit": "超出 {{max}} 的上限",
+    "rules": "重複項判斷忽略大小寫。空詞條和超過 {{max}} 個字元的詞條無效。",
+    "nothing": "沒有可新增的內容",
+    "confirm_other": "新增 {{count}} 個詞條",
+    "confirmHelp": "把上面列出的詞條新增到此列表。",
+    "cancel": "取消",
+    "cancelHelp": "關閉預覽，不新增任何內容。"
+  },
+  "notes": {
+    "added_other": "已新增 {{count}} 個詞條",
+    "duplicates_other": "已跳過 {{count}} 個重複項",
+    "invalid_other": "{{count}} 個詞條無效（為空或超過 {{max}} 個字元）",
+    "overLimit_other": "{{count}} 個詞條放不下（一個列表最多容納 {{max}} 個）",
+    "tooLong": "詞條最多 {{max}} 個字元。",
+    "unreadable": "該詞條含有無法使用的字元。",
+    "importDone_other": "已從 {{file}} 新增 {{count}} 個詞條。",
+    "readFailed": "無法讀取 {{file}}：{{why}}",
+    "loadFailed": "無法讀取你的詞彙表：{{why}}",
+    "notChanged": "無法讀取你的詞彙表，所以沒有更改。請關閉此頁面並重新開啟。",
+    "saveFailed": "無法儲存你的詞彙表：{{why}}"
+  },
+  "clear": {
+    "title": "移除所有詞條？",
+    "bodyGlobal": "這會清空適用於每場會議的列表。你之後可以再次匯入 CSV。",
+    "bodyWorkspace": "這會清空此工作區的列表。你之後可以再次匯入 CSV。",
+    "confirm": "全部移除"
+  },
+  "overflow": {
+    "title": "你的部分 Deepgram 關鍵詞放不下",
+    "movedTitle_other": "{{count}} 個 Deepgram 關鍵詞已移入你的詞彙表",
+    "movedBody": "現在 AI 和支援詞表的引擎也會使用它們。",
+    "body_other": "Deepgram 關鍵詞現在存放在你的詞彙表中，一個列表最多容納 {{max}} 個詞條。有 {{count}} 個關鍵詞放不下，已被捨棄：{{terms}}",
+    "andMore": "以及另外 {{count}} 個",
+    "copy": "複製它們",
+    "copyHelp": "複製被捨棄的詞條，每行一個，方便你把它們新增到工作區列表中。",
+    "copied": "已複製",
+    "copyFailed": "無法複製。請自行選中文本後複製。",
+    "dismiss": "知道了",
+    "dismissHelp": "永久隱藏此提示。被捨棄的詞條仍然不會保留。"
+  },
+  "keytermsRow": {
+    "label": "關鍵詞",
+    "help": "Deepgram 會優先採用這些詞和短語。它們來自你的詞彙表，所以一份列表就能服務於每個引擎和 AI。",
+    "from_other": "關鍵詞來自你的詞彙表：已傳送 {{count}} 個（前 {{max}} 個）。",
+    "fromLoading": "關鍵詞來自你的詞彙表（前 {{max}} 個）。",
+    "noModel": "此 Deepgram 模型不接受關鍵詞。Nova-3 和 Flux 可以。它們來自你的詞彙表。",
+    "edit": "編輯詞彙表",
+    "editHelp": "開啟“設定”中的“詞彙表”，列表就存放在那裡。"
+  },
+  "engine": {
+    "whisperLocal": "此電腦上的 Whisper",
+    "zipformerLocal": "此電腦上的 Zipformer",
+    "nemotronLocal": "此電腦上的 Nemotron"
+  }
+}

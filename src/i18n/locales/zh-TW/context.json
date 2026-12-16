@@ -1,0 +1,364 @@
+{
+  "context": {
+    "units": {
+      "thousand": "{{value}}k",
+      "million": "{{value}}M",
+      "bytes": "{{value}} B",
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB",
+      "ms": "{{value}}ms"
+    },
+    "chunks_other": "{{count}} 個片段",
+    "tokens_other": "{{count}} 個 Token",
+    "panel": {
+      "title": "會議上下文",
+      "smartSearchActive": "智慧搜尋已啟用",
+      "loaded_other": "已載入的上下文（{{count}} 個檔案）"
+    },
+    "instructions": {
+      "label": "自定義指令",
+      "chars_other": "{{count}} 個字元",
+      "approxTokens_other": "約 {{count}} 個 Token",
+      "placeholder": "新增用於 AI 回答的自定義指令…"
+    },
+    "upload": {
+      "choose": "選擇檔案",
+      "adding": "正在新增檔案",
+      "hint": "PDF、文本、Markdown、Word 或 Excel。你也可以把它們拖放到此視窗。",
+      "aboutAdding": "新增檔案",
+      "filterName": "上下文檔案",
+      "failed_other": "{{count}} 個無法讀取",
+      "skipped_other": "{{count}} 個不是 PDF、文本、Markdown、Word 或 Excel 檔案",
+      "pair": "{{first}}，{{second}}",
+      "sentence": "{{text}}。",
+      "nothingAdded": "沒有新增任何內容。",
+      "withHint": "{{summary}}{{hint}}",
+      "restartHint": "資料庫需要重新啟動。請從系統匣選單結束 CueTrace，然後重新開啟。",
+      "pdfHint": "PDF 讀取器在處理此檔案時中斷。請重新匯出 PDF，或改用文本檔案。"
+    },
+    "rag": {
+      "approxTokensPerQuery": "約 {{k}}k Token/次查詢",
+      "rebuild": "重建",
+      "test": "測試",
+      "help": {
+        "rebuild": "全部重建。重新讀取每個已載入的檔案並重建搜尋索引，可能需要一段時間。",
+        "test": "測試搜尋。提出一個問題，檢視搜尋從你的文件中找到了哪些片段，以及 AI 如何根據它們作答。"
+      }
+    },
+    "resource": {
+      "approxTokens": "約 {{amount}} 個 Token",
+      "badge": {
+        "new": "新",
+        "indexed": "已索引",
+        "notIndexed": "未索引"
+      },
+      "reindex": "重新索引檔案",
+      "reindexed": "已重新索引“{{name}}”",
+      "reindexFailed": "無法重新索引檔案。請嘗試移除後重新新增",
+      "remove": "移除檔案",
+      "confirmRemove": "再次點選以確認移除",
+      "help": {
+        "reindex": "重新索引檔案。重新讀取此檔案，並重建它在搜尋索引中的部分。",
+        "remove": "移除檔案。把此檔案從會議上下文中取出。需點選兩次確認。"
+      }
+    },
+    "budget": {
+      "title": "Token 預算",
+      "used": "已使用 {{used}} / {{limit}} 個 Token（{{percent}}%）",
+      "meter": "Token 預算使用情況",
+      "segment": "{{label}}：約 {{tokens}} 個 Token",
+      "legend": "{{label}}：約 {{tokens}}"
+    },
+    "test": {
+      "title": "測試知識庫",
+      "subtitle": "搜尋文件，並用你的知識庫獲取 AI 回答",
+      "close": "關閉（Esc）",
+      "searchModel": "搜尋模型",
+      "llmModel": "LLM 模型",
+      "noModel": "無模型",
+      "topK": "前 {{count}} 個",
+      "try": "試試：",
+      "templates": {
+        "background": {
+          "label": "背景",
+          "query": "這位候選人的教育背景是什麼？"
+        },
+        "experience": {
+          "label": "經歷",
+          "query": "他們有哪些相關的工作經歷？"
+        },
+        "skills": {
+          "label": "技能",
+          "query": "他們的主要技術技能是什麼？"
+        },
+        "strengths": {
+          "label": "優勢",
+          "query": "他們的主要優勢是什麼？"
+        },
+        "summary": {
+          "label": "摘要",
+          "query": "簡要總結已上傳的文件"
+        }
+      },
+      "placeholder": "詢問有關你的文件的問題…",
+      "ask": "提問",
+      "searching": "正在搜尋…",
+      "generating": "正在生成…",
+      "help": {
+        "ask": "提問。在你的文件中搜尋最匹配的片段，再讓 AI 據此作答。此測試不會儲存任何內容。"
+      },
+      "errorTitle": "錯誤",
+      "emptyHint": "提出一個問題，即可搜尋你的文件並獲得 AI 回答",
+      "searchingKnowledgeBase": "正在搜尋知識庫…",
+      "aiAnswer": "AI 回答",
+      "copyResponse": "複製回答",
+      "thinking": "思考中…",
+      "noResults": "未找到結果",
+      "noResultsHint": "請換一個查詢，或檢查你的文件是否已建立索引",
+      "retrieved_other": "已檢索到 {{count}} 個片段",
+      "approxTokensTotal_other": "約 {{count}} 個 Token",
+      "chunkNumber": "#{{index}}",
+      "chunkTokens": "~{{count}}t",
+      "copyChunk": "複製片段"
+    }
+  },
+  "memory": {
+    "kinds": {
+      "person": {
+        "singular": "人物",
+        "plural": "人物"
+      },
+      "decision": {
+        "singular": "決定",
+        "plural": "決定"
+      },
+      "open_item": {
+        "singular": "未決事項",
+        "plural": "未決事項"
+      },
+      "fact": {
+        "singular": "事實",
+        "plural": "事實"
+      },
+      "preference": {
+        "singular": "偏好",
+        "plural": "偏好"
+      }
+    },
+    "unsupported": "無法與逐字稿匹配。儲存前請先檢查。",
+    "unsupportedHelp": "逐字稿中沒有與此建議高度吻合的部分。",
+    "unsupportedAbout": "此警告",
+    "forgottenMeanwhile": "它在此期間已被忘記，所以沒有再次儲存。",
+    "form": {
+      "kind": "型別",
+      "title": "標題",
+      "titlePlaceholder": "一個簡短的名稱，例如 Priya Shah 或預算上限",
+      "text": "要記住的內容",
+      "cancel": "取消",
+      "saving": "正在儲存",
+      "save": "儲存",
+      "add": "新增"
+    },
+    "provenance": {
+      "addedByYou": "由你新增",
+      "theMeeting": "該會議",
+      "from": "來自 {{title}}",
+      "fromAt": "來自 {{title}} · {{time}}"
+    },
+    "dialog": {
+      "addTitle": "新增到記憶",
+      "editTitle": "編輯記憶",
+      "forget": "忘記",
+      "edit": "編輯"
+    },
+    "suggestion": {
+      "reviewed": "已審閱",
+      "reviewedFor": "已審閱：{{title}}",
+      "dismiss": "忽略",
+      "edit": "編輯",
+      "save": "儲存",
+      "couldntDismiss": "無法忽略：{{error}}",
+      "couldntSave": "無法儲存：{{error}}",
+      "couldntSaveNamed": "無法儲存 {{title}}：{{error}}"
+    },
+    "row": {
+      "edit": "編輯",
+      "forget": "忘記",
+      "open": "{{title}}，{{kind}}",
+      "actions": "{{title}} 的操作"
+    },
+    "section": {
+      "title": "記憶",
+      "info": "AI 在這裡應該記住的內容：人物、決定、事實和偏好。只用於此工作區的回答，不會用在其他地方。會議結束後它可以提出建議項，在你儲存之前不會保留任何內容。忘記某一項會將其刪除。",
+      "infoLabel": "記憶",
+      "add": "新增到記憶",
+      "reading": "正在閱讀會議，尋找值得記住的內容",
+      "suggestFailed": "無法獲取建議：{{error}}",
+      "suggestFailedHint": "請檢查設定中的 AI 模型，然後在會議中重試。",
+      "autoFailed": "{{meeting}} 之後的自動建議沒有成功",
+      "autoSkipped": "已跳過 {{meeting}} 之後的自動建議",
+      "autoNothingNew": "自動建議已讀取 {{meeting}}：沒有新內容",
+      "autoNoteAbout": "最近一次自動建議",
+      "autoNoteInfo": "開啟“會議後提出建議”後，CueTrace 會在會議結束後自行建議記憶條目。當最近一次自動嘗試沒有新增任何內容時，此提示說明它是如何結束的：未能成功、因所示原因被跳過，或已讀取會議但沒有發現新內容。你隨時可以自己從會議中請求建議。之後若有自動嘗試添加了建議，此提示就會消失。",
+      "autoNoteDismissHelp": "隱藏此提示。只有再次出現沒有新增任何內容的自動嘗試時，它才會重新出現。",
+      "dismiss": "忽略",
+      "none": "在那場會議中沒有發現需要新記住的內容。",
+      "suggestions": "建議",
+      "suggestionCount_other": "{{count}} 條建議",
+      "suggestionCountFrom_other": "來自 {{meeting}} 的 {{count}} 條建議",
+      "saveAllReviewed": "儲存所有已審閱項",
+      "saveAllReviewedCount": "儲存所有已審閱項（{{count}}）",
+      "loadFailed": "無法載入記憶：{{error}}",
+      "empty": "還沒有記住任何內容。",
+      "listLabel": "記憶項",
+      "listNoun": "記憶項",
+      "suggestAfterMeetings": "會議後提出建議",
+      "aboutSuggesting": "會議後提出建議",
+      "suggestingInfo": "在此處的會議結束後，它的逐字稿會通過最多 4 次呼叫傳送給 {{model}}（很長的會議會保留開頭和結尾）。它最多提出 8 項建議。在你儲存之前不會保留任何內容。",
+      "model": "模型",
+      "modelFor": "建議所用的模型：{{model}}",
+      "changeFailed": "無法更改：{{error}}",
+      "forgetFailed": "無法忘記：{{error}}",
+      "forgetTitle": "忘記 {{title}}？",
+      "forgetBody": "它會從此工作區的記憶中刪除，AI 將不再使用它。",
+      "forgetConfirm": "忘記",
+      "forgetKeep": "保留",
+      "showAllTitle": "記憶",
+      "showAllNoun": "記憶"
+    },
+    "model": {
+      "dialogTitle": "記憶建議所用的模型",
+      "dialogDescription": "用於這次以及之後的每次建議。",
+      "readFailed": "無法讀取記憶建議所用的模型。",
+      "saveFailed": "無法儲存該模型。請重試。"
+    },
+    "suggestFromMeeting": {
+      "button": "建議記憶",
+      "reading": "正在閱讀會議",
+      "fileFirst": "請先把這場會議歸入一個工作區。",
+      "model": "記憶模型…",
+      "waiting_other": "此工作區的記憶中有 {{count}} 條建議待處理",
+      "nothingNew": "在這場會議中沒有發現需要新記住的內容",
+      "failed": "無法獲取建議：{{error}}",
+      "busy": "此工作區正在執行另一項記憶建議。請等待它完成。",
+      "started": "正在從會議中查詢值得記住的內容",
+      "help": "用你的 AI 模型讀取這場會議，並建議要在此工作區記住的內容。它們會留在該工作區的記憶中，等你儲存或忽略。如果會議不讓 AI 使用，CueTrace 會先詢問。",
+      "modelHelp": "選擇讀取會議以生成記憶建議的 AI 模型。"
+    }
+  },
+  "voiceprint": {
+    "units": {
+      "thousand": "{{value}}k",
+      "million": "{{value}}M"
+    },
+    "layers": {
+      "instructions": "指令和記憶",
+      "meetings": "會議",
+      "documents": "文件",
+      "folders": "資料夾",
+      "conversation": "對話",
+      "tools": "工具",
+      "transcripts": "會議逐字稿",
+      "meetingSummary": "會議摘要",
+      "summaries": "會議摘要",
+      "list": "會議列表"
+    },
+    "legend": {
+      "none": "無",
+      "searchedAll": "提問時搜尋 · 共 {{available}}",
+      "searchedIndexed": "已索引 {{available}}",
+      "readIndexed": "已索引 {{available}} · 由代理讀取",
+      "sentSearchedAll": "已傳送 {{sent}} · 提問時搜尋 · 共 {{available}}",
+      "sentSearchedIndexed": "已傳送 {{sent}} · 已索引 {{available}}",
+      "groupSent": "始終傳送",
+      "groupSearched": "提問時搜尋",
+      "groupSentHelp": "每次提問都會發送給 AI：指令、已儲存的記憶、已固定的專案、小筆記和小檔案、到目前為止的對話，以及在整個工作區放不下時，最近 10 個會議和與問題相符的較早會議各自的摘要（沒有摘要的會議會發送逐字稿的簡短摘錄）。如果所有內容都在 Token 預算之內，則全部整份傳送，包括逐字稿。這些都會佔用 Token 預算。",
+      "groupSentHelp_agent": "每次提問都會發送給代理：指令、已儲存的記憶、已固定的專案、小筆記和小檔案、到目前為止的對話，以及你的會議列表。如果所有內容都在 Token 預算之內，則全部整份傳送，包括逐字稿。這些都會佔用 Token 預算。",
+      "groupSearchedHelp": "整個工作區放不下時，每次提問都會找出會議逐字稿、資料夾以及較大的筆記和檔案中相符的片段（較短的部分），只發送這些片段。虛線框表示可以找到的內容；在找到之前，它們不佔用 Token 預算。工具只有在 AI 需要時才會使用。",
+      "groupSearchedHelp_agent": "這些由代理自行查詢。當你的問題需要時，它會讀取完整的會議逐字稿和資料夾中的檔案，工具也只在需要時才會使用。虛線框表示可以讀取的內容，不佔用 Token 預算。",
+      "groupSearchedHelp_tools": "整個工作區放不下時，每次提問都會找出會議逐字稿、資料夾以及較大的筆記和檔案中相符的片段（較短的部分）。模型在回答時也可以要求更多：搜尋、列出會議、讀取完整的逐字稿和檔案。它讀取的內容會在 Token 預算內計入，並顯示在回答下方。工具只有在 AI 需要時才會使用。",
+      "transcriptsHelp": "在摘要之後，會按問題中的詞搜尋逐字稿（在此電腦上按關鍵詞搜尋，不使用 AI），只發送相符的片段，也就是較短的部分。在有內容相符之前，不佔用空間。所有內容都放得下時，會改為傳送完整的逐字稿。數字表示已索引的文本量。",
+      "transcriptsHelp_agent": "代理會自行讀取完整的逐字稿，來源是 CueTrace 為此聊天準備的檔案，並且只在你的問題需要時才讀取。在此之前不佔用空間。數字表示已索引的文本量。",
+      "transcriptsHelp_tools": "在摘要之後，會按問題中的詞搜尋逐字稿（在此電腦上按關鍵詞搜尋，不使用 AI），只發送相符的片段。模型在回答時也可以要求一次搜尋或一份完整的逐字稿；它讀取的內容會在 Token 預算內顯示在回答下方。數字表示已索引的文本量。",
+      "poolMeetings_other": "{{count}} 個會議",
+      "poolFolders_other": "{{count}} 個資料夾",
+      "poolTools_other": "{{count}} 個工具",
+      "summariesSize": "{{count}} · {{tokens}}",
+      "summariesHelp": "所有內容都放得下時，會整份傳送。放不下時，每次提問都會帶上指令、記憶、已固定的專案、小筆記，以及最近 10 個會議的摘要；較早的會議如果逐字稿含有問題中的詞，也會帶上它的摘要（在此電腦上按關鍵詞搜尋，不使用 AI）。沒有摘要的會議會改為傳送逐字稿的簡短摘錄：標題、日期、關鍵詞和幾行內容。摘要最多佔剩餘空間的 30%。固定某個會議可傳送它的完整逐字稿，在此聊天中不使用可跳過它，標為私密則不會自動傳送給 AI。",
+      "listHelp": "訂閱代理從這份列表開始：每個會議的檔案、日期、時長和一行摘要。當你的問題需要時，它會自行開啟完整的逐字稿，在此之前不佔用 Token 預算。固定會議可傳送其完整逐字稿，排除會議可在此聊天中跳過它，標為私密則不會自動傳送給 AI。"
+    },
+    "context": {
+      "label": "回答看到了什麼",
+      "describeGroup": "{{what}}，{{tokens}} 個 Token",
+      "describeItem": "{{layer}}：{{title}}，{{tokens}} 個 Token，相關度 {{percent}}%",
+      "describeItemPinned": "{{layer}}：{{title}}，{{tokens}} 個 Token，相關度 {{percent}}%，已固定",
+      "summary": "已使用 {{used}}/{{budget}} 個 Token",
+      "summaryEstimate": "約 {{used}}/{{budget}} 個 Token（估算）",
+      "estimateLabel": "估算",
+      "estimateHelp": "根據工作區內容做出的初步估算，真實數字到來之前顯示。其中不含會議摘要、逐字稿和問題本身，因此實際數字可能更高。",
+      "windowOnly": "模型視窗 {{window}}",
+      "windowCut_other": "模型視窗 {{window}}，找到 {{count}} 個但被截掉",
+      "viewAsGraph": "以圖表檢視",
+      "viewAsList": "以列表檢視",
+      "graphLabel": "上下文圖表，每個專案一根柱。請使用左右方向鍵。",
+      "hintTip": "{{layer}}：提問時搜尋，範圍內有 {{tokens}} 個 Token",
+      "hintTip_agent": "{{layer}}：由代理自行讀取，範圍內有 {{tokens}} 個 Token",
+      "nothingYet": "上下文中暫無內容",
+      "nothingYetDot": "上下文中暫無內容。",
+      "listCaption": "回答看到或排除的每個專案",
+      "colItem": "專案",
+      "colLayer": "層",
+      "colTokens": "Token",
+      "colRelevance": "相關度",
+      "colState": "狀態",
+      "included": "已包含",
+      "cut": "已截掉",
+      "includedPinned": "已包含，已固定",
+      "cutPinned": "已截掉，已固定",
+      "searchedLabel": "提問時搜尋",
+      "searchedAll": "{{layer}}：提問時搜尋，共 {{tokens}} 個 Token",
+      "searchedIndexed": "{{layer}}：提問時搜尋，已索引 {{tokens}} 個 Token",
+      "searchedIndexed_agent": "{{layer}}：由代理自行讀取，已索引 {{tokens}} 個 Token",
+      "hintTipPool": "{{layer}}：提問時搜尋，{{pool}}",
+      "hintTipPool_agent": "{{layer}}：由代理自行讀取，{{pool}}",
+      "searchedPool": "{{layer}}：提問時搜尋，{{pool}}",
+      "searchedPool_agent": "{{layer}}：由代理自行讀取，{{pool}}",
+      "viewAsListHelp": "以列表而不是圖表顯示每個專案。",
+      "viewAsGraphHelp": "返回圖表。",
+      "nouns": {
+        "meetings_other": "{{count}} 個會議",
+        "documents_other": "{{count}} 個文件",
+        "files_other": "{{count}} 個資料夾檔案",
+        "instructionItems_other": "{{count}} 個指令或記憶專案",
+        "items_other": "{{count}} 個專案",
+        "meetingSummaries_other": "{{count}} 個會議摘要"
+      },
+      "privateLine_other": "{{count}} 個會議不讓 AI 使用",
+      "privateHelp": "標為私密的會議絕不會自動傳送給 AI。如果你發起需要 AI 的操作，CueTrace 會先詢問。工作區聊天和自動摘要絕不會使用它。你仍然可以用此電腦上的搜尋找到它。可在該會議自己的頁面中關閉。",
+      "whyMatched": "與你的問題相符",
+      "whyRecent": "最近 10 個之一"
+    },
+    "meetings": {
+      "groupLabel_other": "{{count}} 場會議，從最早到最新。請使用左右方向鍵。",
+      "barLabel": "{{title}}，{{date}}，{{length}}",
+      "barTip": "{{date}}，{{length}}",
+      "lengthUnknown": "時長未知",
+      "underMinute": "不到 1 分鐘",
+      "minutes": "{{count}} 分鐘",
+      "hours": "{{hours}} 小時",
+      "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘"
+    },
+    "layerHelp": {
+      "instructions": "工作區的指令，以及 CueTrace 為它儲存的記憶。每次提問都會發送。",
+      "documents": "你寫下或貼上的筆記以及附加的檔案。較小的每次提問都會整份傳送；較大的會像資料夾一樣被搜尋。",
+      "conversation": "此聊天中的訊息。在第一次提問之前為空；之後的訊息原樣傳送，較早的會被壓縮。",
+      "meetings": "此工作區的會議。所有內容都放得下時，會發送完整的逐字稿。放不下時，每次提問都會帶上最近 10 個會議和相符的較早會議的摘要（沒有摘要的會議傳送逐字稿的簡短摘錄），並加上逐字稿中相符的片段。標為私密的會議絕不會發送。",
+      "meetings_agent": "此工作區的會議。代理從一份含日期和一行摘要的列表開始，並在你的問題需要時自行開啟完整的逐字稿。標為私密的會議絕不會發送。",
+      "meetings_tools": "此工作區的會議。所有內容都放得下時，會發送完整的逐字稿。放不下時，每次提問都會帶上最近 10 個會議和相符的較早會議的摘要，以及逐字稿中相符的片段，模型在回答時還可以要求更多。標為私密的會議絕不會發送。",
+      "folders": "電腦上的資料夾，已建立索引以便搜尋。全部放得下時會整份傳送；否則每次提問時搜尋，只發送相符的片段。",
+      "folders_agent": "電腦上的資料夾。當你的問題需要時，代理會自行搜尋並讀取其中的檔案。",
+      "folders_tools": "電腦上的資料夾，已建立索引以便搜尋。全部放得下時會整份傳送；否則傳送相符的片段，模型在回答時也可以要求開啟某個檔案。",
+      "tools": "已連線的工具，例如 MCP 伺服器。只有問題需要時，AI 才會使用；在此之前工具不會向上下文新增任何內容。"
+    }
+  }
+}

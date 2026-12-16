@@ -1,0 +1,165 @@
+{
+  "banner": {
+    "active": "使用中：{{provider}} · {{language}}",
+    "usedFor": "此提供商將用於逐字稿翻譯",
+    "connected": "已連線"
+  },
+  "provider": {
+    "title": "翻譯提供商",
+    "local": {
+      "title": "本地和離線",
+      "tag": "免費 · 無需 API 金鑰 · 私密",
+      "help": "這些提供商在此電腦上翻譯，所以你的逐字稿不會離開它。選擇一個，然後點選“設為當前”。"
+    },
+    "cloud": {
+      "title": "雲提供商",
+      "tag": "需要 API 金鑰",
+      "help": "這些提供商會把你的逐字稿傳送給所示公司來翻譯。你需要自己的 API 金鑰，它們的免費額度每月有上限。"
+    },
+    "activeDot": "當前提供商，{{status}}",
+    "opusMt": {
+      "help": "用可下載的小型模型在此電腦上翻譯，每個語言對一個模型。免費且私密，但每個需要的語言對都要下載一個模型。",
+      "offlinePrivate": "完全離線 · 私密",
+      "withCounts": "{{models}} 個模型 · {{languages}} 種語言 · 完全離線 · 私密"
+    },
+    "llm": {
+      "label": "LLM 翻譯",
+      "description": "使用你當前的 LLM 提供商",
+      "help": "請你當前的 AI 提供商來翻譯，所以無需額外的金鑰。它會消耗該提供商的 Token，文本會發送到該 AI 執行的地方。"
+    },
+    "microsoft": {
+      "description": "179 種語言 · 每月免費 200 萬字元",
+      "help": "把逐字稿傳送給 Microsoft Translator。需要 API 金鑰和 Azure 區域；免費額度每月約 200 萬個字元。"
+    },
+    "google": {
+      "description": "133 種語言 · 每月 $20 免費額度",
+      "help": "把逐字稿傳送給 Google Translate。需要 API 金鑰；Google 每月提供少量免費額度。"
+    },
+    "deepl": {
+      "description": "31 種語言 · 每月免費 50 萬字元",
+      "help": "把逐字稿傳送給 DeepL。需要 API 金鑰；免費額度每月 50 萬個字元。"
+    }
+  },
+  "badge": {
+    "available": "可用",
+    "ready": "就緒",
+    "models_other": "{{count}} 個模型",
+    "noModels": "沒有模型",
+    "notReady": "未就緒",
+    "hasKey": "已有金鑰",
+    "noKey": "沒有金鑰"
+  },
+  "apiKey": {
+    "title": "API 金鑰",
+    "label": "API 金鑰",
+    "help": "讓 CueTrace 使用此服務的金鑰。它儲存在 {{store}}中，而不是 CueTrace 的設定檔案裡。",
+    "stored": "金鑰已儲存，輸入新金鑰可取代",
+    "enter": "輸入 {{provider}} API 金鑰",
+    "show": "顯示 API 金鑰",
+    "hide": "隱藏 API 金鑰",
+    "showHelp": "顯示或隱藏你輸入的金鑰。",
+    "saveTest": "儲存並測試",
+    "test": "測試連線",
+    "testHelp": "儲存金鑰，並向服務傳送一個很小的測試請求。這不會切換你當前的提供商。",
+    "clear": "清除",
+    "clearHelp": "從 {{storeFrom}}中刪除已儲存的金鑰。",
+    "getKey": "獲取免費 API 金鑰",
+    "storedSecurely": "API 金鑰已安全儲存",
+    "enterThenTest": "輸入你的金鑰，然後點選“儲存並測試”"
+  },
+  "region": {
+    "label": "Azure 區域",
+    "description": "你的 Azure Translator 資源所在的區域",
+    "help": "必須與你的 Azure Translator 資源所在的區域一致，否則請求會被拒絕。如果你的資源沒有固定區域，請使用 global。"
+  },
+  "connection": {
+    "title": "連線",
+    "label": "測試連線",
+    "help": "檢查你當前的 AI 提供商能否翻譯。不會儲存任何內容。",
+    "testHelp": "通過你當前的 AI 提供商傳送一個小的測試翻譯。",
+    "makeActive": "設為當前",
+    "makeActiveHelp": "把此提供商用於所有新的翻譯。過去的翻譯保持原樣。",
+    "setActive": "把 {{provider}} 設為當前翻譯提供商"
+  },
+  "status": {
+    "testing": "正在測試…",
+    "testingConnection": "正在測試連線…",
+    "connectedAvailable": "已連線，有 {{languages}} 種語言可用（{{ms}}ms）",
+    "connectedLanguages": "已連線，{{languages}} 種語言（{{ms}}ms）",
+    "connectionFailed": "連線失敗",
+    "testFailed": "測試失敗"
+  },
+  "language": {
+    "title": "語言",
+    "activateHint": "啟用 {{provider}} 以檢視它支援的語言",
+    "target": {
+      "label": "目標語言",
+      "description": "把逐字稿翻譯成這種語言",
+      "help": "把你的逐字稿翻譯成的語言。使用 OPUS-MT 時，它跟隨你啟用的模型。"
+    },
+    "source": {
+      "label": "源語言",
+      "description": "自動偵測源語言，或明確指定",
+      "help": "人們所說的語言。自動偵測適用於大多數會議；如果簡短或混合語言的行被猜錯，請自己設定。",
+      "auto": "自動偵測（推薦）"
+    }
+  },
+  "behavior": {
+    "title": "行為",
+    "selection": {
+      "label": "選中即翻譯工具列",
+      "description": "在逐字稿中選中文字時顯示翻譯按鈕",
+      "help": "選中逐字稿時會出現一個小按鈕，讓你只翻譯那一部分。關閉：只能通過會議選單翻譯。"
+    },
+    "postMeeting": {
+      "label": "在會後回顧中顯示翻譯",
+      "description": "回顧過往會議時顯示翻譯工具列和已快取的翻譯",
+      "help": "開啟過往會議時，顯示翻譯工具列和任何已儲存的翻譯。關閉：過往會議只顯示原文。"
+    },
+    "cache": {
+      "label": "快取翻譯",
+      "description": "在本地儲存翻譯後的文本，避免重複翻譯相同的內容",
+      "help": "把翻譯後的文本儲存在此電腦上，這樣同一行不會再次翻譯。這能節省時間和額度，但如果你更換提供商，舊的翻譯會被重複使用。"
+    }
+  },
+  "lang": {
+    "af": "南非荷蘭語",
+    "ar": "阿拉伯語",
+    "bn": "孟加拉語",
+    "bg": "保加利亞語",
+    "zh": "中文（簡體）",
+    "zh_TW": "中文（繁體）",
+    "cs": "捷克語",
+    "da": "丹麥語",
+    "nl": "荷蘭語",
+    "en": "英語",
+    "et": "愛沙尼亞語",
+    "fa": "波斯語",
+    "fi": "芬蘭語",
+    "fr": "法語",
+    "de": "德語",
+    "el": "希臘語",
+    "he": "希伯來語",
+    "hi": "印地語",
+    "hu": "匈牙利語",
+    "id": "印度尼西亞語",
+    "it": "義大利語",
+    "ja": "日語",
+    "ko": "韓語",
+    "ms": "馬來語",
+    "no": "挪威語",
+    "pl": "波蘭語",
+    "pt": "葡萄牙語",
+    "ro": "羅馬尼亞語",
+    "ru": "俄語",
+    "sk": "斯洛伐克語",
+    "sl": "斯洛維尼亞語",
+    "es": "西班牙語",
+    "sv": "瑞典語",
+    "th": "泰語",
+    "tr": "土耳其語",
+    "uk": "烏克蘭語",
+    "ur": "烏爾都語",
+    "vi": "越南語"
+  }
+}

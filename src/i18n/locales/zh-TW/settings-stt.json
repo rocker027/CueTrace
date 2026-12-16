@@ -1,0 +1,449 @@
+{
+  "setup": {
+    "title": "需要設定。",
+    "body": "請下載模型或選擇提供商。每一方都能執行之後，會議才能開始。",
+    "item": "{{side}}（{{provider}}）：{{issue}}",
+    "side": {
+      "you": "你",
+      "them": "對方",
+      "room": "現場"
+    },
+    "reason": {
+      "model": "模型未下載",
+      "microphone_only": "只能收聽麥克風",
+      "shared_microphone": "兩方不能共用同一個麥克風引擎"
+    }
+  },
+  "provider": {
+    "title": "語音轉文字引擎",
+    "description": "聆聽你的引擎。對方的引擎在“音訊和裝置”中選擇。",
+    "groups": {
+      "device": {
+        "label": "在此電腦上",
+        "note": "免費 · 下載後可離線使用",
+        "help": "這些引擎在此電腦上執行，所以你的音訊不會離開它。只需下載一次模型，之後無需聯網即可使用。"
+      },
+      "builtin": {
+        "label": "內建",
+        "note": "免費 · 無需金鑰 · 音訊會傳到網上",
+        "help": "這些引擎隨系統提供，無需金鑰，但會把你的麥克風音訊傳送到網上。它們聽不到對方。"
+      },
+      "cloud": {
+        "label": "雲",
+        "note": "需要 API 金鑰",
+        "help": "這些引擎會把你的音訊傳送給運營它們的公司，並且需要 API 金鑰。它們通常最準確，由該公司計費。"
+      }
+    },
+    "badge": {
+      "ready": "就緒",
+      "noKey": "沒有金鑰",
+      "noModel": "沒有模型",
+      "notTested": "未測試"
+    },
+    "web_speech": {
+      "description": "瀏覽器語音，僅限你的麥克風",
+      "help": "使用瀏覽器引擎內建的語音識別，僅限你的麥克風。免費且無需設定，但音訊會傳到網上。"
+    },
+    "windows_native": {
+      "description": "Microsoft 線上語音，僅限你的麥克風",
+      "help": "使用 Windows 語音識別，僅限你的麥克風。免費且無需金鑰，但音訊會傳到網上。"
+    },
+    "sherpa_onnx": {
+      "description": "本地流式、離線、免費",
+      "help": "在此電腦上執行的小型流式模型，所以音訊留在本機。快速且免費，但需要先下載模型。"
+    },
+    "ort_streaming": {
+      "description": "本地流式、離線、免費",
+      "help": "通過 ONNX Runtime 在此電腦上執行的流式模型。下載模型後免費且可離線使用。"
+    },
+    "whisper_cpp": {
+      "description": "在大多數電腦上可能會滯後。即時轉錄用 Parakeet 更快。",
+      "help": "在此電腦上執行 OpenAI 的 Whisper 模型。準確，但較大的模型在大多數電腦上可能跟不上即時會議。"
+    },
+    "parakeet_tdt": {
+      "description": "準確度最高、離線、多語言",
+      "help": "在此電腦上執行 NVIDIA 的 Parakeet 模型。這是裝置端最準確也最快的選擇，需要先下載。"
+    },
+    "deepgram": {
+      "description": "即時流式、品質最佳",
+      "help": "把你的音訊流式傳送給 Deepgram，並在人們說話時返回文字。這裡即時品質最佳，但需要 API 金鑰，並按分鐘計費。"
+    },
+    "whisper_api": {
+      "description": "OpenAI 或你自己的相容伺服器",
+      "help": "把音訊分成短片段傳送給 OpenAI，或傳送給工作方式相同的你自己的伺服器。OpenAI 需要金鑰；你自己的伺服器可能不需要。"
+    },
+    "azure_speech": {
+      "description": "Azure Cognitive Services",
+      "help": "Microsoft 的 Azure 語音服務。它需要金鑰和你的語音資源所在的區域。"
+    },
+    "azure_mai_streaming": {
+      "description": "MAI-Transcribe-2-Streaming · 公開預覽版",
+      "help": "Microsoft 的 MAI-Transcribe-2 流式模型，處於公開預覽階段。它需要語音資源的金鑰和區域，並且不能區分說話人。"
+    },
+    "groq_whisper": {
+      "description": "超高速 Whisper 推理",
+      "help": "在 Groq 的高速伺服器上執行 Whisper，以短批次傳送。便宜且準確，但文字會晚幾秒出現。"
+    },
+    "cartesia": {
+      "description": "支援話輪偵測的 Ink-2 流式模型",
+      "help": "Cartesia 的 Ink-2 流式模型，還能察覺說話人何時說完。它需要金鑰，支援英語、法語、印地語、日語和西班牙語。"
+    },
+    "gigaam": {
+      "description": "俄語和英語、即時、離線",
+      "help": "適用於俄語和英語的流式模型，在此電腦上執行，所以音訊留在本機，說話的同時就會出現文字。免費，但需要先下載模型（約 250 MB）。"
+    }
+  },
+  "models": {
+    "title": "{{provider}} 模型",
+    "description": "下載模型，然後點選“啟用”以啟用此提供商。"
+  },
+  "whisperApi": {
+    "title": "伺服器",
+    "endpoint": {
+      "label": "端點",
+      "description": "任何與 OpenAI 相容的轉錄伺服器，例如本地的 faster-whisper 伺服器。留空則使用 OpenAI。",
+      "help": "你的音訊傳送到哪裡。留空則使用 OpenAI；使用你自己網路上的伺服器可讓音訊不經過網際網路。",
+      "default": "https://api.openai.com/v1",
+      "placeholder": "https://api.openai.com/v1"
+    },
+    "model": {
+      "label": "模型",
+      "description": "你的伺服器所需的模型名稱。留空則使用 whisper-1。",
+      "help": "伺服器應該使用哪個模型。各伺服器不同，請使用你的伺服器所列出的名稱；OpenAI 使用 whisper-1。",
+      "default": "whisper-1",
+      "placeholder": "whisper-1"
+    },
+    "endpointError": "端點必須以 http:// 或 https:// 開頭（例如 http://127.0.0.1:8000/v1）",
+    "needKey": "請輸入你的 OpenAI API 金鑰，或為你自己的伺服器設定端點。",
+    "insecure": "使用金鑰時，端點必須為 HTTPS 或為本機地址。"
+  },
+  "apiKey": {
+    "label": "API 金鑰",
+    "labelOptional": "此伺服器的 API 金鑰（可選）",
+    "help": "你在此提供商的金鑰。它儲存在此電腦的 {{store}}中，“儲存並測試”會在儲存之前先檢查它。",
+    "helpOptional": "只有你的伺服器要求時才需要。它儲存在此電腦的 {{store}}中。",
+    "default": "未設定",
+    "show": "顯示 API 金鑰",
+    "hide": "隱藏 API 金鑰",
+    "showHelp": "在你輸入時顯示或隱藏金鑰。",
+    "saveTest": "儲存並測試",
+    "saveTestHelp": "向提供商檢查金鑰，只有檢查通過才會儲存。",
+    "clear": "清除",
+    "clearHelp": "從此電腦上刪除已儲存的金鑰。",
+    "placeholder": {
+      "loading": "正在檢查已儲存的憑據…",
+      "mai": "請重新輸入 API 金鑰，以測試更新後的區域",
+      "stored": "金鑰已儲存。輸入新金鑰可取代",
+      "optional": "本地伺服器可不填",
+      "enter": "輸入 {{provider}} API 金鑰"
+    },
+    "status": {
+      "loading": "正在檢查已儲存的憑據…",
+      "testing": "正在測試連線…",
+      "maiStored": "API 金鑰已配置並安全儲存",
+      "storedUntested": "API 金鑰已安全儲存",
+      "verified": "API 金鑰已驗證並安全儲存",
+      "maiReenter": "請重新輸入已儲存的 API 金鑰，以測試更新後的區域。在測試成功之前，現有憑據會繼續使用。",
+      "enterThenTest": "輸入你的金鑰，然後點選“儲存並測試”",
+      "testEndpoint": "點選“儲存並測試”以檢查端點"
+    },
+    "messages": {
+      "keptCreds": "連線失敗：已保留現有憑據",
+      "notSavedCreds": "連線失敗：憑據未儲存",
+      "success": "連線成功：提供商已就緒",
+      "keyNotSaved": "連線失敗：金鑰未儲存",
+      "testFailed": "測試失敗：{{error}}",
+      "successDot": "連線成功。提供商已就緒。",
+      "connectionFailed": "連線失敗",
+      "chooseRegion": "測試之前，請先選擇語音資源的區域。"
+    }
+  },
+  "region": {
+    "labelMai": "語音資源區域",
+    "labelAzure": "Azure 區域",
+    "helpMai": "建立你的語音資源所在的 Azure 區域。區域錯誤會導致連線測試失敗。",
+    "helpAzure": "你的語音資源所在的 Azure 區域，例如 eastus 或 westeurope。區域錯誤會導致連線失敗。",
+    "defaultMai": "瑞典中部（swedencentral）",
+    "defaultAzure": "eastus",
+    "descriptionMai": "選擇建立你的語音資源所在的區域。只有連線測試成功後，才會儲存 API 金鑰和區域。",
+    "descriptionAzure": "你的語音服務資源所在的 Azure 區域（例如 eastus、westeurope、southeastasia）",
+    "placeholder": "eastus",
+    "option": "{{label}}（{{value}}）",
+    "swedencentral": "瑞典中部",
+    "centralus": "美國中部",
+    "eastus2": "美國東部 2",
+    "southeastasia": "東南亞"
+  },
+  "mai": {
+    "title": "Azure MAI Streaming",
+    "preview": "公開預覽版",
+    "model": "模型",
+    "resource": "所需資源",
+    "resourceValue": "語音資源",
+    "note": "自動偵測使用 Microsoft 的預設多語言模式。要明確指定語言，請在下方選擇一種具體語言。不支援說話人分離。",
+    "guide": {
+      "label": "設定指南",
+      "description": "Microsoft 建立語音資源的步驟。",
+      "help": "在瀏覽器中開啟 Microsoft 關於此模型的指南。",
+      "open": "Microsoft 官方指南"
+    }
+  },
+  "language": {
+    "label": "轉錄語言",
+    "help": "人們所說的語言。兩方都使用它，除非某一方在“音訊和裝置”中有自己的語言。自動偵測只適用於部分引擎。",
+    "ownNote": "{{side}}：{{language}}，在“音訊和裝置”中設定。",
+    "themSet": "對方（在“音訊和裝置”中設定）",
+    "roomSet": "現場（在“音訊和裝置”中設定）",
+    "autoMai": "MAI-Transcribe-2-Streaming 預設使用多語言模式，並自動偵測語言。",
+    "autoNova3": "Nova-3 可以在同一個句子中轉錄多種語言。",
+    "autoOther": "如果說話時會在句中切換語言，請使用 Deepgram Nova-3。",
+    "cartesia": "Cartesia 能自行偵測英語、法語、印地語、日語和西班牙語。"
+  },
+  "connection": {
+    "title": "連線",
+    "label": "測試連線",
+    "description": "檢查此引擎是否已準備好收聽。",
+    "help": "檢查引擎能否啟動，對於本地引擎還會檢查模型是否已下載。它不會更改任何設定。",
+    "button": "測試連線",
+    "testing": "正在測試…",
+    "noModel": "尚未下載模型。請先在下方下載模型。",
+    "readyModels_other": "就緒：有 {{count}} 個模型可用",
+    "ready": "就緒",
+    "failed": "連線失敗"
+  },
+  "pause": {
+    "label": "換行停頓時長",
+    "description": "在這麼長時間內聽不到任何詞後，開始新的轉錄行。適用於所有 STT 提供商。",
+    "help": "數值越低，行越多越短；數值越高，段落越長。對所有引擎都一樣。",
+    "default": "3.0 秒",
+    "short": "0.5 秒（行更多）",
+    "long": "5.0 秒（段落更長）",
+    "seconds": "{{value}} 秒"
+  },
+  "dualPass": {
+    "title": "轉錄調優",
+    "description": "雙遍轉錄：快速的一遍立即顯示文字，隨後校正的一遍對其加以完善。更改立即生效。",
+    "fast": {
+      "label": "快速遍間隔",
+      "description": "越短，文字出現越快，但越不準確",
+      "help": "快速遍多久顯示一次新文字。越短，文字出現得越早，但在校正遍定稿之前也越不準確。",
+      "default": "1.0 秒"
+    },
+    "correction": {
+      "label": "校正間隔",
+      "description": "越長，校正的上下文越多",
+      "help": "校正遍一次檢視多長的語音。越長，上下文越多，文字越好，但修正出現得越晚。",
+      "default": "3.0 秒"
+    },
+    "pause": {
+      "label": "換行停頓",
+      "description": "開始新轉錄行之前的靜默時間",
+      "help": "人們需要安靜多久，之後的話才會開始新的一行，僅適用於 Whisper.cpp。",
+      "default": "1.5 秒"
+    },
+    "seconds": "{{value}} 秒"
+  },
+  "deepgram": {
+    "title": "Deepgram 設定",
+    "custom": "自定義",
+    "perMin": "${{price}}/分鐘",
+    "preset": {
+      "label": "預設",
+      "help": "應用下方設定的現成組合。之後更改其中任何一項，都會顯示“自定義”。",
+      "default": "預設",
+      "custom": "你自己組合的下方設定。"
+    },
+    "model": {
+      "label": "模型",
+      "help": "用哪個 Deepgram 模型轉錄你的聲音。較新的模型更準確，有些費用稍高；Flux 模型還能察覺說話人何時說完。",
+      "default": "Nova 3",
+      "tier": {
+        "latest": "最新"
+      },
+      "desc": {
+        "nova-3": "準確度最高，最新模型",
+        "flux-general-en": "能判斷說話人何時說完，因此“自動回答”會立即回覆（英語）",
+        "flux-general-multi": "支援 10 種語言的話輪偵測",
+        "nova-2": "準確度很高，應用廣泛",
+        "nova": "上一代",
+        "enhanced": "高準確度，較保守",
+        "base": "最快，最經濟",
+        "whisper-large": "OpenAI Whisper large",
+        "whisper-medium": "OpenAI Whisper medium",
+        "whisper-small": "OpenAI Whisper small",
+        "whisper-tiny": "最小、最快的 Whisper",
+        "whisper-base": "OpenAI Whisper base"
+      }
+    },
+    "flux": {
+      "main": "Flux 會告知 CueTrace 每位說話人何時說完，所以“自動回答”無需等待 1.5 秒，會立即回覆，甚至可以在對方很可能說完時就開始。",
+      "caveat": "它不能區分說話人。CueTrace 會把靜默的音訊也流式傳輸給它，所以安靜的時間也會計入 Deepgram 用量。靜音狀態下的時間不計入：靜音會關閉資料流。"
+    },
+    "smartFormat": {
+      "label": "智慧格式",
+      "description": "格式化日期、時間和數字，並新增分段",
+      "help": "整理逐字稿：日期、時間、數字和段落。讀起來更舒服，但可能會增加一點延遲。",
+      "default": "關"
+    },
+    "interim": {
+      "label": "臨時結果",
+      "description": "在你說話時顯示臨時逐字稿（延遲感更低）",
+      "help": "在有人還在說話時就顯示文字，隨後再定稿。關閉後只顯示已完成的短語。",
+      "default": "開"
+    },
+    "punctuate": {
+      "label": "標點",
+      "description": "為逐字稿新增標點和大小寫",
+      "help": "新增標點和大寫字母。關閉後只顯示純文字，出現得稍快一點。",
+      "default": "開"
+    },
+    "vad": {
+      "label": "VAD 事件",
+      "description": "在語音開始或結束時發出事件（改進端點偵測）",
+      "help": "讓 Deepgram 告知 CueTrace 語音何時開始和停止，這有助於找到短語的結尾。",
+      "default": "開"
+    },
+    "endpointing": {
+      "label": "端點偵測",
+      "description": "停頓多久算一個短語結束",
+      "help": "Deepgram 等待多長的靜默，才把這些詞視為已完成的短語。越短，回應越快，但可能在人們想法未完時就把話打斷。",
+      "default": "開，300 毫秒",
+      "off": "已停用，使用伺服器的預設端點偵測",
+      "threshold": {
+        "label": "靜默閾值",
+        "description": "偵測到這麼長的靜默時返回逐字稿。10 到 999 毫秒效果最好。",
+        "help": "結束一個短語的停頓時長。越低越快，但可能把句子拆開；越高等待越久，句子更完整。",
+        "default": "300 毫秒",
+        "fast": "10 毫秒（快）",
+        "slow": "2000 毫秒（慢）",
+        "ms": "{{value}} 毫秒"
+      }
+    },
+    "numerals": {
+      "label": "數字",
+      "description": "把口述的數字轉換為阿拉伯數字（“nine hundred” → “900”）",
+      "help": "把口述的數字寫成阿拉伯數字，例如“nine hundred”變成 900。適合資料和日期，但對“one”這樣的日常用詞就不那麼自然。",
+      "default": "關"
+    },
+    "profanity": {
+      "label": "髒話過濾",
+      "description": "從逐字稿中去除髒話",
+      "help": "在逐字稿中遮蔽髒話。如果文本會分享或展示給他人，請開啟。",
+      "default": "關"
+    },
+    "dictation": {
+      "label": "聽寫",
+      "description": "把口述的標點命令轉換為標點（“period” → “.”）",
+      "help": "把口述的標點（例如“comma”）轉換為標點符號本身。除非你這樣聽寫，否則請保持關閉。",
+      "default": "關"
+    },
+    "presets": {
+      "default": {
+        "label": "預設",
+        "description": "適合大多數會議的均衡設定"
+      },
+      "low_latency": {
+        "label": "低延遲",
+        "description": "響應最快，後期處理最少"
+      },
+      "high_accuracy": {
+        "label": "高準確度",
+        "description": "轉錄品質最佳，智慧格式"
+      },
+      "meeting_mode": {
+        "label": "會議",
+        "description": "區分說話人，格式化輸出"
+      },
+      "economy": {
+        "label": "經濟",
+        "description": "Nova 2 模型，成本更低"
+      }
+    }
+  },
+  "groq": {
+    "title": "Groq Whisper 設定",
+    "custom": "自定義",
+    "preset": {
+      "label": "預設",
+      "help": "應用下方設定的現成組合。之後更改其中任何一項，都會顯示“自定義”。",
+      "default": "預設",
+      "custom": "你自己組合的下方設定。"
+    },
+    "model": {
+      "label": "模型",
+      "help": "Groq 執行哪個 Whisper 模型。Large v3 最準確；Turbo 更快更便宜，準確度略低一點。",
+      "default": "Whisper Large v3 Turbo",
+      "whisper-large-v3": {
+        "label": "Whisper Large v3",
+        "description": "準確度最高，支援 99 種以上語言"
+      },
+      "whisper-large-v3-turbo": {
+        "label": "Whisper Large v3 Turbo",
+        "description": "又快又便宜，價效比最佳"
+      },
+      "cost": "{{description}} · ${{cost}}/小時 · {{speed}} 即時速度"
+    },
+    "batch": {
+      "label": "批次時長",
+      "description": "每次請求前會先收集 {{secs}} 秒音訊，因此總共大約會有 {{min}} 到 {{max}} 秒的延遲。最低計費：10 秒。",
+      "help": "一次傳送給 Groq 的音訊量。越短，文字出現越早，但 Whisper 得到的上下文更少；越長則更慢，也更準確。",
+      "default": "5.0 秒",
+      "fast": "2 秒（快，上下文較少）",
+      "slow": "15 秒（慢，上下文較多）",
+      "seconds": "{{value}} 秒"
+    },
+    "advanced": {
+      "show": "進階設定",
+      "help": "顯示或隱藏很少用到的 Groq 選項。"
+    },
+    "temperature": {
+      "label": "溫度",
+      "description": "數值越低，結果越一致。轉錄建議使用 0。",
+      "help": "Whisper 的猜測可以有多大變化。0 最一致，最適合轉錄；數值較高時可能會憑空編造詞語。",
+      "default": "0",
+      "low": "0（確定性）",
+      "high": "1（創意）"
+    },
+    "format": {
+      "label": "響應格式",
+      "help": "Groq 返回什麼。“Verbose JSON”會增加時間戳和置信度細節；“文本”只有文字。",
+      "default": "JSON",
+      "json": "JSON",
+      "verbose_json": "Verbose JSON",
+      "text": "文本",
+      "descriptionVerbose": "包含片段和詞的時間戳、置信度分數以及無語音機率",
+      "descriptionText": "僅輸出純文本，不含後設資料",
+      "descriptionJson": "帶 text 欄位的標準 JSON"
+    },
+    "segment": {
+      "label": "片段時間戳",
+      "description": "包含每個片段的開始和結束時間",
+      "help": "為每一段語音新增開始和結束時間。每次請求返回的資料會稍多一點。",
+      "default": "關"
+    },
+    "word": {
+      "label": "詞時間戳",
+      "description": "包含每個詞的開始和結束時間",
+      "help": "為每個詞新增開始和結束時間。它的時間精度最細，返回的資料也最多。",
+      "default": "關"
+    },
+    "presets": {
+      "default": {
+        "label": "預設",
+        "description": "均衡：快速模型，5 秒批次"
+      },
+      "low_latency": {
+        "label": "低延遲",
+        "description": "較短的 3 秒批次，反饋更快"
+      },
+      "high_accuracy": {
+        "label": "高準確度",
+        "description": "最佳模型，較長的 8 秒批次以獲得更多上下文"
+      },
+      "verbose": {
+        "label": "詳細",
+        "description": "詞時間戳 + 片段資料"
+      }
+    }
+  }
+}

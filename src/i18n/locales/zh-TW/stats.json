@@ -1,0 +1,193 @@
+{
+  "title": "統計",
+  "back": "返回 {{name}}",
+  "counting": "正在統計…",
+  "noMeetings": "此期間沒有會議。下方的圖表仍顯示全年情況。",
+  "how": "統計方式",
+  "openMeeting": "開啟那場會議",
+  "openMeetingHelp": "開啟這個數字所來自的會議。",
+  "error": {
+    "unreadable": "無法讀取統計資料。"
+  },
+  "side": {
+    "you": "你",
+    "them": "對方"
+  },
+  "table": {
+    "weekHead": "周起始日",
+    "none": "無"
+  },
+  "unit": {
+    "hours": "{{value}} 小時",
+    "minutes": "{{value}} 分鐘",
+    "seconds": "{{value}} 秒",
+    "minutesSeconds": "{{minutes}} 分鐘 {{seconds}} 秒",
+    "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘"
+  },
+  "count": {
+    "meetings_other": "{{formatted}} 場會議",
+    "openItems_other": "{{formatted}} 個未完成的待辦事項",
+    "days_other": "{{count}} 天",
+    "turns_other": "{{count}} 個發言輪次",
+    "recordings_other": "{{count}} 段錄音"
+  },
+  "rail": {
+    "stats": "統計",
+    "help": "你的會議隨時間變化的情況：時長、“你”和“對方”的語速、開會時間、會議長度等。",
+    "heading": "工作區",
+    "seeAll": "檢視全部",
+    "seeAllHelp": "開啟所有工作區的列表，包括它們的會議和最近活動。",
+    "new": "新建工作區",
+    "newHelp": "建立一個用來歸類會議的工作區，帶有它自己的上下文和詞彙表。",
+    "notFiled": "未歸入工作區",
+    "notFiledCount": "未歸入工作區，{{count}}",
+    "notFiledHelp": "尚未歸入任何工作區的會議，方便你把它們移到某個工作區。",
+    "all": "所有工作區",
+    "allHelp": "開啟所有工作區的列表。",
+    "general": "常規",
+    "meetingsIn": "{{name}} 中的會議",
+    "meetingsInHelp": "顯示 {{name}} 的會議。"
+  },
+  "card": {
+    "none": "本月：還沒有會議",
+    "summary": "本月：{{parts}}",
+    "open": "{{text}}。檢視統計",
+    "help": "開啟此工作區的“統計”頁面：時長、“你”和“對方”的語速、開會時間等。",
+    "link": "統計"
+  },
+  "scope": {
+    "label": "要統計的會議",
+    "workspace": "此工作區：{{name}}",
+    "all": "所有工作區",
+    "help": "只統計當前開啟的工作區，或統計所有工作區。CueTrace 會記住你的選擇。"
+  },
+  "period": {
+    "label": "時間段",
+    "month": "月",
+    "quarter": "季度",
+    "year": "年",
+    "quarterLabel": "{{year}} 年第 {{quarter}} 季度",
+    "help": "到今天為止的日曆月、季度或年。顯示 12 周或一年的圖表不隨它變化。"
+  },
+  "hours": {
+    "in": "來自 {{meetings}}，{{period}}",
+    "last12": "最近 12 周"
+  },
+  "sparkline": {
+    "none": "最近 12 周每週的會議小時數：沒有會議。",
+    "summary": "最近 12 周每週的會議小時數：共 {{total}}。最忙的一週始於 {{week}}，共 {{busiest}}。",
+    "caption": "按周統計的會議小時數",
+    "weekHead": "周起始日",
+    "timeHead": "會議時間",
+    "row": "{{time}}，{{meetings}}"
+  },
+  "year": {
+    "title": "按天統計的會議時間",
+    "hint": "每個方塊是一天；顏色越深，開會時間越長。",
+    "help": "每個方塊是最近 12 個月中的一天，按當天的會議時間著色。它不隨時間段變化。",
+    "cell": "{{day}}：{{meetings}}，{{time}}",
+    "cellNone": "{{day}}：沒有會議",
+    "summary": "過去一年按天統計的會議時間：{{days}}共 {{meetings}}。請用方向鍵在各天之間移動。",
+    "summaryNone": "過去一年按天統計的會議時間：沒有會議。",
+    "less": "較少",
+    "more": "較多"
+  },
+  "when": {
+    "title": "開會時間",
+    "help": "每個方塊是一個星期幾和會議開始的小時，按你自己的時區計算。7:00 之前開始的歸入“早”，21:00 及之後開始的歸入“晚”。",
+    "early": "早",
+    "late": "晚",
+    "hourLabel": "{{hour}}:00",
+    "spanEarly": "7:00 之前",
+    "spanLate": "21:00 或更晚",
+    "spanHour": "{{from}}:00 至 {{to}}:00",
+    "where": "{{day}}，{{span}}",
+    "cell": "{{where}}：{{meetings}}，{{time}}",
+    "cellNone": "{{where}}：沒有會議",
+    "summary": "按星期幾和小時統計的會議開始時間：{{meetings}}。最多的是在 {{day}}，{{span}}。請用方向鍵在各個方塊之間移動。",
+    "summaryNone": "按星期幾和小時統計的會議開始時間：沒有會議。"
+  },
+  "length": {
+    "title": "會議長度",
+    "help": "長度是每場會議錄下的時間；沒有時長記錄的會議不計入。分組為不到 15 分鐘、15 到不足 30 分鐘、30 到 60 分鐘，以及超過 60 分鐘。",
+    "empty": "此期間沒有任何會議有時長記錄。",
+    "average": "平均",
+    "median": "中位數",
+    "longest": "最長",
+    "barsLabel": "按長度統計的會議",
+    "bucket": {
+      "under15": "不到 15 分鐘",
+      "to30": "15 到 30 分鐘",
+      "to60": "30 到 60 分鐘",
+      "over60": "超過 60 分鐘"
+    }
+  },
+  "kinds": {
+    "title": "會議型別",
+    "help": "線上會議有兩方，線下會議錄製現場，匯入的會議來自你新增的錄音。",
+    "barsLabel": "按型別統計的會議",
+    "online": "線上",
+    "inPerson": "線下",
+    "imported": "已匯入"
+  },
+  "talk": {
+    "title": "誰在說話",
+    "hint": "字數佔比",
+    "help": "“你”（你的麥克風）和“對方”（對方一側，以及區分出的每個遠端聲音）所說的字數。線下會議沒有“你”和“對方”，因此不計入。",
+    "empty": "此期間沒有可統計的逐字稿。",
+    "splitLabel": "字數佔比：你 {{you}}%，對方 {{them}}%。",
+    "youShare": "你 {{pct}}%",
+    "themShare": "對方 {{pct}}%",
+    "weeksTitle": "你每週的字數佔比",
+    "weeksNone": "最近 12 周每週你的字數佔比：沒有逐字稿。",
+    "weeksSummary": "最近 12 周每週你的字數佔比：在 {{low}}% 到 {{high}}% 之間，{{week}} 那一週為 {{last}}%。",
+    "weeksCaption": "你按周的字數佔比",
+    "shareHead": "你的佔比",
+    "halfMark": "虛線表示一半"
+  },
+  "pace": {
+    "title": "語速",
+    "hint": "根據各行開始的時間估算",
+    "help": "每分鐘字數，對“你”和“對方”採用相同的演算法：每一行持續到下一行開始，但有時長上限。只有某一方在會議中至少說了 30 個字，這場會議才計入這一方。",
+    "empty": "此期間的語音還不夠多。要計算語速，需要某一方在一場會議中至少說了 30 個字。",
+    "headlineBoth": "你 {{you}} · 對方 {{them}}，每分鐘字數",
+    "headlineYou": "你 {{you}}，每分鐘字數",
+    "headlineThem": "對方 {{them}}，每分鐘字數",
+    "chartNone": "說話語速：語音還不夠多。",
+    "chartOne": "{{week}} 那一週的說話語速：{{sides}}，每分鐘字數。",
+    "chartMany": "說話語速隨時間的變化，每分鐘字數：{{from}} 那一週為 {{start}}；{{to}} 那一週為 {{end}}。",
+    "sideYou": "你 {{wpm}}",
+    "sideThem": "對方 {{wpm}}",
+    "tableCaption": "按周統計的說話語速",
+    "youHead": "你（每分鐘字數）",
+    "themHead": "對方（每分鐘字數）"
+  },
+  "turns": {
+    "title": "發言輪次",
+    "help": "一個發言輪次是一方在另一方開口之前連續說的若干行。它的長度按語速的演算法測量，而會議的最後一行後面沒有可參照的內容。",
+    "empty": "此期間沒有可統計的發言輪次。",
+    "barsLabel": "平均發言輪次長度",
+    "row": "平均 {{length}}，{{turns}}",
+    "longest": "你最長的一段：{{length}}。"
+  },
+  "follow": {
+    "title": "跟進情況",
+    "help": "此期間各場會議的待辦事項，已完成或仍未完成。",
+    "empty": "此期間沒有待辦事項。",
+    "label": "待辦事項：已完成 {{done}}/{{total}}，仍有 {{open}} 項未完成。",
+    "done": "已完成 {{count}}",
+    "open": "未完成 {{count}}"
+  },
+  "storage": {
+    "title": "磁碟上的錄音",
+    "help": "這些會議保留的所有錄音（不論時間段）以及它們佔用的空間。",
+    "none": "沒有保留的錄音。",
+    "some": "{{recordings}}，共 {{size}}",
+    "change": "更改錄音的保留時長",
+    "changeHelp": "開啟設定，在那裡選擇錄音和逐字稿的保留時長。"
+  },
+  "inline": {
+    "hoursThisMonth": "本月 {{hours}}",
+    "open": "開啟此工作區的統計"
+  }
+}

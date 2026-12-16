@@ -1,0 +1,621 @@
+{
+  "aiResponse": {
+    "tabsLabel": "AI 回答選項卡",
+    "current": "當前",
+    "contentLabel": "AI 回答內容",
+    "historyLabel_other": "歷史記錄，{{count}} 條回答",
+    "history": "歷史記錄 ·",
+    "emptyHint": "按 <k>{{key}}</k> 獲取 AI 協助",
+    "typeset": {
+      "title": "AI 文本",
+      "smaller": "縮小 AI 文本",
+      "larger": "放大 AI 文本",
+      "color": "AI 文本顏色",
+      "lineHeightShort": "行高",
+      "lineHeightLess": "減小行高",
+      "lineHeightMore": "增大行高",
+      "marginLess": "減小邊距",
+      "marginMore": "增大邊距",
+      "alignLeft": "左對齊",
+      "alignCenter": "置中對齊",
+      "alignRight": "右對齊",
+      "alignLeftShort": "左",
+      "alignCenterShort": "中",
+      "alignRightShort": "右"
+    },
+    "firstWords": "首字 {{time}}",
+    "showLines": "在逐字稿中顯示這些行",
+    "about": "涉及 {{lines}}",
+    "copy": "複製到剪貼簿",
+    "unpin": "取消固定",
+    "pin": "固定回答"
+  },
+  "bookmarkPanel": {
+    "empty": "還沒有書籤。右鍵單擊某一行或按 B 即可新增書籤。",
+    "saved": "已儲存 {{count}} 個",
+    "jumpToLine": "跳到該行",
+    "addNote": "新增備註…",
+    "remove": "移除書籤"
+  },
+  "bookmarkToast": {
+    "bookmarked": "已新增書籤",
+    "addNote": "+ 備註",
+    "dismiss": "忽略",
+    "notePlaceholder": "新增備註…",
+    "save": "儲存"
+  },
+  "transcriptMenu": {
+    "bookmark": "新增書籤",
+    "removeBookmark": "移除書籤",
+    "addNote": "新增備註",
+    "copyText": "複製文本",
+    "help": {
+      "bookmark": "標記這一行，方便你稍後在“書籤”中再次找到它。按 B 可為最新的一行新增書籤。",
+      "removeBookmark": "取消這一行的書籤。"
+    }
+  },
+  "contextScope": {
+    "option": {
+      "default": "操作預設",
+      "since_last_any": "自上次回答起",
+      "since_last_same": "自上次同一操作起",
+      "all": "整場會議",
+      "minutes": "最近 {{minutes}} 分鐘"
+    },
+    "hint": {
+      "default": "每個操作各自的逐字稿範圍",
+      "defaultAgent": "{{agent}} 根據整場會議自行決定",
+      "since_last_any": "自任何回答以來的新發言",
+      "since_last_same": "自此操作上次執行以來的新發言",
+      "all": "到目前為止說過的所有內容"
+    },
+    "chipLabel": "逐字稿範圍：{{label}}",
+    "chipLabelOnce": "逐字稿範圍：{{label}}，僅用於下一個操作",
+    "once": "· 僅一次",
+    "dialog": "逐字稿範圍",
+    "heading": "讓接下來的回答聚焦於",
+    "minutesGroup": "分鐘",
+    "lastMinutes": "最近 {{minutes}} 分鐘",
+    "customMinutes": "自定義分鐘數（{{min}} 到 {{max}}）",
+    "min": "分鐘",
+    "agentNote": "{{agent}} 的即時會話已經掌握整場會議，每次請求只發送新的行。這裡只是告訴它該聚焦在哪裡。",
+    "settingsNote": "每個操作的範圍在 <s>設定 → AI 操作</s> 中設定。",
+    "keep": "保留給後續操作",
+    "help": {
+      "chip": "選擇接下來的回答檢視會議的多少內容。預設情況下，每個操作使用自己的範圍。"
+    }
+  },
+  "dock": {
+    "group": "會議面板",
+    "moveMenu": "移動 {{title}}",
+    "locked": "佈局已鎖定：面板無法移動",
+    "unlock": "解鎖佈局",
+    "unlocked": "佈局已解鎖",
+    "collapse": "摺疊為窄條",
+    "collapsed": "{{title}} 已摺疊",
+    "hide": "隱藏 {{title}}",
+    "hidden": "{{title}} 已隱藏",
+    "expanded": "{{title}} 已展開",
+    "expand": "展開 {{panels}} 面板",
+    "tabList": "{{title}} 面板",
+    "tip": {
+      "lockedTitle": "佈局已鎖定",
+      "lockedHint": "點選鎖圖示可看到解鎖選項",
+      "dragTitle": "拖動以移動",
+      "dragHint": "右鍵單擊或按 Shift+F10 檢視選項"
+    },
+    "dropNote": "放到高亮區域上即可重新排列。",
+    "dropNoteCancels": "取消。",
+    "titled": "{{title}}：{{label}}",
+    "overArea": "請移到有輪廓的區域上",
+    "moveCancelled": "已取消移動",
+    "tabPosition": "{{title}}：第 {{n}} 個選項卡，共 {{total}} 個",
+    "resizeGeneric": "調整面板大小",
+    "resizeBetween": "調整 {{a}} 和 {{b}} 的大小",
+    "resizePercent": "{{title}} {{percent}}%",
+    "defaultLayoutName": "佈局",
+    "myLayout": "我的佈局",
+    "drop": {
+      "noChange": "這裡沒有變化",
+      "panel": "面板",
+      "reorder": "重新排序",
+      "tabIn": "併入 {{name}} 的選項卡",
+      "tabWithOthers": "與其他面板合併為選項卡（視窗太小，無法拆分）",
+      "tabInSmall": "併入 {{name}} 的選項卡（視窗太小，無法拆分）",
+      "stackedHere": "{{label}}（堆疊在此）",
+      "edge": {
+        "left": "視窗左邊緣",
+        "right": "視窗右邊緣",
+        "top": "視窗上邊緣",
+        "bottom": "視窗下邊緣",
+        "center": "視窗"
+      },
+      "side": {
+        "left": "{{name}} 的左側",
+        "right": "{{name}} 的右側",
+        "top": "{{name}} 的上方",
+        "bottom": "{{name}} 的下方"
+      }
+    },
+    "moveOptions": {
+      "intoTabs": "與 {{name}} 合併為選項卡",
+      "tabWith": "與 {{name}} 組成選項卡",
+      "splitLeft": "拆分到左側",
+      "splitRight": "拆分到右側",
+      "splitTop": "拆分到上方",
+      "splitBottom": "拆分到下方",
+      "edgeLeft": "左邊緣",
+      "edgeRight": "右邊緣",
+      "edgeTop": "上邊緣",
+      "edgeBottom": "下邊緣"
+    },
+    "presets": {
+      "classic": "經典",
+      "focus": "專注",
+      "notes": "筆記",
+      "presenter": "演講者",
+      "everything": "全部"
+    },
+    "preview": {
+      "groups_other": "{{count}} 個面板組"
+    },
+    "menu": {
+      "label": "佈局",
+      "dragHint": "拖動面板上的圓點即可移動面板",
+      "layouts": "佈局",
+      "deleted": "已刪除“{{name}}”",
+      "undo": "撤銷",
+      "yourLayouts": "你的佈局",
+      "layoutName": "佈局名稱",
+      "rename": "重新命名 {{name}}",
+      "delete": "刪除 {{name}}",
+      "savePlaceholder": "將此佈局另存為…",
+      "saveLabel": "新佈局的名稱",
+      "save": "儲存",
+      "locked": "佈局已鎖定",
+      "lock": "鎖定佈局",
+      "reset": "重置為經典",
+      "panels": "面板",
+      "help": {
+        "button": "開啟佈局選單：選擇佈局、儲存你自己的佈局，以及顯示或隱藏面板。",
+        "preset": "把會議面板重新排列為此佈局。你自己的佈局仍會保留。",
+        "lock": "防止面板被意外拖動或調整大小。再按一次即可解鎖。",
+        "unlock": "重新允許你拖動面板和調整面板大小。",
+        "reset": "把面板恢復為經典佈局：逐字稿在左，助手在右。",
+        "rename": "更改這個已儲存佈局的名稱。",
+        "delete": "刪除這個已儲存的佈局。關閉選單之前，你都可以撤銷。"
+      }
+    },
+    "evenedOut": "面板已均分"
+  },
+  "opacityIndicator": {
+    "opaque": "不透明度 {{percent}}%"
+  },
+  "noTranscript": {
+    "title": "{{who}}：沒有逐字稿。",
+    "body": "CueTrace 已聽到 {{seconds}} 秒的音訊，但 {{provider}} 尚未返回任何文本。",
+    "you": "你",
+    "them": "對方",
+    "theProvider": "提供商",
+    "openDevLog": "開啟開發日誌",
+    "changeProvider": "更改提供商",
+    "dismiss": "忽略轉錄警告：{{who}}"
+  },
+  "speakerStats": {
+    "speakers_other": "{{count}} 位說話人",
+    "none": "尚未跟蹤到說話人。",
+    "justNow": "剛剛",
+    "secondsAgo": "{{count}} 秒前",
+    "minutesAgo": "{{count}} 分鐘前",
+    "wordsShort": "{{count}} 字",
+    "clickToRename": "{{name}}（點選以重新命名）"
+  },
+  "chapter": {
+    "separator": "{{time}} 的章節：{{title}}"
+  },
+  "modeButtons": {
+    "ask": "提出問題",
+    "send": "傳送問題",
+    "close": "關閉提問框",
+    "cancelFailed": "無法取消生成",
+    "generateFailed": "無法生成 AI 回答",
+    "sendFailed": "無法傳送問題",
+    "screenshotQueued": "截圖已新增。此回答完成後會開啟提問框。",
+    "help": {
+      "Assist": "根據最近的逐字稿和你的文件，回答最新的問題或話題。",
+      "WhatToSay": "寫出你接下來可以說的話，用你自己的口吻，可以直接念出來。",
+      "Shorten": "把回答精簡成 30 秒內能說完的內容。",
+      "FollowUp": "建議兩三個你可以向對方提出的追問。",
+      "Recap": "總結到目前為止的會議：主題、決定和待辦事項。",
+      "AskQuestion": "開啟一個輸入框，供你輸入自己的問題。你也可以貼上或附加截圖。",
+      "custom": "對到目前為止的會議執行你自己的操作。",
+      "stop": "再次點選即可停止此回答。",
+      "send": "把你的問題和附加的截圖傳送給 AI。按 Enter 傳送。",
+      "close": "不傳送並關閉提問框。按 Esc。"
+    },
+    "readScreenText": "讀取螢幕文字",
+    "screenTextFailed": "CueTrace 無法讀取螢幕上的文字。",
+    "readScreenTextHelp": "讀取你所選螢幕區域中的文字（僅一次）。請在傳送前檢查識別出的文本。",
+    "screenshot": "擷取螢幕",
+    "screenshotHelp": "擷取你所選的螢幕區域並附加到你的問題。CueTrace 自己的視窗不會出現在截圖中。",
+    "screenTextTrimmed": "螢幕文字已截短以適應提問框。"
+  },
+  "focusTooltip": {
+    "split": "聚焦 AI 面板",
+    "ai": "聚焦逐字稿",
+    "transcript": "分屏檢視"
+  },
+  "panels": {
+    "transcript": "逐字稿",
+    "assistant": "助手",
+    "notes": "即時筆記",
+    "brief": "簡報",
+    "points": "談話要點",
+    "bookmarks": "書籤",
+    "stats": "統計",
+    "calllog": "AI 呼叫日誌",
+    "devlog": "開發日誌",
+    "radar": "問答雷達"
+  },
+  "header": {
+    "recording": "正在錄製",
+    "rec": "REC",
+    "online": "線上",
+    "inPerson": "線下",
+    "withKey": "{{name}}（{{key}}）",
+    "muteYou": "靜音麥克風（你）",
+    "unmuteYou": "取消靜音麥克風（你）",
+    "muteThem": "靜音：對方",
+    "unmuteThem": "取消靜音：對方",
+    "more": "更多檢視選項",
+    "stats": "說話人統計",
+    "bookmarks": "書籤",
+    "callLog": "AI 呼叫日誌",
+    "devLog": "開發日誌",
+    "menu": {
+      "stats": "說話人統計",
+      "bookmarks": "書籤",
+      "callLog": "AI 呼叫日誌",
+      "devLog": "開發日誌",
+      "transparency": "透明度：{{percent}}%（點選迴圈切換）"
+    },
+    "stealth": {
+      "hiddenName": "已對螢幕共用隱藏",
+      "visibleName": "螢幕共用中可見",
+      "hiddenAria": "已對螢幕共用隱藏。點選以顯示（{{shortcut}}）",
+      "hiddenAriaNoKey": "已對螢幕共用隱藏。點選以顯示",
+      "visibleAria": "螢幕共用中可見。點選以隱藏（{{shortcut}}）",
+      "visibleAriaNoKey": "螢幕共用中可見。點選以隱藏"
+    },
+    "keepOnTop": {
+      "onName": "保持置頂",
+      "offName": "未置頂",
+      "onAria": "已置頂，顯示在其他視窗之上。點選後，其他應用可以覆蓋它",
+      "offAria": "其他應用可以覆蓋此視窗。點選以保持置頂"
+    },
+    "transparency": {
+      "name": "透明度：{{percent}}%",
+      "aria": "透明度：{{percent}}%（點選迴圈切換）"
+    },
+    "settings": "設定",
+    "minimize": {
+      "dashboard": "最小化到儀表板",
+      "tray": "隱藏到系統匣",
+      "menuBar": "隱藏到選單欄",
+      "aria": "{{name}}（{{shortcut}} 可將其喚回）"
+    },
+    "translate": "翻譯",
+    "toggleTranslate": "切換自動翻譯",
+    "inline": "行內",
+    "hover": "懸停",
+    "translateAll": "全部翻譯",
+    "translating": "正在翻譯…",
+    "translateAllAria": "翻譯所有過往的轉錄片段",
+    "endMeeting": "結束會議",
+    "end": "結束",
+    "help": {
+      "muteYou": "停止轉錄你的麥克風。再按一次即可重新開啟。",
+      "unmuteYou": "重新開始轉錄你的麥克風。",
+      "muteThem": "停止轉錄對方的音訊。再按一次即可重新開啟。",
+      "unmuteThem": "重新開始轉錄對方的音訊。",
+      "focus": "依次切換三種檢視：兩個面板並排、僅 AI 面板、僅逐字稿。",
+      "more": "開啟其他檢視選項：說話人統計、書籤、AI 呼叫日誌、開發日誌和透明度。",
+      "stats": "顯示每個人在這場會議中說了多少話。",
+      "bookmarks": "顯示你添加了書籤的行。按 B 可為最新的一行新增書籤。",
+      "callLog": "顯示傳送給 AI 的每個請求，以及它的用時和大小。",
+      "devLog": "顯示應用的技術訊息。出問題時很有用。",
+      "stealthHidden": "CueTrace 已對螢幕共用和錄製隱藏，只有你能看到它。點選即可再次顯示。",
+      "stealthVisible": "讓此視窗不出現在螢幕共用和錄製中，只有你能看到它。點選即可開啟。",
+      "keepOnTopOn": "讓 CueTrace 保持在其他應用之上，你在別的應用中工作時也能檢視它。點選後，其他應用可以覆蓋它。",
+      "keepOnTopOff": "你的其他應用可以覆蓋 CueTrace。點選以讓它保持在這些應用之上。",
+      "transparency": "依次切換此視窗的透明級別。每點選一次，就進入下一級。",
+      "settings": "開啟設定。你的會議會繼續進行，之後可以回到會議。",
+      "minimize": "把此視窗移開，不結束會議。",
+      "minimizeStealth": "隱藏此視窗，且不顯示儀表板，這樣共享的螢幕上不會出現任何內容。會議會繼續進行。",
+      "translate": "在新的轉錄行出現時進行翻譯。選擇“行內”或“懸停”來決定在哪裡閱讀譯文。",
+      "inline": "在每一行下方顯示它的譯文。",
+      "hover": "指向某一行時顯示它的譯文。",
+      "translateAll": "翻譯這場會議中所有更早的行，而不只是新的行。",
+      "end": "停止轉錄和錄音，並把這場會議儲存到你的會議列表中。",
+      "radar": "別人點名問你的問題，會到這場會議的檔案裡查詢。新問題只在這裡計數，不會搶走焦點。"
+    },
+    "radar": "問答雷達",
+    "radarUnread_other": "問答雷達，{{count}} 個新問題"
+  },
+  "toasts": {
+    "meetingEnded": "會議已結束",
+    "endFailed": "無法結束會議",
+    "alreadyTranslated": "全部 {{total}} 段都已翻譯",
+    "translatedSome": "已翻譯 {{newlyTranslated}} 段新內容（{{alreadyDone}} 段已快取，共 {{total}} 段）",
+    "translatedAll": "已翻譯全部 {{total}} 段",
+    "batchFailed": "批次翻譯失敗：{{error}}"
+  },
+  "pointsPanel": {
+    "anotherWorkspace": "其他工作區",
+    "firstNoteTitle": "談話要點",
+    "allSaid": "已全部說完",
+    "leftToSay": "還剩 {{count}} 條要說",
+    "untitled": "無標題筆記",
+    "editedForMeeting": "已為本場會議編輯",
+    "editNote": "編輯這條筆記",
+    "readingSettings": "閱讀設定",
+    "notes": "筆記",
+    "region": "談話要點：{{title}}",
+    "readerHelp": "按 Enter 勾選當前行，或跳到建議的要點。大幅跳轉後按 Backspace 返回。加號和減號調整文字大小。按空格鍵播放或暫停自動滾動。",
+    "saveFailed": "你的上一次更改尚未儲存，正在繼續嘗試。",
+    "empty": "這條筆記是空的"
+  },
+  "questions": {
+    "region": "偵測到的問題",
+    "cardAnswered": "問題：{{text}}。已回答",
+    "cardAssist": "問題：{{text}}。點選獲取協助",
+    "listening": "正在聆聽對方的問題",
+    "alreadyAnswered": "已回答",
+    "getAssistance": "為這個問題獲取 AI 協助",
+    "answered": "已回答",
+    "assist": "協助",
+    "dismiss": "忽略問題",
+    "askedBy": "{{name}}提問",
+    "askerTitle": "提問的人",
+    "stillRunning": "另一個回答仍在進行中",
+    "generateFailed": "無法生成 AI 回答",
+    "help": {
+      "assist": "根據最近的逐字稿回答這個問題。點選問題本身效果相同。",
+      "dismiss": "把這個問題從列表中移除。這不會停止已經在進行的回答。",
+      "asker": "提出這個問題的人。名字跟隨說話人：在轉錄中改名後，這裡也會更新。CueTrace 還會告訴 AI 是誰提的問題，讓回答更適合這個人。"
+    }
+  },
+  "responseFormat": {
+    "seconds": "{{value}} 秒",
+    "noNewTranscript": "自上次回答後沒有新的逐字稿",
+    "newLinesSent_other": "已傳送 {{count}} 行新的逐字稿",
+    "lines_other": "{{count}} 行逐字稿"
+  },
+  "responseHistory": {
+    "label": "所有回答",
+    "title": "所有回答 · {{count}}",
+    "close": "關閉回答歷史",
+    "pinned": "已固定"
+  },
+  "responseProgress": {
+    "phase": {
+      "sending": "正在傳送…",
+      "waiting": "正在等待首字…",
+      "thinking": "思考中…",
+      "writing": "正在撰寫…"
+    },
+    "loadingSources": "正在載入你的來源",
+    "answer": "回答",
+    "statusLabel": "{{label}}：{{phase}}"
+  },
+  "selectionBar": {
+    "group": "所選的轉錄行",
+    "placeholder": "詢問有關這些行的問題",
+    "inputLabel": "詢問有關所選行的問題",
+    "send": "傳送有關所選行的問題",
+    "selected": "已選 {{count}} 行",
+    "modeAria": "{{name}}：針對所選的行",
+    "askAria": "{{name}}：針對所選的行提問",
+    "askName": "提問",
+    "clear": "清除選擇",
+    "help": {
+      "mode": "只對你選中的行執行“{{label}}”，而不是整個對話。",
+      "ask": "開啟一個框，讓你就選中的行提出自己的問題。",
+      "send": "把你有關選中行的問題傳送給 AI。",
+      "clear": "取消選擇所有行並關閉此欄。",
+      "lookUp": "到這場會議的檔案裡查詢選中的句子，結果顯示在問答雷達。"
+    },
+    "lookUp": "查這句",
+    "lookUpAria": "在雷達的檔案裡查詢選中的句子"
+  },
+  "sideLanguage": {
+    "default": "預設：{{language}}",
+    "name": "{{label}}：語言",
+    "summary": "{{name}}：{{language}}",
+    "summaryNotice": "{{name}}：{{language}}。{{text}}",
+    "summaryRestarting": "{{name}}：{{language}}。正在重啟",
+    "summaryNoticeRestarting": "{{name}}：{{language}}。{{text}}。正在重啟",
+    "restartingShort": "正在重啟…",
+    "speaks": "{{label}}：所說語言",
+    "restarting": "正在重啟：{{label}}…"
+  },
+  "transcriptLine": {
+    "selectLine": "選擇 {{speaker}} 在 {{time}} 說的行",
+    "clickToRename": "點選以重新命名",
+    "confidence": "置信度：{{percent}}%",
+    "translating": "正在翻譯…",
+    "bookmarkLine": "為 {{speaker}} 在 {{time}} 說的這一行新增書籤",
+    "removeBookmarkLine": "移除 {{speaker}} 在 {{time}} 的書籤",
+    "help": {
+      "bookmark": "把這一行儲存到你的書籤，方便再次找到。按 B 可為最新的一行新增書籤。",
+      "removeBookmark": "取消這一行的書籤。"
+    }
+  },
+  "statusBar": {
+    "llmTooltip": "LLM：{{provider}} / {{model}}",
+    "youTooltip": "你的 STT：{{engine}}",
+    "themTooltip": "對方的 STT：{{engine}}",
+    "roomTooltip": "現場的 STT：{{engine}}",
+    "switchFailed": "無法切換 AI 提供商：{{error}}",
+    "speakersDetected_other": "偵測到 {{count}} 位說話人",
+    "updateAria": "檢視 v{{version}} 的新增內容並安裝",
+    "updateReady": "更新已就緒 · v{{version}}",
+    "whatsNew": "新增內容",
+    "mute": "靜音：{{who}}",
+    "unmute": "取消靜音：{{who}}",
+    "needsSetupAria": "{{tooltip}}。{{short}}：{{reason}}。{{action}}",
+    "needsSetupTip": "{{tooltip}} · {{short}}：{{reason}}。{{action}}。",
+    "loadingProviders": "正在載入提供商…",
+    "noProviders": "沒有可用的提供商。請在設定中配置一個。",
+    "local": "本地",
+    "cloud": "雲",
+    "subscription": "訂閱",
+    "active": "使用中",
+    "running": "執行中",
+    "noVerified": "沒有已驗證的提供商。請先在設定中測試連線。",
+    "use": "使用 {{name}}",
+    "using": "正在使用 {{name}}",
+    "tiers": "快速 {{fast}}，深度 {{deep}}",
+    "modelHeading": "模型：{{provider}}",
+    "loadingModels": "正在載入…",
+    "noModels": "沒有可用的模型"
+  },
+  "speakerNaming": {
+    "detected": "偵測到新說話人：",
+    "dismiss": "忽略",
+    "dismissHelp": "關閉此卡片，並保留預設名稱。",
+    "nameThis": "為這位說話人命名",
+    "placeholder": "例如：張教授",
+    "save": "儲存",
+    "actuallyThis": "其實這是…"
+  },
+  "liveNames": {
+    "maybe": "{{name}}？",
+    "maybeHelp": "CueTrace 根據記住的聲音，認為這可能是{{name}}。請回答是或否。",
+    "yes": "是，這是{{name}}",
+    "no": "不是，這不是{{name}}",
+    "question": "{{speaker}}是{{name}}嗎？",
+    "recognized": "CueTrace 根據記住的聲音為這位說話人命名。如果不對，請重新命名。",
+    "dismissHelp": "關閉此卡片。問題會保留在說話人的名稱上。"
+  },
+  "transcriptPanel": {
+    "capturing": "正在採集音訊",
+    "capturingHint": "偵測到語音後會顯示在這裡",
+    "empty": "開始一場會議即可檢視逐字稿",
+    "searchPlaceholder": "搜尋逐字稿…",
+    "search": "搜尋逐字稿",
+    "matches_other": "{{count}} 個匹配項",
+    "clearSearch": "清除搜尋",
+    "text": "文本",
+    "smallerText": "縮小逐字稿",
+    "largerText": "放大逐字稿",
+    "textColor": "文本顏色",
+    "translation": "翻譯",
+    "smallerTranslation": "縮小翻譯文本",
+    "largerTranslation": "放大翻譯文本",
+    "translationColor": "翻譯顏色",
+    "scrollLatest": "滾動到最新",
+    "muted": "已靜音",
+    "level": "{{who}}：音訊電平",
+    "levels": "音訊電平"
+  },
+  "radar": {
+    "list": "聽到的問題",
+    "pickOne": "選擇一個問題檢視答案。",
+    "rowAria": "{{question}}，{{state}}，{{time}} 說的",
+    "detailAria": "選中的問題",
+    "empty": {
+      "noNames": "請在下方填寫你的名字。有人點名問你時，雷達會到檔案裡查詢。",
+      "noDocuments": "請加入這場會議要用的檔案（Markdown 或文本），雷達才有地方可查。",
+      "noCards": "還沒有問題。點名問你的會馬上查；沒有點名的會顯示為提示。"
+    },
+    "state": {
+      "candidate": "提示",
+      "queued": "排隊中",
+      "checking": "查詢中",
+      "answerable": "找到答案",
+      "needs_confirmation": "需確認",
+      "conflict": "來源矛盾",
+      "not_found": "找不到",
+      "timeout": "超時"
+    },
+    "stateHelp": {
+      "candidate": "沒有點名的問題。如果是問你的，可以手動查詢。",
+      "queued": "已有兩個查詢在進行，這個排在下一個。",
+      "checking": "正在檔案裡查詢。",
+      "answerable": "檔案能回答，且引用的段落確實這樣寫。",
+      "needs_confirmation": "未確認。依賴之前請先看下方的出處，雷達不會替你下結論。",
+      "conflict": "兩個來源說法不同。",
+      "not_found": "檔案裡沒有能回答的內容。",
+      "timeout": "沒有及時得到結果，不會猜測。"
+    },
+    "pending": {
+      "hint": "沒有點名，所以沒有自動查。如果是問你的，請手動查詢。",
+      "candidate": "即將查詢。",
+      "queued": "等待空出的查詢位置。",
+      "checking": "正在檔案裡查詢…"
+    },
+    "askedOf": "問 {{name}}",
+    "noName": "沒有點名",
+    "lookedUpByYou": "你手動查的",
+    "saidAt": "{{time}} 說的",
+    "elapsed": "{{seconds}} 秒",
+    "noAnswer": "檔案裡沒有能支援的答案。",
+    "source": {
+      "model": "由本機模型寫的短答。已核對其中的精確標識，其餘請自行確認。",
+      "fixed": "直接引用檔案原文。"
+    },
+    "evidence": "來源",
+    "sourceN": "S{{n}}",
+    "cited": "已引用",
+    "version": "版本 {{version}}",
+    "otherVersions": "這一段講的是 {{versions}}。",
+    "notes": {
+      "noDocuments": "還沒有加入檔案。",
+      "missingIdentifier": "沒有檔案提到 {{value}}。",
+      "otherVersionCited": "引用的段落講的是 {{value}}，不是問的那個。",
+      "unverifiedIdentifier": "答案提到 {{value}}，但它的來源沒有。",
+      "citationInvalid": "答案沒有引用給它的任何來源。",
+      "versionChanged": "查詢期間檔案有變動，請重新查詢。",
+      "conflictNeedsTwoSources": "要判定矛盾，需要兩個說法不同的來源。",
+      "notFromModel": "直接引用，不是模型寫的。",
+      "modelUnavailable": "本機模型沒有回答：{{reason}}",
+      "modelUnreadable": "讀不懂模型的回覆，改為直接引用檔案。",
+      "model": "模型：{{text}}",
+      "answerUnsupported": "短答與來源不符，改為引用來源原文。",
+      "answerNotChecked": "只有“完成了沒有”這類答案會對照來源核對，這個請自行確認。"
+    },
+    "actions": {
+      "goToLine": "回原話",
+      "goToLineHelp": "在逐字稿裡顯示這句話的位置。",
+      "lookUp": "查詢",
+      "lookUpHelp": "現在到檔案裡查這個問題。",
+      "again": "重查",
+      "againHelp": "停止這次查詢，用現在的檔案重新查。",
+      "skip": "略過",
+      "skipHelp": "把這個問題從列表移除。"
+    },
+    "docs": {
+      "count_other": "{{count}} 個檔案",
+      "add": "加入檔案",
+      "addHelp": "Markdown 或文本檔案，最多 {{max}} 個，只在這場會議裡讀取。",
+      "remove": "移除 {{name}}",
+      "removeHelp": "這場會議不再查這個檔案。",
+      "listAria": "這場會議的檔案",
+      "failed": "{{name}}：{{error}}",
+      "onlyThisMeeting": "只保留到這場會議結束：不存檔，只會交給這臺電腦上的模型。"
+    },
+    "settings": {
+      "title": "名字與回答",
+      "toggleHelp": "你的名字、同事的名字，以及短答怎麼寫。",
+      "selfNames": "你的名字",
+      "selfNamesPlaceholder": "小明, Alex",
+      "selfNamesHelp": "你的名字和暱稱，用逗號分隔。點名其中一個的問題會馬上查詢。",
+      "otherNames": "同事的名字",
+      "otherNamesPlaceholder": "小王, Sam",
+      "otherNamesHelp": "問他們的問題不會處理。",
+      "useModel": "用本機模型寫短答",
+      "useModelHelp": "只用這臺電腦上的模型（Ollama），不會用雲端服務。關閉時只引用檔案原文。"
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "pane": {
+    "region": "工作區聊天",
+    "chatsLoadFailed": "無法載入聊天：{{error}}",
+    "chatOpenFailed": "無法開啟此聊天：{{error}}",
+    "tryAgain": "重試"
+  },
+  "start": {
+    "decided": "我們在“{{title}}”裡做了什麼決定？",
+    "promised": "我答應過 {{name}} 什麼？",
+    "stillOpen": "{{title}} 還有哪些事沒有解決？",
+    "summarize": "用五行總結“{{title}}”。",
+    "lastAsked": "{{name}} 上次向我要了什麼？",
+    "cameUp": "“{{title}}”裡有哪些事我還沒有跟進？",
+    "workspaceFallback": "工作區",
+    "tryAsking": "試著問問"
+  },
+  "announcer": {
+    "answering": "正在回答",
+    "stopping": "正在停止",
+    "ready": "回答已就緒。",
+    "readyWithTools_other": "回答已就緒。它使用了 {{count}} 個工具。",
+    "toolNeedsAnswer": "有工具需要你回答：{{server}} 上的 {{tool}}。請選擇允許一次或拒絕。"
+  },
+  "notices": {
+    "label": "關於此回答的說明"
+  },
+  "capabilities": {
+    "oneOff": "{{tool}} 已關閉",
+    "manyOff": "{{count}} 個工具已關閉",
+    "listLabel": "已關閉的工具"
+  },
+  "removedItem": "已移除的專案",
+  "depth": {
+    "label": {
+      "lean": "輕量",
+      "balanced": "均衡",
+      "deep": "深入"
+    },
+    "text": {
+      "lean": {
+        "withLimit": "快速且省錢。最多檢視你的資料中的 {{n}} 個 Token。",
+        "noLimit": "快速且省錢。只查看少量資料。"
+      },
+      "balanced": {
+        "withLimit": "適合大多數問題。最多 {{n}} 個 Token，沒有更多相關內容時就會停止。",
+        "noLimit": "適合大多數問題。沒有更多相關內容時就會停止。"
+      },
+      "deep": {
+        "withLimit": "廣泛搜尋，最多 {{n}} 個 Token。較慢，花費也更多。",
+        "noLimit": "廣泛搜尋。較慢，花費也更多。"
+      }
+    }
+  },
+  "citation": {
+    "at": "{{title}}，{{time}}",
+    "kind": {
+      "meeting": "會議",
+      "document": "文件",
+      "folder": "資料夾中的檔案",
+      "talkingPoint": "談話要點"
+    }
+  },
+  "errors": {
+    "noDetails": "沒有提供詳細資料。",
+    "title": {
+      "auth": "提供商沒有接受你的登入",
+      "model": "此模型不可用",
+      "limit": "提供商正在限制請求",
+      "window": "問題及其資料超出了此模型的上下文視窗",
+      "offline": "無法連線到模型",
+      "busy": "另一個回答仍在進行中",
+      "preempted": "已優先處理即時回答",
+      "other": "回答失敗"
+    }
+  },
+  "removed": {
+    "hiddenCharacters_other": "{{count}} 個隱藏字元",
+    "sourceTags_other": "{{count}} 個來源標籤",
+    "htmlComments_other": "{{count}} 條 HTML 註釋",
+    "htmlTags_other": "{{count}} 個 HTML 標籤",
+    "linkReferenceLines_other": "{{count}} 行連結引用",
+    "linkReferences_other": "{{count}} 個連結引用",
+    "imageAddress": "圖片地址 {{address}}",
+    "linkAddress": "連結地址 {{address}}",
+    "moreAddresses_other": "另外 {{count}} 個地址",
+    "afterCap": "第 {{cap}} 個字元之後的所有內容"
+  },
+  "transcript": {
+    "condensed": "較早的訊息已精簡",
+    "hideOriginals": "隱藏原文",
+    "showOriginals_other": "顯示 {{count}} 條原文",
+    "condensedNote": "模型讀取的是它們的摘要，沒有刪除任何內容。",
+    "region": "對話",
+    "keys": "按 Alt + 上/下方向鍵可在回答之間切換。",
+    "jumpLatest": "跳到最新"
+  },
+  "list": {
+    "separator": "、"
+  },
+  "options": {
+    "name": "回答選項",
+    "triggerLabel": "回答選項：{{summary}}",
+    "summary": "{{depth}}，{{scope}}",
+    "howMuch": "檢視多少內容"
+  },
+  "composer": {
+    "depth": "深度",
+    "effort": "思考強度",
+    "effortColon": "思考強度：",
+    "model": "模型",
+    "defaultModel": "預設",
+    "estimate": "約 {{used}} 個 Token，預算 {{budget}}",
+    "estimating": "正在估算",
+    "noEstimate": "無法估算",
+    "stop": "停止",
+    "stopping": "正在停止",
+    "ask": "提問",
+    "label": "詢問有關此工作區的問題",
+    "placeholder": "詢問有關會議、文件和筆記的問題",
+    "placeholderFollowUp": "繼續追問",
+    "hint": "按 Enter 傳送，按 Shift + Enter 換行。",
+    "meetingRunning": "會議正在進行。這裡的回答會依次進行，一次一個，以保證即時回答的速度。",
+    "waitingForOther": "另一個回答仍在撰寫中。它結束後才輪到你的回答。",
+    "noAskBeforeTool": "{{provider}} 目前還不能在執行工具之前先詢問你。{{tools}}；它仍會讀取資料夾，並根據你的會議作答。",
+    "passagesOnly": "{{provider}} 不能開啟資料夾、使用工具或索取更多資料。它根據在你的會議和文件中找到的段落作答，搜尋時使用你問題中的詞和相關詞。",
+    "askMore": "{{provider}} 從你的一部分會議和檔案開始，作答時可以索取更多：它可以搜尋、讀取完整的逐字稿並開啟檔案。它不能開啟資料夾或使用工具（MCP 伺服器）。",
+    "smallWindow": "此模型的視窗較小（{{window}} 個 Token），所以回答能看到的資料較少。",
+    "depthHint": "{{depth}}：{{text}}"
+  },
+  "approval": {
+    "needsAnswer": "需要你的回答",
+    "toolRequest": "工具請求",
+    "wantsToRun": "模型想在 <b>{{server}}</b> 上執行 <b>{{tool}}</b>。",
+    "hideArguments": "隱藏引數",
+    "showArguments": "顯示引數",
+    "truncated": "並未全部顯示：這些引數被截斷了。除非你確定，否則請拒絕。",
+    "redacted": "這些引數中的機密資訊已隱藏，所以這不是實際執行的完整內容。",
+    "exactArguments": "完整引數",
+    "allowOnce": "允許一次",
+    "deny": "拒絕",
+    "secondsLeft_other": "還剩 {{count}} 秒",
+    "sending": "正在傳送",
+    "deniedIn": "將在 {{seconds}} 秒後自動拒絕",
+    "result": {
+      "allowed": "已允許一次。",
+      "denied": "已拒絕。",
+      "expired": "{{seconds}} 秒內沒有回應，因此已拒絕。",
+      "failed": "你的回答沒有及時送達。該工具已被拒絕。",
+      "sending": "正在傳送你的回答。"
+    },
+    "closed": {
+      "answered": "已在別處回答。",
+      "timed_out": "{{seconds}} 秒內沒有回應，因此已拒絕。",
+      "cancelled": "回答已停止，所以沒有執行此項。",
+      "other": "此請求已關閉。"
+    }
+  },
+  "switcher": {
+    "newChat": "新建聊天",
+    "chatName": "聊天名稱",
+    "chats": "聊天",
+    "chatsWithCount": "聊天（{{total}}）",
+    "search": "搜尋聊天",
+    "rename": "重新命名 {{title}}",
+    "delete": "刪除 {{title}}",
+    "renameName": "重新命名聊天",
+    "deleteName": "刪除聊天",
+    "writing": "正在撰寫回答",
+    "noMatch": "沒有匹配的聊天。",
+    "none": "還沒有聊天。",
+    "deleteTitle": "刪除此聊天？",
+    "deleteBody": "“{{title}}”及其回答將被刪除。此操作無法撤銷。",
+    "deleteConfirm": "刪除聊天"
+  },
+  "dialog": {
+    "cancel": "取消"
+  },
+  "answer": {
+    "defaultTitle": "聊天回答",
+    "copyFailed": "無法複製。請改為選中文本後再複製。",
+    "copy": "複製",
+    "copied": "已複製",
+    "askAgain": "換另一個模型再問一次",
+    "askAnother": "詢問另一個模型",
+    "saveToLibrary": "儲存到資料庫",
+    "addToInstructions": "新增到指令"
+  },
+  "save": {
+    "removedHidden_other": "已移除 {{count}} 個隱藏字元。請重新閱讀，然後儲存。",
+    "removedHiddenAndCut_other": "已移除 {{count}} 個隱藏字元，以及第 {{cap}} 個字元之後的所有內容。請重新閱讀，然後儲存。",
+    "cutAt": "已在第 {{cap}} 個字元處截斷。請重新閱讀，然後儲存。",
+    "saved": "已作為文件儲存到資料庫。",
+    "title": "將此回答儲存到資料庫",
+    "description": "它會成為此工作區中的一份文件，供之後的回答使用。下面看到的就是將要儲存的原樣內容：程式碼、連結和 HTML 都會保留，只會移除隱藏字元。",
+    "saving": "正在儲存",
+    "save": "儲存",
+    "documentName": "文件名稱",
+    "textToSave": "要儲存的文本",
+    "length": "{{length}} 個字元。"
+  },
+  "instructions": {
+    "removed": "已移除：{{what}}。請重新閱讀，然後再新增。",
+    "extraSpaces": "多餘的空格",
+    "undone": "已從指令中移除。",
+    "title": "將此內容新增到指令？",
+    "titleDone": "已新增到指令",
+    "description": "這些文字會成為 AI 在此工作區每次提問時都遵循的指令。請編輯它們，只保留你希望它遵守的內容。",
+    "undo": "撤銷",
+    "done": "完成",
+    "adding": "正在新增",
+    "textToAdd": "要新增的文本",
+    "length": "{{length}}/{{cap}} 個字元。僅限純文本：連結、圖片和 HTML 不會保留。"
+  },
+  "turn": {
+    "openPersonalSources": "打開個人來源",
+    "sources_other": "{{count}} 個來源",
+    "whatItLookedAt": "查看了什麼",
+    "sourcesLabel": "來源",
+    "whatItDid": "做了什麼",
+    "tokensIn": "輸入 {{amount}}",
+    "tokensOut": "輸出 {{amount}}",
+    "toolRequests": "工具請求",
+    "didntFit_other": "有 {{count}} 項放不下。",
+    "searchDeeper": "更深入地搜尋",
+    "openProviderSettings": "開啟提供商設定",
+    "pickAnotherModel": "選擇其他模型",
+    "askAgain": "再問一次",
+    "dismiss": "忽略",
+    "status": {
+      "stopping": "正在停止",
+      "stopped": "已停止。已寫出的內容保留在這裡，但不會儲存。",
+      "writing": "正在撰寫",
+      "reading_other": "正在讀取 {{count}} 項",
+      "starting": "正在啟動"
+    },
+    "removed": {
+      "deleted": "此回答用到的某項內容已被刪除，因此回答已停止。",
+      "moved": "此回答用到的某項內容已被移出此工作區，因此回答已停止。",
+      "gone": "此回答用到的某項內容在這裡已不可用，因此回答已停止。"
+    }
+  },
+  "steps": {
+    "title_other": "{{count}} 個步驟",
+    "total": "{{amount}} 個 Token",
+    "tokens": "{{amount}} 個 Token",
+    "listLabel": "此回答的步驟",
+    "failed": "未成功",
+    "limit": "已達上限",
+    "helpLabel": "此回答的步驟",
+    "help": "此回答為了進一步查詢自己做了什麼：執行的搜尋、開啟的會議和檔案、呼叫的工具，以及每一步佔用了模型多少空間。訂閱代理會自行讀取你的會議和資料夾。能呼叫工具的 API 或本地模型會向 CueTrace 索取更多。其他模型得到的是通過搜尋整理的資料包，並附有額外的搜尋詞。",
+    "results_other": "{{count}} 條結果",
+    "meetings_other": "{{count}} 個會議",
+    "words_other": "{{count}} 個詞",
+    "search": "搜尋了“{{target}}”",
+    "searchAny": "搜尋了你的會議和檔案",
+    "searching": "正在搜尋“{{target}}”",
+    "searchingAny": "正在搜尋你的會議和檔案",
+    "list": "列出了會議",
+    "listFiltered": "列出了符合“{{target}}”的會議",
+    "listing": "正在列出會議",
+    "listingFiltered": "正在列出符合“{{target}}”的會議",
+    "transcript": "讀取了 {{target}} 的逐字稿",
+    "transcriptAny": "讀取了一份逐字稿",
+    "readingTranscript": "正在讀取 {{target}} 的逐字稿",
+    "readingTranscriptAny": "正在讀取一份逐字稿",
+    "summary": "讀取了 {{target}} 的摘要",
+    "summaryAny": "讀取了一份摘要",
+    "readingSummary": "正在讀取 {{target}} 的摘要",
+    "readingSummaryAny": "正在讀取一份摘要",
+    "extract": "讀取了 {{target}} 的摘錄",
+    "readingExtract": "正在讀取 {{target}} 的摘錄",
+    "file": "打開了 {{target}}",
+    "fileAny": "打開了一個檔案",
+    "opening": "正在開啟 {{target}}",
+    "openingAny": "正在開啟一個檔案",
+    "rewrite": "補充了搜尋詞：{{target}}",
+    "rewriteAny": "補充了搜尋詞",
+    "rewriting": "正在想搜尋詞：{{target}}",
+    "rewritingAny": "正在想搜尋詞",
+    "tool": "呼叫了 {{target}}",
+    "toolAny": "呼叫了一個工具",
+    "calling": "正在呼叫 {{target}}",
+    "callingAny": "正在呼叫一個工具"
+  },
+  "prose": {
+    "source": "來源 {{tag}}",
+    "sourceWhere": "來源 {{tag}}：{{where}}"
+  },
+  "help": {
+    "options": "選擇回答檢視多少資料、模型思考多深，以及可以使用哪些會議。",
+    "stop": "停止撰寫回答。已寫出的內容保留在這裡，但不會儲存。",
+    "ask": "傳送你的問題。回答根據此工作區中的會議、文件和筆記撰寫。按 Shift + Enter 則是換行。",
+    "approvalAllow": "讓模型執行此工具一次。請先檢查引數：你允許的就是所顯示的內容。",
+    "approvalDeny": "拒絕此請求。模型會在不執行該工具的情況下繼續。",
+    "chatList": "開啟此工作區的聊天列表，可搜尋、重新命名和刪除。",
+    "newChat": "在此工作區中開始一個空白聊天。你的其他聊天會保留。",
+    "renameChat": "更改此聊天的名稱。它的回答保持不變。",
+    "deleteChat": "刪除此聊天及其回答。刪除前會先請你確認。",
+    "copy": "把回答複製為純文本，不含來源標籤。",
+    "askAnother": "用你選擇的模型再問一次同樣的問題。此回答保持原樣。",
+    "saveToLibrary": "把此回答作為文件儲存到工作區，供之後的回答使用。儲存前你可以編輯。",
+    "addToInstructions": "把此回答新增到 AI 在此工作區每次提問時遵循的指令中。你會先檢查文本，也可以撤銷。"
+  },
+  "store": {
+    "startFailed": "無法開始聊天：{{error}}",
+    "renameFailed": "無法重新命名聊天：{{error}}",
+    "deleteFailed": "無法刪除聊天：{{error}}",
+    "changeFailed": "無法更改聊天：{{error}}",
+    "settingNotSaved": "有一項設定未能儲存，所以問題沒有傳送。請檢查後再提問。",
+    "stopFailed": "無法停止回答：{{error}}",
+    "itemFailed": "無法更改該專案：{{error}}",
+    "meetingUseFailed": "無法使用該會議：{{error}}",
+    "meetingLeaveOutFailed": "無法排除該會議：{{error}}",
+    "toolNotRun": "{{server}}：{{tool}} 未執行：{{reason}}"
+  }
+}

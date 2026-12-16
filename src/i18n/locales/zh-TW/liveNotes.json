@@ -1,0 +1,204 @@
+{
+  "panel": {
+    "title": "即時筆記",
+    "emptyBeforeMeeting": "會議開始後，筆記會顯示在這裡。",
+    "dismiss": "忽略",
+    "done": "完成",
+    "settingsTitle": "即時筆記設定"
+  },
+  "header": {
+    "status": "{{title}}：{{word}}"
+  },
+  "run": {
+    "takingNotes": "正在記筆記",
+    "checking": "正在檢查工作區",
+    "paused": "已暫停",
+    "stopped": "已停止",
+    "waitingForYou": "等待你操作",
+    "pressUpdateNow": "請點選“立即更新”",
+    "on": "開",
+    "waitingForSpeech": "等待說話"
+  },
+  "countdown": {
+    "soon": "即將更新",
+    "seconds": "下次更新：{{n}} 秒後",
+    "minutes": "下次更新：{{n}} 分鐘後"
+  },
+  "notCovered": "未涵蓋：{{from}} 至 {{to}}",
+  "ended": {
+    "heading": {
+      "covered": "已完成",
+      "limit": "達到上限後停止",
+      "error": "因錯誤而停止",
+      "plan_limit": "因使用限額而停止",
+      "paused": "已暫停",
+      "manual": "未自動更新",
+      "out_of_time": "提前停止",
+      "stopped": "已停止",
+      "interrupted": "已中斷",
+      "other_meeting": "因另一場會議而停止",
+      "nothing_to_note": "沒有可記錄的內容"
+    },
+    "sentence": {
+      "covered": "筆記涵蓋了整個通話。",
+      "limit": "筆記在達到你設定的上限後停止。",
+      "error": "筆記因出現錯誤而停止。",
+      "plan_limit": "筆記因達到你的套餐使用限額而停止。",
+      "paused": "會議結束時，筆記處於暫停狀態。",
+      "manual": "筆記設為手動，所以沒有自動更新。",
+      "out_of_time": "最後一次更新超時了。",
+      "stopped": "你停止了筆記。",
+      "interrupted": "筆記尚未完成時，CueTrace 就被關閉了。",
+      "other_meeting": "因為另一場會議開始，筆記已停止。",
+      "nothing_to_note": "筆記讀完了整個通話，沒有發現需要記下的內容。"
+    },
+    "pausedAtEnd": "會議結束時已暫停",
+    "howEnded": "筆記的結束方式"
+  },
+  "modelLine": {
+    "uses": "使用 {{label}}",
+    "automaticUses": "自動，使用 {{label}}",
+    "automaticChoosing": "自動，正在選擇模型"
+  },
+  "movedOnline": {
+    "notes": "筆記現在使用 {{provider}}（線上）。",
+    "brief": "簡報現在使用 {{provider}}（線上）。",
+    "dismiss": "忽略"
+  },
+  "tokens": {
+    "footer": "{{used}}/{{cap}} 個 Token",
+    "footerTotal": "{{used}}/{{cap}} 個 Token，共檢視 {{total}} 個",
+    "meter": "筆記已用 Token"
+  },
+  "actions": {
+    "updateNow": "立即更新",
+    "resume": "繼續",
+    "startAgain": "重新開始",
+    "startAgainSr": "重新開始記筆記",
+    "turnOn": "開啟筆記",
+    "stop": "停止",
+    "keepGoing": "繼續",
+    "changeModel": "更改模型",
+    "tryAgain": "重試",
+    "updating": "正在更新",
+    "updateNotes": "更新筆記"
+  },
+  "menu": {
+    "label": "筆記選項",
+    "pause": "暫停筆記",
+    "copyAll": "全部複製為 Markdown",
+    "copied": "筆記已複製",
+    "updateAutomatically": "自動更新",
+    "updateOnAsk": "僅在我要求時更新",
+    "colours": "為人物和地點著色",
+    "settings": "模型、詳細程度和上限",
+    "stop": "停止此會議的筆記"
+  },
+  "help": {
+    "updateNow": "為上次更新之後說的內容寫筆記。你也可以在會議視窗中按 N。",
+    "notesOptions": "筆記選項。暫停筆記、複製筆記、更改更新方式，或開啟模型和上限設定。",
+    "lineOptionsLabel": "此{{type}}的選項",
+    "lineOptions": "此{{type}}的選項。編輯、固定、複製或刪除它，或跳到它在逐字稿中的位置。",
+    "undo": "把筆記恢復到你上次更改之前的樣子。"
+  },
+  "capped": {
+    "title": "要繼續記筆記嗎？",
+    "body": "筆記已用掉 {{used}} 個 Token，達到你設定的上限。選擇“繼續”會再增加 {{more}} 個。"
+  },
+  "failed": {
+    "stopped": "筆記已停止",
+    "paused": "筆記已暫停",
+    "noAnswer": "模型無法回答。"
+  },
+  "missed": {
+    "body": "通話的這一部分還沒有記入筆記。"
+  },
+  "notice": {
+    "title": "未更新"
+  },
+  "error": {
+    "title": "沒有成功"
+  },
+  "intro": {
+    "body": "在你說話時，把對話整理成一頁清晰的主題、決定、任務和問題。它只把逐字稿傳送給你選擇的模型，不會發送工作區中的任何內容。",
+    "turnOnFor": "開啟範圍"
+  },
+  "scope": {
+    "meeting": "這場會議",
+    "every": "每場會議"
+  },
+  "empty": {
+    "nothingToNote": "沒有可記錄的內容",
+    "noNotesTitle": "這場會議沒有筆記",
+    "noNotesBody": "會議進行期間沒有記錄即時筆記。",
+    "nothingYet": "暫無內容",
+    "firstNotes": "說上大約一分鐘後，會出現第一批筆記。"
+  },
+  "undo": {
+    "edit": "撤銷編輯",
+    "add": "撤銷新增",
+    "delete": "撤銷刪除",
+    "change": "撤銷更改",
+    "pin": "撤銷固定",
+    "unpin": "撤銷取消固定"
+  },
+  "type": {
+    "topic": "主題",
+    "summary": "摘要",
+    "bullet": "筆記",
+    "decision": "決定",
+    "task": "任務",
+    "question": "問題"
+  },
+  "typeLower": {
+    "topic": "主題",
+    "summary": "摘要",
+    "bullet": "筆記",
+    "decision": "決定",
+    "task": "任務",
+    "question": "問題"
+  },
+  "row": {
+    "edit": "編輯",
+    "pin": "固定",
+    "unpin": "取消固定",
+    "addBelow": "在下方新增一行",
+    "copyMarkdown": "複製為 Markdown",
+    "jumpTo": "跳到逐字稿中的 {{clock}}",
+    "deleteTopic": "刪除主題及其各行",
+    "delete": "刪除",
+    "pinned": "（已固定）",
+    "editedBadge": "你已編輯",
+    "editedSr": "（你已編輯）",
+    "typePrefix": "{{type}}：",
+    "lineOptions": "行選項"
+  },
+  "editor": {
+    "editLine": "編輯行",
+    "newLine": "新建行",
+    "kindOfLine": "行的型別",
+    "save": "儲存",
+    "add": "新增",
+    "cancel": "取消",
+    "enterToSave": "按 Enter 儲存"
+  },
+  "page": {
+    "label": "筆記",
+    "earlierLines": "更早的行",
+    "lines": "行",
+    "addOwn": "新增你自己的行",
+    "newLines_other": "{{count}} 行新內容",
+    "showEarlier_other": "顯示更早的 {{count}} 行（已摺疊 {{hidden}} 行）"
+  },
+  "clipboard": {
+    "copied": "已複製",
+    "failed": "無法複製。請改為選中文本後再複製。"
+  },
+  "store": {
+    "noMeeting": "沒有正在進行的會議，所以沒有可更改的內容。",
+    "unreadable": "無法讀取即時筆記，請重試。",
+    "stopFailed": "無法停止筆記，請重試。",
+    "offUnconfirmed": "無法確認筆記是否已關閉。使用前請再檢查一次。",
+    "mayStillRun": "筆記可能仍在執行。請再試著關閉一次。"
+  }
+}

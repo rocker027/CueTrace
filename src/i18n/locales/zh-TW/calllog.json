@@ -1,0 +1,140 @@
+{
+  "panel": {
+    "title": "AI 呼叫日誌",
+    "close": "關閉",
+    "closeEsc": "關閉（Esc）",
+    "closeLabel": "關閉 AI 呼叫日誌",
+    "clearAll": "全部清除",
+    "export": "匯出",
+    "exportTranscript": "匯出逐字稿",
+    "exportTranslatedTxt": "翻譯後的逐字稿（.txt）",
+    "exportBilingualTxt": "雙語逐字稿（.txt）",
+    "exportBilingualMd": "雙語逐字稿（.md）",
+    "copyToClipboard": "複製到剪貼簿",
+    "copied": "已複製到剪貼簿",
+    "exportDownloaded": "已下載匯出檔案",
+    "exportFailed": "匯出失敗：{{error}}",
+    "translating": "正在翻譯為{{lang}}…",
+    "empty": "還沒有 AI 呼叫",
+    "noMatch": "沒有符合篩選條件的呼叫",
+    "pickEntry": "點選一條記錄以檢視提示詞詳情"
+  },
+  "help": {
+    "export": "把本次會議翻譯後的逐字稿或雙語逐字稿儲存為檔案，或複製到剪貼簿。",
+    "clearAll": "全部清除。從此日誌中移除所有呼叫，會議中的回答會保留。"
+  },
+  "filter": {
+    "all": "全部",
+    "assist": "協助",
+    "say": "說什麼",
+    "short": "精簡",
+    "followUp": "追問",
+    "recap": "回顧",
+    "ask": "提問",
+    "errors": "錯誤"
+  },
+  "stats": {
+    "calls": "呼叫",
+    "avg": "平均",
+    "avgResponse": "平均響應",
+    "firstWord": "首字",
+    "p95Short": "p95 {{value}}",
+    "breakdownAvg": "平均 {{avg}} · P95 {{p95}}",
+    "breakdownFirst": "平均 {{avg}} · P50 {{p50}} · P95 {{p95}}",
+    "fromCalls_other": "來自 {{count}} 次呼叫",
+    "p95Explain": "P95：95% 的呼叫不慢於此值。",
+    "p95ExplainSmall": "呼叫少於 20 次時，P95 即最慢的一次呼叫。",
+    "tokens": "Token",
+    "errors": "錯誤"
+  },
+  "source": {
+    "transcript": {
+      "letter": "轉",
+      "name": "逐字稿"
+    },
+    "rag": {
+      "letter": "文",
+      "name": "文件摘錄"
+    },
+    "instructions": {
+      "letter": "指",
+      "name": "指令"
+    },
+    "question": {
+      "letter": "問",
+      "name": "問題"
+    }
+  },
+  "entry": {
+    "answeredIn": "回答用時 {{total}}",
+    "answeredInFirst": "回答用時 {{total}}（首字出現於 {{first}} 後）",
+    "temperature": "溫度：{{value}}"
+  },
+  "usage": {
+    "cached": "快取 {{tokens}}",
+    "written": "寫入 {{tokens}}",
+    "in": "輸入 {{tokens}}",
+    "inCached": "輸入 {{tokens}}（{{cache}}）",
+    "out": "輸出 {{tokens}}",
+    "outThinking": "輸出 {{tokens}}（思考 {{thinking}}）"
+  },
+  "prompt": {
+    "view": {
+      "structured": "結構化",
+      "raw": "原始"
+    },
+    "budget": {
+      "actual": "實際：",
+      "scope": "範圍：",
+      "sessionPrompt": "會話提示詞",
+      "sessionPromptNote": "（會話開始時傳送一次）",
+      "sentThisRequest": "本次請求已傳送",
+      "approx": "≈ {{n}}",
+      "tokens": "Token：",
+      "system": "系統",
+      "transcript": "逐字稿",
+      "rag": "RAG",
+      "estimate": "≈ 估算"
+    },
+    "rag": {
+      "chunkCount_other": "{{count}} 個片段",
+      "noneRelevant": "0 個相關",
+      "title": "RAG 片段",
+      "query": "查詢：",
+      "chunkOf": "{{source}}（片段 {{index}}）",
+      "filtered_other": "已過濾 {{count}} 個片段（低於閾值）",
+      "noneFound": "未找到相關片段",
+      "belowThreshold_other": "（另有 {{count}} 個候選低於閾值）"
+    },
+    "section": {
+      "systemPrompt": "系統提示詞",
+      "userMessage": "使用者訊息",
+      "response": "回應",
+      "responseStreaming": "回應（流式傳輸中…）"
+    },
+    "badge": {
+      "system": "系統",
+      "response": "回應",
+      "instruction": "指令",
+      "modeInstruction": "模式指令",
+      "context": "上下文",
+      "documentContext": "文件上下文",
+      "segments_other": "{{count}} 段",
+      "transcript": "逐字稿",
+      "question": "問題",
+      "confidence": "置信度 {{percent}}%",
+      "detected": "已偵測到",
+      "toShorten": "待精簡",
+      "section": "部分"
+    },
+    "raw": {
+      "system": "系統訊息",
+      "user": "使用者訊息",
+      "response": "回應",
+      "streaming": "流式傳輸中…"
+    },
+    "empty": "（空）",
+    "copySection": "複製此部分",
+    "copyFailed": "無法複製。請嘗試手動選擇文本"
+  }
+}

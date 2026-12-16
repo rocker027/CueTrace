@@ -1,0 +1,223 @@
+{
+  "style": {
+    "title": "回答風格",
+    "description": "AI 如何排版和措辭它的回答",
+    "tone": {
+      "label": "語氣",
+      "help": "設定 AI 回答的語氣，從適合客戶通話的“專業”到適合團隊同步的“隨意”。再次點選已選的語氣即可清除。",
+      "default": "無",
+      "options": {
+        "Professional": "專業",
+        "Casual": "隨意",
+        "Formal": "正式",
+        "Friendly": "友好",
+        "Direct": "直接"
+      }
+    },
+    "format": {
+      "label": "格式",
+      "help": "回答的排版方式：筆記用專案符號，解釋用段落，步驟用編號列表，需要一眼掃過時用單行。再次點選已選的格式即可清除。",
+      "default": "無",
+      "options": {
+        "bullets": "專案符號",
+        "paragraphs": "段落",
+        "numbered": "編號列表",
+        "oneliner": "單行"
+      }
+    },
+    "length": {
+      "label": "長度",
+      "help": "“簡短”是 1 到 2 句，“標準”是 3 到 5 句，“詳細”則要認真讀完。較短的回答在通話中更容易掃讀。再次點選已選的長度即可清除。",
+      "default": "無",
+      "options": {
+        "brief": "簡短",
+        "standard": "標準",
+        "detailed": "詳細"
+      }
+    },
+    "perspective": {
+      "label": "觀點",
+      "help": "“僅陳述事實”讓回答只限於逐字稿和你的文件中的內容。“加上我的看法”會在末尾附上一小段“我的看法”，寫出 AI 自己的觀點。",
+      "default": "僅陳述事實",
+      "options": {
+        "factual": "僅陳述事實",
+        "add": "加上我的看法"
+      }
+    },
+    "summary": {
+      "label": "已啟用",
+      "tone": "{{tone}}語氣。",
+      "bullets": "使用專案符號。",
+      "paragraphs": "使用段落。",
+      "numbered": "使用編號列表。",
+      "oneliner": "只寫一行。",
+      "brief": "回答簡短。",
+      "standard": "回答長度標準。",
+      "detailed": "回答詳細。",
+      "opinion": "新增“我的看法”部分，寫出 AI 自己的分析。"
+    },
+    "instructions": {
+      "label": "附加指令",
+      "chars": "{{n}} 個字元",
+      "tokens": "約 {{n}} 個 Token",
+      "placeholder": "在上面的預設之外，新增額外的指令…",
+      "help": "新增到每個 AI 提示詞中的自由文本：你的角色、需要了解的術語、風格規則。它會讓每次回答都消耗 Token，所以請保持簡短，如果與某個預設重複就把它清除。",
+      "default": "空"
+    }
+  },
+  "behavior": {
+    "title": "AI 行為",
+    "description": "控制自動化和回答特性",
+    "questionDetection": {
+      "label": "問題偵測",
+      "help": "在懸浮窗中把對方的問題顯示為卡片，點選其中一張即可獲得回答。關閉後會隱藏這些卡片，你仍可以用懸浮窗按鈕提問。"
+    },
+    "autoAnswer": {
+      "label": "自動回答",
+      "help": "對方停頓後，自動回答最新偵測到的問題（使用 Cartesia 或 Deepgram Flux 時立即回答）。你自己提出任何請求即可接管。",
+      "disabledReason": "請先開啟“問題偵測”才能使用。"
+    },
+    "temperature": {
+      "label": "溫度",
+      "help": "較低的值讓回答精確、穩定；較高的值變化更多，適合頭腦風暴。大多數會議在 0.3 左右效果不錯。",
+      "precise": "精確 0.0",
+      "creative": "創意 1.0"
+    },
+    "cliUnused": "Claude CLI 不使用此項"
+  },
+  "context": {
+    "title": "上下文視窗",
+    "description": "AI 回答時會參考哪些資料",
+    "transcriptWindow": {
+      "label": "逐字稿視窗",
+      "help": "AI 回答前會讀取最近多少分鐘的發言。較短則更快、更聚焦，較長則能讓更早的要點保持在視野中。",
+      "value": "{{n}} 分鐘",
+      "scaleMin": "1 分鐘",
+      "scaleMax": "30 分鐘"
+    },
+    "ragChunks": {
+      "label": "RAG 片段",
+      "help": "每次回答使用你文件中的多少段落，在“上下文策略”中統一設定。每個操作可在“覆蓋預設值”下單獨覆蓋它。",
+      "pointer": "在“上下文策略”中設定",
+      "description": "每次查詢使用的文件片段數由“上下文策略”中的“檢索結果數（top-K）”控制。各操作單獨的覆蓋設定在每個操作的“覆蓋預設值”中。"
+    }
+  },
+  "actions": {
+    "title": "操作",
+    "description": "內建和自定義的 AI 操作模式",
+    "builtIn": "內建（{{n}}）",
+    "custom": "自定義（{{n}}）",
+    "noCustom": "還沒有自定義操作",
+    "descriptions": {
+      "Assist": "偵測到其他參與者提出問題時自動回應",
+      "WhatToSay": "建議你接下來該說什麼，以第一人稱寫成",
+      "Shorten": "把上一條回答精簡成適合口頭說出的簡短版本",
+      "FollowUp": "建議你可以向其他參與者提出的問題",
+      "Recap": "總結到目前為止的整場會議，包含要點和待辦事項",
+      "AskQuestion": "你輸入一個自由形式的問題，AI 根據上下文回答"
+    },
+    "row": {
+      "help": "在懸浮窗中顯示或隱藏此操作。展開它可更改它的提示詞和讀取的內容。",
+      "visibleLabel": "在懸浮窗中顯示{{name}}",
+      "expand": "顯示{{name}}的設定",
+      "collapse": "隱藏{{name}}的設定",
+      "expandTip": "開啟此操作的設定",
+      "collapseTip": "關閉此操作的設定",
+      "delete": "刪除{{name}}",
+      "deleteTip": "刪除此自定義操作。此操作無法撤銷。"
+    },
+    "prompt": {
+      "label": "系統提示詞",
+      "help": "AI 為此操作收到的固定指令。編輯它可以改變此操作的行為；“重置”會恢復內建文本。",
+      "reset": "重置",
+      "resetTip": "恢復內建提示詞"
+    },
+    "sources": {
+      "transcript": {
+        "label": "逐字稿",
+        "help": "把最近的對話新增到此操作的提示詞中。如果某個操作不應看到會議內容，請把它關閉。"
+      },
+      "ragChunks": {
+        "label": "RAG 片段",
+        "help": "新增你文件中匹配的段落。更多上下文可以提高準確度，但會消耗更多 Token。"
+      },
+      "customInstructions": {
+        "label": "自定義指令",
+        "help": "把你的“附加指令”（在“回答風格”下）新增到此操作的提示詞中。"
+      },
+      "detectedQuestion": {
+        "label": "偵測到的問題",
+        "help": "新增 CueTrace 最近偵測到的問題，讓回答針對它。"
+      },
+      "webSearch": {
+        "label": "網路搜尋",
+        "help": "讓 AI 為此操作搜尋網路。它可以補充最新的事實，但會讓回答更慢。"
+      }
+    },
+    "override": {
+      "title": "覆蓋預設值",
+      "openTip": "顯示替代此操作全域性預設值的設定",
+      "closeTip": "隱藏覆蓋設定",
+      "default": "預設",
+      "all": "全部",
+      "window": {
+        "label": "逐字稿視窗",
+        "switch": "覆蓋逐字稿視窗",
+        "help": "只為此操作使用不同的逐字稿長度。關閉則使用全域性的“逐字稿視窗”。",
+        "scaleMax": "30 分鐘"
+      },
+      "topK": {
+        "label": "RAG top-K",
+        "switch": "覆蓋 RAG top-K",
+        "select": "要檢索的片段數",
+        "help": "此操作可使用多少個文件片段。片段越多細節越豐富，但會消耗更多 Token。"
+      },
+      "temperature": {
+        "label": "溫度",
+        "switch": "覆蓋溫度",
+        "help": "只為此操作使用不同的創意程度。關閉則使用全域性的“溫度”。"
+      }
+    },
+    "new": {
+      "open": "新增自定義操作",
+      "openTip": "建立帶有你自己提示詞的操作",
+      "name": {
+        "label": "操作名稱",
+        "placeholder": "操作名稱",
+        "help": "操作的簡短名稱，也會用作它的模式 ID。"
+      },
+      "prompt": {
+        "label": "系統提示詞",
+        "placeholder": "此操作的系統提示詞…",
+        "help": "每次執行此操作時，AI 應該做什麼，用平實的話寫。之後你可以更改。"
+      },
+      "add": "新增",
+      "addTip": "儲存此操作並把它新增到列表",
+      "cancel": "取消",
+      "cancelTip": "放棄此操作"
+    }
+  },
+  "preview": {
+    "title": "提示詞預覽",
+    "subtitle": "{{name}}，{{mode}} 模式",
+    "close": "關閉",
+    "closeTip": "關閉預覽（Esc）",
+    "systemPrompt": "系統提示詞",
+    "empty": "（空）",
+    "tokens": "約 {{n}} 個 Token",
+    "defaultPrompt": "（預設提示詞）",
+    "userMessage": "使用者訊息",
+    "included": "包含的部分",
+    "transcript": "逐字稿",
+    "ragChunks": "RAG 片段",
+    "customInstructions": "自定義指令",
+    "detectedQuestion": "偵測到的問題",
+    "windowSeconds": "{{n}} 秒視窗",
+    "defaultWindow": "預設視窗",
+    "topK": "top {{k}}",
+    "defaultK": "預設",
+    "total": "預計 Token 總數",
+    "parameters": "引數",
+    "temperature": "溫度"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "container": {
+    "loading": "正在載入會議資料…",
+    "notFound": "未找到會議",
+    "demoNotFound": "未找到演示會議",
+    "loadFailed": "無法載入會議",
+    "goBack": "返回",
+    "removedByCleanup": "這場會議已被你在設定中設定的清理規則移除",
+    "speakerSaveFailed": "無法儲存說話人名稱",
+    "noTranscriptToAsk": "這場會議沒有可供提問的逐字稿",
+    "regenerate": {
+      "title": "重新生成摘要？",
+      "body": "你已切換到“{{label}}”。當前的摘要是根據你之前的逐字稿寫的。",
+      "confirm": "重新生成摘要",
+      "cancel": "暫不"
+    },
+    "privateAsk": {
+      "cancel": "取消",
+      "ai": {
+        "title": "把這個私密會議傳送給 AI 嗎？",
+        "body": "此會議不讓 AI 使用。繼續的話，它的文本只會這一次傳送給 {{service}}。會議仍為私密。",
+        "confirm": "僅傳送這一次"
+      },
+      "translate": {
+        "title": "翻譯這個私密會議嗎？",
+        "body": "此會議不讓 AI 使用。繼續的話，它的文本會發送給 {{service}} 進行翻譯。會議仍為私密。",
+        "confirm": "翻譯"
+      },
+      "speech": {
+        "title": "把這段私密錄音傳送到雲服務嗎？",
+        "body": "此會議不讓 AI 使用。繼續的話，它的錄音會上傳到 {{service}}，轉成文字。會議仍為私密。",
+        "confirm": "上傳並轉錄"
+      },
+      "export": {
+        "title": "把這個私密會議儲存到 AI 能讀取的位置嗎？",
+        "body": "此會議不讓 AI 使用，但你要把它儲存到資料庫資料夾“{{service}}”，你的 AI 聊天會讀取該資料夾。檔案中的任何內容都可能被髮送給 AI 模型。",
+        "confirm": "儲存到這裡"
+      }
+    }
+  },
+  "units": {
+    "ms": "{{ms}}ms",
+    "perMinute": "{{value}}/分鐘"
+  },
+  "header": {
+    "back": "返回",
+    "saveTitle": "儲存標題",
+    "cancelEditing": "取消編輯",
+    "segments_other": "{{count}} 段",
+    "inProgress": "進行中",
+    "keep": "保留",
+    "kept": "已保留",
+    "keepFailed": "無法保留這場會議。請重試。",
+    "unpinFailed": "無法取消固定這場會議。請重試。",
+    "stats": {
+      "duration": "時長",
+      "words": "字數",
+      "pace": "語速",
+      "you": "你",
+      "them": "對方",
+      "ai": "AI",
+      "latency": "延遲"
+    },
+    "aiPrivate": "不讓 AI 使用",
+    "aiPrivateHelp": "絕不會自動傳送給 AI。如果你發起需要 AI 的操作，CueTrace 會先詢問。這包括就會議提問、生成摘要、提取待辦事項、書籤和記憶建議、更新筆記，以及用雲服務翻譯它或轉錄它的錄音。把它儲存到 AI 聊天會讀取的資料庫資料夾時也會先詢問。工作區聊天、自動摘要、自動記憶建議和其他 AI 應用絕不會使用它。你仍可在此電腦上搜尋它。",
+    "aiPrivateFailed": "無法更改“不讓 AI 使用”：{{error}}",
+    "aiPrivateLiveTip": "會議結束後，你可以讓它不被 AI 使用。"
+  },
+  "tabs": {
+    "sections": "會議分割槽",
+    "transcript": "逐字稿",
+    "summary": "摘要",
+    "notes": "筆記",
+    "ask": "提問",
+    "aiLog": "AI 日誌",
+    "speakers": "說話人",
+    "actions": "待辦事項",
+    "bookmarks": "書籤",
+    "aiActions": "AI 操作",
+    "ai": "AI",
+    "menu": {
+      "writingSummary": "正在撰寫摘要",
+      "regenerateSummary": "重新生成摘要",
+      "generateSummary": "生成摘要",
+      "findingActions": "正在查詢待辦事項",
+      "extractActions": "提取待辦事項",
+      "findingBookmarks": "正在查詢書籤",
+      "suggestBookmarks": "建議書籤",
+      "help": {
+        "summary": "用你的 AI 模型為這場會議生成摘要。逐字稿會發送給該模型。",
+        "actions": "用你的 AI 模型找出這場會議中的待辦事項。逐字稿會發送給該模型。",
+        "bookmarks": "用你的 AI 模型為這場會議的關鍵時刻建議書籤。逐字稿會發送給該模型。"
+      }
+    }
+  },
+  "actionRow": {
+    "label": "會議操作",
+    "groups": {
+      "ai": "AI",
+      "organize": "整理",
+      "share": "分享"
+    },
+    "workspace": "工作區",
+    "sections": {
+      "transcript": "基於逐字稿",
+      "people": "記憶與人員"
+    },
+    "suggestMemoryLive": "記憶會在會議結束後建議。",
+    "suggestMemoryNoTranscript": "這場會議沒有可讀取的逐字稿。",
+    "recognizeLive": "會議結束後可用。"
+  },
+  "export": {
+    "button": "匯出",
+    "meeting": "匯出會議",
+    "options": "匯出選項",
+    "exportAs": "匯出為",
+    "formattedFor": "按{{scenario}}的格式排版",
+    "formats": {
+      "markdown": {
+        "label": "Markdown",
+        "description": "完整逐字稿 + 摘要"
+      },
+      "srt": {
+        "label": "SRT 字幕",
+        "description": "帶時間的字幕檔案"
+      },
+      "vtt": {
+        "label": "WebVTT 字幕",
+        "description": "適用於網頁播放器的帶時間字幕"
+      },
+      "json": {
+        "label": "JSON",
+        "description": "結構化資料匯出"
+      }
+    },
+    "scenarioFormats": {
+      "studyNotes": "學習筆記",
+      "meetingMinutes": "會議紀要"
+    }
+  },
+  "summary": {
+    "generating": "正在生成摘要…",
+    "cancel": "取消",
+    "aiGenerated": "AI 生成",
+    "copy": "複製",
+    "export": "匯出",
+    "none": "還沒有摘要",
+    "noneHint": "CueTrace 會用你的 AI 模型根據逐字稿生成摘要",
+    "copied": "已複製到剪貼簿",
+    "copyFailed": "無法複製到剪貼簿",
+    "summarize": "生成摘要",
+    "tryAgain": "重試",
+    "autoFailed": "無法生成摘要：{{reason}}"
+  },
+  "notes": {
+    "title": "筆記",
+    "copyAsMarkdown": "複製為 Markdown",
+    "copied": "筆記已複製",
+    "saveAsFile": "另存為檔案",
+    "fileName": "{{title}} 筆記",
+    "fileNameFallback": "會議",
+    "markdownFilter": "Markdown",
+    "state": "筆記狀態",
+    "updating": "正在更新",
+    "update": "更新筆記",
+    "keepGoing": "繼續",
+    "notUpdated": "未更新",
+    "failed": "沒有成功",
+    "loading": "正在載入筆記",
+    "nothingTitle": "沒有可記錄的內容",
+    "noneTitle": "這場會議沒有筆記",
+    "noneBody": "在會議視窗中開啟即時筆記後，筆記會儲存在這裡，可供編輯和匯出。"
+  },
+  "ask": {
+    "placeholder": "詢問有關這場會議的問題…",
+    "label": "詢問有關這場會議的問題",
+    "stopAnswer": "停止回答",
+    "stop": "停止",
+    "send": "傳送問題",
+    "waitForTask": "請等待當前 AI 任務完成",
+    "hint": "按 Enter 傳送 · Shift+Enter 換行",
+    "emptyTitle": "可以問任何關於這場會議的問題",
+    "emptyBody": "問題和回答會隨會議一起儲存。",
+    "suggestions": {
+      "decided": "做了什麼決定？",
+      "openQuestions": "還有哪些未解決的問題？",
+      "whoDoesWhat": "誰同意做什麼？"
+    },
+    "loading": "正在載入對話…",
+    "loadError": "無法載入之前的提問：{{error}}",
+    "loadingSources": "正在載入你的來源…",
+    "thinking": "思考中…",
+    "stopped": "已停止 · 未儲存",
+    "session": {
+      "starting": "會話正在啟動…",
+      "ready": "就緒",
+      "error": "會話不可用"
+    }
+  },
+  "aiLog": {
+    "none": "沒有 AI 互動",
+    "askThisMeeting": "詢問這場會議"
+  },
+  "bookmarks": {
+    "none": "還沒有書籤",
+    "noneHint": "你可以在“逐字稿”選項卡中新增書籤",
+    "analyzing": "正在分析…",
+    "suggestAll": "建議書籤",
+    "suggest": "建議",
+    "count_other": "{{count}} 個書籤",
+    "aiSuggestions": "AI 建議",
+    "acceptAll": "全部接受",
+    "accept": "接受建議",
+    "dismiss": "忽略建議",
+    "goTo": "轉到逐字稿中的這個時刻",
+    "notePlaceholder": "新增備註…",
+    "clickToEdit": "點選以編輯備註",
+    "noNote": "沒有備註。點選以新增",
+    "editNote": "編輯備註",
+    "delete": "刪除書籤",
+    "updateFailed": "無法更新書籤備註",
+    "deleteFailed": "無法刪除書籤"
+  },
+  "actions": {
+    "doubleClickEdit": "雙擊以編輯",
+    "seek": "跳轉到這個時刻",
+    "edit": "編輯",
+    "delete": "刪除",
+    "saveEdit": "儲存編輯",
+    "cancelEdit": "取消編輯",
+    "markIncomplete": "標記為未完成",
+    "markComplete": "標記為已完成",
+    "saveFailed": "無法儲存編輯",
+    "deleteFailed": "無法刪除",
+    "reorderFailed": "無法重新排序",
+    "copiedToast": "待辦事項已複製到剪貼簿",
+    "exportHeading": "# 待辦事項：{{title}}",
+    "confirmReplace_other": "這將取代現有的 {{count}} 個待辦事項。要繼續嗎？",
+    "replaceTitle": "取代待辦事項？",
+    "replaceConfirm": "取代",
+    "analyzing": "正在分析逐字稿…",
+    "extractingHint": "正在提取待辦事項、任務分配和後續事項",
+    "cancel": "取消",
+    "tryAgain": "重試",
+    "completed": "已完成 {{done}}/{{total}}",
+    "copy": "複製",
+    "copyTip": "將待辦事項複製到剪貼簿",
+    "reextract": "重新提取",
+    "reextractTip": "重新提取待辦事項",
+    "emptyTitle": "提取待辦事項",
+    "emptyBody": "AI 會分析完整的逐字稿，找出待辦事項、任務分配和後續事項",
+    "extractTip": {
+      "noTranscript": "沒有逐字稿",
+      "configureLlm": "配置 LLM",
+      "waitForAi": "請等待 AI",
+      "ready": "提取待辦事項"
+    }
+  },
+  "translations": {
+    "title": "翻譯",
+    "coverage": "{{done}} / {{total}}",
+    "inline": "行內",
+    "hover": "懸停",
+    "retranslate": "重新翻譯 {{n}} 個不一致項",
+    "hide": "隱藏翻譯",
+    "show": "顯示翻譯"
+  },
+  "help": {
+    "export": "把這場會議儲存為 Markdown、字幕或 JSON 檔案。",
+    "generateSummary": "用你的 AI 模型撰寫這場會議的摘要。",
+    "aiActions": "根據逐字稿撰寫摘要、查詢待辦事項或建議書籤。還可以建議要記住的內容、識別發言人員，或選擇記憶模型。",
+    "ask": "把你關於這場會議的問題發給你的 AI 模型。回答會隨會議一起儲存。",
+    "stop": "停止回答。到目前為止寫出的內容不會儲存。",
+    "bookmarkSuggest": "請你的 AI 模型挑出值得標記的時刻。保留哪些由你決定。",
+    "bookmarkAccept": "把這個時刻新增到你的書籤。",
+    "bookmarkDismiss": "移除這條建議。不會新增任何內容。",
+    "bookmarkDelete": "移除這個書籤。逐字稿中的這一行會保留。",
+    "tryAgainSummary": "根據逐字稿重新生成摘要。不會自動重試。"
+  },
+  "speakersTab": {
+    "saveName": "儲存名稱",
+    "cancel": "取消",
+    "rename": "重新命名 {{name}}",
+    "originally": "原為 {{id}}",
+    "talkTime": "說話時長 {{time}}",
+    "segments_other": "{{formatted}} 段",
+    "words_other": "{{formatted}} 字",
+    "microphone": "麥克風",
+    "systemAudio": "系統音訊",
+    "emptyTitle": "沒有說話人資料",
+    "emptyBody": "使用說話人分離的會議結束後，會顯示說話人資料",
+    "header_other": "{{count}} 位說話人",
+    "people": {
+      "recognized": "根據 CueTrace 記住的聲音命名。如果不對，請重新命名。",
+      "same": "和“{{meeting}}”中的 {{name}} 是同一個人嗎？",
+      "sameBefore": "和之前的 {{name}} 是同一個人嗎？",
+      "candidateHelp": "把這位說話人關聯到 {{name}}。之後他的聲音會幫助自動命名。",
+      "candidateMeta": "{{meeting}}，{{date}}",
+      "newPerson": "新的人",
+      "newPersonHelp": "這是另一個 {{name}}。將新增一個新的人。",
+      "which": "是哪位 {{name}}？",
+      "chooseInTab": "有多位名為 {{name}} 的人。請在“發言人”標籤頁中選擇。",
+      "openSpeakers": "打開發言人",
+      "dismiss": "取消重新命名",
+      "remember": "記住 {{name}} 的聲音嗎？",
+      "rememberHelp": "在此電腦上儲存 {{name}} 的簡短聲紋，讓其他會議能認出此人。聲紋不會發送到任何地方。",
+      "rememberYes": "記住",
+      "update": "用本次會議更新 {{name}} 的聲音嗎？",
+      "updateHelp": "將本次會議中的聲音加入 CueTrace 已知的 {{name}} 的聲紋。每個人最多保留 8 條。",
+      "updateYes": "更新",
+      "notNow": "暫不",
+      "notNowHelp": "保留名稱，不學習任何內容。",
+      "noPrint": "CueTrace 還沒有此發言人在本次會議中的聲音。",
+      "findVoice": "查詢這個聲音",
+      "findVoiceHelp": "在此電腦上聽取錄音並分析本會議中的聲音。資料不會離開此電腦。",
+      "finding": "正在查詢這個聲音",
+      "notFound": "CueTrace 在錄音中沒有找到這個聲音。"
+    }
+  },
+  "recognize": {
+    "title": "識別人員",
+    "action": "識別人員",
+    "help": "將本次會議中的每個聲音與你命名過的人進行比對。它使用本地語音模型在這臺電腦上執行，不會向任何地方傳送內容。如果會議還沒有說話人，CueTrace 會先區分各個聲音。在儲存任何內容之前，你可以先確認誰是誰。",
+    "offReason": "請先在設定中開啟“識別我命名過的人”。",
+    "openSettings": "開啟設定",
+    "openSettingsTip": "開啟設定，你可以在那裡開啟“識別我命名過的人”。",
+    "working": "正在識別人員",
+    "stopped": "人員識別已停止",
+    "counts_other": "{{count}} 位說話人，已命名 {{named}} 位",
+    "noSpeakers": "還沒有說話人",
+    "step": {
+      "separate": "正在區分聲音",
+      "read": "正在讀取聲音 {{done}}/{{total}}",
+      "readPlain": "正在讀取聲音",
+      "match": "正在比對"
+    },
+    "progressLabel": "“識別人員”進度",
+    "cancel": "取消",
+    "cancelTip": "立即停止。不會儲存任何內容。",
+    "retry": "重試",
+    "remove": "移除",
+    "reviewResults": "檢視結果",
+    "review": {
+      "title": "這場會議裡誰說過話？",
+      "description": "CueTrace 已將每個聲音與你命名過的人比對。在你點選“儲存名稱”之前不會有任何改動。",
+      "empty": "這段錄音中沒有找到聲音。",
+      "counts": "已識別：{{recognized}} · 新聲音：{{fresh}} · 待確認：{{check}}",
+      "colSpeaker": "說話人",
+      "colWho": "是誰？",
+      "apply": "應用對 {{name}} 的更改",
+      "playClip": "播放這個聲音的一小段樣本。",
+      "stopClip": "停止播放樣本。",
+      "noClip": "CueTrace 沒有這個聲音的清晰樣本。",
+      "noRecording": "這場會議沒有可播放的錄音。",
+      "playClipFor": "播放 {{name}} 的樣本",
+      "stopClipFor": "停止播放 {{name}} 的樣本",
+      "newPerson": "新的人",
+      "choosePerson": "選擇一個人",
+      "personFor": "{{name}} 對應的人",
+      "noPersonMatch": "沒有這個名字的人",
+      "whichOne": "{{name}} 是哪一位？",
+      "otherFor": "{{name}} 是其他人",
+      "someoneElse": "其他人",
+      "closeNote": "這兩個聲音很接近。請選擇你認為正確的一位。",
+      "newVoice": "新聲音",
+      "nameFor": "{{name}} 的名稱",
+      "namePlaceholder": "名稱",
+      "sameQuestionLabel": "這是你已經認識的人嗎？",
+      "sameName": "已經有一位“{{name}}”。是同一個人嗎？",
+      "sameNameMany": "已經有好幾位叫“{{name}}”的人。是哪一位？",
+      "samePerson": "是同一個人",
+      "differentPerson": "不是同一個人",
+      "you": "你",
+      "youNote": "你自己的聲音。",
+      "noVoice": "清晰的語音太少，無法識別這個聲音。",
+      "sameVoice": "{{a}} 和 {{b}} 聽起來是同一個人。",
+      "mergeInto": "合併到 {{name}}",
+      "merged": "已合併到 {{name}}。儲存後，他的發言會移到那裡。",
+      "undoMerge": "撤銷合併",
+      "confirmed": "已確認({{count}})",
+      "skip": "跳過",
+      "save": "儲存名稱",
+      "selected": "已選擇：{{count}}",
+      "nothingToSave": "沒有選擇要儲存的內容。",
+      "answerFirst": "請先回答關於已有人員的問題。",
+      "saved": "名稱已儲存。",
+      "undo": "撤銷",
+      "saveFailed": "無法儲存名稱。{{reason}}",
+      "loading": "正在讀取結果",
+      "loadFailed": "無法讀取結果。"
+    }
+  }
+}

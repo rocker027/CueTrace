@@ -1,0 +1,96 @@
+{
+  "help": {
+    "about": "關於{{label}}",
+    "default": "預設：{{value}}",
+    "learnMore": "瞭解更多",
+    "learnMoreAbout": "瞭解更多：{{label}}"
+  },
+  "on": "開",
+  "off": "關",
+  "titleBar": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "還原",
+    "close": "關閉",
+    "closeEffect": "將 CueTrace 隱藏到系統系統匣。正在進行的會議會繼續。"
+  },
+  "actionNames": {
+    "Assist": "協助",
+    "WhatToSay": "說什麼",
+    "Shorten": "精簡",
+    "FollowUp": "追問",
+    "Recap": "回顧",
+    "AskQuestion": "提問",
+    "MeetingSummary": "摘要",
+    "ActionItemsExtraction": "待辦事項",
+    "BookmarkSuggestions": "書籤",
+    "MeetingAsk": "詢問會議",
+    "custom": "自定義操作"
+  },
+  "cancel": "取消",
+  "untitled": "無標題",
+  "nameNeeded": "需要填寫名稱",
+  "renameLabel": "重新命名{{label}}",
+  "genericError": "出了點問題，請重試。",
+  "retention": {
+    "keepTooltip": "自動清理不會將其刪除",
+    "trash": {
+      "mac": "廢紙簍",
+      "linux": "回收站",
+      "other": "回收站"
+    },
+    "count": {
+      "recording_other": "{{n}} 個錄音",
+      "transcript_other": "{{n}} 份逐字稿",
+      "line_other": "{{n}} 行",
+      "meeting_other": "{{n}} 場會議"
+    },
+    "willGo": "{{recordings}}（{{size}}）將移到{{trash}}。",
+    "willDeleteTranscripts": "{{transcripts}}（{{lines}}）將被刪除。會議及其摘要、筆記和待辦事項會保留。",
+    "willDeleteMeetings": "{{meetings}}將連同其逐字稿和錄音（{{size}}）一起刪除。錄音會移到{{trash}}。",
+    "run": {
+      "recordings": "{{recordings}}已移到{{trash}}",
+      "transcripts": "{{transcripts}}已刪除",
+      "meetings": "{{meetings}}已刪除",
+      "done": "{{parts}}，按“設定”中的設定執行。"
+    }
+  },
+  "hues": {
+    "group": "工作區顏色",
+    "none": "無顏色",
+    "violet": "紫羅蘭",
+    "orchid": "蘭花紫",
+    "magenta": "品紅",
+    "rose": "玫瑰紅",
+    "clay": "陶土色",
+    "teal": "青綠",
+    "moss": "苔蘚綠",
+    "stone": "巖灰"
+  },
+  "language": {
+    "autoDetect": "自動偵測",
+    "autoShort": "自動"
+  },
+  "llm": {
+    "custom": "自定義"
+  },
+  "contextMenu": {
+    "label": "選單",
+    "cut": "剪下",
+    "copy": "複製",
+    "paste": "貼上",
+    "selectAll": "全選"
+  },
+  "secretStore": {
+    "in": {
+      "windows": "Windows 憑據管理器",
+      "mac": "macOS 鑰匙串",
+      "linux": "系統金鑰環（Secret Service）"
+    },
+    "from": {
+      "windows": "Windows 憑據管理器",
+      "mac": "macOS 鑰匙串",
+      "linux": "系統金鑰環（Secret Service）"
+    }
+  }
+}

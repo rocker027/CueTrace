@@ -1,0 +1,243 @@
+{
+  "stt": {
+    "speakers": {
+      "label": "區分遠端說話人",
+      "description": "所有引擎共用一個設定，位於“說話人和人員”頁面。",
+      "help": "把對方的每個人標為說話人 1、2 等。它對所有引擎統一設定，位於“說話人和人員”頁面。",
+      "open": "開啟“說話人和人員”"
+    },
+    "groqPrompt": {
+      "label": "額外提示詞（可選）",
+      "description": "拼寫或風格提示，最多約 {{tokens}} 個 Token。你的詞彙表會新增在它後面。",
+      "help": "隨每次請求傳送給 Groq 的提示，例如拼寫或主題，使用音訊的語言書寫。你的詞彙表會新增在這段文字之後，兩者共用同一個 {{tokens}} Token 的上限。",
+      "default": "空",
+      "placeholder": "例如：CueTrace、Tauri、WASAPI、轉錄…",
+      "count": "約 {{n}} 個 Token（最多 {{max}}）"
+    }
+  },
+  "accuracy": {
+    "heading": "公佈的準確度",
+    "notPublished": "未公佈",
+    "note": "（{{note}}）"
+  },
+  "details": {
+    "live": "即時",
+    "filesOnly": "僅限檔案",
+    "filesOnlyMostPcs": "在大多數電腦上僅限檔案",
+    "filesOnlyMostPcsHelp": "{{reason}}。它能很好地讀取已錄好的錄音，而更快的模型更適合跟隨會議。",
+    "memoryPerSide": "每方佔用 {{size}} 記憶體",
+    "languagesUnknown": "語言：未知",
+    "languageCount": "{{count}} 種語言",
+    "englishOnly": "僅限英語",
+    "languages": "語言",
+    "licenseHelp": "使用此模型即表示你同意的條款。開啟連結即可閱讀。",
+    "licenseLabel": "授權"
+  },
+  "manager": {
+    "loading": "正在載入本地模型…",
+    "addFile": "新增模型檔案…",
+    "addFileHelp": "新增 whisper.cpp 模型檔案（.bin）。CueTrace 會先用一段示例音訊測試它，然後保留一份副本。",
+    "addFolder": "新增模型資料夾…",
+    "addFolderHelp": "新增 ONNX 模型資料夾：流式 zipformer、NeMo CTC 或 TDT，或 Nemotron 匯出檔案。CueTrace 會先用一段示例音訊測試它。",
+    "notInMeeting": "會議期間不可用：模型要先用一段示例音訊測試。",
+    "testing": "正在用一段示例音訊測試模型，這可能需要一分鐘…",
+    "dismiss": "忽略",
+    "dismissHelp": "隱藏此訊息。",
+    "download": "下載",
+    "downloadHelp": "把此模型下載到你的電腦，這樣它無需聯網也能執行。它會佔用所示的磁碟空間。",
+    "cancel": "取消下載",
+    "cancelHelp": "停止下載，不保留任何內容。",
+    "activate": "啟用",
+    "activateHelp": "在你的下一場會議中，此引擎使用這個模型。",
+    "delete": "刪除模型",
+    "deleteHelp": "從你的磁碟中刪除已下載的模型。你以後可以再次下載。",
+    "removeCustom": "移除模型",
+    "removeCustomHelp": "刪除 CueTrace 建立的副本，不會刪除你的原始檔案。",
+    "active": "使用中",
+    "yours": "你的",
+    "idle": {
+      "label": "在以下時間後釋放記憶體中的模型",
+      "description": "兩場會議之間的空閒時間。會議結束時，會議所用的模型總是會被釋放。",
+      "help": "模型在會議後保持載入，這樣下一場會議可以快速啟動。時間越長佔用的記憶體越多；選擇“從不”則保留到你退出為止。"
+    },
+    "ratingAccuracy": "準確度",
+    "ratingAccuracyHelp": "此模型有多準確，以 1 到 5 顆星表示。星越多，文本中的錯誤越少。",
+    "ratingSpeed": "速度",
+    "ratingSpeedHelp": "此模型執行有多快，以 1 到 5 顆星表示。星越多，越容易跟上。",
+    "toast": {
+      "activatedModel": "已為 {{engine}} 啟用模型“{{name}}”",
+      "addedLive": "已新增“{{name}}”（即時）。啟用後即可在會議中使用。",
+      "addedFilesOnly": "已新增“{{name}}”（僅限檔案）。它唯讀取錄音，不能用於即時轉錄。",
+      "deleted": "已刪除 {{name}}",
+      "deleteFailed": "刪除失敗：{{error}}",
+      "activated": "已為 {{engine}} 啟用“{{name}}”"
+    },
+    "pickFolderTitle": "選擇包含 ONNX 模型的資料夾",
+    "pickFileTitle": "選擇 whisper.cpp 模型檔案",
+    "whisperFileFilter": "whisper.cpp 模型（ggml .bin）"
+  },
+  "toolbar": {
+    "group": "排序和篩選模型",
+    "sort": "排序",
+    "sortHelp": "為列表排序。“推薦”會把最適合日常使用的選擇排在最前。",
+    "language": "語言",
+    "languageHelp": "只顯示能轉錄這種語言的模型。",
+    "use": "用途",
+    "useHelp": "即時模型會在會議進行時同步轉錄。僅限檔案的模型讀取已錄好的錄音。",
+    "any": "任意",
+    "multilingual": "多語言",
+    "all": "即時和僅限檔案",
+    "live": "即時",
+    "files": "僅限檔案",
+    "downloadedOnly": "僅已下載",
+    "downloadedOnlyHelp": "隱藏尚未在你電腦上的模型。",
+    "noMatch": "沒有匹配的模型",
+    "shown": "顯示 {{count}} 個",
+    "clear": "清除篩選",
+    "clearHelp": "重新顯示所有模型。"
+  },
+  "speed": {
+    "check": "檢查此電腦上的速度",
+    "again": "再次檢查",
+    "checking": "正在檢查…",
+    "help": "在一段 24 秒的示例（LibriSpeech，CC BY 4.0）上執行模型並計時，讓你知道它在這裡能否跟上即時會議。",
+    "inMeeting": "會議期間不可用：檢查會讓處理器全速執行。",
+    "busy": "正在檢查另一個模型。"
+  },
+  "opus": {
+    "cancel": "取消下載",
+    "cancelHelp": "停止下載，不保留任何內容。",
+    "setActive": "設為當前模型",
+    "setActiveHelp": "在你的下一場會議中使用這個翻譯模型。",
+    "download": "下載模型",
+    "downloadHelp": "把這個翻譯模型下載到你的電腦，這樣它無需聯網也能執行。",
+    "delete": "刪除模型",
+    "deleteHelp": "從你的磁碟中刪除已下載的模型。你以後可以再次下載。",
+    "title": "OPUS-MT 模型",
+    "count": "已下載 {{downloaded}} 個 · 共 {{total}} 個可用",
+    "allLanguages": "所有語言",
+    "fromLanguage": "{{language}} →",
+    "filter": "按源語言篩選",
+    "filterHelp": "只顯示以這種語言為起點的翻譯模型。",
+    "none": "沒有符合此篩選條件的模型。",
+    "loading": "正在載入模型…",
+    "activeBanner": "使用中：{{name}}",
+    "size": "約 {{size}} MB",
+    "downloadFailedFor": "{{model}} 下載失敗",
+    "downloadFailed": "下載失敗：{{message}}",
+    "unknownError": "未知錯誤",
+    "deleted": "模型已刪除",
+    "deleteFailed": "刪除失敗：{{error}}",
+    "activated": "模型已啟用。翻譯會在首次使用時載入。",
+    "activationFailed": "啟用失敗：{{error}}"
+  },
+  "picker": {
+    "sort": {
+      "recommended": "推薦",
+      "accuracy": "準確度",
+      "speed": "速度",
+      "size": "大小",
+      "name": "名稱"
+    },
+    "idle": {
+      "minutes5": "5 分鐘",
+      "minutes10": "10 分鐘",
+      "minutes30": "30 分鐘",
+      "never": "從不"
+    },
+    "filesOnlyReason": "僅限檔案：它讀取已錄好的錄音，無法在會議進行時同步跟隨。",
+    "speedResult": {
+      "keepsUp": "能跟上即時",
+      "tooSlow": "在這裡太慢，無法用於即時",
+      "filesOnly": "僅限檔案",
+      "rtf": "RTF {{rtf}}（{{measured}}）",
+      "measured": "{{audio}} 秒音訊用時 {{decode}} 秒",
+      "filesFaster": "讀取錄音比即時快 {{factor}} 倍（RTF {{rtf}}）",
+      "filesSlower": "讀取錄音比即時慢 {{factor}} 倍（RTF {{rtf}}）"
+    }
+  },
+  "agentChip": {
+    "aria": "AI 提供商：{{name}}",
+    "ariaWithState": "AI 提供商：{{name}}，{{state}}",
+    "sessionState": {
+      "starting": "正在啟動",
+      "ready": "就緒",
+      "busy": "正在回答",
+      "error": "錯誤",
+      "closed": "已關閉"
+    },
+    "label": {
+      "usageLimit": "使用限額",
+      "sessionError": "會話錯誤",
+      "thinking": "思考中…",
+      "starting": "正在啟動…",
+      "sessionReady": "會話就緒",
+      "checking": "正在檢查…",
+      "needsNativeInstall": "需要原生安裝",
+      "notInstalled": "未安裝",
+      "needsUpdate": "需要更新",
+      "notLoggedIn": "未登入",
+      "apiAccount": "API 帳戶",
+      "pickModel": "選擇模型",
+      "ready": "就緒"
+    },
+    "note": {
+      "notInstalled": "此電腦上未安裝 {{product}}",
+      "outdated": "{{line}}。{{note}}",
+      "signIn": "未登入：請在“設定”中登入",
+      "pickModel": "請在“設定 > LLM 提供商”中為每個檔位選擇模型",
+      "npmOnly": "偵測到通過 npm 安裝的 Claude Code。CueTrace 需要原生安裝程式。"
+    },
+    "login": {
+      "notLoggedIn": "未登入",
+      "signedIn": "已登入",
+      "signedInPlan": "已登入 · {{plan}} 套餐"
+    },
+    "tier": {
+      "fast": "快速",
+      "deep": "深度"
+    },
+    "thinkingOn": "思考已開啟",
+    "thinkingOff": "思考已關閉",
+    "cardTitleApi": "{{name}}（API 帳戶）",
+    "cardTitleSubscription": "{{name}}（訂閱）",
+    "row": {
+      "requests": "本次會議的請求數",
+      "lastRequest": "上一次請求",
+      "avgResponse": "平均響應",
+      "firstWords": "首字 {{duration}}",
+      "tokens": "Token"
+    },
+    "apiBilled": "此 {{name}} 登入按 API 帳戶計費，而不是按你的訂閱。"
+  },
+  "usage": {
+    "neutralAgent": "訂閱制 AI",
+    "costTiny": "<{{amount}}",
+    "duration": {
+      "ms": "{{value}} 毫秒",
+      "seconds": "{{value}} 秒",
+      "minutes": "{{min}} 分鐘",
+      "minutesSeconds": "{{min}} 分 {{sec}} 秒"
+    },
+    "lastAnswer": "上次回答：共 {{total}}",
+    "lastAnswerFirst": "上次回答：共 {{total}}，首字出現於 {{first}} 後",
+    "ago": {
+      "now": "剛剛",
+      "seconds": "{{value}} 秒前",
+      "minutes": "{{value}} 分鐘前",
+      "hours": "{{value}} 小時前"
+    },
+    "promptIn": "輸入 {{tokens}}",
+    "promptInCached": "輸入 {{tokens}}（快取 {{cached}}）",
+    "tokensIn": "輸入 {{tokens}}",
+    "tokensInCached": "輸入 {{tokens}}（快取 {{cached}}）",
+    "tokensOut": "輸出 {{tokens}}",
+    "tokensOutThinking": "輸出 {{tokens}}（思考 {{thinking}}）",
+    "requests_other": "{{count}} 次請求",
+    "promptOut": "{{prompt}} / 輸出 {{out}}",
+    "avg": "平均 {{duration}}",
+    "costEstimate": "約 {{cost}}（估算）",
+    "costEstimateApi": "約 {{cost}}（估算），計入你的 API 帳戶",
+    "costEstimateSubscription": "約 {{cost}}（估算），已包含在你的訂閱中"
+  }
+}

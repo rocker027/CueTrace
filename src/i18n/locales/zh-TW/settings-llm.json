@@ -1,0 +1,226 @@
+{
+  "banner": {
+    "inUse": "使用中：{{provider}}",
+    "fastDeep": "快速：{{fast}} · 深度：{{deep}}",
+    "noModel": "未選擇模型",
+    "setupHint": "請在下方選擇提供商、測試連線並載入模型",
+    "usingThis": "CueTrace 使用此提供商回答"
+  },
+  "providerCard": {
+    "inUse": "使用中",
+    "aria": "{{name}}，{{status}}，{{use}}",
+    "ariaInUse": "使用中",
+    "ariaNotInUse": "未使用"
+  },
+  "status": {
+    "checking": "正在檢查…",
+    "ready": "就緒",
+    "notRunning": "未執行",
+    "noKey": "沒有金鑰",
+    "notSetUp": "未設定"
+  },
+  "providers": {
+    "title": "API 和本地提供商",
+    "description": "選擇一個提供商以檢視詳情。點選“使用”即可讓 CueTrace 用它來回答。",
+    "ollama": {
+      "description": "通過 Ollama 使用本地模型",
+      "help": "通過 Ollama 在此電腦上執行模型，所以不會有任何內容離開你的電腦。Ollama 必須處於執行狀態。"
+    },
+    "lm_studio": {
+      "description": "通過 LM Studio 使用本地模型",
+      "help": "通過 LM Studio 在此電腦上執行模型，所以不會有任何內容離開你的電腦。請先啟動 LM Studio 的本地伺服器。"
+    },
+    "openai": {
+      "description": "GPT-4o、GPT-4 等",
+      "help": "使用你自己的 API 金鑰把提示詞傳送給 OpenAI。回答品質高，但文本會離開此電腦，並且按用量付費。"
+    },
+    "anthropic": {
+      "description": "Claude Sonnet、Opus、Haiku",
+      "help": "使用你自己的 API 金鑰把提示詞傳送給 Anthropic。這是付費 API；上方的 Claude 訂閱卡片則使用你的登入。"
+    },
+    "groq": {
+      "description": "超高速推理",
+      "help": "使用你自己的 API 金鑰把提示詞傳送給 Groq。回答非常快，適合即時會議；文本會離開此電腦。"
+    },
+    "gemini": {
+      "description": "Gemini Pro、Flash",
+      "help": "使用你自己的 API 金鑰把提示詞傳送給 Google Gemini。文本會離開此電腦，並且按用量付費。"
+    },
+    "openrouter": {
+      "description": "多提供商閘道器",
+      "help": "一個金鑰即可使用許多公司的模型。每個模型的價格不同，文本會經由 OpenRouter 傳送給該模型的開發商。"
+    },
+    "custom": {
+      "description": "你自己的端點",
+      "help": "任何使用 OpenAI 聊天格式的伺服器，例如你自己託管的伺服器。你需要提供地址，必要時還要提供令牌。"
+    }
+  },
+  "viewing": {
+    "line": "正在檢視 {{viewing}}。CueTrace 正在使用 {{inUse}}。",
+    "use": "使用 {{provider}}"
+  },
+  "use": {
+    "button": "使用 {{provider}} 生成 AI 回答",
+    "help": "讓 {{provider}} 成為 CueTrace 用來回答的提供商，現在和之後的會議都適用。頁尾的標籤也會隨之改變。"
+  },
+  "apiKey": {
+    "title": "API 金鑰",
+    "label": "API 金鑰",
+    "description": "安全地儲存在你的系統金鑰鏈中",
+    "help": "金鑰儲存在 {{store}}中，而不是設定檔案裡，並且只會傳送給 {{provider}}。你離開輸入框時就會儲存。清空輸入框即可刪除。",
+    "default": "空",
+    "placeholder": "輸入 {{provider}} API 金鑰",
+    "show": "顯示 API 金鑰",
+    "hide": "隱藏 API 金鑰"
+  },
+  "custom": {
+    "title": "自定義提供商",
+    "baseUrl": {
+      "label": "基礎 URL",
+      "help": "你的伺服器地址，通常以 /v1 結尾。聊天路徑由 CueTrace 自己新增。",
+      "default": "空"
+    },
+    "authType": {
+      "label": "認證型別",
+      "help": "你的伺服器要求以什麼方式確認你的身份。對於不需要金鑰的本地伺服器，請選擇“無”。",
+      "none": "無",
+      "bearer": "Bearer 令牌",
+      "apiKey": "API 金鑰請求頭"
+    },
+    "token": {
+      "bearerLabel": "令牌",
+      "apiKeyLabel": "API 金鑰",
+      "help": "儲存在你的系統金鑰鏈中，只會傳送到上面的地址。前後的空格會被去掉。",
+      "bearerPlaceholder": "Bearer 令牌…",
+      "apiKeyPlaceholder": "API 金鑰…"
+    }
+  },
+  "local": {
+    "ollama": "需要 Ollama 在 localhost:11434 上執行",
+    "lmStudio": "需要 LM Studio 在 localhost:1234 上執行"
+  },
+  "connection": {
+    "title": "連線",
+    "success": "連線成功",
+    "failed": "連線失敗",
+    "test": {
+      "label": "測試連線",
+      "description": "在依賴它們之前，先檢查地址和金鑰",
+      "button": "測試連線",
+      "help": "向 {{provider}} 傳送一個很小的請求，看它是否有響應。不會發送你的任何會議文本。"
+    },
+    "load": {
+      "label": "可用模型",
+      "description": "詢問提供商它提供哪些模型",
+      "button": "載入模型",
+      "help": "獲取 {{provider}} 向你提供的模型列表，方便你在下方選擇。在你選擇之前不會更改任何內容。"
+    }
+  },
+  "model": {
+    "title": "模型",
+    "label": "模型",
+    "help": "負責撰寫回答的模型。模型越大回答越好，但速度更慢、費用更高。",
+    "default": "此提供商上次使用的模型",
+    "placeholder": "選擇模型…",
+    "filterEmpty": "沒有匹配的模型",
+    "loading": "正在載入模型…",
+    "loadHint": "點選“載入模型”以獲取可用的模型",
+    "noTextModels": "未找到文本模型",
+    "noChatModels": "未找到聊天模型（已過濾僅用於嵌入的模型）",
+    "noModels": "未找到模型",
+    "loadFailed": "無法載入模型",
+    "optionWithContext": "{{name}}（{{k}}K 上下文）"
+  },
+  "toast": {
+    "customApplyFailed": "無法應用自定義端點：{{error}}",
+    "keySaveFailed": "無法儲存 API 金鑰",
+    "keyRemoveFailed": "無法刪除 API 金鑰",
+    "switchFailed": "無法切換 AI 提供商：{{error}}"
+  },
+  "openrouter": {
+    "legend": {
+      "before": "價格按每百萬",
+      "tokens": "Token",
+      "after": " 計。“ctx”表示模型一次能讀取多少文本，“max”表示它一次回答最多能寫多少。"
+    },
+    "filters": {
+      "search": {
+        "label": "搜尋",
+        "help": "輸入時按名稱、開發商或描述查詢模型。",
+        "placeholder": "搜尋模型…"
+      },
+      "sort": {
+        "label": "排序方式",
+        "help": "下方列表的順序。“最新優先”會把新發布的模型排在最上面。",
+        "newest": "最新優先",
+        "priceAsc": "價格：從低到高",
+        "priceDesc": "價格：從高到低",
+        "contextDesc": "上下文：從高到低"
+      },
+      "show": {
+        "label": "僅顯示",
+        "help": "隱藏不具備你所開啟功能的模型。開啟多項則要求全部具備。",
+        "none": "不篩選"
+      },
+      "free": {
+        "label": "僅免費",
+        "help": "只顯示不收費的模型。免費模型通常較慢，並且可能有速率限制。"
+      },
+      "tools": {
+        "label": "工具",
+        "help": "只顯示能呼叫工具的模型，CueTrace 需要它們在回答時搜尋你的文件和來源。"
+      },
+      "reasoning": {
+        "label": "推理",
+        "help": "只顯示回答前會逐步思考的模型。更擅長難題，但起步較慢。"
+      },
+      "web": {
+        "label": "網路搜尋",
+        "help": "只顯示回答時能上網查詢資訊的模型。"
+      }
+    },
+    "activeFilters": {
+      "free": "免費",
+      "tools": "工具",
+      "reasoning": "推理",
+      "web": "網路搜尋"
+    },
+    "all": "所有模型",
+    "count_other": "{{count}} 個模型",
+    "filteredBy": "已篩選：{{filters}}",
+    "noMatch": "沒有符合篩選條件的模型",
+    "reset": "重置篩選",
+    "resetHelp": "清除搜尋、篩選和排序方式。",
+    "showMore": "顯示更多（還剩 {{remaining}} 個）",
+    "showMoreHelp": "把接下來的 {{count}} 個模型新增到列表中。",
+    "favorites": "★ 收藏",
+    "recent": {
+      "title": "最近使用",
+      "clear": "全部清除",
+      "clearHelp": "清空此列表。這不會更改正在使用的模型。",
+      "useHelp": "再次使用 {{name}}。",
+      "remove": "從最近使用中移除 {{name}}",
+      "removeHelp": "把 {{name}} 從此列表中移除。"
+    },
+    "card": {
+      "free": "免費",
+      "freeBadge": "免費",
+      "new": "新",
+      "goodForMeetings": "適合會議",
+      "tools": "工具",
+      "reasoning": "推理",
+      "web": "網路",
+      "perMillionIn": "/M 輸入",
+      "perMillionOut": "/M 輸出",
+      "ctx": " 上下文",
+      "max": " 最大",
+      "freePerMeeting": "免費 / 每場會議",
+      "costPerMeeting": "約 ${{cost}} / 每場會議",
+      "useHelp": "把 {{name}} 用作回答的模型。",
+      "favorite": "把 {{name}} 新增到收藏",
+      "unfavorite": "把 {{name}} 從收藏中移除",
+      "favoriteHelp": "把此模型固定到頂部的“收藏”列表。",
+      "unfavoriteHelp": "把此模型從“收藏”列表中取出。"
+    }
+  }
+}
