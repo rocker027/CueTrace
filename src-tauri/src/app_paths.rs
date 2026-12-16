@@ -1,4 +1,4 @@
-//! Where NexQ keeps its files, from one place. The folder comes from the
+//! Where CueTrace keeps its files, from one place. The folder comes from the
 //! app's own identifier, so a build with another identifier (a test build)
 //! never writes into the real app's folders.
 //!
@@ -123,7 +123,7 @@ pub fn legacy_moves() -> Vec<(PathBuf, PathBuf)> {
     legacy_moves_impl(&data, id, &Env::current(), Os::current())
 }
 
-/// The folder the private session folders live in: `%LOCALAPPDATA%\NexQ` for
+/// The folder the private session folders live in: `%LOCALAPPDATA%\CueTrace` for
 /// upstream NexQ (its layout, unchanged), `%LOCALAPPDATA%\<identifier>` for
 /// any other identifier, CueTrace included. So CueTrace's folders sit neither
 /// inside upstream's install folder nor beside its files, and its uninstaller's

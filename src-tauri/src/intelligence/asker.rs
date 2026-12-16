@@ -32,7 +32,7 @@ pub fn clean_name(raw: &str) -> Option<String> {
     Some(name)
 }
 
-/// A name NexQ gives itself ("Speaker 2", "Them"): no person to look up in memory.
+/// A name CueTrace gives itself ("Speaker 2", "Them"): no person to look up in memory.
 fn is_default_name(name: &str) -> bool {
     let lower = name.to_lowercase();
     if matches!(lower.as_str(), "them" | "room" | "you" | "user" | "interviewer") {

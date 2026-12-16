@@ -8,7 +8,7 @@ use crate::user_error::UserError;
 /// `(message, error_kind)`. The message is a code with the provider's own words as `{{reason}}`.
 pub fn describe(e: &AiRunError, provider: &str, model: &str) -> (UserError, &'static str) {
     let who = if model.trim().is_empty() { provider.to_string() } else { format!("{provider} ({model})") };
-    // The reason is what the provider said (English text as it is) or a sentence of NexQ's own (translated).
+    // The reason is what the provider said (English text as it is) or a sentence of CueTrace's own (translated).
     let reason = e.user_error();
     let said = |code: &str| UserError::new(code).with("who", who.as_str()).with_error("reason", &reason);
     let msg = match e {

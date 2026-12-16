@@ -1043,7 +1043,7 @@ pub async fn delete_meeting(
         tx.commit().map_err(UserError::db_write)?;
         Ok(files)
     })?;
-    // Then the recording and waveform, only if they are in NexQ's recordings folder.
+    // Then the recording and waveform, only if they are in CueTrace's recordings folder.
     if let Some(dir) = crate::workspace::purge::recordings_dir() {
         crate::workspace::purge::delete_files_inside(&dir, &files);
     }
@@ -1123,7 +1123,7 @@ pub async fn suggest_meeting_title(
     crate::meeting_title::suggest(&app, &state, &meeting_id, &kind, &text, current_title.as_deref().unwrap_or("")).await
 }
 
-/// The folders an export may never go into: system locations and NexQ's own data.
+/// The folders an export may never go into: system locations and CueTrace's own data.
 fn export_protected(app: &AppHandle) -> Vec<std::path::PathBuf> {
     let app_dirs: Vec<std::path::PathBuf> = [
         app.path().app_data_dir(),
@@ -1152,7 +1152,7 @@ pub async fn get_export_folder() -> Result<ExportFolderInfo, UserError> {
 }
 
 /// Opens the native folder picker and keeps the chosen folder in the credential store. The
-/// webview can't name a folder itself. Refuses system and NexQ data folders, hidden
+/// webview can't name a folder itself. Refuses system and CueTrace data folders, hidden
 /// (dot) folders and network or device paths. Returns the folder, or null when cancelled.
 #[command]
 pub async fn pick_export_folder(app: AppHandle) -> Result<Option<String>, UserError> {
@@ -1181,7 +1181,7 @@ pub async fn clear_export_folder() -> Result<(), UserError> {
 
 /// Writes an automatic export into the folder the backend keeps (`pick_export_folder`),
 /// never into one the caller names and never one read from `config.json`. Refuses when no
-/// folder is chosen, a system or NexQ data folder, a hidden (dot) folder, a network or
+/// folder is chosen, a system or CueTrace data folder, a hidden (dot) folder, a network or
 /// device path, an extension other than md/srt/vtt/json and a content over 20 MB. The
 /// name is made safe and a file that exists is never overwritten (" (2)", " (3)").
 /// Returns the path.

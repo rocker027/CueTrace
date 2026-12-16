@@ -20,7 +20,7 @@ export interface ShortcutRowProps {
   value: string;
   defaultValue: string;
   recording: boolean;
-  /** System-wide keys: whether the key is held by NexQ (the switch gives it back to other apps). */
+  /** System-wide keys: whether the key is held by CueTrace (the switch gives it back to other apps). */
   on: boolean;
   onRecord: () => void;
   onCancel: () => void;

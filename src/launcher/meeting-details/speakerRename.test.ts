@@ -144,7 +144,7 @@ describe("a name typed in the Transcript tab asks the same questions as the Spea
     await renameFromTranscript("m1", "them:S1", "Jill", vi.fn());
     expect(ipc.rename).toHaveBeenCalledWith("m1", "them:S1", "Jill");
     const [toast] = toasts();
-    expect(toast.message).toBe("NexQ has no voice for this speaker in this meeting yet.");
+    expect(toast.message).toBe("CueTrace has no voice for this speaker in this meeting yet.");
     expect(toast.action?.label).toBe("Find this voice");
     expect(ipc.startRecognize).not.toHaveBeenCalled();
     toast.action?.onClick();
@@ -157,7 +157,7 @@ describe("a name typed in the Transcript tab asks the same questions as the Spea
     ipc.recognizeInfo.mockResolvedValue({ available: false, reason: "This meeting has no recording, so its speakers can not be found.", reason_code: "speakers.noRecording", mode: "recognize", running_job: null });
     await renameFromTranscript("m1", "them:S1", "Jill", vi.fn());
     const [toast] = toasts();
-    expect(toast.message).toContain("NexQ has no voice for this speaker in this meeting yet.");
+    expect(toast.message).toContain("CueTrace has no voice for this speaker in this meeting yet.");
     expect(toast.message).toContain("no recording");
     expect(toast.action).toBeUndefined();
     expect(ipc.startRecognize).not.toHaveBeenCalled();

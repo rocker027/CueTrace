@@ -385,7 +385,7 @@ pub struct AutoRun {
     pub kind: AutoKind,
     /// What happened, in English.
     pub reason: String,
-    /// With `reason`: the code and values of NexQ's own sentence (the window shows it in its own
+    /// With `reason`: the code and values of CueTrace's own sentence (the window shows it in its own
     /// language; a provider's words stay in a value).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reason_code: String,
@@ -408,7 +408,7 @@ pub fn auto_run(deps: &Deps, workspace_id: &str) -> Option<AutoRun> {
 }
 
 fn record_auto_run(deps: &Deps, workspace_id: &str, meeting_id: &str, kind: AutoKind, reason: &UserError) {
-    // a provider can answer with a page of text: its words are cut (as a value when the sentence is NexQ's own)
+    // a provider can answer with a page of text: its words are cut (as a value when the sentence is CueTrace's own)
     let cut = |s: &str| -> String { s.trim().chars().take(AUTO_REASON_CHARS).collect() };
     let reason = if reason.code.is_empty() {
         UserError::raw(cut(&reason.message))
@@ -515,7 +515,7 @@ fn spawn_auto_run(deps: Arc<Deps>, meeting_id: String, delay: std::time::Duratio
 }
 
 /// After a meeting: suggest on its own when the workspace turned it on. The run is remembered until it ends,
-/// so quitting NexQ during the wait does not lose it.
+/// so quitting CueTrace during the wait does not lose it.
 pub fn auto_suggest_after(deps: Arc<Deps>, meeting_id: String, delay: std::time::Duration) {
     if let Some(home) = deps.db.meeting_home(&meeting_id) {
         if deps.db.suggest_flag(&home) {
@@ -525,7 +525,7 @@ pub fn auto_suggest_after(deps: Arc<Deps>, meeting_id: String, delay: std::time:
     spawn_auto_run(deps, meeting_id, delay);
 }
 
-/// Runs remembered by [`auto_suggest_after`] that never reached an end (NexQ closed first) start again, the wait
+/// Runs remembered by [`auto_suggest_after`] that never reached an end (CueTrace closed first) start again, the wait
 /// counted from the end of the meeting (but never shorter than `min_wait` from now); the checks of any run are made again.
 pub fn resume_pending(deps: &Arc<Deps>, min_wait: std::time::Duration) {
     for (key, value) in deps.db.kv_prefix(PENDING_PREFIX) {

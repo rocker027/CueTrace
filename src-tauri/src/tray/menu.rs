@@ -15,7 +15,7 @@ pub(crate) enum Entry {
 
 use Entry::{Item, ScreenShare, Separator};
 
-/// Idle: opening the dashboard comes first, since NexQ has no taskbar
+/// Idle: opening the dashboard comes first, since CueTrace has no taskbar
 /// button under stealth mode and the tray is the way back to it.
 pub(crate) const IDLE_MENU: &[Entry] = &[
     Item("open_dashboard", Msg::OpenDashboard),

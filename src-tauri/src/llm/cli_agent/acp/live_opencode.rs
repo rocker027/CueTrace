@@ -1,8 +1,8 @@
-//! Live tests against a real OpenCode (`opencode` on PATH). They go through NexQ's
+//! Live tests against a real OpenCode (`opencode` on PATH). They go through CueTrace's
 //! own code: detection and status, the launch under the lock-down, what OpenCode
-//! itself resolves under NexQ's environment, and the refusal of a model NexQ does
+//! itself resolves under CueTrace's environment, and the refusal of a model CueTrace does
 //! not run. They need no model call, so they work whatever the state of OpenCode's
-//! free allowance (NexQ never runs those models). Sessions that talk to a model are
+//! free allowance (CueTrace never runs those models). Sessions that talk to a model are
 //! in `live_scripted.rs`, against a scripted one. Ignored by default:
 //!
 //! `cargo test --lib -- --ignored --test-threads=1 live_opencode`
@@ -15,7 +15,7 @@
 //! Without the variable it uses the cheapest Google Flash model (needs `GEMINI_API_KEY`).
 //!
 //! Nothing in the user's own OpenCode folders is written: the tests only
-//! read their size and time before and after to prove NexQ's sessions leave
+//! read their size and time before and after to prove CueTrace's sessions leave
 //! them alone.
 
 use super::super::command::SessionConfig;
@@ -47,7 +47,7 @@ pub(super) fn config(model: &str) -> SessionConfig {
     }
 }
 
-/// The free cloud models OpenCode itself lists on this PC (NexQ does not offer them,
+/// The free cloud models OpenCode itself lists on this PC (CueTrace does not offer them,
 /// so they are read from the raw probe).
 async fn free_models() -> Vec<String> {
     let program = super::find_opencode().expect("opencode is installed");
@@ -85,7 +85,7 @@ pub(super) async fn ask(session: &AcpSession, prompt: &str) -> (Result<TurnResul
 type FileState = (PathBuf, Option<(u64, std::time::SystemTime)>);
 
 /// Size and modified time of the user's own OpenCode files: they must not change
-/// because of a NexQ session.
+/// because of a CueTrace session.
 pub(super) fn user_files() -> Vec<FileState> {
     let home = PathBuf::from(std::env::var_os("USERPROFILE").expect("USERPROFILE"));
     [".local/share/opencode/opencode.db", ".config/opencode/opencode.json"]
@@ -112,10 +112,10 @@ async fn live_opencode_detect_version_models_and_signed_out() {
     let version = status.version.clone().expect("a version");
     opencode::check_tested_version(Some(&version)).unwrap_or_else(|e| panic!("{e}"));
     // (f) Not signed in: the status says so, whatever the state of the user's global database.
-    let auth = status.auth.clone().expect("an auth status (the probe must work under NexQ's isolation)");
+    let auth = status.auth.clone().expect("an auth status (the probe must work under CueTrace's isolation)");
     assert!(!auth.logged_in, "signed out expected: {auth:?}");
     assert_eq!(probe_kind(CliAgentKind::OpenCode).await, Err(AgentErrorKind::NotLoggedIn));
-    // (b) the models: OpenCode lists free cloud ones, and NexQ offers none of them.
+    // (b) the models: OpenCode lists free cloud ones, and CueTrace offers none of them.
     let models = models.expect("a catalog");
     assert!(models.is_empty(), "free cloud models must not be offered: {models:?}");
     assert!(fetch_models(CliAgentKind::OpenCode).await.expect("fetch_models").is_empty());
@@ -123,7 +123,7 @@ async fn live_opencode_detect_version_models_and_signed_out() {
     assert_eq!(before, user_files(), "the user's own OpenCode files changed");
 }
 
-/// A model NexQ does not run (OpenCode's own hosted ones, or none at all) is refused before
+/// A model CueTrace does not run (OpenCode's own hosted ones, or none at all) is refused before
 /// anything starts: no process, no session folder, no MCP server.
 #[tokio::test]
 #[ignore = "needs opencode on PATH"]
@@ -143,7 +143,7 @@ async fn live_opencode_refuses_a_hosted_or_empty_model_before_spawning_anything(
     assert_eq!(session_folders(), before, "no session folder was made");
 }
 
-/// `opencode debug <args>` under exactly the environment of a NexQ session.
+/// `opencode debug <args>` under exactly the environment of a CueTrace session.
 fn debug_output(args: &[&str]) -> serde_json::Value {
     let program = super::find_opencode().expect("opencode is installed");
     let launch = spawner::opencode_launch(program.clone(), &config("opencode/big-pickle"));
@@ -162,7 +162,7 @@ fn debug_output(args: &[&str]) -> serde_json::Value {
     serde_json::from_slice(&out.stdout).unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&out.stdout)))
 }
 
-/// What OpenCode itself resolves under NexQ's environment: nothing of the user's
+/// What OpenCode itself resolves under CueTrace's environment: nothing of the user's
 /// global `opencode.json` (its `pencil` MCP server), every tool off. Needs no
 /// model call, so it works with the free allowance spent.
 #[test]

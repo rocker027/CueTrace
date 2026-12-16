@@ -1,5 +1,5 @@
 // ============================================================================
-// NexQ Export Utilities — multi-format meeting export
+// CueTrace Export Utilities — multi-format meeting export
 // ============================================================================
 
 import type { Meeting, TranscriptSegment, AIScenario, SpeakerIdentity, AutoExportConfig, AutoExportFormat } from "./types";

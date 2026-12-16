@@ -7,7 +7,7 @@ use crate::llm::cli_agent::protocol::{classify_error, AgentErrorKind, ImageAttac
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The ACP protocol version NexQ speaks.
+/// The ACP protocol version CueTrace speaks.
 pub const PROTOCOL_VERSION: u64 = 1;
 
 // ---- building ---------------------------------------------------------
@@ -177,7 +177,7 @@ pub fn parse_line(line: &str) -> Result<Incoming, String> {
     }
 }
 
-/// What `initialize` told us that NexQ acts on.
+/// What `initialize` told us that CueTrace acts on.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AgentInit {
     pub name: String,
@@ -365,7 +365,7 @@ pub fn models_from_session_new(v: &Value) -> Vec<(String, String)> {
         .unwrap_or_default()
 }
 
-/// A `tool_call` / `tool_call_update` as far as NexQ needs it.
+/// A `tool_call` / `tool_call_update` as far as CueTrace needs it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ToolCallInfo {
     pub id: String,
@@ -496,7 +496,7 @@ impl PromptEnd {
 
 // ---- tool activity ----------------------------------------------------
 
-/// The call as the [`ToolUse`] that NexQ's activity lines and chips know:
+/// The call as the [`ToolUse`] that CueTrace's activity lines and chips know:
 /// `Read {file_path}`, `Grep {pattern}` and `mcp__<server>__<tool>`
 /// (`servers` are the keys of the MCP servers the session was started with;
 /// both CLIs name an MCP tool `mcp_<server>_<tool>`). Anything else keeps the
@@ -554,7 +554,7 @@ pub fn opencode_sanitize(name: &str) -> String {
 /// `(server key, tool)` of an OpenCode MCP tool name `<server>_<tool>` (both
 /// parts sanitized, no `mcp` prefix), where `server` is one of `servers` (the
 /// longest match wins, since keys may contain `_`). The server comes back as
-/// the key NexQ gave it, the tool as OpenCode spells it.
+/// the key CueTrace gave it, the tool as OpenCode spells it.
 pub fn split_opencode_tool_name(name: &str, servers: &[String]) -> Option<(String, String)> {
     servers
         .iter()
@@ -881,7 +881,7 @@ mod tests {
         assert!(init.prompt_image);
         assert!(!init.system_prompt_append, "no Antigravity _meta: the prompt goes in OpenCode's config");
         assert_eq!(init.auth_methods, vec!["opencode-login"]);
-        // Antigravity advertises it too; whether NexQ sends images is the profile's call (session.rs).
+        // Antigravity advertises it too; whether CueTrace sends images is the profile's call (session.rs).
         assert!(parse_initialize(&fixture("agy_initialize.json")).prompt_image);
     }
 

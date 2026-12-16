@@ -271,7 +271,7 @@ fn framed(samples: &[f32], front_secs: f64, back_secs: f64, noise_steps: f32) ->
 /// The int8 Parakeet TDT graphs (Parakeet v3, Orukeet) sometimes write almost nothing for a whole
 /// segment of clear speech: the encoder output is blank in every frame. The same audio shifted by a
 /// few hundred milliseconds or framed with a short stretch of quiet usually decodes fine, so the
-/// second attempt rarely repeats the failure. Measured by NexQ on the bundled clip; see
+/// second attempt rarely repeats the failure. Measured by CueTrace on the bundled clip; see
 /// docs/user-guide/ai-providers.md. Whatever attempt wrote the most words wins.
 fn recognize_robust(
     samples: &[f32], final_pass: bool, retry: Retry, mut decode: impl FnMut(&[f32]) -> Result<String, String>,

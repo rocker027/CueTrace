@@ -977,7 +977,7 @@ fn error_kinds_and_texts() {
     assert_eq!(AiRunError::Cancelled.kind(), "cancelled");
     assert!(AiRunError::TooLong { needed: 10, window: 5 }.to_string().contains("window of 5 tokens"));
     assert!(AiRunError::TooLong { needed: 10, window: 0 }.to_string().contains("too long"));
-    // the errors NexQ words itself carry a code the window translates
+    // the errors CueTrace words itself carry a code the window translates
     let long = AiRunError::TooLong { needed: 10, window: 5 }.user_error();
     assert_eq!((long.code.as_str(), long.params.get("window").and_then(|v| v.as_u64())), ("aiRun.tooLong", Some(5)));
     assert_eq!(AiRunError::TooLong { needed: 10, window: 0 }.user_error().code, "aiRun.tooLongNoWindow");
@@ -986,7 +986,7 @@ fn error_kinds_and_texts() {
     assert_eq!(own.user_error().code, "ai.customEndpointNoAddress");
     assert_eq!(AiRunError::Other { message: "a provider said this".into() }.user_error().code, "");
     assert_eq!(AiRunError::Coded(crate::user_error::UserError::new("chat.agentNoAnswer")).user_error().code, "chat.agentNoAnswer");
-    // a sentence of NexQ's own that only reached us as text (a live notes error) is read back into its code
+    // a sentence of CueTrace's own that only reached us as text (a live notes error) is read back into its code
     let text = AiRunError::TooLong { needed: 10, window: 5 }.to_string();
     assert_eq!(crate::user_error::UserError::from(text).code, "aiRun.tooLong");
     let no_key = AiRunError::NoKey { provider: "openai".into(), message: crate::user_error::UserError::new("ai.noProviderKeySaved").with("provider", "OpenAI").message };

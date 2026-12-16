@@ -541,7 +541,7 @@ fn the_store_build_writes_where_claude_keeps_its_data_candidate_a() {
     assert_eq!(sb.backups(App::ClaudeDesktop).len(), 1);
     assert_eq!(std::fs::read_to_string(change.backup.unwrap()).unwrap(), original);
 
-    // Twice: nothing changes. Remove: NexQ's entry goes and Claude's settings stay.
+    // Twice: nothing changes. Remove: CueTrace's entry goes and Claude's settings stay.
     assert!(!install(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T2").unwrap().changed);
     assert!(remove(App::ClaudeDesktop, &sb.env, &NoCli, &exe(), "T3").unwrap().changed);
     let after = json_of(&sb.text(App::ClaudeDesktop));

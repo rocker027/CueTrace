@@ -50,7 +50,7 @@ describe("what a row starts as", () => {
     expect(rows["them:S6"]).toMatchObject({ include: true, name: "Ingrid" });
   });
 
-  it("leaves a named voice that may be a person NexQ knows unchecked until the question is answered", () => {
+  it("leaves a named voice that may be a person CueTrace knows unchecked until the question is answered", () => {
     const lucia = speaker({ speaker_id: "them:S5", label: "Lucia", name_matches: [{ person_id: "p-lucia", label: "Lucia Dettori", pct: 60 }] });
     const rows = initialRows(review([lucia]), PEOPLE);
     expect(rows["them:S5"].include).toBe(false);

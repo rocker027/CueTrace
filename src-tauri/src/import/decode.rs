@@ -3,7 +3,7 @@
 //!
 //! Symphonia opens the container and decodes WAV, MP3, AAC/M4A, ALAC, FLAC and
 //! Ogg Vorbis; a video file (MP4, MKV, WebM) gives its first audio track. Opus
-//! (Ogg, WebM, MKV) is decoded with the libopus NexQ already links, straight to
+//! (Ogg, WebM, MKV) is decoded with the libopus CueTrace already links, straight to
 //! 16 kHz. Whatever comes out is mixed down to mono and resampled with
 //! `audio::resampler`, chunk by chunk, so an hour of 48 kHz stereo never sits in
 //! memory at its own size.
@@ -26,7 +26,7 @@ use crate::audio::recording_format::{OpusHead, SAMPLE_RATE};
 use crate::audio::resampler::StreamResampler;
 use crate::user_error::UserError;
 
-/// What NexQ reads, for the message when it can not read a file (a list: the sentence around it is the catalog's).
+/// What CueTrace reads, for the message when it can not read a file (a list: the sentence around it is the catalog's).
 pub const SUPPORTED_FORMATS: &str = "WAV, MP3, AAC/M4A, ALAC, FLAC, Ogg Vorbis, Opus, MP4, MKV, WebM";
 
 /// Extensions the file picker and the drop target accept as media (audio or video).

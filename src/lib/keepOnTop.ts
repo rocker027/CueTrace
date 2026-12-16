@@ -1,10 +1,10 @@
 /**
- * "Keep NexQ on top": which NexQ windows stay above other apps.
+ * "Keep CueTrace on top": which CueTrace windows stay above other apps.
  *
  * The saved setting has three states so that nobody's window changes by an update:
  * - never set (every config saved before this setting existed, and a fresh install): the live meeting
  *   window stays on top, exactly as before, and the dashboard does not. The pin shows as on.
- * - `false` (the person turned it off): no NexQ window stays on top.
+ * - `false` (the person turned it off): no CueTrace window stays on top.
  * - `true` (the person turned it on): the live meeting window and the dashboard both do.
  *
  * The Rust side (`set_keep_on_top`) puts the windows in line with the mode.

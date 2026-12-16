@@ -1,12 +1,12 @@
-//! Hiding NexQ from screen sharing on Linux.
+//! Hiding CueTrace from screen sharing on Linux.
 //!
 //! There is no Wayland protocol for an app to keep its own window out of a capture yet (the
 //! proposed `ext-surface-capture-control` isn't merged), and on X11 any app can read the whole
 //! screen. So it depends on the compositor:
 //!
 //! - KDE Plasma 6.6 or later (Wayland): KWin has a per-window "Hide from Screenshots and Screen
-//!   Recordings" flag (`excludeFromCapture`). NexQ sets it on its own windows with a small KWin
-//!   script loaded over D-Bus, which also covers windows NexQ opens later.
+//!   Recordings" flag (`excludeFromCapture`). CueTrace sets it on its own windows with a small KWin
+//!   script loaded over D-Bus, which also covers windows CueTrace opens later.
 //! - GNOME, other compositors and X11: nothing an app can ask for. [`desktop`] tells them apart so
 //!   Settings can say why, and what to do instead.
 
@@ -35,7 +35,7 @@ fn script_name() -> String {
 }
 
 impl Desktop {
-    /// Whether NexQ can hide its windows from capture here.
+    /// Whether CueTrace can hide its windows from capture here.
     pub fn supported(self) -> bool {
         matches!(self, Desktop::KdeWayland { kwin: Some(v) } if v >= KWIN_MIN)
     }
@@ -87,7 +87,7 @@ pub fn parse_kwin_version(support_information: &str) -> Option<(u32, u32)> {
 pub fn kwin_script(pid: u32, hide: bool) -> String {
     let follow = if hide { "workspace.windowAdded.connect(apply);\n" } else { "" };
     format!(
-        "// NexQ: Hide from screen share ({state}).\n\
+        "// CueTrace: Hide from screen share ({state}).\n\
          const pid = {pid};\n\
          function apply(window) {{\n    if (window.pid === pid) window.excludeFromCapture = {hide};\n}}\n\
          workspace.windowList().forEach(apply);\n{follow}",
@@ -98,7 +98,7 @@ pub fn kwin_script(pid: u32, hide: bool) -> String {
 /// What was last applied, so the call for each window doesn't reload the script.
 static APPLIED: Mutex<Option<bool>> = Mutex::new(None);
 
-/// Hide NexQ's windows from capture, or show them again.
+/// Hide CueTrace's windows from capture, or show them again.
 pub fn set_excluded(hide: bool) -> Result<(), String> {
     let mut applied = APPLIED.lock().unwrap_or_else(PoisonError::into_inner);
     if *applied == Some(hide) {
@@ -149,7 +149,7 @@ mod kwin {
         Ok(parse_kwin_version(&info))
     }
 
-    /// Load `source` as NexQ's KWin script, replacing the one loaded before, and run it.
+    /// Load `source` as CueTrace's KWin script, replacing the one loaded before, and run it.
     pub fn run_script(source: &str) -> Result<(), String> {
         let dir = script_dir_in(std::env::var_os("XDG_RUNTIME_DIR"), std::env::temp_dir());
         let name = super::script_name();

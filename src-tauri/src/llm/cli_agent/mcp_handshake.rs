@@ -1,4 +1,4 @@
-//! Checking an MCP server without any CLI: NexQ speaks the client side of MCP
+//! Checking an MCP server without any CLI: CueTrace speaks the client side of MCP
 //! itself (`initialize`, `notifications/initialized`, `tools/list`).
 //!
 //! Used by the explicit Check action to list tools without a CLI subprocess.
@@ -24,7 +24,7 @@ use std::process::Stdio;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-/// The MCP revision NexQ announces.
+/// The MCP revision CueTrace announces.
 const PROTOCOL_VERSION: &str = "2025-06-18";
 /// A server with more `tools/list` pages than this gets the first ones only.
 const MAX_PAGES: usize = 10;

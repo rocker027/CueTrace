@@ -357,7 +357,7 @@ fn live_latency_both_sides_local() {
         };
         _capture = Some(nexq_lib::audio::process_loopback::spawn(spec).expect("per-app capture"));
         let them_path = std::env::var("NEXQ_LAT_THEM").unwrap();
-        // Not a child of this process: the capture leaves the app's own process tree out (as it must for NexQ itself).
+        // Not a child of this process: the capture leaves the app's own process tree out (as it must for CueTrace itself).
         // NEXQ_LAT_FFPLAY_AF: an audio filter for the player, e.g. "pan=stereo|c0=c0|c1=c0" to send both channels at full level
         // (a mono file played as is reaches the capture 3 dB lower: Windows mixes mono into stereo at -3 dB).
         // The player starts through `cmd`, which would read a `|` as a pipe: it is escaped here.

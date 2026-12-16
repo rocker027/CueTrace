@@ -12,7 +12,7 @@
     "maximize": "Maximizar",
     "restore": "Restaurar",
     "close": "Cerrar",
-    "closeEffect": "Oculta NexQ en la bandeja del sistema. Una reunión en curso sigue adelante."
+    "closeEffect": "Oculta CueTrace en la bandeja del sistema. Una reunión en curso sigue adelante."
   },
   "actionNames": {
     "Assist": "Ayudar",

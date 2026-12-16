@@ -1,16 +1,16 @@
 //! `CliSpawner`: starts the session of whichever CLI agent
 //! [`SessionConfig::kind`] names. The binary is looked up on every spawn, so
-//! a fresh install is picked up without restarting NexQ.
+//! a fresh install is picked up without restarting CueTrace.
 //!
 //! - Claude: `claude.exe` and its stream-json protocol (`ClaudeSession`).
 //! - Antigravity: `agy acp` (`AcpSession`). It is given no folder of the user's:
-//!   its cwd is a new empty folder under NexQ's agent sandbox, deleted with the
-//!   session, and the notes come through NexQ's `nexq_notes` MCP server (one of
+//!   its cwd is a new empty folder under CueTrace's agent sandbox, deleted with the
+//!   session, and the notes come through CueTrace's `nexq_notes` MCP server (one of
 //!   the `mcpServers` of `session/new`). Its data lives in NexQ's own
 //!   `--gemini-dir`, so none of the user's MCP servers or plugins load.
 //! - OpenCode: `opencode acp` (`AcpSession` with the OpenCode profile). Same
 //!   empty per-session folder; everything it may do is decided by a config
-//!   NexQ hands it (deny-all plus the allowed MCP tools), and the user's own
+//!   CueTrace hands it (deny-all plus the allowed MCP tools), and the user's own
 //!   config, plugins and history are not read (see `acp/opencode.rs`).
 //! - Codex: `codex app-server` (`CodexSession`). Effort is passed as resolved
 //!   by the manager (clamped to the model's own levels); the MCP servers
@@ -184,7 +184,7 @@ pub fn opencode_launch(program: std::path::PathBuf, cfg: &SessionConfig) -> AcpL
     launch.env_remove = OPENCODE_ENV_REMOVE.iter().map(|k| k.to_string()).collect();
     launch.env_set = opencode_env(&isolation, &config, &uuid::Uuid::new_v4().to_string(), launch.keep_provider_env);
     // Its own default is whatever its first provider offers (a free cloud model, or a
-    // key from the environment that bills the user): a session runs the model NexQ picked.
+    // key from the environment that bills the user): a session runs the model CueTrace picked.
     launch.require_model = true;
     launch
 }
@@ -207,7 +207,7 @@ pub fn opencode_probe_launch(program: std::path::PathBuf) -> AcpLaunch {
     launch
 }
 
-/// Create what an OpenCode launch needs on disk: NexQ's empty config and home
+/// Create what an OpenCode launch needs on disk: CueTrace's empty config and home
 /// folders and the session's working folder.
 pub fn prepare_opencode_dirs(cwd: &std::path::Path) -> std::io::Result<()> {
     remove_stale_session_dirs();
@@ -217,7 +217,7 @@ pub fn prepare_opencode_dirs(cwd: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(cwd)
 }
 
-/// A model NexQ runs OpenCode with: one that is picked, and not one OpenCode serves
+/// A model CueTrace runs OpenCode with: one that is picked, and not one OpenCode serves
 /// itself (the free cloud ones, OpenCode Zen), whatever was saved before the model
 /// list was known. Checked before anything starts: no process, no MCP server.
 fn refuse_model(model: &str) -> Result<(), AgentError> {
@@ -225,13 +225,13 @@ fn refuse_model(model: &str) -> Result<(), AgentError> {
     if model.is_empty() {
         return Err(AgentError::Cli(
             NoModel,
-            "OpenCode has no model picked for NexQ. Pick a model in Settings (sign in first with `opencode auth login` if none is listed).".into(),
+            "OpenCode has no model picked for CueTrace. Pick a model in Settings (sign in first with `opencode auth login` if none is listed).".into(),
         ));
     }
     if super::acp::opencode::is_opencode_hosted(model) {
         return Err(AgentError::Cli(
             NoModel,
-            format!("NexQ doesn't run OpenCode's own hosted models ({model}). Pick a model of a provider you signed in to."),
+            format!("CueTrace doesn't run OpenCode's own hosted models ({model}). Pick a model of a provider you signed in to."),
         ));
     }
     Ok(())
@@ -241,7 +241,7 @@ async fn spawn_opencode(cfg: SessionConfig) -> Result<Arc<dyn SessionHandle>, Ag
     Ok(Arc::new(start_opencode(cfg).await?))
 }
 
-/// Find OpenCode, check its release line, launch it under NexQ's lock-down and
+/// Find OpenCode, check its release line, launch it under CueTrace's lock-down and
 /// open the session (what the live tests drive, too).
 pub(super) async fn start_opencode(cfg: SessionConfig) -> Result<AcpSession, AgentError> {
     refuse_model(&cfg.model)?;
@@ -250,7 +250,7 @@ pub(super) async fn start_opencode(cfg: SessionConfig) -> Result<AcpSession, Age
         .ok()
         .flatten()
         .ok_or_else(|| AgentError::Spawn("OpenCode CLI not installed: opencode not found".into()))?;
-    // NexQ's lock-down is written for one release line: refuse another with a clear message.
+    // CueTrace's lock-down is written for one release line: refuse another with a clear message.
     let version = super::status::version_of(&program, &[]).await;
     super::acp::opencode::check_tested_version(version.as_deref())
         .map_err(|message| AgentError::Cli(super::protocol::AgentErrorKind::Outdated, message))?;
@@ -350,7 +350,7 @@ mod tests {
     #[test]
     fn an_opencode_session_is_locked_down_to_the_allowed_mcp_tools() {
         let launch = opencode_launch(PathBuf::from("C:\\oc\\opencode.exe"), &cfg(CliAgentKind::OpenCode, Some(sources())));
-        // The agent NexQ defines, deny-all permissions, then exactly the allowed tools as OpenCode names them.
+        // The agent CueTrace defines, deny-all permissions, then exactly the allowed tools as OpenCode names them.
         let config: serde_json::Value = serde_json::from_str(env_of(&launch, "OPENCODE_CONFIG_CONTENT").unwrap()).unwrap();
         assert_eq!(config["default_agent"], "nexq");
         assert_eq!(config["permission"]["*"], "deny");
@@ -412,7 +412,7 @@ mod tests {
         // No model picked: refused here too, so no session/new is sent and no MCP server starts.
         let err = refuse_model("").unwrap_err();
         assert_eq!(err.kind(), crate::llm::cli_agent::protocol::AgentErrorKind::NoModel);
-        assert!(err.to_string().contains("no model picked for NexQ"), "{err}");
+        assert!(err.to_string().contains("no model picked for CueTrace"), "{err}");
     }
 
     #[test]
@@ -449,7 +449,7 @@ mod tests {
             json!({ "name": "mira", "command": "node", "args": [], "env": [{ "name": "K", "value": "v" }] }),
             json!({ "type": "http", "name": "web", "url": "https://x", "headers": [] }),
         ];
-        // Only when NexQ itself has one: the empty folder OpenCode is given is not theirs.
+        // Only when CueTrace itself has one: the empty folder OpenCode is given is not theirs.
         std::env::set_var("XDG_CONFIG_HOME", "C:\\Users\\a\\xdg");
         keep_config_home(&mut servers);
         std::env::remove_var("XDG_CONFIG_HOME");
@@ -487,7 +487,7 @@ mod tests {
         let refusal = outdated_message((2, 1, 206));
         let err = claude_binary_for_spawn(Some(Err(ClaudeBinaryError::TooOld(refusal.clone())))).unwrap_err();
         assert_eq!(err.kind(), AgentErrorKind::Outdated);
-        assert!(err.to_string().contains("Claude Code 2.1.206 is too old for NexQ. Update it to 2.1.259 or newer."), "{err}");
+        assert!(err.to_string().contains("Claude Code 2.1.206 is too old for CueTrace. Update it to 2.1.259 or newer."), "{err}");
         // Missing stays not installed; a usable binary passes.
         let missing = claude_binary_for_spawn(Some(Err(ClaudeBinaryError::NotFound))).unwrap_err();
         assert_eq!(missing.kind(), AgentErrorKind::NotInstalled);

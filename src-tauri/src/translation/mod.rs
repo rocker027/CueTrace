@@ -32,7 +32,7 @@ pub enum TranslationError {
     RateLimited,
     #[error("Translation failed: {0}")]
     Failed(String),
-    /// A failure NexQ words itself (it has a code in the backend catalog).
+    /// A failure CueTrace words itself (it has a code in the backend catalog).
     #[error("{0}")]
     Coded(UserError),
 }

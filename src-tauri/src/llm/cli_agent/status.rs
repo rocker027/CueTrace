@@ -8,7 +8,7 @@
 //! - Antigravity: `agy --version`; logged in means `agy acp` opens a session
 //!   (`initialize` + `session/new`), which also lists the models. It exposes
 //!   no email or plan.
-//! - OpenCode: `opencode --version`; the session probe (under NexQ's lock-down,
+//! - OpenCode: `opencode --version`; the session probe (under CueTrace's lock-down,
 //!   so none of the user's config loads) lists the models, and who is signed in
 //!   comes from them and from the provider names in OpenCode's `auth.json`:
 //!   with only its free cloud models on offer and no key, it reads as signed
@@ -48,14 +48,14 @@ pub struct CliAgentStatus {
     /// `email` are filled where the CLI tells.
     pub auth: Option<ClaudeAuthStatus>,
     /// Claude only: not installed, but an npm install (`claude.cmd`) was found:
-    /// NexQ needs the native installer's `claude.exe`.
+    /// CueTrace needs the native installer's `claude.exe`.
     pub npm_only: bool,
-    /// Claude: `Some("2.1.259")` (the oldest Claude Code NexQ can launch) when it
+    /// Claude: `Some("2.1.259")` (the oldest Claude Code CueTrace can launch) when it
     /// is installed, its version is known and older than that. OpenCode:
-    /// `Some("1.19.x")`, the release line NexQ is tested with, when another one is
+    /// `Some("1.19.x")`, the release line CueTrace is tested with, when another one is
     /// installed. `None` otherwise, and always for Codex and Antigravity.
     pub required_version: Option<String>,
-    /// OpenCode: `Some("1.19.x")`, the release line NexQ is tested with, always (also when
+    /// OpenCode: `Some("1.19.x")`, the release line CueTrace is tested with, always (also when
     /// nothing is installed or the installed one fits), so the screens that say what to
     /// install read it from here and the pin lives in one place. `None` for the others.
     #[serde(default)]
@@ -77,7 +77,7 @@ impl CliAgentStatus {
     }
 }
 
-/// The release line NexQ is tested with, for the agents that have one (OpenCode).
+/// The release line CueTrace is tested with, for the agents that have one (OpenCode).
 pub fn tested_release_for(kind: CliAgentKind) -> Option<String> {
     (kind == CliAgentKind::OpenCode).then(super::acp::opencode::tested_line)
 }
@@ -102,7 +102,7 @@ pub const CODEX_API_KEY_NOTE: &str =
     "This Codex login uses an API key, not your ChatGPT subscription. Run `codex login` and choose Sign in with ChatGPT.";
 
 /// `agy.exe`, `codex` (and the args that go before `app-server`/`--version`):
-/// a program NexQ can spawn.
+/// a program CueTrace can spawn.
 pub fn find_binary(kind: CliAgentKind) -> Option<(PathBuf, Vec<String>)> {
     match kind {
         CliAgentKind::Claude => find_claude_binary().map(|p| (p, Vec::new())),
@@ -209,7 +209,7 @@ pub fn opencode_auth(probe: &Result<Vec<(String, String)>, AgentError>, signed_i
     })
 }
 
-/// Run `probe` only for an OpenCode release line NexQ's lock-down is written
+/// Run `probe` only for an OpenCode release line CueTrace's lock-down is written
 /// for (`version` is the `--version` output): another line is refused with the
 /// same message a session gets, and nothing is launched.
 async fn probe_if_tested<F, Fut>(version: Option<&str>, probe: F) -> Result<Vec<(String, String)>, AgentError>
@@ -221,9 +221,9 @@ where
     probe().await
 }
 
-/// Open an OpenCode session under NexQ's lock-down just to list the models it
+/// Open an OpenCode session under CueTrace's lock-down just to list the models it
 /// offers (nothing is sent to a model). Like a session, it needs the release
-/// line NexQ is tested with: `version` is the `--version` output, read once by
+/// line CueTrace is tested with: `version` is the `--version` output, read once by
 /// the caller.
 pub(super) async fn opencode_probe_for(program: PathBuf, version: Option<&str>) -> Result<Vec<(String, String)>, AgentError> {
     probe_if_tested(version, || async move {
@@ -543,7 +543,7 @@ pub async fn probe_kind(kind: CliAgentKind) -> Result<(), AgentErrorKind> {
                 _ => AgentErrorKind::Other,
             }),
         },
-        // Signed in when a provider of the user is connected, on the release NexQ is
+        // Signed in when a provider of the user is connected, on the release CueTrace is
         // tested with. Read from the status call (one probe per check).
         CliAgentKind::OpenCode => {
             let (status, _) = cli_agent_status_cached(kind, false).await;

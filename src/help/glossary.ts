@@ -1,4 +1,4 @@
-// The one list of terms NexQ explains. Each id has English copy in
+// The one list of terms CueTrace explains. Each id has English copy in
 // src/i18n/locales/en/help.json (`term`, `body`), translated in the same file of each
 // language. This file holds what is not text: the ids and where "Learn more" goes.
 //

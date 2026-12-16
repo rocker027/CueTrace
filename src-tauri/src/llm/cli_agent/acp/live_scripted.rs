@@ -2,7 +2,7 @@
 //!
 //! OpenCode's free models have a daily allowance, and a real model never tries
 //! a tool that was not offered to it. These tests run the REAL OpenCode
-//! process under NexQ's real launch (lock-down, isolation, environment), with
+//! process under CueTrace's real launch (lock-down, isolation, environment), with
 //! one extra provider added to its config: a scripted model on a loopback port.
 //! That makes streaming, cancel, model switching, images and the lock-down (a
 //! model that insists on running a shell command) repeatable.
@@ -132,8 +132,8 @@ async fn start_mock() -> Mock {
     Mock { port, requests }
 }
 
-/// NexQ's real launch with the scripted model added as a provider. `config_model`
-/// is the model in the config, `model` the one NexQ picks.
+/// CueTrace's real launch with the scripted model added as a provider. `config_model`
+/// is the model in the config, `model` the one CueTrace picks.
 fn launch_with_mock(mock: &Mock, config_model: &str, model: &str) -> super::AcpLaunch {
     let program = super::find_opencode().expect("opencode is installed");
     let mut launch = spawner::opencode_launch(program, &config(config_model));
@@ -179,7 +179,7 @@ fn is_text(s: &str) -> bool {
 #[ignore = "needs opencode on PATH"]
 async fn live_opencode_scripted_streams_in_several_chunks_and_switches_model() {
     let mock = start_mock().await;
-    // The config says mock/m, NexQ picks mock/m2: the handshake switches with session/set_config_option.
+    // The config says mock/m, CueTrace picks mock/m2: the handshake switches with session/set_config_option.
     let started = std::time::Instant::now();
     let session = session(&mock, "mock/m", "mock/m2").await;
     eprintln!("session ready after {:?}", started.elapsed());
@@ -238,7 +238,7 @@ async fn live_opencode_scripted_denies_a_shell_a_file_write_and_a_fetch() {
         assert_eq!(requests[0]["model"], "m", "to the picked model");
         let offered = requests[0]["tools"].as_array().map(|t| t.len()).unwrap_or(0);
         assert_eq!(offered, 0, "tools offered to the model: {}", requests[0]["tools"]);
-        // It insisted anyway: NexQ ends the session and says which tool.
+        // It insisted anyway: CueTrace ends the session and says which tool.
         let err = result.expect_err("a forbidden tool must end the turn");
         assert!(err.to_string().contains(&format!("used its own {tool} tool")), "{tool}: {err}");
         assert!(!session.is_alive(), "the process is killed");
@@ -347,7 +347,7 @@ async fn live_opencode_scripted_leaves_nothing_of_the_meeting_behind() {
     // The text did reach the model (so the check below is not vacuous) ...
     assert!(mock.requests.lock().unwrap()[0].to_string().contains(secret));
     session.close().await;
-    // ... and nothing of it is left: no database, no session folder, nothing in NexQ's OpenCode folder
+    // ... and nothing of it is left: no database, no session folder, nothing in CueTrace's OpenCode folder
     // or the sandbox, and nothing new in the user's own OpenCode data folder.
     assert!(!cwd.exists(), "the session folder is deleted with the session");
     let root = super::opencode::opencode_home_dir();

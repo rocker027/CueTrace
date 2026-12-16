@@ -607,7 +607,7 @@ mod tests {
     fn deepgram_is_built_with_the_key_the_model_and_the_vocabulary() {
         let mut inventory = inv();
         inventory.deepgram_key = Some("dg".into());
-        let vocabulary = vec!["NexQ".to_string(), "Kubernetes".to_string()];
+        let vocabulary = vec!["CueTrace".to_string(), "Kubernetes".to_string()];
         let choice = ProviderChoice { id: DEEPGRAM.into(), model: Some("nova-3".into()) };
         let FileProvider::Deepgram(req) = resolve(&inventory, &choice, "en-US", &vocabulary).unwrap() else { panic!() };
         assert_eq!((req.api_key.as_str(), req.model.as_str(), req.language.as_str()), ("dg", "nova-3", "en-US"));
@@ -624,10 +624,10 @@ mod tests {
         let mut inventory = inv();
         inventory.groq_key = Some("gq".into());
         inventory.openai.openai_key = Some("sk-openai".into());
-        let vocabulary = vec!["NexQ".to_string()];
+        let vocabulary = vec!["CueTrace".to_string()];
         let FileProvider::Whisper(groq) = resolve(&inventory, &ProviderChoice { id: GROQ.into(), model: None }, "fr-FR", &vocabulary).unwrap() else { panic!() };
         assert_eq!((groq.api_key.as_str(), groq.language.as_deref(), groq.model.as_str()), ("gq", Some("fr"), "whisper-large-v3-turbo"));
-        assert!(groq.prompt.contains("NexQ"));
+        assert!(groq.prompt.contains("CueTrace"));
         assert!(groq.base_url.ends_with("/openai/v1"));
         let FileProvider::Whisper(openai) = resolve(&inventory, &ProviderChoice { id: OPENAI.into(), model: None }, "auto", &[]).unwrap() else { panic!() };
         assert_eq!((openai.base_url.as_str(), openai.language, openai.model.as_str()), ("https://api.openai.com/v1", None, "whisper-1"));

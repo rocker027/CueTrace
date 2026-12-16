@@ -1,4 +1,4 @@
-//! A message for the person using NexQ, sent as a code the window translates.
+//! A message for the person using CueTrace, sent as a code the window translates.
 //!
 //! A command that can fail in a way the user sees (a meeting that will not start, a model that
 //! will not download) returns `Result<T, UserError>`. It reaches the window as
@@ -95,7 +95,7 @@ impl UserError {
     }
 
     /// Fill in `{{name}}` with another message. The window shows it translated too, so a sentence can hold
-    /// a reason NexQ words itself ("Couldn't open {{path}}: {{reason}}").
+    /// a reason CueTrace words itself ("Couldn't open {{path}}: {{reason}}").
     pub fn with_error(self, name: &str, nested: &UserError) -> Self {
         self.with(name, serde_json::to_value(nested).unwrap_or(Value::Null))
     }

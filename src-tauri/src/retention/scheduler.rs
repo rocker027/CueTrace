@@ -1,4 +1,4 @@
-//! Runs retention in the background: about five minutes after NexQ starts, then
+//! Runs retention in the background: about five minutes after CueTrace starts, then
 //! once a day. It reads the saved setting every time, so a change made in the
 //! settings applies at the next run, never mid-run. Nothing runs during a meeting
 //! or while a recording is saved (it waits, then runs); a meeting with a job of its
@@ -13,7 +13,7 @@ use super::engine::{execute, Env};
 use super::{meeting_has_job, Busy, RetentionSettings, SystemTrash, Totals};
 use crate::state::AppState;
 
-/// After NexQ starts.
+/// After CueTrace starts.
 const FIRST_RUN: Duration = Duration::from_secs(5 * 60);
 /// Between runs.
 const EVERY: Duration = Duration::from_secs(24 * 3600);

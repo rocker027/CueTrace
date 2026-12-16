@@ -1,5 +1,5 @@
 //! Text the Rust side shows to people outside the windows: the tray menu, the tray tooltip, the titles of the native
-//! file pickers and of the meeting-detected window (NexQ sends no OS notifications of its own yet; when it does, they go
+//! file pickers and of the meeting-detected window (CueTrace sends no OS notifications of its own yet; when it does, they go
 //! here too). English is the source text.
 //!
 //! The text lives in `src/i18n/locales/<code>/tray.json`, next to the other catalogs, and `build.rs`
@@ -9,7 +9,7 @@
 //! English. A language without a table (the "en-XA" pseudo language) shows English.
 //! Error and status text the windows show comes from `src/i18n/locales/<code>/backend.json` instead (see `user_error.rs`).
 //! The wording follows `src/i18n/termbase.json`.
-//! No em or en dashes anywhere: the tooltip reads "NexQ: state" (zh-CN and ja: "NexQ · state").
+//! No em or en dashes anywhere: the tooltip reads "CueTrace: state" (zh-CN and ja: "CueTrace · state").
 //!
 //! The window sets the language with the `set_ui_language` command whenever the saved
 //! language changes, and the tray rebuilds its menu from here.
@@ -49,7 +49,7 @@ pub enum Msg {
     DialogAddMeeting,
     DialogMediaFilter,
     DialogExportFolder,
-    // Title of the window that offers to start a meeting NexQ detected.
+    // Title of the window that offers to start a meeting CueTrace detected.
     WindowMeetingDetected,
 }
 
@@ -213,13 +213,13 @@ mod tests {
         let old: serde_json::Value = serde_json::from_str(r#"{"theme":"dark","modelIdleMinutes":10}"#).unwrap();
         assert_eq!(seed_language(old.get("uiLanguage")), "en");
         assert_eq!(text(Msg::Settings), "Settings");
-        assert_eq!(text(Msg::WindowMeetingDetected), "NexQ: meeting detected");
+        assert_eq!(text(Msg::WindowMeetingDetected), "CueTrace: meeting detected");
         // A config saved with German.
         let german: serde_json::Value = serde_json::from_str(r#"{"theme":"dark","uiLanguage":"de"}"#).unwrap();
         assert_eq!(seed_language(german.get("uiLanguage")), "de");
         assert_eq!(text(Msg::Settings), "Einstellungen");
-        assert_eq!(text(Msg::WindowMeetingDetected), "NexQ: Meeting erkannt");
-        // A value that is not a language NexQ has, or not text, falls back to English.
+        assert_eq!(text(Msg::WindowMeetingDetected), "CueTrace: Meeting erkannt");
+        // A value that is not a language CueTrace has, or not text, falls back to English.
         assert_eq!(seed_language(Some(&serde_json::json!("xx"))), "en");
         assert_eq!(seed_language(Some(&serde_json::json!(5))), "en");
         set_language("en");
@@ -230,11 +230,11 @@ mod tests {
         let _g = LOCK.lock().unwrap();
         set_language("en");
         assert_eq!(text(Msg::OpenDashboard), "Open Dashboard");
-        assert_eq!(text(Msg::Quit), "Quit NexQ");
-        assert_eq!(fmt(Msg::TipIdleWithText, &[("text", "3 meetings")]), "NexQ: Idle · 3 meetings");
+        assert_eq!(text(Msg::Quit), "Quit CueTrace");
+        assert_eq!(fmt(Msg::TipIdleWithText, &[("text", "3 meetings")]), "CueTrace: Idle · 3 meetings");
         assert_eq!(
             fmt(Msg::TipRecordingMicMuted, &[("elapsed", "01:02")]),
-            "NexQ: Recording (Mic Muted) · 01:02 elapsed"
+            "CueTrace: Recording (Mic Muted) · 01:02 elapsed"
         );
     }
 
@@ -386,18 +386,18 @@ mod tests {
             for msg in ALL {
                 let t = translated(lang, *msg).unwrap_or_else(|| panic!("{lang} has no text for {msg:?}"));
                 assert!(!t.trim().is_empty(), "{lang} {msg:?} is empty");
-                // "NexQ: {{text}}" is the same in several languages by design.
+                // "CueTrace: {{text}}" is the same in several languages by design.
                 if *msg != Msg::TipIndexingWithText {
                     assert_ne!(t, english(*msg), "{lang} {msg:?} is still the English text");
                 }
             }
         }
         // Whatever a language has uses a key that is a message, and missing ones fall back to English.
-        let partial: Tables = &[("en", &[("quit", "Quit NexQ"), ("settings", "Settings")]), ("xx", &[("quit", "Salir")])];
+        let partial: Tables = &[("en", &[("quit", "Quit CueTrace"), ("settings", "Settings")]), ("xx", &[("quit", "Salir")])];
         assert_eq!(resolve(partial, "xx", Msg::Quit), "Salir");
         assert_eq!(resolve(partial, "xx", Msg::Settings), "Settings");
-        assert_eq!(resolve(partial, "yy", Msg::Quit), "Quit NexQ");
-        assert_eq!(resolve(partial, "en", Msg::Quit), "Quit NexQ");
+        assert_eq!(resolve(partial, "yy", Msg::Quit), "Quit CueTrace");
+        assert_eq!(resolve(partial, "en", Msg::Quit), "Quit CueTrace");
         let keys: Vec<&str> = ALL.iter().map(|m| m.key()).collect();
         for (code, table) in TRAY_TEXT {
             for (key, _) in table.iter() {
@@ -450,7 +450,7 @@ mod tests {
         for lang in other_languages() {
             for msg in [Msg::TipIdle, Msg::TipRecording, Msg::TipAiProcessing, Msg::TipIndexing] {
                 if let Some(t) = translated(lang, msg) {
-                    assert!(t.starts_with("NexQ"), "{lang} {msg:?}");
+                    assert!(t.starts_with("CueTrace"), "{lang} {msg:?}");
                 }
             }
         }

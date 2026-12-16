@@ -12,14 +12,14 @@ function fromPlugin<T>(read: () => T): T | undefined {
   }
 }
 
-/** The OS NexQ runs on, from the OS plugin, or from the user agent when the plugin is not there. */
+/** The OS CueTrace runs on, from the OS plugin, or from the user agent when the plugin is not there. */
 export function hostOs(platform: string | undefined = fromPlugin(osPlatform)): HostOs {
   if (platform === "windows" || platform === "macos" || platform === "linux") return platform;
   return isMacPlatform() ? "macos" : isLinuxPlatform() ? "linux" : "windows";
 }
 
 /**
- * The CPU architecture NexQ was built for, as Rust names it ("x86_64", "aarch64"), or null when it
+ * The CPU architecture CueTrace was built for, as Rust names it ("x86_64", "aarch64"), or null when it
  * is not known. The user agent cannot tell: WebKit on Apple Silicon still reports an Intel Mac.
  */
 export function hostArch(arch: string | undefined = fromPlugin(osArch)): string | null {

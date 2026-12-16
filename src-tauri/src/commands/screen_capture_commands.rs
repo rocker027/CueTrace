@@ -2,17 +2,17 @@
 //!
 //! Every capture starts with the area picker (`screen_picker_commands`): all
 //! monitors are grabbed once, the user drags a rectangle on a frozen copy, and
-//! only that crop is encoded or read. The grab leaves NexQ's own windows out.
+//! only that crop is encoded or read. The grab leaves CueTrace's own windows out.
 //!
 //! The picture lives in memory only: it is grabbed, shrunk, PNG-encoded and
 //! handed to the frontend as raw bytes. Nothing is written to disk, and
 //! nothing about the picture is logged (only steps, timings and error codes).
 //!
 //! Windows only for now: GDI `BitBlt` from the screen device context. It
-//! respects `WDA_EXCLUDEFROMCAPTURE`, so NexQ's own windows are left out of
+//! respects `WDA_EXCLUDEFROMCAPTURE`, so CueTrace's own windows are left out of
 //! the shot: for the instant of the grab the windows on screen get that flag
 //! (unless "Hide from screen share" has it on already) and get their old
-//! setting back right after (`stealth_commands::leave_out_of_capture`). NexQ
+//! setting back right after (`stealth_commands::leave_out_of_capture`). CueTrace
 //! never hides or moves its windows, and never touches a hidden one. Other
 //! systems get a clear error.
 
@@ -255,7 +255,7 @@ pub(crate) fn monitor_layout() -> Result<(Vec<Rect>, usize), UserError> {
     platform::layout()
 }
 
-/// The pixels of every monitor in `rects`, grabbed once with NexQ's own windows
+/// The pixels of every monitor in `rects`, grabbed once with CueTrace's own windows
 /// left out (only for the grab itself: the guard is gone before the picture is
 /// shown or read).
 pub(crate) fn grab_without_nexq(windows: &[isize], rects: &[Rect]) -> Result<Vec<Frame>, UserError> {

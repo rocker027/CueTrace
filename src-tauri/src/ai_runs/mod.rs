@@ -223,7 +223,7 @@ pub enum AiRunError {
     /// request again and retry, or give up when it was built from material that is gone.
     #[error("{}", scope_changed_text())]
     ScopeChanged,
-    /// A failure NexQ words itself (a message of `backend.json`), not a provider's own text.
+    /// A failure CueTrace words itself (a message of `backend.json`), not a provider's own text.
     #[error("{0}")]
     Coded(UserError),
     #[error("{message}")]
@@ -245,7 +245,7 @@ impl AiRunError {
         }
     }
 
-    /// The error as a message for people, with a code the window translates, for the cases NexQ words itself
+    /// The error as a message for people, with a code the window translates, for the cases CueTrace words itself
     /// (a prompt that is too long, a live answer that took priority, and its own sentences such as a missing
     /// key). What a provider said stays English text with no code.
     pub fn user_error(&self) -> UserError {

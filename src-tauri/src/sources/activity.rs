@@ -54,7 +54,7 @@ impl SourceActivity {
         }
     }
 
-    /// A line made of names only (no text of NexQ's own to translate).
+    /// A line made of names only (no text of CueTrace's own to translate).
     pub fn plain(kind: SourceKind, label: String, chip: Option<SourceChip>) -> Self {
         SourceActivity { kind, label, chip, chip_only: false, code: None, params: None }
     }

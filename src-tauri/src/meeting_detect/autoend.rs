@@ -131,7 +131,7 @@ impl AutoEnd {
 
     /// One detection sample. `seen` lists every call on the line now;
     /// `auto_end_on` is the setting (and detection being on at all);
-    /// `meeting_active` whether NexQ is recording.
+    /// `meeting_active` whether CueTrace is recording.
     pub fn tick(&mut self, now: Instant, seen: &[DetectedMeeting], auto_end_on: bool, meeting_active: bool) -> Vec<AutoEndEvent> {
         let counting = self.is_counting();
         let cancel = |counting: bool| if counting { vec![AutoEndEvent::Cancelled] } else { Vec::new() };

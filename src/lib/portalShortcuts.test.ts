@@ -41,7 +41,7 @@ beforeEach(() => {
 });
 
 describe("portal shortcuts", () => {
-  it("suggests NexQ's keys in the XDG shortcuts format", () => {
+  it("suggests CueTrace's keys in the XDG shortcuts format", () => {
     expect(xdgTrigger("CmdOrCtrl+M")).toBe("CTRL+m");
     expect(xdgTrigger("CmdOrCtrl+B")).toBe("CTRL+b");
     expect(xdgTrigger("CmdOrCtrl+Shift+H")).toBe("CTRL+SHIFT+h");

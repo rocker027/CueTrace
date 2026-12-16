@@ -12,7 +12,7 @@ import type { AIScenario, AppPolicy, MeetingDetectionConfig } from "../lib/types
 const DISMISS_SECS = [30, 60, 120, 0] as const;
 const CHECK_SECS = [1, 2, 3, 5, 10] as const;
 
-/** Settings → General: offer to start NexQ when a call app starts a meeting. */
+/** Settings → General: offer to start CueTrace when a call app starts a meeting. */
 export function MeetingDetectionSettings() {
   const t = useT("settings");
   const config = useConfigStore((s) => s.meetingDetection);

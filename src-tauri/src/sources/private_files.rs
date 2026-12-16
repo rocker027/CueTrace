@@ -123,8 +123,8 @@ pub fn remove_private_file(path: &Path) {
     }
 }
 
-/// App start: delete files whose owning NexQ process is gone (a crash or a
-/// kill left them). Files of this process and of another running NexQ stay.
+/// App start: delete files whose owning CueTrace process is gone (a crash or a
+/// kill left them). Files of this process and of another running CueTrace stay.
 /// Returns how many were deleted.
 pub fn cleanup_leftovers(dir: &Path) -> usize {
     let Ok(dir) = checked_dir(dir, false) else { return 0 };

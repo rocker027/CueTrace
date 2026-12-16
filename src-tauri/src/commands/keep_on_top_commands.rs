@@ -1,12 +1,12 @@
 use tauri::{command, AppHandle, Manager};
 
-/// Which NexQ windows stay above other apps ("Keep NexQ on top").
+/// Which CueTrace windows stay above other apps ("Keep CueTrace on top").
 ///
 /// The frontend sends the mode from the saved `keepOnTop` setting:
 /// - `meeting`: the setting was never changed. Only the live meeting window is
 ///   on top, as it has always been (`tauri.conf.json` builds it that way).
 /// - `all`: the user turned it on. The live meeting window and the dashboard.
-/// - `off`: the user turned it off. No NexQ window is on top.
+/// - `off`: the user turned it off. No CueTrace window is on top.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Meeting,

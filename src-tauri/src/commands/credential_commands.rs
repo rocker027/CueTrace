@@ -79,7 +79,7 @@ fn writable_slot(provider: &str, endpoint: Option<&str>) -> Result<String, UserE
         "custom" => endpoint_slot(provider, endpoint.ok_or_else(|| UserError::new("credentials.invalidEndpoint"))?),
         "whisper_api_custom_key" => crate::stt::whisper_api::custom_key_slot(endpoint.ok_or_else(|| UserError::new("credentials.invalidEndpoint"))?),
         name if endpoint.is_none() && (readable_setting(name) || provider_secret(name)) => Ok(name.to_owned()),
-        _ => Err(UserError::new("credentials.managedByNexQ")),
+        _ => Err(UserError::new("credentials.managedByCueTrace")),
     }
 }
 

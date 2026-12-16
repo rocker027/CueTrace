@@ -522,7 +522,7 @@ mod tests {
 
     #[test]
     fn terms_are_trimmed_folded_and_checked() {
-        assert_eq!(clean_term("  NexQ  ").unwrap(), "NexQ");
+        assert_eq!(clean_term("  CueTrace  ").unwrap(), "CueTrace");
         assert_eq!(clean_term("Acme \t\n Corp").unwrap(), "Acme Corp");
         assert_eq!(clean_term("\u{feff}Kubernetes").unwrap(), "Kubernetes");
         assert_eq!(clean_term("   "), Err(Problem::Empty));
@@ -537,7 +537,7 @@ mod tests {
     #[test]
     fn a_list_drops_duplicates_without_regard_to_case_and_counts_what_it_dropped() {
         let c = clean_list(&["NexQ", "nexq", " NEXQ ", "Zoom", "", "x".repeat(101).as_str()], &[]);
-        assert_eq!(c.terms, v(&["NexQ", "Zoom"]));
+        assert_eq!(c.terms, v(&["CueTrace", "Zoom"]));
         assert_eq!(c.duplicates, 2);
         assert_eq!(c.invalid, 2);
         // against terms already there
@@ -640,7 +640,7 @@ mod tests {
         replace(&conn, None, &v(&["Mine", "Zed"])).unwrap();
         // the file's table is gone (a database from before step 20, or damaged)
         conn.execute_batch("ALTER TABLE vocabulary_terms RENAME TO vocabulary_terms_aside").unwrap();
-        let err = move_keyterms(&conn, &["NexQ"]).unwrap_err();
+        let err = move_keyterms(&conn, &["CueTrace"]).unwrap_err();
         assert!(err.is("database.readFailed"), "{err}");
         assert!(try_list(&conn, None).is_err(), "reading it for the person is an error too, not an empty list");
         assert!(list(&conn, None).is_empty(), "a meeting starting does without");
@@ -658,12 +658,12 @@ mod tests {
              BEGIN SELECT RAISE(ABORT, 'refused'); END;",
         )
         .unwrap();
-        assert!(move_keyterms(&conn, &["NexQ", "Acme"]).is_err());
+        assert!(move_keyterms(&conn, &["CueTrace", "Acme"]).is_err());
         assert_eq!(list_of(&conn), v(&["Mine", "Zed"]), "the person's list is exactly as it was");
         // retry once the cause is gone: it completes
         conn.execute_batch("DROP TRIGGER refuse_acme").unwrap();
-        let done = move_keyterms(&conn, &["NexQ", "Acme"]).unwrap();
-        assert_eq!(done.terms, v(&["NexQ", "Acme", "Mine", "Zed"]));
+        let done = move_keyterms(&conn, &["CueTrace", "Acme"]).unwrap();
+        assert_eq!(done.terms, v(&["CueTrace", "Acme", "Mine", "Zed"]));
     }
 
     /// The workspace order is unchanged by the one vocabulary: pinned through the function a meeting uses.
@@ -684,8 +684,8 @@ mod tests {
 
     #[test]
     fn workspace_terms_come_first_and_repeats_go() {
-        let merged = merge(&v(&["Acme", "Zed"]), &v(&["zed", "NexQ", "ACME"]));
-        assert_eq!(merged, v(&["Acme", "Zed", "NexQ"]));
+        let merged = merge(&v(&["Acme", "Zed"]), &v(&["zed", "CueTrace", "ACME"]));
+        assert_eq!(merged, v(&["Acme", "Zed", "CueTrace"]));
         assert_eq!(merge(&[], &v(&["a"])), v(&["a"]));
         assert!(merge(&[], &[]).is_empty());
     }
@@ -739,15 +739,15 @@ mod tests {
     fn a_workspace_meeting_sends_deepgram_its_own_terms_then_the_moved_keyterms_then_the_global_list() {
         let conn = db();
         replace(&conn, None, &v(&["Globex", "Initech"])).unwrap();
-        move_keyterms(&conn, &["Kubernetes", "NexQ"]).unwrap();
+        move_keyterms(&conn, &["Kubernetes", "CueTrace"]).unwrap();
         replace(&conn, Some("ws1"), &v(&["Acme", "Zephyr"])).unwrap();
         let merged = merged_for_home(&conn, Some("ws1"));
-        assert_eq!(merged, v(&["Acme", "Zephyr", "Kubernetes", "NexQ", "Globex", "Initech"]));
+        assert_eq!(merged, v(&["Acme", "Zephyr", "Kubernetes", "CueTrace", "Globex", "Initech"]));
         // what the Deepgram provider is handed: the saved keyterms are cleared, only the vocabulary remains
         let sent = deepgram_keyterms("nova-3", &[], &merged);
         assert_eq!(sent, merged);
         // a meeting without a workspace list gets the moved keyterms at the top of the global list
-        assert_eq!(deepgram_keyterms("nova-3", &[], &merged_for_home(&conn, None)), v(&["Kubernetes", "NexQ", "Globex", "Initech"]));
+        assert_eq!(deepgram_keyterms("nova-3", &[], &merged_for_home(&conn, None)), v(&["Kubernetes", "CueTrace", "Globex", "Initech"]));
     }
 
     #[test]
@@ -764,8 +764,8 @@ mod tests {
     #[test]
     fn whisper_prompt_keeps_the_persons_text_and_stops_at_the_budget() {
         assert_eq!(whisper_prompt("", &[]), "");
-        assert_eq!(whisper_prompt("", &v(&["NexQ", "Zoom"])), "NexQ, Zoom");
-        assert_eq!(whisper_prompt("  Talk about releases.  ", &v(&["NexQ", "Zoom"])), "Talk about releases. NexQ, Zoom");
+        assert_eq!(whisper_prompt("", &v(&["CueTrace", "Zoom"])), "CueTrace, Zoom");
+        assert_eq!(whisper_prompt("  Talk about releases.  ", &v(&["CueTrace", "Zoom"])), "Talk about releases. CueTrace, Zoom");
         assert_eq!(whisper_prompt("Only this.", &[]), "Only this.");
 
         let many: Vec<String> = (0..500).map(|i| format!("term{i}")).collect();
@@ -804,10 +804,10 @@ mod tests {
     #[test]
     fn the_spelling_reference_is_short_stable_and_empty_without_terms() {
         assert_eq!(spelling_reference(&[]), "");
-        let r = spelling_reference(&v(&["NexQ", "Acme Corp"]));
+        let r = spelling_reference(&v(&["CueTrace", "Acme Corp"]));
         assert!(r.starts_with("Spelling reference:"));
-        assert!(r.ends_with("NexQ; Acme Corp."));
-        assert_eq!(r, spelling_reference(&v(&["NexQ", "Acme Corp"])), "the same text each time keeps a cached prefix valid");
+        assert!(r.ends_with("CueTrace; Acme Corp."));
+        assert_eq!(r, spelling_reference(&v(&["CueTrace", "Acme Corp"])), "the same text each time keeps a cached prefix valid");
 
         let many: Vec<String> = (0..1000).map(|i| format!("longterm{i}")).collect();
         let used = spelling_terms(&many);
@@ -819,9 +819,9 @@ mod tests {
     #[test]
     fn the_reference_goes_after_the_prompt_and_nothing_changes_without_terms() {
         assert_eq!(with_spelling_reference("Base.".into(), &[]), "Base.");
-        let p = with_spelling_reference("Base.".into(), &v(&["NexQ"]));
+        let p = with_spelling_reference("Base.".into(), &v(&["CueTrace"]));
         assert!(p.starts_with("Base.\n\nSpelling reference:"));
-        assert!(with_spelling_reference(String::new(), &v(&["NexQ"])).starts_with("Spelling reference:"));
+        assert!(with_spelling_reference(String::new(), &v(&["CueTrace"])).starts_with("Spelling reference:"));
     }
 
     #[test]
@@ -829,12 +829,12 @@ mod tests {
         let conn = db();
         assert!(list(&conn, None).is_empty());
         let stored = replace(&conn, None, &v(&["NexQ", "nexq", "Zoom", " "])).unwrap();
-        assert_eq!(stored, v(&["NexQ", "Zoom"]));
+        assert_eq!(stored, v(&["CueTrace", "Zoom"]));
         replace(&conn, Some("ws1"), &v(&["Acme"])).unwrap();
-        assert_eq!(list(&conn, None), v(&["NexQ", "Zoom"]));
+        assert_eq!(list(&conn, None), v(&["CueTrace", "Zoom"]));
         assert_eq!(list(&conn, Some("ws1")), v(&["Acme"]));
-        replace(&conn, None, &v(&["Zoom", "NexQ"])).unwrap();
-        assert_eq!(list(&conn, None), v(&["Zoom", "NexQ"]), "the order kept is the order saved");
+        replace(&conn, None, &v(&["Zoom", "CueTrace"])).unwrap();
+        assert_eq!(list(&conn, None), v(&["Zoom", "CueTrace"]), "the order kept is the order saved");
         replace(&conn, None, &[]).unwrap();
         assert!(list(&conn, None).is_empty());
         assert_eq!(list(&conn, Some("ws1")), v(&["Acme"]));

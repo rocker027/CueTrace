@@ -1,4 +1,4 @@
-// The one-time "star NexQ on GitHub" card. This file holds the decisions and
+// The one-time "star CueTrace on GitHub" card. This file holds the decisions and
 // constants; useStarPrompt wires them to the app and StarPrompt draws the card.
 import type { MeetingSummary } from "./types";
 
@@ -87,7 +87,7 @@ export interface StarPromptBlockers {
   notOnLauncher: boolean;
   updateDialogOpen: boolean;
   updateToastShowing: boolean;
-  /** NexQ is about to restart into an update. */
+  /** CueTrace is about to restart into an update. */
   installing: boolean;
 }
 

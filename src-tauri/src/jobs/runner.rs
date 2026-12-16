@@ -259,7 +259,7 @@ pub fn attach(app: &AppHandle) {
         ));
         let interrupted = engine.start_up();
         if interrupted > 0 {
-            log::info!("{interrupted} job(s) were interrupted when NexQ last closed");
+            log::info!("{interrupted} job(s) were interrupted when CueTrace last closed");
         }
         let runner = Arc::new(JobRunner { engine: engine.clone(), wake: Notify::new() });
         if RUNNER.set(runner.clone()).is_err() {

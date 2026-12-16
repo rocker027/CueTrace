@@ -28,7 +28,7 @@
 //!   says so (OpenCode, see [`super::opencode`]), else as an `## Instructions`
 //!   block in front of the first prompt.
 //! - [`AcpProfile`] (`profile.rs`) holds what differs per agent: OpenCode
-//!   enforces NexQ's allow-list in its own config and never asks for the
+//!   enforces CueTrace's allow-list in its own config and never asks for the
 //!   tools it allows, names MCP tools `<server>_<tool>`, switches models with
 //!   `session/set_config_option` and takes images.
 
@@ -76,7 +76,7 @@ const STREAM_ERROR_MAX: Duration = Duration::from_secs(60);
 const STDERR_TAIL_LINES: usize = 20;
 
 /// Env vars removed from the child on top of the Claude ones
-/// (`command::STRIPPED_ENV`): an API key or a Vertex/ADC switch in NexQ's
+/// (`command::STRIPPED_ENV`): an API key or a Vertex/ADC switch in CueTrace's
 /// environment must never turn a subscription session into paid API billing.
 pub const ACP_STRIPPED_ENV: [&str; 8] = [
     "GEMINI_API_KEY",
@@ -95,7 +95,7 @@ pub struct AcpLaunch {
     /// The executable (`agy.exe`, see `launch::find_agy`).
     pub program: PathBuf,
     pub args: Vec<String>,
-    /// The process cwd and the session's `cwd`: an empty folder of NexQ's.
+    /// The process cwd and the session's `cwd`: an empty folder of CueTrace's.
     pub cwd: PathBuf,
     /// Delete `cwd` (with whatever the agent put in it) when the session ends.
     /// Set for a folder made for this one session.
@@ -104,7 +104,7 @@ pub struct AcpLaunch {
     pub model: String,
     pub system_prompt: String,
     /// `session/new`'s `mcpServers`: `{name, command, args, env:[{name,value}]}`
-    /// (stdio) or `{type, name, url, headers}`, NexQ's `nexq_notes` server
+    /// (stdio) or `{type, name, url, headers}`, CueTrace's `nexq_notes` server
     /// included. They hold secrets: never logged.
     pub mcp_servers: Vec<Value>,
     pub policy: PermissionPolicy,
@@ -113,7 +113,7 @@ pub struct AcpLaunch {
     /// Env vars to set on the child. They may hold the agent's config (the
     /// system prompt) and a password: never logged.
     pub env_set: Vec<(String, String)>,
-    /// Keep the provider API keys of NexQ's own environment (OpenCode takes
+    /// Keep the provider API keys of CueTrace's own environment (OpenCode takes
     /// the keys the user gave it that way); by default they are removed so a
     /// subscription session cannot turn into paid API billing.
     pub keep_provider_env: bool,
@@ -128,7 +128,7 @@ pub struct AcpLaunch {
     /// A session needs a model picked for it: with none, the agent would use
     /// a default of its own (OpenCode: whatever its first provider offers, a
     /// free cloud model or a key from the environment that bills the user).
-    /// NexQ never lets it choose, so the session is refused. A probe has none.
+    /// CueTrace never lets it choose, so the session is refused. A probe has none.
     pub require_model: bool,
 }
 
@@ -210,7 +210,7 @@ struct Shared {
     exit_status: Mutex<Option<String>>,
     /// Short name of the agent for messages (`agy`).
     label: String,
-    /// `toolCallId` -> what NexQ answered to its permission request, this turn.
+    /// `toolCallId` -> what CueTrace answered to its permission request, this turn.
     /// A call that is not here was never asked about.
     decisions: Mutex<HashMap<String, Decision>>,
     /// A folder made for this session, deleted with the process.
@@ -296,7 +296,7 @@ impl Shared {
         }
     }
 
-    /// What NexQ answered for this tool call, `None` when it was never asked
+    /// What CueTrace answered for this tool call, `None` when it was never asked
     /// (and always for an empty id).
     fn decision(&self, tool_call_id: &str) -> Option<Decision> {
         self.decisions.lock().unwrap().get(tool_call_id).cloned()
@@ -329,7 +329,7 @@ impl Shared {
     }
 }
 
-/// NexQ's answer to one permission request.
+/// CueTrace's answer to one permission request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Decision {
     /// The tool name the request carried.
@@ -337,10 +337,10 @@ struct Decision {
     allowed: bool,
 }
 
-/// Does this tool update break the rules? `decision` is what NexQ answered
+/// Does this tool update break the rules? `decision` is what CueTrace answered
 /// for the call's id (`None`: never asked); `initial` is the `tool_call`
 /// announcement, as opposed to a `tool_call_update`. `Some(reason)` means the
-/// agent ran, or is running, something NexQ did not approve.
+/// agent ran, or is running, something CueTrace did not approve.
 ///
 /// What `agy` 1.5.14 sends (checked live): `tool_call` `in_progress`, then
 /// `tool_call_update` `pending`, the permission request, then for a refused
@@ -359,7 +359,7 @@ fn tool_breach(decision: Option<&Decision>, info: &acp::ToolCallInfo, initial: b
             }
             None
         }
-        Some(_) => (status == Some("completed")).then(|| format!("the agent ran {shown} after NexQ refused it")),
+        Some(_) => (status == Some("completed")).then(|| format!("the agent ran {shown} after CueTrace refused it")),
         // The agent's own config allows this call and it never asks about it.
         None if config_approved => None,
         None => {
@@ -368,7 +368,7 @@ fn tool_breach(decision: Option<&Decision>, info: &acp::ToolCallInfo, initial: b
                 Some("in_progress") => !initial,
                 _ => false,
             };
-            ran.then(|| format!("the agent ran {shown} without NexQ's approval"))
+            ran.then(|| format!("the agent ran {shown} without CueTrace's approval"))
         }
     }
 }
@@ -376,7 +376,7 @@ fn tool_breach(decision: Option<&Decision>, info: &acp::ToolCallInfo, initial: b
 fn breach_error(profile: AcpProfile, tool: &str) -> AgentError {
     AgentError::Cli(
         AgentErrorKind::Other,
-        format!("{} used its own {tool} tool, which NexQ does not allow. The session was closed.", profile.display()),
+        format!("{} used its own {tool} tool, which CueTrace does not allow. The session was closed.", profile.display()),
     )
 }
 
@@ -792,7 +792,7 @@ async fn drive_turn(
                         } else if !info.title.is_empty() {
                             tool_names.entry(info.id.clone()).or_insert_with(|| info.title.clone());
                         }
-                        // A tool that ran (or runs) without NexQ's approval: the agent
+                        // A tool that ran (or runs) without CueTrace's approval: the agent
                         // auto-allowed it. Kill the process (a cancel would only ask
                         // the agent to stop itself).
                         let initial = update["sessionUpdate"].as_str() == Some("tool_call");
@@ -831,7 +831,7 @@ async fn drive_turn(
                     // was announced but never asked about (it ran, or may have).
                     if outcome.is_ok() {
                         if let Some(tool) = undecided_builtin(&announced, &tool_names, &shared, &servers) {
-                            shared.terminate(&format!("the agent started {tool} without asking NexQ"));
+                            shared.terminate(&format!("the agent started {tool} without asking CueTrace"));
                             break Err(breach_error(shared.profile, &tool));
                         }
                     }
@@ -976,7 +976,7 @@ async fn handshake(
 ) -> Result<Opened, AgentError> {
     let init = rpc(shared, events, next_id, "initialize", acp::initialize_params()).await?;
     let agent = acp::parse_initialize(&init);
-    // NexQ's lock-down is written for one release line: the agent itself says which it is.
+    // CueTrace's lock-down is written for one release line: the agent itself says which it is.
     if h.profile == AcpProfile::OpenCode {
         super::opencode::check_tested_version(Some(&agent.version))
             .map_err(|message| AgentError::Cli(AgentErrorKind::Outdated, message))?;
@@ -1009,7 +1009,7 @@ async fn handshake(
         return Err(AgentError::Cli(
             AgentErrorKind::NoModel,
             format!(
-                "{} has no model picked for NexQ. Pick a model in Settings (sign in first with `opencode auth login` if none is listed).",
+                "{} has no model picked for CueTrace. Pick a model in Settings (sign in first with `opencode auth login` if none is listed).",
                 h.profile.display()
             ),
         ));
@@ -1020,8 +1020,8 @@ async fn handshake(
     Ok(Opened { agent, session, system_prompt_in_meta: in_meta })
 }
 
-/// Make the agent NexQ defined the session's mode, or refuse the session: one
-/// that is not in it is not under NexQ's lock-down.
+/// Make the agent CueTrace defined the session's mode, or refuse the session: one
+/// that is not in it is not under CueTrace's lock-down.
 async fn select_required_mode(
     shared: &Shared,
     events: &mut mpsc::UnboundedReceiver<Event>,
@@ -1034,7 +1034,7 @@ async fn select_required_mode(
         return Err(AgentError::Cli(
             AgentErrorKind::Other,
             format!(
-                "{} did not load NexQ's settings (no \"{required}\" agent in {:?}), so the session was not started.",
+                "{} did not load CueTrace's settings (no \"{required}\" agent in {:?}), so the session was not started.",
                 profile.display(),
                 session.modes
             ),
@@ -1045,7 +1045,7 @@ async fn select_required_mode(
     }
     let params = acp::set_config_option_params(&session.session_id, "mode", required);
     rpc(shared, events, next_id, "session/set_config_option", params).await.map(|_| ()).map_err(|e| match e {
-        AgentError::Cli(kind, msg) => AgentError::Cli(kind, format!("could not switch {} to NexQ's agent: {msg}", profile.display())),
+        AgentError::Cli(kind, msg) => AgentError::Cli(kind, format!("could not switch {} to CueTrace's agent: {msg}", profile.display())),
         other => other,
     })
 }
@@ -1485,7 +1485,7 @@ mod tests {
         for key in ["OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"] {
             assert!(!kept.contains_key(key), "{key} must be left alone");
         }
-        // ... the config variables of the user's are removed, and what NexQ sets is set (and wins).
+        // ... the config variables of the user's are removed, and what CueTrace sets is set (and wins).
         assert_eq!(kept.get("OPENCODE_CONFIG"), Some(&None));
         assert_eq!(kept.get("OPENCODE_DB"), Some(&Some("C:\\nexq\\db".to_string())));
         assert_eq!(kept.get("XDG_CONFIG_HOME"), Some(&Some("C:\\nexq\\cfg".to_string())));
@@ -1614,7 +1614,7 @@ mod tests {
         v["params"]["update"].clone()
     }
 
-    /// Answers every request NexQ sends: `reply(method, params)` gives the
+    /// Answers every request CueTrace sends: `reply(method, params)` gives the
     /// `session/update`s to send first and the response. Every request is logged.
     fn fake_agent(
         profile: AcpProfile,
@@ -1733,11 +1733,11 @@ mod tests {
 
     #[tokio::test]
     async fn an_opencode_session_outside_the_nexq_agent_is_refused() {
-        // `build` and `plan` only: NexQ's config did not load, so nothing locks the session down.
+        // `build` and `plan` only: CueTrace's config did not load, so nothing locks the session down.
         let (shared, mut events, log) = fake_agent(AcpProfile::OpenCode, None, opencode_replies("opencode_session_new_not_nexq.json"));
         let hello = opencode_hello(Path::new("C:\\w"), "anthropic/claude-sonnet-4-5", "", false);
         let err = handshake(&shared, &mut events, &AtomicU64::new(1), &hello).await.err().expect("refused");
-        assert!(err.to_string().contains("did not load NexQ's settings"), "{err}");
+        assert!(err.to_string().contains("did not load CueTrace's settings"), "{err}");
         assert!(!methods(&log).iter().any(|m| m == "session/set_config_option"), "nothing was changed");
     }
 
@@ -1798,7 +1798,7 @@ mod tests {
         let hello = opencode_hello(Path::new("C:\\w"), "", "", true);
         let err = handshake(&shared, &mut events, &AtomicU64::new(1), &hello).await.err().expect("refused");
         assert_eq!(err.kind(), AgentErrorKind::NoModel);
-        assert!(err.to_string().contains("no model picked for NexQ") && err.to_string().contains("opencode auth login"), "{err}");
+        assert!(err.to_string().contains("no model picked for CueTrace") && err.to_string().contains("opencode auth login"), "{err}");
         assert!(!methods(&log).iter().any(|m| m == "session/set_config_option"));
         // A probe lists the models (no model needed), and a picked model is used.
         let (shared, mut events, _) = fake_agent(AcpProfile::OpenCode, None, opencode_replies("opencode_session_new.json"));
@@ -1928,7 +1928,7 @@ mod tests {
             assert!(err.to_string().contains(&format!("OpenCode used its own {title} tool")), "{title}: {err}");
             assert!(!session.shared.alive.load(Ordering::SeqCst), "{title}: the session was killed");
         }
-        // A tool of an MCP server NexQ did not allow is a built-in as far as the watch goes.
+        // A tool of an MCP server CueTrace did not allow is a built-in as far as the watch goes.
         let first = json!({ "sessionUpdate": "tool_call", "toolCallId": "c2", "title": "nexq_notes_write_note", "status": "pending" });
         let then = json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c2", "status": "completed" });
         let (session, _) = opencode_session(opencode_agent(true), move || vec![first.clone(), then.clone()]).await;
@@ -2141,7 +2141,7 @@ mod tests {
         let err = session.ask_with_images("q", &images, no_delta(), Arc::new(CancelToken::new())).await.unwrap_err();
         assert_eq!(err.kind(), AgentErrorKind::Other);
         assert!(methods(&log).is_empty(), "nothing was sent");
-        // Antigravity advertises images too, but NexQ never sends it any: only the OpenCode profile does.
+        // Antigravity advertises images too, but CueTrace never sends it any: only the OpenCode profile does.
         let (mut session, log) = opencode_session(opencode_agent(true), || vec![text_chunk("x")]).await;
         session.profile = AcpProfile::Generic;
         assert!(session.ask_with_images("q", &images, no_delta(), Arc::new(CancelToken::new())).await.is_err());

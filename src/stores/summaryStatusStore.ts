@@ -1,4 +1,4 @@
-// Where the summary of each meeting stands while NexQ writes it without a view (after a meeting,
+// Where the summary of each meeting stands while CueTrace writes it without a view (after a meeting,
 // "Summarize" in a meeting's menu): being written, or failed with a short reason. The Summary
 // tab of the meeting reads this, so a failure shows there with Try again. In memory only: after a
 // restart a meeting without a summary simply offers Summarize again. Nothing retries by itself.

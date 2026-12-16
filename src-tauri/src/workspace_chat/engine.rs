@@ -130,7 +130,7 @@ fn title_of(conn: &rusqlite::Connection, kind: &str, id: &str) -> String {
 
 /// How an answer finds its material, for the graphic and its help: "plain" (everything fits, or the
 /// search uses the question's own words), "agent" (a subscription agent opens the meetings and folders
-/// itself), "tools" (the model asks NexQ for more while it answers) or "rewrite" (search words the
+/// itself), "tools" (the model asks CueTrace for more while it answers) or "rewrite" (search words the
 /// model suggested are added to the question first; also what a preview expects of a model that can't
 /// call tools, except at Lean depth).
 pub fn mode_of(cli: bool, ladder: bool, tools: bool, rewritten: bool, depth: Depth) -> &'static str {

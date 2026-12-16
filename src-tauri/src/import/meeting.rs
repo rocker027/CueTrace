@@ -75,7 +75,7 @@ fn fill(conn: &Connection, id: &str, new: &NewImport<'_>, typed_title: bool, lin
     if let Err(e) = tx.execute("UPDATE meetings SET source = 'import' WHERE id = ?1", params![id]) {
         log::debug!("import: meetings.source not set: {e}");
     }
-    // Retention counts a meeting's age from when it was added to NexQ, not from when
+    // Retention counts a meeting's age from when it was added to CueTrace, not from when
     // the recording was made: a year-old file added today is not expired. (The column is
     // missing only if the retention upgrade did not run, and then nothing reads it.)
     if let Err(e) = tx.execute("UPDATE meetings SET added_at = ?2 WHERE id = ?1", params![id, chrono::Utc::now().to_rfc3339()]) {

@@ -12,7 +12,7 @@ import { speakersReason } from "../../lib/recognizePeople";
 export type LearnPrompt =
   /** A new name with a voice signature in this meeting: "Remember Jill's voice?" */
   | { kind: "remember"; name: string }
-  /** The name of a person NexQ knows, and the voice agrees: "Update Jill's voice with this meeting?" */
+  /** The name of a person CueTrace knows, and the voice agrees: "Update Jill's voice with this meeting?" */
   | { kind: "update"; name: string; personId: string }
   /** This speaker has no voice signature in this meeting: "Find this voice". */
   | { kind: "find"; name: string; waiting: boolean; missed: boolean };

@@ -105,7 +105,7 @@ let capturing = false;
  * takes the whole screen under the pointer). A cancelled pick does nothing.
  * Otherwise every press runs the Ctrl+B show path (show, unminimize, focus),
  * also when the overlay is already visible, so the cursor ends up in the Ask
- * box, and a failure is seen. The overlay is shown after the capture, so NexQ
+ * box, and a failure is seen. The overlay is shown after the capture, so CueTrace
  * is only in the picture when it was already on screen (and not hidden from
  * screen share). Failures show a toast.
  */

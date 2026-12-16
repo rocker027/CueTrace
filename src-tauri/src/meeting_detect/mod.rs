@@ -1,5 +1,5 @@
 //! Meeting detection: notice when a call app (Zoom, Teams, Google Meet,
-//! Webex…) starts a meeting and offer to start NexQ, like Notion's desktop
+//! Webex…) starts a meeting and offer to start CueTrace, like Notion's desktop
 //! meeting detection. Only *which process* holds an active microphone session
 //! and its window titles are read — never any audio.
 //!
@@ -158,8 +158,8 @@ pub fn start(app: &AppHandle) {
             std::thread::sleep(interval);
             let config = with_detector(|d| d.config.clone());
             let meeting_active = app.state::<AppState>().meeting_active.load(Ordering::SeqCst);
-            // Sampling is skipped while off; while NexQ records the tracker still
-            // follows the call so it doesn't prompt for it once NexQ stops.
+            // Sampling is skipped while off; while CueTrace records the tracker still
+            // follows the call so it doesn't prompt for it once CueTrace stops.
             let calls = if config.enabled {
                 let capturing = probe::capturing_processes();
                 if rules::may_be_call(&capturing) {
@@ -246,7 +246,7 @@ fn handle_auto_end(app: &AppHandle, event: AutoEndEvent) {
         AutoEndEvent::NewCall(call) => {
             log::info!("{} took over from the call: ending the meeting and offering the new call", call.app_name);
             stop_meeting(app);
-            // The new call is offered, or started, by its app's policy once NexQ is free.
+            // The new call is offered, or started, by its app's policy once CueTrace is free.
             with_detector(|d| d.tracker.reoffer());
             close_island(app);
         }

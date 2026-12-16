@@ -243,7 +243,7 @@ describe("SpeakersTab speaker memory", () => {
     expect(screen.getByRole("button", { name: "Rename Erin" })).toBeInTheDocument();
   });
 
-  it("the name of a person NexQ knows asks 'Update Jack's voice with this meeting?' and Update adds the voice", async () => {
+  it("the name of a person CueTrace knows asks 'Update Jack's voice with this meeting?' and Update adds the voice", async () => {
     ipc.resolvePersonForName.mockResolvedValue({ enabled: true, has_print: true, can_learn: true, candidates: [jack()], auto_link: "p-jack" });
     render(<SpeakersTab meeting={meeting} />);
     await renameTo("Jack");
@@ -260,7 +260,7 @@ describe("SpeakersTab speaker memory", () => {
     render(<SpeakersTab meeting={meeting} />);
     await renameTo("Erin");
     const prompt = await screen.findByTestId("learn-prompt-find");
-    expect(within(prompt).getByText("NexQ has no voice for this speaker in this meeting yet.")).toBeInTheDocument();
+    expect(within(prompt).getByText("CueTrace has no voice for this speaker in this meeting yet.")).toBeInTheDocument();
     await waitFor(() => expect(ipc.getRecognizeInfo).toHaveBeenCalledWith("past-1"));
     await userEvent.click(within(prompt).getByRole("button", { name: "Find this voice" }));
     expect(ipc.startRecognizePeople).toHaveBeenCalledWith("past-1");
@@ -281,7 +281,7 @@ describe("SpeakersTab speaker memory", () => {
     await screen.findByTestId("learn-prompt-progress");
     await waitFor(() => expect(ipc.found).toBeDefined());
     await act(async () => ipc.found?.({ meeting_id: "past-1", recognize: true, kind: "voices", review_ready: false }));
-    expect(await screen.findByText("NexQ could not find this voice in the recording.")).toBeInTheDocument();
+    expect(await screen.findByText("CueTrace could not find this voice in the recording.")).toBeInTheDocument();
   });
 
   it("reads the people again when a run of this meeting ends and when it is undone", async () => {

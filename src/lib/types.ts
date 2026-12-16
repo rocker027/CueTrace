@@ -1,5 +1,5 @@
 // ============================================================================
-// NexQ TypeScript Types — Single source of truth
+// CueTrace TypeScript Types — Single source of truth
 // All types mirror Rust structs. Other sub-PRDs IMPORT from here only.
 // ============================================================================
 
@@ -480,16 +480,16 @@ export interface ClaudeCliStatus {
   version: string | null;
   /** null when not installed or the `auth status` probe failed. */
   auth: ClaudeAuthStatus | null;
-  /** Not installed, but an npm install (`claude.cmd`) was found: NexQ needs the native installer. */
+  /** Not installed, but an npm install (`claude.cmd`) was found: CueTrace needs the native installer. */
   npm_only: boolean;
   /**
-   * Claude: the oldest Claude Code NexQ can launch ("2.1.259"), set only when it
+   * Claude: the oldest Claude Code CueTrace can launch ("2.1.259"), set only when it
    * is installed, its version is known and older than that. OpenCode: the release
-   * line NexQ is tested with ("1.19.x"), set when another release is installed.
+   * line CueTrace is tested with ("1.19.x"), set when another release is installed.
    * null otherwise, and always for Codex and Antigravity.
    */
   required_version: string | null;
-  /** OpenCode: the release line NexQ is tested with ("1.19.x"), always; the only place the pin is written. */
+  /** OpenCode: the release line CueTrace is tested with ("1.19.x"), always; the only place the pin is written. */
   tested_release?: string | null;
 }
 
@@ -668,7 +668,7 @@ export interface PersonInfo {
   last_heard: string | null;
   positive_prints: number;
   seconds: number;
-  /** 0-100: how reliably NexQ recognizes this voice (samples, seconds of speech and how well the samples agree). */
+  /** 0-100: how reliably CueTrace recognizes this voice (samples, seconds of speech and how well the samples agree). */
   confidence: number;
   /** The numbers behind `confidence`: voice samples, effective seconds of speech (each sample counts at most 60 s), and agreement 0-100 (null with fewer than 2 samples). */
   confidence_parts: { samples: number; seconds: number; agreement: number | null };
@@ -1557,7 +1557,7 @@ export interface OpusMtModelStatus {
 
 export type TrayState = "idle" | "recording" | "muted" | "stealth" | "ai_processing" | "indexing";
 
-/** What NexQ does when an app starts a call (mirrors `AppPolicy` in meeting_detect/rules.rs). */
+/** What CueTrace does when an app starts a call (mirrors `AppPolicy` in meeting_detect/rules.rs). */
 export type AppPolicy = "ask" | "auto" | "off";
 
 /**
@@ -1579,7 +1579,7 @@ export interface MeetingDetectionConfig {
   check_interval_secs: number;
 }
 
-/** How NexQ reaches the network (mirrors `ProxyMode` in net/config.rs). */
+/** How CueTrace reaches the network (mirrors `ProxyMode` in net/config.rs). */
 export type ProxyMode = "system" | "none" | "manual";
 
 /**
@@ -1914,7 +1914,7 @@ export interface NotesFolderInfo {
   md_count: number;
   /** The walk stopped at its entry limit: `md_count` is a lower bound. */
   truncated: boolean;
-  /** Why this folder can't be a notes folder (a whole drive, NexQ's private files, the user's home). */
+  /** Why this folder can't be a notes folder (a whole drive, CueTrace's private files, the user's home). */
   problem: string | null;
   /** The code of `problem`, already turned into `problem` in the user's language by `inspectNotesFolder`. */
   problem_code?: string | null;
@@ -2434,7 +2434,7 @@ export type WorkspaceChatErrorKind = "no_key" | "rate_limited" | "unavailable" |
 
 export interface WorkspaceChatErrorEvent extends WorkspaceChatEventBase {
   error: string;
-  /** When `error` is a message NexQ wrote: its code and values, to show it in the user's language (see `backendTextNow`). */
+  /** When `error` is a message CueTrace wrote: its code and values, to show it in the user's language (see `backendTextNow`). */
   code?: string;
   params?: Record<string, unknown>;
   error_kind?: WorkspaceChatErrorKind;
@@ -2531,7 +2531,7 @@ export type EndedKind = "covered" | "limit" | "error" | "plan_limit" | "paused" 
 export interface RunEnded {
   kind: EndedKind;
   detail: string | null;
-  /** With `detail`, when it is a sentence NexQ wrote (not a provider's text). */
+  /** With `detail`, when it is a sentence CueTrace wrote (not a provider's text). */
   detail_code?: string;
   detail_params?: Record<string, unknown>;
 }
@@ -2585,7 +2585,7 @@ export interface NotetakerState {
   total_tokens: number;
   /** Why it paused or stopped (plan limit ...); the final pass adds "Not covered: mm:ss to mm:ss". */
   reason: string | null;
-  /** With `reason`, when it is a sentence NexQ wrote (a provider's own text has none): read it with `codedField`. */
+  /** With `reason`, when it is a sentence CueTrace wrote (a provider's own text has none): read it with `codedField`. */
   reason_code?: string;
   reason_params?: Record<string, unknown>;
   error_kind: string | null;
@@ -2712,7 +2712,7 @@ export interface MemoryAutoRun {
   /** A note saved by an older version has none: it is a failure. */
   kind?: "failed" | "skipped" | "nothing_new";
   reason: string;
-  /** With `reason`, when it is a sentence NexQ wrote: read it with `codedField`. */
+  /** With `reason`, when it is a sentence CueTrace wrote: read it with `codedField`. */
   reason_code?: string;
   reason_params?: Record<string, unknown>;
   /** RFC 3339. */
@@ -2792,9 +2792,9 @@ export interface RetryOpenResult {
 }
 export type DbProblemKind = "unreadable" | "newer" | "upgrade_failed" | "locked";
 
-/** A copy of the database NexQ opened read-only and checked before offering it. */
+/** A copy of the database CueTrace opened read-only and checked before offering it. */
 export interface DbBackup {
-  /** A file name in NexQ's data folder (never a path). */
+  /** A file name in CueTrace's data folder (never a path). */
   name: string;
   /** Epoch ms. */
   created_at: number;

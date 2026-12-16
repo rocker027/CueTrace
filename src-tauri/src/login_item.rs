@@ -1,4 +1,4 @@
-//! "Start on Login": NexQ starts when the user signs in, hidden in the tray.
+//! "Start on Login": CueTrace starts when the user signs in, hidden in the tray.
 //!
 //! On Windows the entry is one value in the current user's `Run` key (`HKCU`, so no admin
 //! rights and no other user is touched). On Linux it is a `.desktop` file in the user's
@@ -126,12 +126,12 @@ fn startup_file() -> Result<std::path::PathBuf, String> {
     if let Some(appimage) = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).filter(|p| p.is_absolute() && p.is_file()) {
         return Ok(appimage);
     }
-    std::env::current_exe().map_err(|e| format!("cannot find NexQ's own file: {e}"))
+    std::env::current_exe().map_err(|e| format!("cannot find CueTrace's own file: {e}"))
 }
 
 #[cfg(not(target_os = "linux"))]
 fn startup_file() -> Result<std::path::PathBuf, String> {
-    std::env::current_exe().map_err(|e| format!("cannot find NexQ's own file: {e}"))
+    std::env::current_exe().map_err(|e| format!("cannot find CueTrace's own file: {e}"))
 }
 
 /// The value name and exe of this run.
@@ -239,7 +239,7 @@ mod xdg_autostart {
     /// refused rather than escaped: no real install path has one.
     fn check_command(command: &str) -> Result<(), String> {
         if command.chars().any(|c| matches!(c, '`' | '$' | '\\' | '%' | '\n' | '\r')) || command.matches('"').count() != 2 {
-            return Err("the path of NexQ has a character a login item cannot hold".to_string());
+            return Err("the path of CueTrace has a character a login item cannot hold".to_string());
         }
         Ok(())
     }
@@ -304,7 +304,7 @@ mod xdg_autostart {
 
         #[test]
         fn the_entry_name_becomes_a_safe_file_name() {
-            assert_eq!(file_stem("NexQ"), "NexQ");
+            assert_eq!(file_stem("CueTrace"), "CueTrace");
             assert_eq!(file_stem("NexQ (com.nexq.r3ctest)"), "NexQ__com.nexq.r3ctest_");
             assert_eq!(file_stem("../x"), ".._x");
         }
@@ -313,20 +313,20 @@ mod xdg_autostart {
         fn the_file_holds_the_command_and_round_trips() {
             let tmp = TempFolder::new("round");
             let mut folder = AutostartFolder::new(tmp.0.join("autostart"));
-            assert_eq!(folder.read("NexQ").unwrap(), None);
+            assert_eq!(folder.read("CueTrace").unwrap(), None);
             let exe = Path::new("/opt/NexQ App/nexq");
-            assert_eq!(apply(&mut folder, "NexQ", exe, true), Ok(Applied::Written));
-            let text = fs::read_to_string(tmp.0.join("autostart").join("NexQ.desktop")).unwrap();
+            assert_eq!(apply(&mut folder, "CueTrace", exe, true), Ok(Applied::Written));
+            let text = fs::read_to_string(tmp.0.join("autostart").join("CueTrace.desktop")).unwrap();
             assert!(text.starts_with("[Desktop Entry]\n"));
-            assert!(text.contains("Name=NexQ\n"));
+            assert!(text.contains("Name=CueTrace\n"));
             assert!(text.contains("Exec=\"/opt/NexQ App/nexq\" --autostart\n"));
-            assert_eq!(folder.read("NexQ").unwrap(), Some(entry_value(exe)));
+            assert_eq!(folder.read("CueTrace").unwrap(), Some(entry_value(exe)));
             // Already right: left alone. Moved: rewritten (paths are case-sensitive here).
-            assert_eq!(apply(&mut folder, "NexQ", exe, true), Ok(Applied::Unchanged));
-            assert_eq!(apply(&mut folder, "NexQ", Path::new("/opt/Other/nexq"), true), Ok(Applied::Written));
-            assert_eq!(apply(&mut folder, "NexQ", Path::new("/opt/Other/nexq"), false), Ok(Applied::Removed));
-            assert_eq!(apply(&mut folder, "NexQ", Path::new("/opt/Other/nexq"), false), Ok(Applied::Unchanged));
-            assert!(!tmp.0.join("autostart").join("NexQ.desktop").exists());
+            assert_eq!(apply(&mut folder, "CueTrace", exe, true), Ok(Applied::Unchanged));
+            assert_eq!(apply(&mut folder, "CueTrace", Path::new("/opt/Other/nexq"), true), Ok(Applied::Written));
+            assert_eq!(apply(&mut folder, "CueTrace", Path::new("/opt/Other/nexq"), false), Ok(Applied::Removed));
+            assert_eq!(apply(&mut folder, "CueTrace", Path::new("/opt/Other/nexq"), false), Ok(Applied::Unchanged));
+            assert!(!tmp.0.join("autostart").join("CueTrace.desktop").exists());
         }
 
         #[test]
@@ -334,10 +334,10 @@ mod xdg_autostart {
             let tmp = TempFolder::new("ids");
             let mut folder = AutostartFolder::new(tmp.0.join("autostart"));
             let exe = Path::new("/opt/nexq/nexq");
-            apply(&mut folder, "NexQ", exe, true).unwrap();
+            apply(&mut folder, "CueTrace", exe, true).unwrap();
             apply(&mut folder, "NexQ (com.nexq.r3ctest)", exe, true).unwrap();
             apply(&mut folder, "NexQ (com.nexq.r3ctest)", exe, false).unwrap();
-            assert!(folder.read("NexQ").unwrap().is_some());
+            assert!(folder.read("CueTrace").unwrap().is_some());
         }
 
         #[test]
@@ -345,7 +345,7 @@ mod xdg_autostart {
             let tmp = TempFolder::new("bad");
             let mut folder = AutostartFolder::new(tmp.0.join("autostart"));
             for path in ["/opt/a$b/nexq", "/opt/a`b/nexq", "/opt/a%b/nexq", "/opt/a\\b/nexq", "/opt/a\"b/nexq", "/opt/a\nb/nexq"] {
-                assert!(apply(&mut folder, "NexQ", Path::new(path), true).is_err(), "{path} should be refused");
+                assert!(apply(&mut folder, "CueTrace", Path::new(path), true).is_err(), "{path} should be refused");
             }
             assert!(!tmp.0.join("autostart").exists());
         }
@@ -470,14 +470,14 @@ mod windows_run {
         fn the_registry_key_round_trips_in_a_private_test_key() {
             let subkey = format!(r"Software\NexQ\login-item-test-{}", std::process::id());
             let mut key = UserRunKey::new(&subkey);
-            assert_eq!(key.read("NexQ").unwrap(), None);
+            assert_eq!(key.read("CueTrace").unwrap(), None);
             key.write("NexQ", r#""C:\Apps\NexQ\nexq.exe" --autostart"#).unwrap();
             assert_eq!(key.read("NexQ").unwrap().as_deref(), Some(r#""C:\Apps\NexQ\nexq.exe" --autostart"#));
             key.write("NexQ", r#""D:\Moved\nexq.exe" --autostart"#).unwrap();
             assert_eq!(key.read("NexQ").unwrap().as_deref(), Some(r#""D:\Moved\nexq.exe" --autostart"#));
-            key.remove("NexQ").unwrap();
-            key.remove("NexQ").unwrap();
-            assert_eq!(key.read("NexQ").unwrap(), None);
+            key.remove("CueTrace").unwrap();
+            key.remove("CueTrace").unwrap();
+            assert_eq!(key.read("CueTrace").unwrap(), None);
             key.delete_key();
         }
     }
@@ -569,15 +569,15 @@ mod tests {
     #[test]
     fn turning_it_on_writes_the_command() {
         let mut key = Fake::default();
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), true), Ok(Applied::Written));
-        assert_eq!(key.values["NexQ"], entry_value(Path::new(EXE)));
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), true), Ok(Applied::Written));
+        assert_eq!(key.values["CueTrace"], entry_value(Path::new(EXE)));
     }
 
     #[test]
     fn turning_it_on_again_leaves_a_correct_entry_alone() {
         let mut key = Fake::default();
-        apply(&mut key, "NexQ", Path::new(EXE), true).unwrap();
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), true), Ok(Applied::Unchanged));
+        apply(&mut key, "CueTrace", Path::new(EXE), true).unwrap();
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), true), Ok(Applied::Unchanged));
         assert_eq!(key.writes, 1);
     }
 
@@ -585,32 +585,32 @@ mod tests {
     fn a_moved_exe_gets_its_new_path() {
         let mut key = Fake::default();
         key.values.insert("NexQ".into(), r#""C:\Old\nexq.exe" --autostart"#.into());
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), true), Ok(Applied::Written));
-        assert_eq!(key.values["NexQ"], entry_value(Path::new(EXE)));
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), true), Ok(Applied::Written));
+        assert_eq!(key.values["CueTrace"], entry_value(Path::new(EXE)));
     }
 
     #[test]
     fn an_entry_without_the_flag_is_replaced() {
         let mut key = Fake::default();
-        key.values.insert("NexQ".into(), format!("\"{EXE}\""));
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), true), Ok(Applied::Written));
-        assert!(key.values["NexQ"].ends_with(AUTOSTART_ARG));
+        key.values.insert("CueTrace".into(), format!("\"{EXE}\""));
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), true), Ok(Applied::Written));
+        assert!(key.values["CueTrace"].ends_with(AUTOSTART_ARG));
     }
 
     #[test]
     fn turning_it_off_removes_only_its_own_value() {
         let mut key = Fake::default();
-        key.values.insert("NexQ".into(), entry_value(Path::new(EXE)));
+        key.values.insert("CueTrace".into(), entry_value(Path::new(EXE)));
         key.values.insert("Other".into(), "other.exe".into());
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), false), Ok(Applied::Removed));
-        assert!(!key.values.contains_key("NexQ"));
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), false), Ok(Applied::Removed));
+        assert!(!key.values.contains_key("CueTrace"));
         assert_eq!(key.values["Other"], "other.exe");
     }
 
     #[test]
     fn turning_it_off_with_nothing_there_does_nothing() {
         let mut key = Fake::default();
-        assert_eq!(apply(&mut key, "NexQ", Path::new(EXE), false), Ok(Applied::Unchanged));
+        assert_eq!(apply(&mut key, "CueTrace", Path::new(EXE), false), Ok(Applied::Unchanged));
         assert_eq!(key.removes, 0);
     }
 
@@ -628,6 +628,6 @@ mod tests {
                 Err("access denied".into())
             }
         }
-        assert_eq!(apply(&mut Broken, "NexQ", Path::new(EXE), true), Err("access denied".to_string()));
+        assert_eq!(apply(&mut Broken, "CueTrace", Path::new(EXE), true), Err("access denied".to_string()));
     }
 }

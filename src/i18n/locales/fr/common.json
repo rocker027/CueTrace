@@ -12,7 +12,7 @@
     "maximize": "Agrandir",
     "restore": "Restaurer",
     "close": "Fermer",
-    "closeEffect": "Masque NexQ dans la zone de notification. Une réunion en cours continue."
+    "closeEffect": "Masque CueTrace dans la zone de notification. Une réunion en cours continue."
   },
   "actionNames": {
     "Assist": "Aider",

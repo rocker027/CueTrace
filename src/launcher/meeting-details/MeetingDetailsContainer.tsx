@@ -421,7 +421,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     );
   });
   const guardedSummary = useMemo(() => ({ ...summaryGeneration, generate: async () => askFirst(() => void summaryGeneration.generate(aiPrivate ? { confirmPrivate: true } : undefined)) }), [summaryGeneration, askFirst, aiPrivate]);
-  // A summary NexQ writes without this view (after the meeting, or from the meeting's menu): shown here as
+  // A summary CueTrace writes without this view (after the meeting, or from the meeting's menu): shown here as
   // being written, or as the normal error state with Try again when it failed. Nothing retries by itself.
   const outside = useSummaryStatus(meetingId);
   const summaryView = useMemo(() => {

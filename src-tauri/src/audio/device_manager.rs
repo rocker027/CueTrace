@@ -266,7 +266,7 @@ mod tests {
         assert!(!belongs_in_list(true, "Firefox", Output, true));
     }
 
-    /// Against the session's real audio host: every microphone NexQ lists opens
+    /// Against the session's real audio host: every microphone CueTrace lists opens
     /// an input-only device, never a speaker of the same name. Under PipeWire,
     /// with a speaker and a mic that share a name:
     /// `cargo test --lib live_microphones_open_microphones -- --ignored --nocapture`.
@@ -281,8 +281,8 @@ mod tests {
             println!("cpal input_devices(): {:?} {:?}", d.name(), d.direction());
         }
         let list = super::enumerate_devices().unwrap();
-        println!("NexQ microphones: {:?}", list.inputs.iter().map(|d| &d.name).collect::<Vec<_>>());
-        println!("NexQ outputs: {:?}", list.outputs.iter().map(|d| &d.name).collect::<Vec<_>>());
+        println!("CueTrace microphones: {:?}", list.inputs.iter().map(|d| &d.name).collect::<Vec<_>>());
+        println!("CueTrace outputs: {:?}", list.outputs.iter().map(|d| &d.name).collect::<Vec<_>>());
         assert!(!list.inputs.is_empty(), "no microphone found");
         for mic in &list.inputs {
             let opened = super::find_input_device(&mic.id).unwrap().description().unwrap().direction();

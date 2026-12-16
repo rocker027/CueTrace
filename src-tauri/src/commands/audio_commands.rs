@@ -1067,7 +1067,7 @@ pub async fn get_audio_sessions() -> Result<String, UserError> {
 
 /// Whether a party's STT needs the OS default mic switched to its device (IPolicyConfig).
 /// Web Speech and Windows Speech only hear the default recording device; every
-/// other provider reads NexQ's own capture of the chosen device. A party whose
+/// other provider reads CueTrace's own capture of the chosen device. A party whose
 /// STT is skipped needs no switch.
 fn needs_default_mic_override(config: &crate::audio::PartyAudioConfig, stt_skipped: bool) -> bool {
     let provider = config.stt_provider.as_str();
@@ -1108,7 +1108,7 @@ fn capture_counts(counters: &CaptureCounters) -> String {
     format!(", xruns: {}, rebuilds: {}", counters.xruns(), counters.rebuilds())
 }
 
-/// The `stt_connection_status` event of a side whose speech-to-text did not start. A reason NexQ
+/// The `stt_connection_status` event of a side whose speech-to-text did not start. A reason CueTrace
 /// words itself (the provider's coded error) keeps its own code; any other goes inside
 /// "Couldn't start speech-to-text: ...".
 fn start_failed_event(provider: &str, party: &str, error: &(dyn std::error::Error + 'static)) -> serde_json::Value {
@@ -3473,7 +3473,7 @@ mod tests {
         let headset = "Microphone (Logi USB Headset H340)";
         assert!(needs_default_mic_override(&party("web_speech", headset, true), false));
         assert!(needs_default_mic_override(&party("windows_native", headset, true), false));
-        // Every other provider reads NexQ's own capture of the chosen device.
+        // Every other provider reads CueTrace's own capture of the chosen device.
         assert!(!needs_default_mic_override(&party("cartesia", headset, true), false));
         assert!(!needs_default_mic_override(&party("parakeet_tdt", headset, true), false));
         // Already the default, or an output device: nothing to switch.

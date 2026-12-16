@@ -1,4 +1,4 @@
-//! How long NexQ keeps recordings and transcripts. Nothing is ever removed by
+//! How long CueTrace keeps recordings and transcripts. Nothing is ever removed by
 //! default: both periods start at "Forever", for every install (an old
 //! `config.json` without the setting reads the same).
 //!
@@ -218,7 +218,7 @@ pub fn meeting_has_job(meeting_id: &str) -> bool {
 /// Listed children before parents.
 pub(crate) const TRANSCRIPT_TABLES: &[&str] = &["transcript_edits", "transcript_versions"];
 
-/// v21: the "Keep" pin, when the meeting was added to NexQ (age counts from it),
+/// v21: the "Keep" pin, when the meeting was added to CueTrace (age counts from it),
 /// and the notes shown on a meeting whose recording or transcript was removed.
 /// `added_at` of an existing meeting is its start time.
 pub fn migrate(conn: &Connection) -> rusqlite::Result<()> {

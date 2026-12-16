@@ -225,8 +225,8 @@ pub fn is_protected(folder: &Path, protected: &[PathBuf]) -> bool {
     protected.iter().map(|p| comparable(p)).filter(|p| !p.is_empty()).any(|p| f == p || f.starts_with(&format!("{p}/")))
 }
 
-/// System locations and NexQ's own data: an export never goes there. `app_dirs`
-/// are NexQ's app data / config / local data directories.
+/// System locations and CueTrace's own data: an export never goes there. `app_dirs`
+/// are CueTrace's app data / config / local data directories.
 pub fn protected_folders(app_dirs: &[PathBuf]) -> Vec<PathBuf> {
     let mut list: Vec<PathBuf> = app_dirs.to_vec();
     for var in ["SystemRoot", "windir", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData"] {
@@ -423,7 +423,7 @@ mod tests {
         let protected = vec![app.clone()];
         assert!(is_protected(&app, &protected));
         assert!(is_protected(&app.join("sub"), &protected));
-        assert!(!is_protected(&dir.join("AppData").join("NexQ2"), &protected));
+        assert!(!is_protected(&dir.join("AppData").join("CueTrace2"), &protected));
         assert!(!is_protected(&dir, &protected));
         // refused before anything is created
         let inner = app.join("exports");

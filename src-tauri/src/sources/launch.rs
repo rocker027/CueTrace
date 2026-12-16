@@ -17,7 +17,7 @@ use crate::user_error::UserError;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 
-/// Places a notes folder must not be, or contain: NexQ's private session
+/// Places a notes folder must not be, or contain: CueTrace's private session
 /// files, the user's home, and the folders that hold a CLI's sign-in (Claude's
 /// `~/.claude`, Codex's `~/.codex`, Antigravity's `~/.gemini`).
 #[derive(Debug, Clone)]
@@ -552,7 +552,7 @@ mod tests {
         let refused = |p: &Path| folder_problem_with(p, &prot).unwrap_or_else(|| panic!("accepted {p:?}")).message;
         // Contains the private folder (an ancestor), or is inside it.
         assert!(refused(&base.join("local")).contains("private files"));
-        assert!(refused(&base.join("local/NexQ")).contains("private files"));
+        assert!(refused(&base.join("local/CueTrace")).contains("private files"));
         assert!(refused(&base.join("local/NexQ/agent-private")).contains("private files"));
         assert!(refused(&base.join("local/NexQ/agent-private/x")).contains("private files"));
         // The home folder itself, and anything above it.

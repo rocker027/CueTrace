@@ -11,7 +11,7 @@ export type { BoundShortcut, PortalShortcuts, PortalState, WantedShortcut } from
  * Global shortcuts through the desktop portal on Wayland (`src-tauri/src/portal_shortcuts.rs`).
  *
  * On a Wayland session the X11 key grab of the global-shortcut plugin only sees XWayland
- * windows, so NexQ asks the desktop (GNOME 48+, KDE Plasma 6) instead. The desktop then owns
+ * windows, so CueTrace asks the desktop (GNOME 48+, KDE Plasma 6) instead. The desktop then owns
  * the keys: it asks the person to confirm them once, and they can change them in the system
  * settings. Everywhere else the state is "off" and the plugin registers the keys as before.
  *

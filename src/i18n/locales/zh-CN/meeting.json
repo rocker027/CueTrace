@@ -62,7 +62,7 @@
       "latency": "延迟"
     },
     "aiPrivate": "不让 AI 使用",
-    "aiPrivateHelp": "绝不会自动发送给 AI。如果你发起需要 AI 的操作，NexQ 会先询问。这包括就会议提问、生成摘要、提取行动项、书签和记忆建议、更新笔记，以及用云服务翻译它或转录它的录音。把它保存到 AI 聊天会读取的资料库文件夹时也会先询问。工作区聊天、自动摘要、自动记忆建议和其他 AI 应用绝不会使用它。你仍可在此电脑上搜索它。",
+    "aiPrivateHelp": "绝不会自动发送给 AI。如果你发起需要 AI 的操作，CueTrace 会先询问。这包括就会议提问、生成摘要、提取行动项、书签和记忆建议、更新笔记，以及用云服务翻译它或转录它的录音。把它保存到 AI 聊天会读取的资料库文件夹时也会先询问。工作区聊天、自动摘要、自动记忆建议和其他 AI 应用绝不会使用它。你仍可在此电脑上搜索它。",
     "aiPrivateFailed": "无法更改“不让 AI 使用”：{{error}}",
     "aiPrivateLiveTip": "会议结束后，你可以让它不被 AI 使用。"
   },
@@ -145,7 +145,7 @@
     "copy": "复制",
     "export": "导出",
     "none": "还没有摘要",
-    "noneHint": "NexQ 会用你的 AI 模型根据转录文本生成摘要",
+    "noneHint": "CueTrace 会用你的 AI 模型根据转录文本生成摘要",
     "copied": "已复制到剪贴板",
     "copyFailed": "无法复制到剪贴板",
     "summarize": "生成摘要",
@@ -291,7 +291,7 @@
     "emptyBody": "使用说话人分离的会议结束后，会显示说话人数据",
     "header_other": "{{count}} 位说话人",
     "people": {
-      "recognized": "根据 NexQ 记住的声音命名。如果不对，请重命名。",
+      "recognized": "根据 CueTrace 记住的声音命名。如果不对，请重命名。",
       "same": "和“{{meeting}}”中的 {{name}} 是同一个人吗？",
       "sameBefore": "和之前的 {{name}} 是同一个人吗？",
       "candidateHelp": "把这位说话人关联到 {{name}}。之后他的声音会帮助自动命名。",
@@ -306,21 +306,21 @@
       "rememberHelp": "在此电脑上保存 {{name}} 的简短声纹，让其他会议能认出此人。声纹不会发送到任何地方。",
       "rememberYes": "记住",
       "update": "用本次会议更新 {{name}} 的声音吗？",
-      "updateHelp": "将本次会议中的声音加入 NexQ 已知的 {{name}} 的声纹。每个人最多保留 8 条。",
+      "updateHelp": "将本次会议中的声音加入 CueTrace 已知的 {{name}} 的声纹。每个人最多保留 8 条。",
       "updateYes": "更新",
       "notNow": "暂不",
       "notNowHelp": "保留名称，不学习任何内容。",
-      "noPrint": "NexQ 还没有此发言人在本次会议中的声音。",
+      "noPrint": "CueTrace 还没有此发言人在本次会议中的声音。",
       "findVoice": "查找这个声音",
       "findVoiceHelp": "在此电脑上听取录音并分析本会议中的声音。数据不会离开此电脑。",
       "finding": "正在查找这个声音",
-      "notFound": "NexQ 在录音中没有找到这个声音。"
+      "notFound": "CueTrace 在录音中没有找到这个声音。"
     }
   },
   "recognize": {
     "title": "识别人员",
     "action": "识别人员",
-    "help": "将本次会议中的每个声音与你命名过的人进行比对。它使用本地语音模型在这台电脑上运行，不会向任何地方发送内容。如果会议还没有说话人，NexQ 会先区分各个声音。在保存任何内容之前，你可以先确认谁是谁。",
+    "help": "将本次会议中的每个声音与你命名过的人进行比对。它使用本地语音模型在这台电脑上运行，不会向任何地方发送内容。如果会议还没有说话人，CueTrace 会先区分各个声音。在保存任何内容之前，你可以先确认谁是谁。",
     "offReason": "请先在设置中开启“识别我命名过的人”。",
     "openSettings": "打开设置",
     "openSettingsTip": "打开设置，你可以在那里开启“识别我命名过的人”。",
@@ -342,7 +342,7 @@
     "reviewResults": "查看结果",
     "review": {
       "title": "这场会议里谁说过话？",
-      "description": "NexQ 已将每个声音与你命名过的人比对。在你点击“保存名称”之前不会有任何改动。",
+      "description": "CueTrace 已将每个声音与你命名过的人比对。在你点击“保存名称”之前不会有任何改动。",
       "empty": "这段录音中没有找到声音。",
       "counts": "已识别：{{recognized}} · 新声音：{{fresh}} · 待确认：{{check}}",
       "colSpeaker": "说话人",
@@ -350,7 +350,7 @@
       "apply": "应用对 {{name}} 的更改",
       "playClip": "播放这个声音的一小段样本。",
       "stopClip": "停止播放样本。",
-      "noClip": "NexQ 没有这个声音的清晰样本。",
+      "noClip": "CueTrace 没有这个声音的清晰样本。",
       "noRecording": "这场会议没有可播放的录音。",
       "playClipFor": "播放 {{name}} 的样本",
       "stopClipFor": "停止播放 {{name}} 的样本",

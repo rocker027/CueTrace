@@ -1,5 +1,5 @@
 // In-meeting action keys: the keys that run Assist and the other AI actions
-// while a NexQ window has focus. The one table of every shortcut (these, the
+// while a CueTrace window has focus. The one table of every shortcut (these, the
 // system-wide keys and the overlay single keys) is lib/shortcuts.ts.
 
 import i18n from "../i18n";
@@ -350,7 +350,7 @@ export function focusedRichEditor(doc: Document = document): Element | null {
 
 /**
  * The global Ctrl+B swallows the key before the page sees it. When an editor in
- * NexQ has focus, hand the chord to it (bold) instead of switching windows.
+ * CueTrace has focus, hand the chord to it (bold) instead of switching windows.
  * Returns true when it was handed over.
  */
 export function forwardChordToEditor(key: string, doc: Document = document): boolean {

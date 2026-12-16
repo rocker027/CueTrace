@@ -38,7 +38,7 @@ pub fn step_of_tool_use(t: &ToolUse, server_labels: &[(String, String)], fallbac
         "Glob" => ("search", text("pattern").to_string()),
         "Read" => ("file", file_name(text("file_path")).to_string()),
         other => match other.strip_prefix("mcp__").and_then(|r| r.split_once("__")) {
-            // NexQ's own read-only notes server (Antigravity and Codex read folders through it)
+            // CueTrace's own read-only notes server (Antigravity and Codex read folders through it)
             Some((key, tool)) if key == crate::notes_mcp::SERVER_KEY => match tool {
                 "search_notes" => ("search", text("query").to_string()),
                 "read_note" => ("file", file_name(text("path")).to_string()),

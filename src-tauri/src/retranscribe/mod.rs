@@ -156,7 +156,7 @@ pub fn provider_name(choice: &ProviderChoice) -> String {
         p::OPENAI => "OpenAI Whisper",
         p::WHISPER_CPP => "whisper.cpp",
         p::PARAKEET => "Parakeet",
-        p::ORT => "NexQ engine",
+        p::ORT => "CueTrace engine",
         p::SHERPA => "sherpa-onnx",
         other => other,
     };

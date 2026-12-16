@@ -135,7 +135,7 @@ fn models_dir_of(state: &AppState) -> Result<PathBuf, UserError> {
 }
 
 /// Adds a model from the user's own file: a whisper.cpp ggml `.bin`, or a folder with an ONNX
-/// model in a layout NexQ runs. It is run on the bundled clip first; only a model that loads
+/// model in a layout CueTrace runs. It is run on the bundled clip first; only a model that loads
 /// and writes text is copied into the models folder.
 #[command]
 pub async fn import_custom_stt_model(app: AppHandle, path: String) -> Result<ImportedModel, UserError> {

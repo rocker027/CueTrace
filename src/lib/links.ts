@@ -1,5 +1,5 @@
 /** This fork's repository (`owner/name`). CueTrace is a fork of NexQ: its pages are its own, so bug
- * reports, releases and the changelog never go to upstream NexQ. */
+ * reports, releases and the changelog never go to upstream CueTrace. */
 export const APP_REPO_SLUG = "rocker027/CueTrace";
 
 /** CueTrace's public GitHub pages, shared by the screens that link to them. */

@@ -42,7 +42,7 @@ export function ConfidenceExplained({ person, withNumbers = true, withTitle = fa
 }
 
 /**
- * How reliably NexQ recognizes a voice, from 0 to 100: a track you can see, a fill in the person's color
+ * How reliably CueTrace recognizes a voice, from 0 to 100: a track you can see, a fill in the person's color
  * and the number as text. With `help="hover"` the one explanation sits on the meter itself (hover or
  * keyboard focus); with "none" the caller has its own help tip beside it.
  */

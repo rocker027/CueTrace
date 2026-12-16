@@ -82,12 +82,12 @@ fn with_service<T>(
 }
 
 /// gnome-keyring's "session" collection is kept in memory only: a key put there is gone at logout,
-/// without a word. It is never where NexQ keeps a key.
+/// without a word. It is never where CueTrace keeps a key.
 fn in_memory_only(path: &str) -> bool {
     path.trim_end_matches('/').rsplit('/').next() == Some("session")
 }
 
-/// The collection that keeps NexQ's keys: the one with the "default" alias. A keyring that
+/// The collection that keeps CueTrace's keys: the one with the "default" alias. A keyring that
 /// has no default alias (it was never set, as on some KWallet and KeePassXC setups) falls
 /// back to the collection labeled "login", then to the first other collection that lasts.
 ///

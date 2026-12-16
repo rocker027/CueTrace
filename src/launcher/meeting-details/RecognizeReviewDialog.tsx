@@ -89,7 +89,7 @@ function useClipPlayer(meetingId: string) {
 
 /**
  * "Who spoke in this meeting?": the review after a "Recognize people" run. One row per speaker, most talk first,
- * each with a sample of its voice and what NexQ proposes. Nothing changes until "Save names"; rows that are
+ * each with a sample of its voice and what CueTrace proposes. Nothing changes until "Save names"; rows that are
  * unchecked, unchanged or only shown for information change nothing. Saving ends with one toast that can take it back.
  */
 export function RecognizeReviewDialog({ meetingId }: Props) {

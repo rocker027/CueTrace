@@ -63,7 +63,7 @@
       "latency": "Latency"
     },
     "aiPrivate": "Keep out of AI",
-    "aiPrivateHelp": "Never sent to AI on its own. If you start something that needs AI, NexQ asks first. That covers asking about the meeting, its summary, action items, bookmark and memory suggestions, updating its notes, and translating it or transcribing its recording with a cloud service. Saving it into a library folder your AI chats read asks too. Workspace chats, automatic summaries, automatic memory suggestions and other AI apps never use it. You can still search it on this PC.",
+    "aiPrivateHelp": "Never sent to AI on its own. If you start something that needs AI, CueTrace asks first. That covers asking about the meeting, its summary, action items, bookmark and memory suggestions, updating its notes, and translating it or transcribing its recording with a cloud service. Saving it into a library folder your AI chats read asks too. Workspace chats, automatic summaries, automatic memory suggestions and other AI apps never use it. You can still search it on this PC.",
     "aiPrivateFailed": "Couldn't change Keep out of AI: {{error}}",
     "aiPrivateLiveTip": "You can keep a meeting out of AI after it ends."
   },
@@ -146,7 +146,7 @@
     "copy": "Copy",
     "export": "Export",
     "none": "No summary yet",
-    "noneHint": "NexQ writes a summary from the transcript with your AI model",
+    "noneHint": "CueTrace writes a summary from the transcript with your AI model",
     "copied": "Copied to clipboard",
     "copyFailed": "Couldn't copy to clipboard",
     "summarize": "Summarize",
@@ -297,7 +297,7 @@
     "header_one": "{{count}} Speaker",
     "header_other": "{{count}} Speakers",
     "people": {
-      "recognized": "Named from a voice NexQ remembers. Rename it if this is wrong.",
+      "recognized": "Named from a voice CueTrace remembers. Rename it if this is wrong.",
       "same": "Same {{name}} as in {{meeting}}?",
       "sameBefore": "Same {{name}} as before?",
       "candidateHelp": "Link this speaker to {{name}}. Their voice then helps name them next time.",
@@ -312,21 +312,21 @@
       "rememberHelp": "Saves a short voice signature for {{name}} on this PC, so other meetings can name them. It is never sent anywhere.",
       "rememberYes": "Remember",
       "update": "Update {{name}}'s voice with this meeting?",
-      "updateHelp": "Adds this meeting's voice to what NexQ knows about {{name}}. Up to 8 voices are kept per person.",
+      "updateHelp": "Adds this meeting's voice to what CueTrace knows about {{name}}. Up to 8 voices are kept per person.",
       "updateYes": "Update",
       "notNow": "Not now",
       "notNowHelp": "Keeps the name and learns nothing.",
-      "noPrint": "NexQ has no voice for this speaker in this meeting yet.",
+      "noPrint": "CueTrace has no voice for this speaker in this meeting yet.",
       "findVoice": "Find this voice",
       "findVoiceHelp": "Listens to the recording on this PC and works out the voices in this meeting. Nothing leaves this PC.",
       "finding": "Looking for this voice",
-      "notFound": "NexQ could not find this voice in the recording."
+      "notFound": "CueTrace could not find this voice in the recording."
     }
   },
   "recognize": {
     "title": "Recognize people",
     "action": "Recognize people",
-    "help": "Compares each voice in this meeting with the people you have named. It runs on this PC with a local voice model, and nothing is sent anywhere. If the meeting has no speakers yet, NexQ tells the voices apart first. You check who is who before anything is saved.",
+    "help": "Compares each voice in this meeting with the people you have named. It runs on this PC with a local voice model, and nothing is sent anywhere. If the meeting has no speakers yet, CueTrace tells the voices apart first. You check who is who before anything is saved.",
     "offReason": "Turn on \"Recognize people I've named\" in Settings to use this.",
     "openSettings": "Open Settings",
     "openSettingsTip": "Opens Settings, where you can turn on \"Recognize people I've named\".",
@@ -349,7 +349,7 @@
     "reviewResults": "Review results",
     "review": {
       "title": "Who spoke in this meeting?",
-      "description": "NexQ compared each voice with the people you have named. Nothing changes until you press Save names.",
+      "description": "CueTrace compared each voice with the people you have named. Nothing changes until you press Save names.",
       "empty": "No voices were found in this recording.",
       "counts": "Recognized: {{recognized}} · New voices: {{fresh}} · To check: {{check}}",
       "colSpeaker": "Speaker",
@@ -357,7 +357,7 @@
       "apply": "Apply the change for {{name}}",
       "playClip": "Plays a short sample of this voice.",
       "stopClip": "Stops the sample.",
-      "noClip": "NexQ has no clean sample of this voice.",
+      "noClip": "CueTrace has no clean sample of this voice.",
       "noRecording": "This meeting has no recording to play.",
       "playClipFor": "Play a sample of {{name}}",
       "stopClipFor": "Stop the sample of {{name}}",

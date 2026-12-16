@@ -144,7 +144,7 @@ fn usable_opencode_model(saved: &str, catalog: &ModelCatalog) -> String {
 }
 
 /// Does an OpenCode tier lack a model it can run: nothing picked, or a pick the
-/// catalog (once known) no longer lists? NexQ refuses such a session, so OpenCode
+/// catalog (once known) no longer lists? CueTrace refuses such a session, so OpenCode
 /// is not ready until the user picks one.
 pub fn opencode_model_missing(cfg: &ClaudeCliConfig, catalog: &ModelCatalog) -> bool {
     let missing = |model: &str| {

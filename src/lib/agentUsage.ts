@@ -12,7 +12,7 @@ export function apiBilledNoteFor(agentName: string): string {
 /** Shown when only an npm install of Claude Code (`claude.cmd`) was found. */
 export const npmOnlyNote = (): string => i18n.t("models:agentChip.note.npmOnly");
 
-/** Claude Code is installed but older than NexQ can launch (the backend sets `required_version` only then). */
+/** Claude Code is installed but older than CueTrace can launch (the backend sets `required_version` only then). */
 export function isOutdated(status: ClaudeCliStatus | undefined | null): boolean {
   return !!status?.installed && !!status.required_version;
 }
@@ -22,7 +22,7 @@ export function versionNumber(version: string | null | undefined): string | null
   return version?.match(/\d+\.\d+\.\d+/)?.[0] ?? null;
 }
 
-/** The release line NexQ needs of OpenCode ("1.19.x"): what the backend says, nothing is written here. */
+/** The release line CueTrace needs of OpenCode ("1.19.x"): what the backend says, nothing is written here. */
 export function releaseLineOf(status: ClaudeCliStatus | undefined | null): string | null {
   return status?.tested_release ?? status?.required_version ?? null;
 }
@@ -32,7 +32,7 @@ function releaseSpec(status: ClaudeCliStatus | undefined | null): string | null 
   return releaseLineOf(status)?.replace(/\.x$/, "") ?? null;
 }
 
-/** The command that installs the OpenCode release line NexQ is tested with. */
+/** The command that installs the OpenCode release line CueTrace is tested with. */
 export function opencodeInstallCommand(status: ClaudeCliStatus | undefined | null): string {
   const spec = releaseSpec(status);
   return spec ? `npm i -g opencode-ai@${spec}` : "npm i -g opencode-ai";
@@ -58,7 +58,7 @@ export function outdatedLine(status: ClaudeCliStatus | undefined | null, kind?: 
     : i18n.t("app:cli.outdated.lineNoVersion", { product: "Claude Code" });
 }
 
-/** What to do about an outdated Claude Code, or an OpenCode release NexQ is not tested with. */
+/** What to do about an outdated Claude Code, or an OpenCode release CueTrace is not tested with. */
 export function outdatedNote(status: ClaudeCliStatus | undefined | null, kind?: string): string {
   if (needsReleaseLine(status, kind)) {
     return i18n.t("app:cli.outdated.noteRelease", { line: releaseLineOf(status), command: opencodeInstallCommand(status) });

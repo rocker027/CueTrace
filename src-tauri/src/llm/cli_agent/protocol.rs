@@ -99,7 +99,7 @@ pub struct PermissionAsk {
 
 /// The line that allows the call. `input` is the question's own `input`,
 /// untouched: the user approved what was shown, and that is what runs.
-/// Shape (captured live, as sent by NexQ and accepted by the CLI):
+/// Shape (captured live, as sent by CueTrace and accepted by the CLI):
 /// `{"type":"control_response","response":{"subtype":"success","request_id":ID,
 ///   "response":{"behavior":"allow","updatedInput":INPUT}}}`
 pub fn permission_allow(request_id: &str, input: &Value) -> String {
@@ -175,11 +175,11 @@ pub enum AgentEvent {
     /// A `rate_limit_event` whose status is a warning or a rejection.
     RateLimit(PlanLimit),
     /// A `control_request` of subtype `can_use_tool`: the CLI asks the host
-    /// (NexQ) whether a tool call may run (`--permission-prompts host`).
+    /// (CueTrace) whether a tool call may run (`--permission-prompts host`).
     PermissionRequest(PermissionAsk),
     /// A `control_cancel_request`: the CLI withdrew a question (`request_id`).
     PermissionCancelled(String),
-    /// Any event NexQ does not act on (status, assistant, user, other deltas...).
+    /// Any event CueTrace does not act on (status, assistant, user, other deltas...).
     Other,
 }
 
@@ -425,7 +425,7 @@ pub fn user_message_with_images(text: &str, query: bool, images: &[ImageAttachme
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AgentErrorKind {
     NotInstalled,
-    /// Claude Code is installed but older than NexQ needs (see
+    /// Claude Code is installed but older than CueTrace needs (see
     /// `detect::MIN_CLAUDE_VERSION`). A real outage like `NotInstalled`.
     Outdated,
     NotLoggedIn,
@@ -433,7 +433,7 @@ pub enum AgentErrorKind {
     /// The conversation no longer fits the model's context window.
     ContextOverflow,
     Crashed,
-    /// OpenCode with no model picked for NexQ (or one NexQ does not run): the
+    /// OpenCode with no model picked for CueTrace (or one CueTrace does not run): the
     /// user has to choose in Settings, there is nothing to sign in to.
     NoModel,
     Other,
@@ -737,7 +737,7 @@ pub(crate) mod tests {
 
     #[test]
     fn classify_outdated() {
-        let refusal = "Claude Code 2.1.206 is too old for NexQ. Update it to 2.1.259 or newer.";
+        let refusal = "Claude Code 2.1.206 is too old for CueTrace. Update it to 2.1.259 or newer.";
         assert_eq!(classify_error(refusal), AgentErrorKind::Outdated);
         assert_eq!(classify_error(&format!("could not start the CLI agent: {refusal}")), AgentErrorKind::Outdated);
         // Before the crash pattern.

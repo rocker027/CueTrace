@@ -13,7 +13,7 @@ import i18n from "../i18n";
 export type ProviderGroup = "subscription" | "cloud" | "local";
 /**
  * What an answer can use. "tools": a subscription agent reads meetings, folders and tools itself.
- * "ask": an API or local model that can call tools asks NexQ for more of the meetings and files.
+ * "ask": an API or local model that can call tools asks CueTrace for more of the meetings and files.
  * "passages": any other model gets a package of passages found by search.
  */
 export type Capability = "tools" | "ask" | "passages";

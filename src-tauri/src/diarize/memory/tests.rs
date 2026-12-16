@@ -1345,7 +1345,7 @@ fn a_speaker_the_user_named_is_confirmed_and_one_nexq_matched_is_a_proposal() {
     let r = review::build(&conn, "m1").unwrap();
     assert_eq!(review_of(&r, "them:S1").status, Status::Confirmed);
     assert_eq!(review_of(&r, "them:S1").person_id.as_deref(), Some(ana.id.as_str()));
-    assert_eq!(review_of(&r, "them:S2").status, Status::Clear, "NexQ's own match is shown for the user to confirm");
+    assert_eq!(review_of(&r, "them:S2").status, Status::Clear, "CueTrace's own match is shown for the user to confirm");
 }
 
 /// Saved lines of an imported meeting: (id, tag, seconds into the meeting).

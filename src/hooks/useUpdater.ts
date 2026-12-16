@@ -279,12 +279,12 @@ export async function endMeetingFromThisWindow(): Promise<boolean> {
 }
 
 /**
- * Install the downloaded update now; NexQ exits and relaunches on the new
+ * Install the downloaded update now; CueTrace exits and relaunches on the new
  * version. If a meeting is running, confirm first and end it in every window
  * before installing. Never installs if the meeting didn't end cleanly.
  */
 export async function restartToUpdate(): Promise<void> {
-  // From here until it fails or is cancelled, NexQ is on its way out: other
+  // From here until it fails or is cancelled, CueTrace is on its way out: other
   // notices (the star prompt) must not appear in between.
   useUpdaterStore.getState().setInstalling(true);
   try {

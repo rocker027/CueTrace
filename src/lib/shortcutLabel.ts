@@ -152,7 +152,7 @@ export function normalizeAccelerator(accelerator: string, mac = isMacPlatform())
 }
 
 /**
- * Keys NexQ keeps for itself that a user binding must not take: the demo
+ * Keys CueTrace keeps for itself that a user binding must not take: the demo
  * toggle (Ctrl+Shift+D, a developer and screenshot key, not listed in Settings).
  * The keys a person can change are checked against their bindings instead
  * (lib/shortcuts.ts).

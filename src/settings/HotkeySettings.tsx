@@ -32,7 +32,7 @@ import { ShortcutRow } from "./ShortcutRow";
 const MODIFIER_CODES = /^(Control|Shift|Alt|Meta|OS)(Left|Right)?$/;
 
 /**
- * Settings > Hotkeys: every shortcut of NexQ in one list, grouped by what it does. Click a key to record a
+ * Settings > Hotkeys: every shortcut of CueTrace in one list, grouped by what it does. Click a key to record a
  * new one (Esc cancels, Tab leaves, modifiers wait); one conflict check covers system-wide, in-app and
  * overlay keys. Search finds an action by name or by its key.
  */

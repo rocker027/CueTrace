@@ -1,8 +1,8 @@
-// The language of NexQ's own screens (General > Language). English is the default even on a Windows
+// The language of CueTrace's own screens (General > Language). English is the default even on a Windows
 // that is not English; the other languages are previews the person opts into.
 import { LANGUAGES } from "../i18n/languages";
 
-/** Every language NexQ can show: one per folder in src/i18n/locales (read from the language.json files). */
+/** Every language CueTrace can show: one per folder in src/i18n/locales (read from the language.json files). */
 export const UI_LANGUAGES: readonly string[] = LANGUAGES.map((l) => l.code);
 export type UiLanguage = string;
 

@@ -1,4 +1,4 @@
-// The About page names the platform NexQ runs on, not the one it was first written for.
+// The About page names the platform CueTrace runs on, not the one it was first written for.
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

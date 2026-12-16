@@ -7,7 +7,7 @@ use tauri::{command, AppHandle, Manager, Runtime, Window};
 use crate::state::AppState;
 use crate::user_error::UserError;
 
-/// Stealth mode ("Hide from screen share"): every NexQ window stays visible on
+/// Stealth mode ("Hide from screen share"): every CueTrace window stays visible on
 /// the user's own display but is left out of screen sharing, recordings and
 /// screenshots.
 ///
@@ -31,7 +31,7 @@ const WDA_EXCLUDEFROMCAPTURE: u32 = 0x0000_0011;
 #[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
 const WDA_NONE: u32 = 0;
 
-/// A NexQ window as a screen grab starts.
+/// A CueTrace window as a screen grab starts.
 #[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct WindowCaptureState {
@@ -67,7 +67,7 @@ fn apply_leave_out<E: std::fmt::Display>(
     for &(hwnd, previous) in plan {
         match exclude(hwnd) {
             Ok(()) => changed.push((hwnd, previous)),
-            Err(e) => log::warn!("Screen capture: couldn't leave a NexQ window out of the picture: {e}"),
+            Err(e) => log::warn!("Screen capture: couldn't leave a CueTrace window out of the picture: {e}"),
         }
     }
     changed
@@ -81,7 +81,7 @@ fn restore_affinities(changed: &[(isize, u32)], mut restore: impl FnMut(isize, u
     }
 }
 
-/// Handles of every NexQ window, for [`leave_out_of_capture`]. Cheap and safe
+/// Handles of every CueTrace window, for [`leave_out_of_capture`]. Cheap and safe
 /// from any thread (no round trip to the main thread).
 pub(crate) fn window_handles(app: &AppHandle) -> Vec<isize> {
     #[cfg(target_os = "windows")]
@@ -95,10 +95,10 @@ pub(crate) fn window_handles(app: &AppHandle) -> Vec<isize> {
     }
 }
 
-/// While alive, the NexQ windows that are on screen are left out of screen
+/// While alive, the CueTrace windows that are on screen are left out of screen
 /// captures; dropping it puts each window's display affinity back, also after
 /// an error or a panic. It is for the instant of one grab (the shortcut and
-/// Read screen text), so the pictures never show NexQ itself.
+/// Read screen text), so the pictures never show CueTrace itself.
 ///
 /// - Only visible, not minimized windows are touched (hidden ones would keep a
 ///   ghost frame), and only ones not excluded already (stealth mode on).
@@ -112,7 +112,7 @@ pub(crate) struct CaptureExclusion {
     _transition: std::sync::MutexGuard<'static, ()>,
 }
 
-/// Leaves the NexQ windows `hwnds` out of capture until the result is dropped.
+/// Leaves the CueTrace windows `hwnds` out of capture until the result is dropped.
 /// Waits a moment for the compositor to apply it (see [`visibility_hook::settle`]).
 #[cfg(target_os = "windows")]
 pub(crate) fn leave_out_of_capture(hwnds: &[isize]) -> CaptureExclusion {
@@ -142,7 +142,7 @@ impl Drop for CaptureExclusion {
                 return;
             }
             if let Err(e) = visibility_hook::set_affinity(hwnd, previous) {
-                log::warn!("Screen capture: couldn't put a NexQ window's capture setting back: {e}");
+                log::warn!("Screen capture: couldn't put a CueTrace window's capture setting back: {e}");
             }
         });
     }
@@ -157,7 +157,7 @@ fn is_taskbar_managed_label(label: &str) -> bool {
     matches!(label, "overlay" | "launcher")
 }
 
-/// What to do with a NexQ window's taskbar button.
+/// What to do with a CueTrace window's taskbar button.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 #[derive(Debug, PartialEq, Eq)]
 enum TabAction {
@@ -238,7 +238,7 @@ pub(crate) fn stealth_supported() -> bool {
 /// Serializes stealth transitions (and new windows picking up the setting).
 static TRANSITION: Mutex<()> = Mutex::new(());
 
-/// Turn stealth mode on or off for every NexQ window (and for windows opened
+/// Turn stealth mode on or off for every CueTrace window (and for windows opened
 /// later, see [`apply_to_new_window`]). All or nothing: if a window refuses,
 /// the windows already changed are put back and the setting stays as it was.
 /// Rebuilds the tray menu so its check mark follows.
@@ -394,7 +394,7 @@ fn track_visibility<R: Runtime>(_window: &Window<R>) {}
 
 /// macOS counterpart of the Windows taskbar and edge-cursor handling. While
 /// stealth is on:
-/// - NexQ leaves the Dock. macOS ties the Dock icon to Cmd+Tab and the menu
+/// - CueTrace leaves the Dock. macOS ties the Dock icon to Cmd+Tab and the menu
 ///   bar, so those go too; the menu-bar icon and the shortcuts still work.
 /// - The overlay's native resizing is off, so macOS doesn't show its resize
 ///   cursors at the edges; the overlay's own invisible edge handles resize
@@ -824,7 +824,7 @@ mod visibility_hook {
 
 /// At startup, before the webviews load their settings: hide the windows
 /// right away when stealth mode was saved on (the frontend's `config.json`
-/// store, key `stealthMode`), so reopening NexQ mid-share never shows them.
+/// store, key `stealthMode`), so reopening CueTrace mid-share never shows them.
 pub fn restore_on_startup(app: &AppHandle) {
     let saved_on = app
         .path()
@@ -902,7 +902,7 @@ fn set_capture_excluded<R: Runtime>(window: &Window<R>, excluded: bool) -> Resul
         .map_err(|e| format!("couldn't reach the main thread: {e}"))
 }
 
-/// Linux: one KWin script covers every NexQ window (and windows opened later), so the call for
+/// Linux: one KWin script covers every CueTrace window (and windows opened later), so the call for
 /// each window after the first changes nothing (`linux_capture::set_excluded`).
 #[cfg(target_os = "linux")]
 fn set_capture_excluded<R: Runtime>(_window: &Window<R>, excluded: bool) -> Result<(), String> {
@@ -974,7 +974,7 @@ mod tests {
 
     #[test]
     fn only_the_overlay_and_launcher_follow_the_taskbar_skip() {
-        // The two NexQ windows the user sees in the taskbar today.
+        // The two CueTrace windows the user sees in the taskbar today.
         assert!(is_taskbar_managed_label("overlay"));
         assert!(is_taskbar_managed_label("launcher"));
         // The meeting-prompt window uses .skip_taskbar(true) at build

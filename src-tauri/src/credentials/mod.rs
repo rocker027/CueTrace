@@ -164,7 +164,7 @@ mod backend_only_tests {
         let app_id = crate::app_paths::identifier();
         for name in ["openai", "calendar_feed_0", "nexq:openai"] {
             assert_eq!(super::service_name(name), format!("{app_id}:{name}"));
-            assert_ne!(super::service_name(name), format!("NexQ:{name}"));
+            assert_ne!(super::service_name(name), format!("CueTrace:{name}"));
         }
     }
 

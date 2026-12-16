@@ -1,7 +1,7 @@
 //! The setting that lets other AI apps read the meetings, kept in a small
 //! file in the data folder (`mcp-access.json`) so the standalone `--mcp`
 //! process can read it without the app running. The app writes it (Settings
-//! → "Use NexQ in other AI apps"); the server reads it on every tool call, so
+//! → "Use CueTrace in other AI apps"); the server reads it on every tool call, so
 //! turning it off takes effect at once.
 //!
 //! Off by default: a missing, empty or unreadable file means off.

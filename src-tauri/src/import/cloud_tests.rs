@@ -13,7 +13,7 @@ fn tone(secs: f64, amplitude: f64) -> Vec<i16> {
 }
 
 fn dg(base: &str) -> DeepgramRequest {
-    DeepgramRequest { base_url: base.to_string(), api_key: "test-key".into(), model: "nova-3".into(), language: "en-US".into(), keyterms: vec!["NexQ".into(), "Kubernetes".into()] }
+    DeepgramRequest { base_url: base.to_string(), api_key: "test-key".into(), model: "nova-3".into(), language: "en-US".into(), keyterms: vec!["CueTrace".into(), "Kubernetes".into()] }
 }
 
 fn whisper_req(base: &str) -> WhisperRequest {
@@ -23,7 +23,7 @@ fn whisper_req(base: &str) -> WhisperRequest {
         api_key: "test-key".into(),
         model: "whisper-large-v3-turbo".into(),
         language: Some("en".into()),
-        prompt: "NexQ, Kubernetes".into(),
+        prompt: "CueTrace, Kubernetes".into(),
         retry_base: Duration::from_millis(5),
     }
 }
@@ -38,7 +38,7 @@ const DG_UTTERANCES: &str = r#"{"results":{"utterances":[
 fn the_deepgram_address_asks_for_diarization_utterances_and_the_keyterms() {
     let url = dg("https://api.deepgram.com").url();
     assert!(url.starts_with("https://api.deepgram.com/v1/listen?"), "{url}");
-    for want in ["model=nova-3", "punctuate=true", "smart_format=true", "diarize=true", "utterances=true", "language=en-US", "keyterm=NexQ", "keyterm=Kubernetes"] {
+    for want in ["model=nova-3", "punctuate=true", "smart_format=true", "diarize=true", "utterances=true", "language=en-US", "keyterm=CueTrace", "keyterm=Kubernetes"] {
         assert!(url.contains(want), "{want} missing from {url}");
     }
     // A trailing slash on the base does not double up; a term with spaces is encoded.
@@ -206,7 +206,7 @@ async fn deepgram_gets_the_file_with_the_key_and_gives_back_the_speakers() {
     assert_eq!(mock.count(), 1);
     let sent = mock.request(0);
     assert_eq!(sent.method, "POST");
-    assert!(sent.target.starts_with("/v1/listen?") && sent.target.contains("diarize=true") && sent.target.contains("keyterm=NexQ"), "{}", sent.target);
+    assert!(sent.target.starts_with("/v1/listen?") && sent.target.contains("diarize=true") && sent.target.contains("keyterm=CueTrace"), "{}", sent.target);
     assert_eq!(sent.headers.get("authorization").map(String::as_str), Some("Token test-key"));
     assert_eq!(sent.headers.get("content-type").map(String::as_str), Some("audio/ogg"));
     assert_eq!(&sent.body[..4], b"OggS", "the audio is sent as Ogg Opus");
@@ -283,7 +283,7 @@ async fn a_long_file_goes_up_in_pieces_and_the_times_run_on_from_piece_to_piece(
     assert_eq!(first.target, "/openai/v1/audio/transcriptions");
     assert_eq!(first.headers.get("authorization").map(String::as_str), Some("Bearer test-key"));
     let form = first.body_text();
-    for field in ["name=\"model\"", "whisper-large-v3-turbo", "verbose_json", "timestamp_granularities[]", "name=\"language\"", "name=\"prompt\"", "NexQ, Kubernetes", "audio.wav"] {
+    for field in ["name=\"model\"", "whisper-large-v3-turbo", "verbose_json", "timestamp_granularities[]", "name=\"language\"", "name=\"prompt\"", "CueTrace, Kubernetes", "audio.wav"] {
         assert!(form.contains(field), "{field} missing from the form");
     }
     // Every piece is under the limit.

@@ -387,7 +387,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         />
       )}
 
-      {/* A name that came from a voice NexQ remembers */}
+      {/* A name that came from a voice CueTrace remembers */}
       {matched && !isEditing && (
         <Tooltip content={t("liveNames.recognized")}>
           <span className="mt-[3px] shrink-0 text-muted-foreground/60" data-testid="live-recognized">

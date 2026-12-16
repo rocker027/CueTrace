@@ -1,4 +1,4 @@
-// How the names NexQ gives things itself are shown. They are saved in English ("You", "Speaker 2",
+// How the names CueTrace gives things itself are shown. They are saved in English ("You", "Speaker 2",
 // "General") and what is saved never changes: not in the database, not in an export, not in the
 // context an AI model or an MCP client reads. On screen the name follows the interface language only
 // while the saved name is still that English default; once the user has typed a name of their own,

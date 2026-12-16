@@ -63,7 +63,7 @@ fn gcd(a: u64, b: u64) -> u64 {
 }
 
 /// sherpa-onnx's LinearResample (the Kaldi windowed-sinc resampler its command line uses for
-/// wavs that are not 16 kHz), over a whole buffer with the end flushed. The importer in NexQ uses
+/// wavs that are not 16 kHz), over a whole buffer with the end flushed. The importer in CueTrace uses
 /// a different resampler; matching sherpa-onnx's output needs sherpa-onnx's.
 fn sherpa_resample(input: &[f32], from: u32, to: u32) -> Vec<f32> {
     if from == to {

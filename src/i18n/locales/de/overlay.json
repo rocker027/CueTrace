@@ -195,7 +195,7 @@
   },
   "noTranscript": {
     "title": "Kein Transkript von „{{who}}“.",
-    "body": "NexQ hat {{seconds}} s Audio gehört, aber {{provider}} hat keinen Text zurückgegeben.",
+    "body": "CueTrace hat {{seconds}} s Audio gehört, aber {{provider}} hat keinen Text zurückgegeben.",
     "you": "Ich",
     "them": "Andere",
     "theProvider": "der Anbieter",
@@ -237,10 +237,10 @@
       "close": "Schließt das Fragefeld, ohne zu senden. Drücken Sie Esc."
     },
     "readScreenText": "Bildschirmtext lesen",
-    "screenTextFailed": "NexQ konnte den Bildschirmtext nicht lesen.",
+    "screenTextFailed": "CueTrace konnte den Bildschirmtext nicht lesen.",
     "readScreenTextHelp": "Liest einmalig den Text eines Bildschirmbereichs, den Sie auswählen. Prüfen Sie den erkannten Text vor dem Senden.",
     "screenshot": "Screenshot aufnehmen",
-    "screenshotHelp": "Nimmt einen Bildschirmbereich Ihrer Wahl als Screenshot auf und hängt ihn an Ihre Frage an. Die Fenster von NexQ selbst bleiben außen vor.",
+    "screenshotHelp": "Nimmt einen Bildschirmbereich Ihrer Wahl als Screenshot auf und hängt ihn an Ihre Frage an. Die Fenster von CueTrace selbst bleiben außen vor.",
     "screenTextTrimmed": "Der Bildschirmtext wurde gekürzt, damit er ins Fragefeld passt."
   },
   "focusTooltip": {
@@ -327,10 +327,10 @@
       "bookmarks": "Zeigt die Zeilen, für die Sie ein Lesezeichen gesetzt haben. Drücken Sie B, um die neueste Zeile mit einem Lesezeichen zu versehen.",
       "callLog": "Zeigt jede an die KI gesendete Anfrage mit Zeitangabe und Größe.",
       "devLog": "Zeigt technische Meldungen der App. Nützlich, wenn etwas nicht funktioniert.",
-      "stealthHidden": "NexQ ist bei Bildschirmfreigaben und Aufzeichnungen ausgeblendet, und nur Sie sehen es. Klicken, um es wieder anzuzeigen.",
+      "stealthHidden": "CueTrace ist bei Bildschirmfreigaben und Aufzeichnungen ausgeblendet, und nur Sie sehen es. Klicken, um es wieder anzuzeigen.",
       "stealthVisible": "Blendet dieses Fenster bei Bildschirmfreigaben und Aufzeichnungen aus, sodass nur Sie es sehen. Klicken, um das Ausblenden einzuschalten.",
-      "keepOnTopOn": "Hält NexQ vor Ihren anderen Apps, damit Sie es lesen können, während Sie in diesen arbeiten. Klicken, damit andere Apps es überdecken können.",
-      "keepOnTopOff": "Ihre anderen Apps können NexQ überdecken. Klicken, um es davor zu halten.",
+      "keepOnTopOn": "Hält CueTrace vor Ihren anderen Apps, damit Sie es lesen können, während Sie in diesen arbeiten. Klicken, damit andere Apps es überdecken können.",
+      "keepOnTopOff": "Ihre anderen Apps können CueTrace überdecken. Klicken, um es davor zu halten.",
       "transparency": "Wechselt durch die Durchsichtigkeitsstufen dieses Fensters. Jeder Klick geht zur nächsten Stufe.",
       "settings": "Öffnet die Einstellungen. Ihr Meeting läuft weiter, und Sie kehren danach dorthin zurück.",
       "minimize": "Schiebt dieses Fenster aus dem Weg, ohne das Meeting zu beenden.",
@@ -386,7 +386,7 @@
     "help": {
       "assist": "Beantwortet diese Frage anhand des aktuellen Transkripts. Ein Klick auf die Frage bewirkt dasselbe.",
       "dismiss": "Entfernt diese Frage aus der Liste. Eine bereits laufende Antwort wird nicht beendet.",
-      "asker": "Die Person, die diese Frage gestellt hat. Der Name folgt dem Sprecher: Benennen Sie ihn im Transkript um, ändert er sich auch hier. NexQ sagt der KI außerdem, wer gefragt hat, damit die Antwort zur Person passt."
+      "asker": "Die Person, die diese Frage gestellt hat. Der Name folgt dem Sprecher: Benennen Sie ihn im Transkript um, ändert er sich auch hier. CueTrace sagt der KI außerdem, wer gefragt hat, damit die Antwort zur Person passt."
     }
   },
   "responseFormat": {
@@ -498,11 +498,11 @@
   },
   "liveNames": {
     "maybe": "{{name}}?",
-    "maybeHelp": "NexQ vermutet anhand einer gemerkten Stimme, dass dies {{name}} ist. Antworten Sie mit Ja oder Nein.",
+    "maybeHelp": "CueTrace vermutet anhand einer gemerkten Stimme, dass dies {{name}} ist. Antworten Sie mit Ja oder Nein.",
     "yes": "Ja, das ist {{name}}",
     "no": "Nein, das ist nicht {{name}}",
     "question": "Ist {{speaker}} {{name}}?",
-    "recognized": "NexQ hat diesen Sprecher anhand einer gemerkten Stimme benannt. Benennen Sie ihn um, falls das nicht stimmt.",
+    "recognized": "CueTrace hat diesen Sprecher anhand einer gemerkten Stimme benannt. Benennen Sie ihn um, falls das nicht stimmt.",
     "dismissHelp": "Schließt diese Karte. Die Frage bleibt am Namen des Sprechers."
   },
   "transcriptPanel": {

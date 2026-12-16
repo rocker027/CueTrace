@@ -1,5 +1,5 @@
 // Settings > Meeting > Speakers & People: whether voices are told apart (the Speakers card) and the
-// people NexQ remembers by voice. Both used to sit at the bottom of Audio & Devices.
+// people CueTrace remembers by voice. Both used to sit at the bottom of Audio & Devices.
 
 import { SpeakersCard } from "./SpeakersCard";
 import { PeopleSection } from "./PeopleSection";

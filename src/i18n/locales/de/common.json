@@ -12,7 +12,7 @@
     "maximize": "Maximieren",
     "restore": "Wiederherstellen",
     "close": "Schließen",
-    "closeEffect": "Blendet NexQ im Infobereich aus. Ein laufendes Meeting läuft weiter."
+    "closeEffect": "Blendet CueTrace im Infobereich aus. Ein laufendes Meeting läuft weiter."
   },
   "actionNames": {
     "Assist": "Helfen",

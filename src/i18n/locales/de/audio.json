@@ -1,5 +1,5 @@
 {
-  "intro": "Legen Sie fest, was NexQ auf jeder Seite eines Meetings hört und welche Engine es aufschreibt.",
+  "intro": "Legen Sie fest, was CueTrace auf jeder Seite eines Meetings hört und welche Engine es aufschreibt.",
   "presets": {
     "label": "Voreinstellungen",
     "applied": "Voreinstellung „{{name}}“ angewendet",
@@ -103,7 +103,7 @@
     "themTip": "Dieses Gerät für „Andere“ verwenden. Ein Mikrofon wird als Mikrofon gehört, eine Ausgabe als Ton von diesem PC.",
     "appThemTip": "„Andere“ hört nur diese App.",
     "chipName": "{{side}}: {{name}}",
-    "autoNote": "„Andere“ folgt der Meeting-App, die NexQ findet.",
+    "autoNote": "„Andere“ folgt der Meeting-App, die CueTrace findet.",
     "noDevices": "Keine Geräte gefunden"
   },
   "callout": {
@@ -132,7 +132,7 @@
     "inPersonNote": "Wird in einem Meeting vor Ort nicht verwendet: Der Raum ist ein Mikrofon.",
     "outputLabel": "Lautsprecher oder Kopfhörer",
     "appLabel": "App",
-    "appHelp": "„Meeting-App, automatisch gefunden“ folgt dem Gespräch, das NexQ sieht (Zoom, Teams, ein Browsertab), und nutzt den gesamten Ton, solange keines läuft. NexQ findet die App nach einem Neustart wieder.",
+    "appHelp": "„Meeting-App, automatisch gefunden“ folgt dem Gespräch, das CueTrace sieht (Zoom, Teams, ein Browsertab), und nutzt den gesamten Ton, solange keines läuft. CueTrace findet die App nach einem Neustart wieder.",
     "micLabel": "Mikrofon",
     "micHelp": "Das Mikrofon, das die andere Seite überträgt, etwa ein Raummikrofon oder ein virtuelles Kabel.",
     "noApps": "Es läuft keine Meeting-App, und sonst gibt nichts Ton wieder. Starten Sie die App und wählen Sie sie dann hier aus.",
@@ -141,7 +141,7 @@
     "running": "Läuft",
     "notRunningShort": "Läuft nicht",
     "callAppAuto": "Meeting-App, automatisch gefunden",
-    "callAppAutoHint": "Folgt dem Gespräch, das NexQ sieht",
+    "callAppAutoHint": "Folgt dem Gespräch, das CueTrace sieht",
     "allSound": "Gesamter Ton von diesem PC",
     "theApp": "die App",
     "only": "Nur {{app}}",
@@ -178,7 +178,7 @@
     "switchFailed": "Das Audio konnte nicht umgeschaltet werden: {{error}}",
     "allSoundHint": "Alles, was dieser PC wiedergibt",
     "noAppsShort": "Es läuft keine Meeting-App, und sonst gibt nichts Ton wieder.",
-    "pcTip": "Alles, was dieser PC wiedergibt. So hört NexQ ein Gespräch. Auch Musik und andere Tabs sind zu hören.",
+    "pcTip": "Alles, was dieser PC wiedergibt. So hört CueTrace ein Gespräch. Auch Musik und andere Tabs sind zu hören.",
     "appTip": "Nur eine App, sodass Musik und andere Tabs außen vor bleiben. Erfordert Windows 11.",
     "micTip": "Ein Mikrofon für die andere Seite, etwa ein Raummikrofon oder ein virtuelles Kabel."
   },
@@ -200,7 +200,7 @@
     "statusFailed": "Das Stimmmodell wurde nicht vollständig heruntergeladen",
     "statusReadFailed": "Es konnte nicht geprüft werden, ob das Stimmmodell auf diesem PC liegt.",
     "retryHelp": "Prüft erneut, ob das Stimmmodell auf diesem PC liegt. Dabei wird nichts heruntergeladen.",
-    "statusOutOfReach": "{{side}}: Diese Engine hört außerhalb von NexQ zu, daher lassen sich Stimmen nicht unterscheiden. Wählen Sie für „{{side}}“ eine andere Engine.",
+    "statusOutOfReach": "{{side}}: Diese Engine hört außerhalb von CueTrace zu, daher lassen sich Stimmen nicht unterscheiden. Wählen Sie für „{{side}}“ eine andere Engine.",
     "statusLocalOff": "{{side}}: Diese Engine kann Sprecher nicht unterscheiden",
     "inPersonNone": "„Sprecher unterscheiden“ ist an, aber diese Engine kann Stimmen noch nicht unterscheiden, daher wird alles mit „Raum“ beschriftet.",
     "download": "Herunterladen",
@@ -265,7 +265,7 @@
     "switchDescription": "Merkt sich die Stimme jeder Person, die Sie benennen, und Ihre eigene Stimme aus Online-Meetings, damit Meetings sie schon während des Gesprächs benennen.",
     "switchHelp": "Speichert für jede benannte Person und für Sie (gelernt über Ihr Mikrofon in Online-Meetings) eine kurze Stimmsignatur: eine Zahlenreihe, keine Aufnahme. Sie bleibt auf diesem PC und wird nie an eine KI oder einen Onlinedienst gesendet. Sie können die Funktion jederzeit ausschalten und dann entscheiden, ob Gespeichertes behalten oder gelöscht wird.",
     "reasonModel": "Benötigt das Stimmmodell ({{size}}) auf diesem PC.",
-    "reasonEngine": "Diese Engine hört außerhalb von NexQ, daher können Stimmen nicht gemerkt werden.",
+    "reasonEngine": "Diese Engine hört außerhalb von CueTrace, daher können Stimmen nicht gemerkt werden.",
     "offTitle": "Gemerkte Stimmen auch vergessen?",
     "offBody": "Die Personenerkennung ist aus. Noch gemerkte Personen auf diesem PC: {{count}}.",
     "offKeep": "Gemerkte Stimmen behalten",
@@ -325,7 +325,7 @@
     "noMatchBody": "Prüfen Sie die Schreibweise oder versuchen Sie einen kürzeren Namen.",
     "confidence": "Stimmsicherheit",
     "confidenceNow": "Stimmsicherheit: {{pct}}",
-    "confidenceHow": "Wie zuverlässig NexQ diese Stimme erkennt. Sie steigt mit der Zahl der Stimmproben, den Sekunden an Sprache, die sie abdecken, und damit, wie gut die Proben zueinander passen.",
+    "confidenceHow": "Wie zuverlässig CueTrace diese Stimme erkennt. Sie steigt mit der Zahl der Stimmproben, den Sekunden an Sprache, die sie abdecken, und damit, wie gut die Proben zueinander passen.",
     "confidenceRaise": "Um sie zu erhöhen, benennen Sie diese Person in weiteren Meetings, in denen sie mindestens 10 Sekunden deutlich spricht.",
     "confidenceRaiseSelf": "Um sie zu erhöhen, sprechen Sie in weiteren Online-Meetings. Jedes, in dem Sie mindestens 10 Sekunden sprechen, ergibt eine Probe.",
     "partSamples": "Stimmproben: {{count}}",
@@ -342,7 +342,7 @@
     "rowAs": "Als {{label}}",
     "rowSpoke": "Sprechzeit {{time}}",
     "voiceLearned": "Stimme gelernt",
-    "voiceLearnedHelp": "NexQ hat die Stimme dieser Person aus diesem Meeting gelernt.",
+    "voiceLearnedHelp": "CueTrace hat die Stimme dieser Person aus diesem Meeting gelernt.",
     "mergePreview": "{{from}} wird entfernt. Die Meetings ({{meetings}}) und Stimmproben ({{samples}}) wechseln zu {{into}}."
   }
 }

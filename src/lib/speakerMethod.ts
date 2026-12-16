@@ -16,7 +16,7 @@ import { isDeepgramNova } from "./speakers";
  */
 export const LOCAL_SPEAKERS_AVAILABLE = true;
 
-/** The engines whose audio never reaches NexQ (the browser or Windows does the listening). */
+/** The engines whose audio never reaches CueTrace (the browser or Windows does the listening). */
 const ENGINES_OUT_OF_REACH: STTProviderType[] = ["web_speech", "windows_native"];
 
 export type SpeakerMethod =
@@ -28,7 +28,7 @@ export type SpeakerMethod =
   | { kind: "this_pc" }
   /** This PC would do it, but the voice model has not been downloaded. */
   | { kind: "needs_model" }
-  /** Nothing can: the engine listens outside NexQ (Web Speech, Windows Speech), or "this PC" is off. */
+  /** Nothing can: the engine listens outside CueTrace (Web Speech, Windows Speech), or "this PC" is off. */
   | { kind: "unavailable"; reason: "engine_out_of_reach" | "local_off" };
 
 export interface SpeakerMethodInput {

@@ -40,7 +40,7 @@ impl ImportHost for FakeHost {
         Inventory::default()
     }
     fn vocabulary(&self, _workspace_id: Option<&str>) -> Vec<String> {
-        vec!["NexQ".to_string()]
+        vec!["CueTrace".to_string()]
     }
     fn provider(&self, choice: &ProviderChoice, language: &str, vocabulary: &[String]) -> Result<FileProvider, UserError> {
         let base = self.mock.clone().ok_or_else(|| UserError::new("import.needKey").with("service", "Deepgram"))?;
@@ -159,7 +159,7 @@ async fn a_recording_becomes_a_past_meeting_with_speakers_and_audio() {
 
     // Deepgram got the vocabulary and the whole recording once.
     assert_eq!(mock.count(), 1);
-    assert!(mock.request(0).target.contains("keyterm=NexQ"));
+    assert!(mock.request(0).target.contains("keyterm=CueTrace"));
     let seen = reports.lock().unwrap().clone();
     assert!(seen.iter().any(|(_, p)| p == "job.phaseReadingFile") && seen.iter().any(|(_, p)| p == "job.phaseTranscribing") && seen.iter().any(|(_, p)| p == "job.phaseSavingMeeting"), "{seen:?}");
     assert!(seen.windows(2).all(|w| w[0].0 <= w[1].0 + 1e-9), "progress never goes back: {seen:?}");

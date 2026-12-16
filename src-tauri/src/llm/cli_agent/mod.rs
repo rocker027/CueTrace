@@ -142,7 +142,7 @@ impl CliAgentKind {
 
     /// Antigravity has one model entry per effort level, so it takes no
     /// separate effort. OpenCode's levels (`variants`) differ per model and
-    /// are only known for the model a session is on, so NexQ leaves them at
+    /// are only known for the model a session is on, so CueTrace leaves them at
     /// the model's own default.
     pub fn has_effort_param(self) -> bool {
         !matches!(self, CliAgentKind::Antigravity | CliAgentKind::OpenCode)

@@ -388,7 +388,7 @@ pub fn build(conn: &Connection, meeting_id: &str) -> Result<RecognizeReview, Use
                 Verdict::Close => Status::Close,
                 Verdict::None => Status::None,
             };
-            // A speaker the user named (the person chosen by the user, not matched by NexQ) is "confirmed" unless the
+            // A speaker the user named (the person chosen by the user, not matched by CueTrace) is "confirmed" unless the
             // voice clearly says it is somebody else. A person who has no voice from other meetings cannot be judged.
             if let (Some(row), Some(person)) = (row, person) {
                 let user_chose = row.match_score.is_none();

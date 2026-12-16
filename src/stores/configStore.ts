@@ -532,7 +532,7 @@ interface ConfigState {
   vocabularyOverflow: string[];
   /** How many keyterms the move put in the Vocabulary, for the one-time notice ("N moved, now also used by ..."); 0 when none. */
   vocabularyMoved: number;
-  /** Language of NexQ's own screens ("en" by default, even on a Windows that is not English). */
+  /** Language of CueTrace's own screens ("en" by default, even on a Windows that is not English). */
   uiLanguage: UiLanguage;
   /** The Stats view's last scope ("all" or a workspace id) and period. */
   statsScope: string;
@@ -588,14 +588,14 @@ interface ConfigState {
   trayAutoDetectMeeting: boolean;
   trayStealthEnabled: boolean;
   /**
-   * Stealth mode ("Hide from screen share"): NexQ's windows stay visible to
+   * Stealth mode ("Hide from screen share"): CueTrace's windows stay visible to
    * the user but are left out of screen sharing, recordings and screenshots.
    */
   stealthMode: boolean;
   /** Global shortcut that toggles stealth mode. */
   stealthShortcut: string;
   /**
-   * Keep NexQ on top of other apps. Unset (a config saved before this existed) means the live meeting
+   * Keep CueTrace on top of other apps. Unset (a config saved before this existed) means the live meeting
    * window stays on top and the dashboard does not; `false` means no window does; `true` means both do.
    * See lib/keepOnTop.ts.
    */
@@ -610,7 +610,7 @@ interface ConfigState {
   assistShortcut: string;
   /** Global shortcut that opens the area picker and attaches the area to Ask. */
   captureShortcut: string;
-  /** Offer to start NexQ when Zoom, Teams, Meet… start a call. */
+  /** Offer to start CueTrace when Zoom, Teams, Meet… start a call. */
   meetingDetection: MeetingDetectionConfig;
   /**
    * Which audio "Them" listens to: all system audio (the default, also for
@@ -754,7 +754,7 @@ interface ConfigState {
   /** Record a stealth change the backend already applied (tray toggle). */
   stealthModeApplied: (enabled: boolean) => void;
   setStealthShortcut: (shortcut: string) => void;
-  /** Turn "Keep NexQ on top" on or off: saved, then applied to the windows. */
+  /** Turn "Keep CueTrace on top" on or off: saved, then applied to the windows. */
   setKeepOnTop: (enabled: boolean) => void;
   /** Turn one system-wide shortcut on or off (persisted, every window follows). */
   setGlobalShortcutOn: (id: GlobalActionId, on: boolean) => void;
@@ -1656,7 +1656,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       // Turned-off keys used to be saved by accelerator ("CmdOrCtrl+B"): saved by action id now.
       saveIfChanged("globalShortcutsOff", savedGlobalShortcutsOff, globalShortcutsOff);
       const stealthMode = await store.get<boolean>("stealthMode");
-      // A config saved before "Keep NexQ on top" has no key: that keeps today's behaviour (meeting window only).
+      // A config saved before "Keep CueTrace on top" has no key: that keeps today's behaviour (meeting window only).
       const keepOnTop = await store.get<boolean>("keepOnTop");
       // A config saved by v3.1.0 has one boolean per app and none of the newer keys.
       const meetingDetection = normalizeMeetingDetection(await store.get<unknown>("meetingDetection"));
@@ -2134,7 +2134,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
           .catch((e) => console.warn("[configStore] Failed to sync Deepgram config on load:", e))
       );
 
-      // The language of NexQ's own screens.
+      // The language of CueTrace's own screens.
       setLanguage(uiLanguage);
 
       // One vocabulary: the Deepgram keyterms move into the global list, once (retried next load if it fails).

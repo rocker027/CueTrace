@@ -37,7 +37,7 @@ pub struct ModelLabel {
 pub struct Ended {
     pub kind: String,
     pub detail: Option<String>,
-    /// Set when `detail` is one of NexQ's own sentences (not a provider's text): see `reason_code`.
+    /// Set when `detail` is one of CueTrace's own sentences (not a provider's text): see `reason_code`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail_code: Option<String>,
     #[serde(skip_serializing_if = "Map::is_empty")]
@@ -74,7 +74,7 @@ pub struct RunSnapshot {
     pub meeting_id: String,
     pub status: &'static str,
     pub reason: Option<String>,
-    /// With `reason`: the code and values of NexQ's own sentence (the window shows it in its own language).
+    /// With `reason`: the code and values of CueTrace's own sentence (the window shows it in its own language).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason_code: Option<String>,
     #[serde(skip_serializing_if = "Map::is_empty")]

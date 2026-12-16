@@ -197,7 +197,7 @@
   },
   "noTranscript": {
     "title": "Sin transcripción: {{who}}.",
-    "body": "NexQ ha oído {{seconds}} s de audio, pero {{provider}} no ha devuelto ningún texto.",
+    "body": "CueTrace ha oído {{seconds}} s de audio, pero {{provider}} no ha devuelto ningún texto.",
     "you": "Tú",
     "them": "Otros",
     "theProvider": "El proveedor",
@@ -240,10 +240,10 @@
       "close": "Cierra el cuadro de pregunta sin enviar. Pulsa Esc."
     },
     "readScreenText": "Leer texto de la pantalla",
-    "screenTextFailed": "NexQ no pudo leer el texto de la pantalla.",
+    "screenTextFailed": "CueTrace no pudo leer el texto de la pantalla.",
     "readScreenTextHelp": "Lee una vez el texto de un área de la pantalla que elijas. Revisa el texto reconocido antes de enviarlo.",
     "screenshot": "Hacer captura de pantalla",
-    "screenshotHelp": "Hace una captura de un área de la pantalla que elijas y la adjunta a tu pregunta. Las ventanas de NexQ no aparecen en ella.",
+    "screenshotHelp": "Hace una captura de un área de la pantalla que elijas y la adjunta a tu pregunta. Las ventanas de CueTrace no aparecen en ella.",
     "screenTextTrimmed": "El texto de la pantalla se recortó para que quepa en el cuadro de pregunta."
   },
   "focusTooltip": {
@@ -330,10 +330,10 @@
       "bookmarks": "Muestra las líneas que marcaste. Pulsa B para marcar la última línea.",
       "callLog": "Muestra cada solicitud enviada a la IA, con su duración y tamaño.",
       "devLog": "Muestra mensajes técnicos de la aplicación. Es útil cuando algo no funciona.",
-      "stealthHidden": "NexQ está oculto al compartir pantalla y en las grabaciones, y solo tú lo ves. Haz clic para mostrarlo de nuevo.",
+      "stealthHidden": "CueTrace está oculto al compartir pantalla y en las grabaciones, y solo tú lo ves. Haz clic para mostrarlo de nuevo.",
       "stealthVisible": "Oculta esta ventana al compartir pantalla y en las grabaciones, para que solo tú la veas. Haz clic para activarlo.",
-      "keepOnTopOn": "Mantiene NexQ por encima de tus otras apps, para que puedas leerlo mientras trabajas en ellas. Haz clic para que otras apps lo cubran.",
-      "keepOnTopOff": "Tus otras apps pueden cubrir NexQ. Haz clic para mantenerlo por encima de ellas.",
+      "keepOnTopOn": "Mantiene CueTrace por encima de tus otras apps, para que puedas leerlo mientras trabajas en ellas. Haz clic para que otras apps lo cubran.",
+      "keepOnTopOff": "Tus otras apps pueden cubrir CueTrace. Haz clic para mantenerlo por encima de ellas.",
       "transparency": "Recorre los niveles de transparencia de esta ventana. Cada clic pasa al siguiente nivel.",
       "settings": "Abre Configuración. Tu reunión sigue en marcha y vuelves a ella después.",
       "minimize": "Aparta esta ventana sin finalizar la reunión.",
@@ -390,7 +390,7 @@
     "help": {
       "assist": "Responde a esta pregunta usando la transcripción reciente. Hacer clic en la pregunta hace lo mismo.",
       "dismiss": "Quita esta pregunta de la lista. No detiene una respuesta que ya está en curso.",
-      "asker": "La persona que hizo esta pregunta. El nombre sigue al hablante: si lo renombras en la transcripción, cambia aquí también. NexQ también le dice a la IA quién preguntó, para que la respuesta se adapte a esa persona."
+      "asker": "La persona que hizo esta pregunta. El nombre sigue al hablante: si lo renombras en la transcripción, cambia aquí también. CueTrace también le dice a la IA quién preguntó, para que la respuesta se adapte a esa persona."
     }
   },
   "responseFormat": {
@@ -505,11 +505,11 @@
   },
   "liveNames": {
     "maybe": "¿{{name}}?",
-    "maybeHelp": "NexQ cree que podría ser {{name}}, por una voz que recuerda. Responde sí o no.",
+    "maybeHelp": "CueTrace cree que podría ser {{name}}, por una voz que recuerda. Responde sí o no.",
     "yes": "Sí, es {{name}}",
     "no": "No, no es {{name}}",
     "question": "¿{{speaker}} es {{name}}?",
-    "recognized": "NexQ nombró a este hablante por una voz que recuerda. Cámbiale el nombre si es incorrecto.",
+    "recognized": "CueTrace nombró a este hablante por una voz que recuerda. Cámbiale el nombre si es incorrecto.",
     "dismissHelp": "Cierra esta tarjeta. La pregunta se queda en el nombre del hablante."
   },
   "transcriptPanel": {

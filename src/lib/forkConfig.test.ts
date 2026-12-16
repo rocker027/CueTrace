@@ -9,12 +9,12 @@ import { changelogUrl } from "./changelog";
 import { APP_NEW_ISSUE_URL, APP_REPO_URL } from "./links";
 
 // CueTrace is a fork of NexQ: it must never pull NexQ's releases over itself,
-// share NexQ's data folder or install location, or send its users to NexQ.
+// share CueTrace's data folder or install location, or send its users to CueTrace.
 describe("fork configuration", () => {
   it("runs under its own identifier and product name", () => {
     expect(tauriConf.identifier).toBe("com.cuetrace.app");
     // productName names the install folder, the uninstall key, the login item
-    // and the macOS bundle: as NexQ it would replace upstream's install.
+    // and the macOS bundle: as CueTrace it would replace upstream's install.
     expect(tauriConf.productName).toBe("CueTrace");
   });
 

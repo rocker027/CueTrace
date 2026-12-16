@@ -1,7 +1,7 @@
 //! "Them" from one app instead of everything the PC plays.
 //!
 //! Three sources: all system audio (the default, and the only one before this
-//! existed), the call app NexQ detects ("Call app (auto)"), or an app the user
+//! existed), the call app CueTrace detects ("Call app (auto)"), or an app the user
 //! picks by executable name. Per-app capture is Windows' process loopback
 //! (build 20348+, Windows 11); `process_loopback.rs` is the backend. This file
 //! is everything that needs no hardware: what a source means for the processes
@@ -225,7 +225,7 @@ fn descendants(procs: &[ProcInfo], root: u32) -> HashSet<u32> {
     found
 }
 
-/// NexQ's own processes (it and its WebView2 children): never offered, never captured.
+/// CueTrace's own processes (it and its WebView2 children): never offered, never captured.
 pub fn own_tree(procs: &[ProcInfo], own_pid: u32) -> HashSet<u32> {
     let mut tree = descendants(procs, own_pid);
     tree.insert(own_pid);
@@ -364,7 +364,7 @@ pub struct SessionPid {
     pub active: bool,
 }
 
-/// Every app worth offering, one row per executable, NexQ left out: running call apps, running
+/// Every app worth offering, one row per executable, CueTrace left out: running call apps, running
 /// browsers (a web call such as Google Meet has no app of its own, so its browser is the app),
 /// and any other app with an audio session, playing or idle. Call apps first, then the ones
 /// playing, then by name.
@@ -411,7 +411,7 @@ pub struct AppPeak {
 
 /// The loudest level per executable, from one reading of every audio session's meter
 /// (`pid`, peak 0 to 1). An app has several sessions and processes; the meter shows the
-/// loudest, and NexQ itself is left out.
+/// loudest, and CueTrace itself is left out.
 pub fn app_peaks(readings: &[(u32, f32)], procs: &[ProcInfo], own_pid: u32) -> Vec<AppPeak> {
     let own = own_tree(procs, own_pid);
     let mut out: Vec<AppPeak> = Vec::new();
@@ -841,7 +841,7 @@ mod tests {
     const OWN: u32 = 9000;
 
     /// Explorer launched Chrome (100) with renderer children, Zoom (200) with
-    /// a helper, and NexQ (9000) with its WebView2 (9001, also msedge-named).
+    /// a helper, and CueTrace (9000) with its WebView2 (9001, also msedge-named).
     fn tree() -> Vec<ProcInfo> {
         vec![
             p(4, 0, "system"),
@@ -990,7 +990,7 @@ mod tests {
     fn nexq_is_never_a_target_nor_listed() {
         let source = ThemAudioSource::app("nexq.exe", None);
         assert!(matches!(resolve(&source, &tree(), &none, None, OWN), Resolution::Waiting { .. }));
-        // Its WebView2 child is NexQ too, even named like a browser helper.
+        // Its WebView2 child is CueTrace too, even named like a browser helper.
         let mut procs = tree();
         procs.push(p(9002, 9001, "msedge.exe"));
         assert_eq!(pick_root("msedge.exe", &procs, &none, OWN), None);
@@ -1092,7 +1092,7 @@ mod tests {
         // Settings fall to 0 when the last audio session ends instead of freezing on the last reading.
         let procs = tree();
         assert!(app_peaks(&[], &procs, OWN).is_empty());
-        // sessions of NexQ itself and of processes not in the list count as none
+        // sessions of CueTrace itself and of processes not in the list count as none
         assert!(app_peaks(&[(OWN, 0.8), (9001, 0.9)], &procs, OWN).is_empty());
         // and serialize as an empty array, which the frontend turns into silence for every app
         assert_eq!(serde_json::to_string(&app_peaks(&[], &procs, OWN)).unwrap(), "[]");

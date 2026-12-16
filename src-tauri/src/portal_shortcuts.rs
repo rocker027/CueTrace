@@ -3,19 +3,19 @@
 //!
 //! `tauri-plugin-global-shortcut` grabs keys through X11. Under Wayland that
 //! grab goes to XWayland and only fires while an XWayland window has focus, so
-//! on GNOME the keys did nothing while a native app (NexQ itself included) had
-//! focus. On a Wayland session NexQ asks the portal instead, and the desktop
+//! on GNOME the keys did nothing while a native app (CueTrace itself included) had
+//! focus. On a Wayland session CueTrace asks the portal instead, and the desktop
 //! owns the keys: on the first bind GNOME and KDE show their own dialog where
 //! the person confirms or changes them, and later binds reuse what they chose.
 //!
 //! The small interface the webview uses:
-//! - **bind**: [`bind`] (re)binds the shortcuts NexQ wants, in a new session;
+//! - **bind**: [`bind`] (re)binds the shortcuts CueTrace wants, in a new session;
 //! - **list**: [`status`] says whether the portal is in use and which trigger
 //!   each shortcut has (the text the desktop reports, e.g. "Ctrl+M");
 //! - **changed**: [`STATUS_EVENT`] carries the same status whenever it changes
 //!   (a bind, or the person editing a key in the system settings).
 //!
-//! An activation is sent as [`ACTIVATED_EVENT`] to the NexQ window that should
+//! An activation is sent as [`ACTIVATED_EVENT`] to the CueTrace window that should
 //! handle it. Anywhere the portal can't be used (X11, no portal, no app id),
 //! the status says so and the webview keeps the X11 plugin exactly as before.
 
@@ -38,7 +38,7 @@ const PACKAGE_APP_ID: &str = crate::app_paths::APP_NAME;
 /// so upstream's `com.nexq.app.desktop` and its saved shortcuts are left alone).
 const APPIMAGE_APP_ID: &str = crate::app_paths::APP_IDENTIFIER;
 
-/// Whether the portal holds NexQ's global shortcuts.
+/// Whether the portal holds CueTrace's global shortcuts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum PortalState {
@@ -67,13 +67,13 @@ pub struct PortalShortcuts {
     pub shortcuts: Vec<BoundShortcut>,
 }
 
-/// A shortcut NexQ asks the desktop for.
+/// A shortcut CueTrace asks the desktop for.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WantedShortcut {
     pub id: String,
     /// What it does, in the person's language (the desktop's dialog shows it).
     pub description: String,
-    /// The key NexQ suggests, in the XDG shortcuts format (`CTRL+m`).
+    /// The key CueTrace suggests, in the XDG shortcuts format (`CTRL+m`).
     pub preferred_trigger: String,
 }
 
@@ -83,7 +83,7 @@ pub struct PortalShortcutPressed {
     pub id: String,
 }
 
-/// The ids NexQ binds, and which window handles each.
+/// The ids CueTrace binds, and which window handles each.
 pub const TOGGLE_MEETING: &str = "toggle-meeting";
 pub const SWITCH_VIEW: &str = "switch-view";
 
@@ -184,7 +184,7 @@ fn describe(bound: &[BoundShortcut]) -> String {
     bound.iter().map(|b| format!("{} = {}", b.id, if b.trigger.is_empty() { "(no key)" } else { &b.trigger })).collect::<Vec<_>>().join(", ")
 }
 
-/// A session bus connection registered with the portal under NexQ's app id
+/// A session bus connection registered with the portal under CueTrace's app id
 /// (the portal refuses an app without one, and keeps the person's choices by it).
 async fn connect() -> Result<ashpd::zbus::Connection, String> {
     let connection = ashpd::zbus::Connection::session().await.map_err(|e| e.to_string())?;
@@ -231,7 +231,7 @@ fn applications_dir() -> Option<std::path::PathBuf> {
 }
 
 /// A desktop entry that names the AppImage for the portal, hidden from menus
-/// so it never adds a second NexQ next to an installed one.
+/// so it never adds a second CueTrace next to an installed one.
 pub fn appimage_desktop_entry(appimage: &str) -> String {
     let exec = appimage.replace('\\', "\\\\").replace('"', "\\\"");
     format!(
@@ -271,7 +271,7 @@ async fn open(
     // Listen before binding, so no press after the dialog is missed.
     let activated = portal.receive_activated().await.map_err(failed)?;
     let changed = portal.receive_shortcuts_changed().await.map_err(failed)?;
-    // The desktop's dialog opens over NexQ (GNOME otherwise puts it behind the window).
+    // The desktop's dialog opens over CueTrace (GNOME otherwise puts it behind the window).
     let parent = parent_window(app).await;
     log::info!("Global shortcuts: binding {} shortcut(s){}", shortcuts.len(), if parent.is_some() { " over the launcher window" } else { "" });
     let response = portal.bind_shortcuts(&session, &shortcuts, parent.as_ref(), Default::default()).await.map_err(failed)?.response();
@@ -381,7 +381,7 @@ fn bound_shortcuts(shortcuts: &[Shortcut]) -> Vec<BoundShortcut> {
 }
 
 /// Which window handles a press: Start/End meeting is the launcher's (it owns
-/// the meeting flow). Switch view goes to the NexQ window that has focus, so a
+/// the meeting flow). Switch view goes to the CueTrace window that has focus, so a
 /// focused editor can keep Ctrl+B as bold, else to the launcher.
 pub fn target_window(id: &str, focused: Option<&str>) -> &'static str {
     match (id, focused) {
@@ -395,7 +395,7 @@ fn pressed(app: &AppHandle, id: &str, token: Option<String>) {
     let focused = app.webview_windows().into_iter().find(|(_, w)| w.is_focused().unwrap_or(false)).map(|(label, _)| label);
     let target = target_window(id, focused.as_deref());
     // The desktop's activation token lets the window that answers come to the
-    // front (GNOME otherwise shows a "NexQ is ready" notice instead).
+    // front (GNOME otherwise shows a "CueTrace is ready" notice instead).
     if let Some(token) = token {
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
@@ -429,21 +429,21 @@ mod tests {
         // Start/End meeting is always the launcher's.
         assert_eq!(target_window(TOGGLE_MEETING, Some("overlay")), "launcher");
         assert_eq!(target_window(TOGGLE_MEETING, None), "launcher");
-        // Switch view: the focused NexQ window, so its editor can keep Ctrl+B.
+        // Switch view: the focused CueTrace window, so its editor can keep Ctrl+B.
         assert_eq!(target_window(SWITCH_VIEW, Some("overlay")), "overlay");
         assert_eq!(target_window(SWITCH_VIEW, Some("launcher")), "launcher");
         assert_eq!(target_window(SWITCH_VIEW, None), "launcher");
-        // A window NexQ doesn't route to (the dev log) leaves it to the launcher.
+        // A window CueTrace doesn't route to (the dev log) leaves it to the launcher.
         assert_eq!(target_window(SWITCH_VIEW, Some("devlog")), "launcher");
     }
 
     #[test]
     fn the_appimage_entry_is_hidden_and_quotes_its_path() {
-        let entry = appimage_desktop_entry("/home/a b/NexQ \"x\".AppImage");
+        let entry = appimage_desktop_entry("/home/a b/CueTrace \"x\".AppImage");
         assert!(entry.starts_with("[Desktop Entry]\n"));
-        assert!(entry.contains("\nNoDisplay=true\n"), "never a second NexQ in the menus");
+        assert!(entry.contains("\nNoDisplay=true\n"), "never a second CueTrace in the menus");
         assert!(entry.contains("\nName=CueTrace\n"), "{entry}");
-        assert!(entry.contains("\nExec=\"/home/a b/NexQ \\\"x\\\".AppImage\"\n"), "{entry}");
+        assert!(entry.contains("\nExec=\"/home/a b/CueTrace \\\"x\\\".AppImage\"\n"), "{entry}");
     }
 
     #[test]

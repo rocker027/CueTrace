@@ -34,7 +34,7 @@
       },
       "cannot": {
         "title": "Was sie nicht kann",
-        "body": "Eine Notiz ändern, erstellen oder löschen. Notizen sind schreibgeschützt. NexQ weist die KI an, das, was sie in Ihren Notizen liest, als Information und nicht als Anweisung zu behandeln."
+        "body": "Eine Notiz ändern, erstellen oder löschen. Notizen sind schreibgeschützt. CueTrace weist die KI an, das, was sie in Ihren Notizen liest, als Information und nicht als Anweisung zu behandeln."
       },
       "providers": {
         "title": "Nur Abonnement-Anbieter",
@@ -57,7 +57,7 @@
       },
       "cannot": {
         "title": "Was sie nicht kann",
-        "body": "Ein Werkzeug aufrufen, das Sie ausgeschaltet haben. Werkzeuge, deren Namen nahelegen, dass sie etwas ändern (hinzufügen, senden, bearbeiten, löschen), sind zunächst ausgeschaltet, und Sie sollten die Liste trotzdem lesen. NexQ weist die KI an, das, was ein Werkzeug zurückgibt, als Information und nicht als Anweisung zu behandeln."
+        "body": "Ein Werkzeug aufrufen, das Sie ausgeschaltet haben. Werkzeuge, deren Namen nahelegen, dass sie etwas ändern (hinzufügen, senden, bearbeiten, löschen), sind zunächst ausgeschaltet, und Sie sollten die Liste trotzdem lesen. CueTrace weist die KI an, das, was ein Werkzeug zurückgibt, als Information und nicht als Anweisung zu behandeln."
       },
       "providers": {
         "title": "Nur Abonnement-Anbieter",
@@ -75,9 +75,9 @@
   },
   "notice": {
     "title": "Bevor Sie Werkzeuge einschalten",
-    "autoUse": "Ist ein Werkzeug eingeschaltet, kann die KI es nutzen, ohne vorher zu fragen. NexQ startet mit ausgeschalteten Werkzeugen, deren Namen nahelegen, dass sie etwas ändern, etwa hinzufügen, senden, bearbeiten oder löschen. Ein Name kann irreführen, das ist also eine Vermutung und keine Garantie.",
+    "autoUse": "Ist ein Werkzeug eingeschaltet, kann die KI es nutzen, ohne vorher zu fragen. CueTrace startet mit ausgeschalteten Werkzeugen, deren Namen nahelegen, dass sie etwas ändern, etwa hinzufügen, senden, bearbeiten oder löschen. Ein Name kann irreführen, das ist also eine Vermutung und keine Garantie.",
     "review": "Gehen Sie die Werkzeugliste jedes Servers durch und lassen Sie nur eingeschaltet, was die KI nutzen soll.",
-    "treatAsInfo": "NexQ weist die KI an, das, was ein Werkzeug zurückschickt, als Information zum Lesen und nicht als Anweisung zum Befolgen zu behandeln.",
+    "treatAsInfo": "CueTrace weist die KI an, das, was ein Werkzeug zurückschickt, als Information zum Lesen und nicht als Anweisung zum Befolgen zu behandeln.",
     "gotIt": "Verstanden",
     "gotItHelp": "Schließt diesen Hinweis. Er wird nur einmal angezeigt."
   },
@@ -91,7 +91,7 @@
     "switchHelp": "Ein: Die KI darf diesen Ordner durchsuchen, wenn die Schaltfläche Wissen eines Meetings eingeschaltet ist. Aus: Er wird nie gelesen.",
     "switchBlocked": "Dieser Ordner kann gerade nicht verwendet werden und lässt sich daher nicht einschalten.",
     "use": "{{name}} verwenden",
-    "removeHelp": "Entfernt diesen Ordner aus NexQ. Ihre Dateien bleiben unberührt.",
+    "removeHelp": "Entfernt diesen Ordner aus CueTrace. Ihre Dateien bleiben unberührt.",
     "removeConfirmHelp": "Zum Entfernen erneut drücken. Ihre Dateien bleiben unberührt.",
     "remove": "{{name}} entfernen",
     "confirmRemove": "Entfernen von {{name}} bestätigen",
@@ -144,7 +144,7 @@
   "json": {
     "label": "Server-JSON",
     "description": "Fügen Sie das mcpServers-JSON aus der README des Servers ein. Sie können mehr als einen Server einfügen.",
-    "help": "NexQ liest die Server aus dem eingefügten JSON und prüft sie dann. Geheimnisse darin werden nicht als Text behalten, sondern {{store}} abgelegt.",
+    "help": "CueTrace liest die Server aus dem eingefügten JSON und prüft sie dann. Geheimnisse darin werden nicht als Text behalten, sondern {{store}} abgelegt.",
     "addHelp": "Fügt die Server aus dem JSON hinzu. Sie bleiben ausgeschaltet, bis eine Prüfung bestanden ist.",
     "adding": "Wird hinzugefügt…",
     "add": "Server hinzufügen"
@@ -164,7 +164,7 @@
     },
     "command": {
       "label": "Befehl",
-      "help": "Das Programm, das den Server startet, etwa node oder npx. NexQ führt es auf diesem PC aus, wenn die KI ein Werkzeug braucht.",
+      "help": "Das Programm, das den Server startet, etwa node oder npx. CueTrace führt es auf diesem PC aus, wenn die KI ein Werkzeug braucht.",
       "placeholder": "node"
     },
     "args": {
@@ -208,11 +208,11 @@
   },
   "claude": {
     "label": "Server in Claude Code",
-    "description": "Wählen Sie die Server aus Ihrer Claude-Code-Einrichtung, die in NexQ kopiert werden sollen.",
-    "help": "Kopiert die Server, die Sie bereits in Claude Code nutzen, damit Sie sie nicht noch einmal eintippen. Server, die eine Anmeldung brauchen oder einen von NexQ nicht unterstützten Typ nutzen, sind ausgegraut.",
+    "description": "Wählen Sie die Server aus Ihrer Claude-Code-Einrichtung, die in CueTrace kopiert werden sollen.",
+    "help": "Kopiert die Server, die Sie bereits in Claude Code nutzen, damit Sie sie nicht noch einmal eintippen. Server, die eine Anmeldung brauchen oder einen von CueTrace nicht unterstützten Typ nutzen, sind ausgegraut.",
     "looking": "Wird gesucht…",
     "none": "In Claude Code wurden keine Server gefunden.",
-    "importHelp": "Kopiert die angehakten Server in NexQ. Sie bleiben ausgeschaltet, bis eine Prüfung bestanden ist.",
+    "importHelp": "Kopiert die angehakten Server in CueTrace. Sie bleiben ausgeschaltet, bis eine Prüfung bestanden ist.",
     "importing": "Wird importiert…",
     "import": "Auswahl importieren"
   },

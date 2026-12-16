@@ -1,5 +1,5 @@
 //! Opening the database safely. When the file can't be used (damaged, written
-//! by a newer NexQ, in use by another program), nothing is created, upgraded or
+//! by a newer CueTrace, in use by another program), nothing is created, upgraded or
 //! overwritten: the app starts without it, says why, and offers the copies it
 //! already has. A recovery puts the old files aside under new names (it never
 //! deletes) and is finished on the next start even if the power went out
@@ -128,7 +128,7 @@ pub fn plain_io(e: &std::io::Error) -> String {
     use std::io::ErrorKind::*;
     match (e.raw_os_error(), e.kind()) {
         (Some(32) | Some(33), _) => "it is open in another program".to_string(),
-        (_, PermissionDenied) => "NexQ is not allowed to read it".to_string(),
+        (_, PermissionDenied) => "CueTrace is not allowed to read it".to_string(),
         (_, NotFound) => "it is not there".to_string(),
         _ => {
             let text = e.to_string();
@@ -577,7 +577,7 @@ mod tests {
         let before = fs::read(&path).unwrap();
         let (kind, why) = probe(&path).unwrap_err();
         assert_eq!(kind, ProblemKind::Newer);
-        assert!(why.message.contains("newer NexQ"));
+        assert!(why.message.contains("newer CueTrace"));
         assert_eq!(fs::read(&path).unwrap(), before);
         make_db(&d.join("ok.db"), 1, top_version());
         assert!(probe(&d.join("ok.db")).is_ok(), "the same version is fine");

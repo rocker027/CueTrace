@@ -1,5 +1,5 @@
 //! Credential backend stub for platforms without a native secret store.
-//! NexQ targets Windows (Credential Manager), macOS (Keychain) and Linux
+//! CueTrace targets Windows (Credential Manager), macOS (Keychain) and Linux
 //! (Secret Service).
 
 const UNSUPPORTED: &str = "No credential backend is available on this platform";

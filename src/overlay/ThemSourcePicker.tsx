@@ -43,7 +43,7 @@ function sourceOfStatus(status: ThemSourceStatus | null, saved: ThemAudioSource)
 /**
  * Chip beside the Them control: what "Them" listens to, and a switcher for
  * this meeting. Lists all system audio, Call app (auto), and the running call
- * apps and apps playing audio now (NexQ left out), with their icons. A choice
+ * apps and apps playing audio now (CueTrace left out), with their icons. A choice
  * lasts for this meeting only (the saved one is in Settings) and replaces only
  * Them's capture: transcription and the recording keep running.
  */

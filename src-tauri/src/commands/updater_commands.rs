@@ -22,8 +22,8 @@ const RECORDING_WAIT_LIMIT: Duration = Duration::from_secs(120);
 const QUIT_RECORDING_WAIT_LIMIT: Duration = Duration::from_secs(600);
 
 /// Passed to the installer for an install on quit. The NSIS installer
-/// forwards everything after `/ARGS` to the NexQ it relaunches (`/R`), and
-/// a NexQ started with this argument exits at once (`run`), so quitting
+/// forwards everything after `/ARGS` to the CueTrace it relaunches (`/R`), and
+/// a CueTrace started with this argument exits at once (`run`), so quitting
 /// with an update installs it without reopening the app.
 pub const POST_UPDATE_QUIT_ARG: &str = "--nexq-post-update-quit";
 
@@ -82,7 +82,7 @@ pub fn is_package_install() -> bool {
 
 /// A downloaded update waiting to be installed (on Restart or on quit).
 pub struct PendingUpdate {
-    /// Installs and reopens NexQ (Restart).
+    /// Installs and reopens CueTrace (Restart).
     pub update: Update,
     /// The same release with [`POST_UPDATE_QUIT_ARG`] for the installer
     /// (installs on quit without reopening). `None` if it couldn't be
@@ -246,11 +246,11 @@ async fn quit_variant(app: &AppHandle, version: &str) -> Option<Update> {
     match checked {
         Ok(Some(update)) if update.version == version => Some(update),
         Ok(_) => {
-            log::warn!("Install-on-quit variant of v{version} not found; quit will reopen NexQ after installing");
+            log::warn!("Install-on-quit variant of v{version} not found; quit will reopen CueTrace after installing");
             None
         }
         Err(e) => {
-            log::warn!("Install-on-quit variant of v{version} unavailable ({e}); quit will reopen NexQ after installing");
+            log::warn!("Install-on-quit variant of v{version} unavailable ({e}); quit will reopen CueTrace after installing");
             None
         }
     }
@@ -267,10 +267,10 @@ pub async fn get_pending_update(state: State<'_, AppState>) -> Result<Option<Upd
 }
 
 /// Install the downloaded update now. On Windows the NSIS installer is launched
-/// in passive mode (`/P /R`: progress only, relaunches NexQ) and this process
+/// in passive mode (`/P /R`: progress only, relaunches CueTrace) and this process
 /// exits, so on success this never returns. On macOS the bundle is replaced
-/// in place and NexQ restarts itself. (Install on quit passes
-/// [`POST_UPDATE_QUIT_ARG`] so the relaunched NexQ exits at once.)
+/// in place and CueTrace restarts itself. (Install on quit passes
+/// [`POST_UPDATE_QUIT_ARG`] so the relaunched CueTrace exits at once.)
 ///
 /// Waits (up to 2 min) for post-meeting recording pipelines first, so ending a
 /// meeting right before the restart doesn't lose its recording.
@@ -310,7 +310,7 @@ async fn wait_for_recordings(state: &AppState, limit: Duration) -> bool {
 /// Why the downloaded update is installed.
 #[derive(Clone, Copy)]
 enum InstallFor {
-    /// Restart pill: NexQ reopens after installing.
+    /// Restart pill: CueTrace reopens after installing.
     Restart,
     /// Quit: the installer's relaunch exits at once.
     Quit,
@@ -461,7 +461,7 @@ mod tests {
         use std::ffi::OsStr;
         assert!(package_install_on(true, None));
         assert!(package_install_on(true, Some(OsStr::new(""))));
-        assert!(!package_install_on(true, Some(OsStr::new("/home/me/NexQ_3.6.0_amd64.AppImage"))));
+        assert!(!package_install_on(true, Some(OsStr::new("/home/me/CueTrace_3.6.0_amd64.AppImage"))));
         assert!(!package_install_on(false, None));
     }
 

@@ -5,7 +5,7 @@ import { Tooltip } from "../ui";
 import { KeyActionTip } from "./KeyActionTip";
 
 /**
- * "Keep NexQ on top" pin for the launcher header, next to the stealth button. Pressed means NexQ stays
+ * "Keep CueTrace on top" pin for the launcher header, next to the stealth button. Pressed means CueTrace stays
  * above other apps; the overlay header has the same pin for the live meeting window.
  */
 export function LauncherKeepOnTopButton() {

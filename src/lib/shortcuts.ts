@@ -1,11 +1,11 @@
-// The one table of every NexQ shortcut: what each one is called, which group it belongs to, where it
+// The one table of every CueTrace shortcut: what each one is called, which group it belongs to, where it
 // works, its default and where it is stored. Settings > Hotkeys (rows, search, conflicts), the global
 // registration (useGlobalShortcut), the meeting keys (useMeetingShortcuts) and every place that shows
 // a key read it, so none of them can drift apart.
 //
 // Three kinds of key, three recorders:
 //   "global"  system-wide accelerators ("CmdOrCtrl+M"): need a modifier, taken from every other app.
-//   "mode"    in-app keys that run an AI action while a NexQ window has focus ("Space", "Ctrl+K").
+//   "mode"    in-app keys that run an AI action while a CueTrace window has focus ("Space", "Ctrl+K").
 //   "overlay" a single letter or digit the meeting overlay answers to ("B"), matched on the typed
 //             character so it works on any keyboard layout.
 //   "chord"   an in-window key that needs Ctrl, Alt or Cmd ("Ctrl+Shift+O": the workspace keys, the dev log).
@@ -305,14 +305,14 @@ function boundKeys(b: ShortcutBindings, captureSupported: boolean, stealthKeySup
   return SHORTCUT_DEFS.filter((d) => shortcutAvailable(d.id, captureSupported, stealthKeySupported)).map((d) => ({ id: d.id, key: bindingFor(d.id, b) }));
 }
 
-/** The keys NexQ keeps for itself (dev log, the editing keys ...) with what each does. */
+/** The keys CueTrace keeps for itself (dev log, the editing keys ...) with what each does. */
 function fixedKeys(): Array<{ key: string; name: string }> {
   return [...Object.entries(RESERVED_SHORTCUTS), ...Object.entries(EDITING_SHORTCUTS)].map(([key, name]) => ({ key, name }));
 }
 
 /**
  * Why `candidate` cannot be the key of `id`: the name of the action that already has it (a system-wide
- * key, an in-app key, an overlay key or one NexQ keeps), or a "can't be used" text for a key that is
+ * key, an in-app key, an overlay key or one CueTrace keeps), or a "can't be used" text for a key that is
  * not valid for this kind of action. Null when it is free.
  */
 export function shortcutConflict(
@@ -382,7 +382,7 @@ export function normalizeGlobalOff(saved: unknown): GlobalActionId[] {
 
 /** Order in which a clash is settled: the first to claim a key keeps it; the later one loses it (see `reconcileBindings`). */
 const CLAIM_ORDER: readonly ShortcutId[] = [
-  // The window keys first: they were keys NexQ kept for itself before they could be changed.
+  // The window keys first: they were keys CueTrace kept for itself before they could be changed.
   "workspaceSwitcher",
   "workspaceCreate",
   "workspaceLibrary",
@@ -403,7 +403,7 @@ const CLAIM_ORDER: readonly ShortcutId[] = [
 
 /**
  * The bindings as loaded (every entry already usable on its own) made free of clashes with each other
- * and with the keys NexQ keeps. The one that claims a key first keeps it. A later one that wants the same
+ * and with the keys CueTrace keeps. The one that claims a key first keeps it. A later one that wants the same
  * key goes back to its default, or, when that is taken too, has no key (""): it is then not registered and
  * the Hotkeys page shows it as not set. Only the clashing action changes; nothing else is ever reset.
  */

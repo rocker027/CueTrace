@@ -27,7 +27,7 @@ export function changeMessage(t: TFunction, app: string, action: "add" | "remove
 /** Where the text goes once another app has read it (English source text, for tests). */
 export const DATA_FLOW_NOTE = connectEn.dataFlow;
 
-/** Settings, Intelligence, "Connect AI apps": let other AI apps read the meetings, and add NexQ to them. */
+/** Settings, Intelligence, "Connect AI apps": let other AI apps read the meetings, and add CueTrace to them. */
 export function OtherAppsSettings() {
   const t = useT("connect");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
@@ -188,7 +188,7 @@ export function OtherAppsSettings() {
             const asking = pending?.app === app.id ? pending.action : null;
             const note = notes[app.id];
             const installed = app.state !== "not_installed";
-            // The Store build of Claude Desktop is not an error: NexQ leaves its file alone on purpose.
+            // The Store build of Claude Desktop is not an error: CueTrace leaves its file alone on purpose.
             const calm = app.problem_kind === "store_unknown";
             const via = app.method === "cli" ? t("apps.viaCli", { app: app.name }) : "";
             const fileNote = app.file_exists ? t("apps.fileExists") : t("apps.fileNew");

@@ -762,7 +762,7 @@ mod tests {
 
     #[test]
     fn models_from_a_third_party_repository_are_pinned_to_a_commit_and_a_checksum() {
-        // GigaAM and Orukeet come from repositories NexQ does not control, so the URL names one
+        // GigaAM and Orukeet come from repositories CueTrace does not control, so the URL names one
         // 40-character commit (a branch or a short hash could change under us) and the archive
         // has a SHA-256 that the download is checked against before anything is unpacked.
         for (engine, id) in [("gigaam", GIGAAM_MODEL_ID), ("parakeet_tdt", "orukeet-v0.1.0-int8")] {

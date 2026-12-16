@@ -613,7 +613,7 @@ function App() {
       <Quiet>
         <UpdateDialog />
 
-        {/* One-time "star NexQ" card after the fifth finished meeting (launcher only) */}
+        {/* One-time "star CueTrace" card after the fifth finished meeting (launcher only) */}
         {windowLabel === "launcher" && <StarPrompt />}
 
         {/* Demo mode: scenario picker modal + floating exit badge (loaded when asked for) */}

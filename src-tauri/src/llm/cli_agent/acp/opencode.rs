@@ -1,4 +1,4 @@
-//! How NexQ starts OpenCode (`opencode acp`) and what it keeps OpenCode from
+//! How CueTrace starts OpenCode (`opencode acp`) and what it keeps OpenCode from
 //! doing. Checked against OpenCode 1.19.6's source (`packages/opencode/src/acp/`,
 //! `config/`, `permission/`, `mcp/`, `packages/core/src/global.ts`) and run for
 //! real with the ignored tests in `live_opencode.rs` / `live_scripted.rs` (no
@@ -8,13 +8,13 @@
 //!
 //! OpenCode's defaults are permissive (a shell, file edits and web fetches run
 //! without asking), and it loads the user's own global and project config:
-//! MCP servers, plugins, agents, instructions and skills. A NexQ session
+//! MCP servers, plugins, agents, instructions and skills. A CueTrace session
 //! gets none of that:
 //!
 //! 1. **Its own config.** `OPENCODE_CONFIG_CONTENT` defines the agent `nexq`
-//!    (NexQ's system prompt, `mode: primary`), makes it the default agent, and
+//!    (CueTrace's system prompt, `mode: primary`), makes it the default agent, and
 //!    sets `permission` (top level and on the agent) to `"*": "deny"` followed
-//!    by `allow` for exactly the MCP tools NexQ allows, as OpenCode names them,
+//!    by `allow` for exactly the MCP tools CueTrace allows, as OpenCode names them,
 //!    `<server>_<tool>`. A denied tool is not even shown to the model
 //!    (`Permission.disabled`). The config's own variable syntax
 //!    (`{env:X}`, `{file:X}`) is defused: `{` is written as `\u007b`, so
@@ -22,7 +22,7 @@
 //! 2. **The user's config is not read.** OpenCode takes its global config from
 //!    `$XDG_CONFIG_HOME/opencode` and looks for `.opencode` in the home
 //!    folder, so `XDG_CONFIG_HOME` and `OPENCODE_TEST_HOME` (the only things
-//!    `Global.Path.home` reads) point at empty folders of NexQ's.
+//!    `Global.Path.home` reads) point at empty folders of CueTrace's.
 //!    `OPENCODE_DISABLE_PROJECT_CONFIG` stops the search for project config,
 //!    `AGENTS.md` and `.opencode` up from the working directory, `OPENCODE_PURE`
 //!    stops config plugins, `OPENCODE_DISABLE_CLAUDE_CODE` and
@@ -30,10 +30,10 @@
 //!    prompts. `OPENCODE_CONFIG`, `OPENCODE_CONFIG_DIR`, `OPENCODE_PERMISSION`
 //!    and the experimental switches are removed from the child's environment.
 //! 3. **Sign-in survives.** Credentials are in `$XDG_DATA_HOME/opencode/auth.json`
-//!    (not in the config folder), which NexQ does not touch. Nothing of a meeting
+//!    (not in the config folder), which CueTrace does not touch. Nothing of a meeting
 //!    is kept: `OPENCODE_DB` is `:memory:`, so OpenCode's database (its sessions,
 //!    the whole conversation) never reaches a disk, neither in the user's OpenCode
-//!    history nor in NexQ's folder.
+//!    history nor in CueTrace's folder.
 //! 4. **Nothing else changes the setup**: `OPENCODE_DISABLE_AUTOUPDATE`, no
 //!    sharing, no snapshots, no LSP or formatters, no title generation (the
 //!    `title` agent is disabled: it would send the first message to a second
@@ -58,7 +58,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 /// The provider id OpenCode gives its own hosted models (OpenCode Zen, and its free
-/// cloud models when there is no key for it). NexQ never runs them.
+/// cloud models when there is no key for it). CueTrace never runs them.
 pub const FREE_PROVIDER: &str = "opencode";
 
 /// Said under a model whose provider has no sign-in in `auth.json`: it is on
@@ -70,7 +70,7 @@ pub const ENV_KEY_NOTE: &str = "Uses a key from this PC's environment. This prov
 /// environment variable holds 32,767 characters.
 pub const MAX_CONFIG_ENV_CHARS: usize = 30_000;
 
-/// NexQ's own OpenCode folder, `%LOCALAPPDATA%\NexQ\agent-opencode`.
+/// CueTrace's own OpenCode folder, `%LOCALAPPDATA%\CueTrace\agent-opencode`.
 pub fn opencode_home_dir() -> PathBuf {
     crate::app_paths::local_root().join("agent-opencode")
 }
@@ -96,7 +96,7 @@ pub struct Isolation {
     pub home: PathBuf,
     /// `OPENCODE_DB`: `:memory:`. OpenCode keeps its sessions (the whole conversation,
     /// meeting text included) in a database; in memory nothing of it is ever written
-    /// to disk, not in the user's history and not in NexQ's folder.
+    /// to disk, not in the user's history and not in CueTrace's folder.
     pub database: PathBuf,
 }
 
@@ -286,7 +286,7 @@ fn permission_json(policy: &PermissionPolicy) -> String {
 pub fn config_content(model: &str, prompt: Option<&str>, policy: &PermissionPolicy) -> String {
     let permission = permission_json(policy);
     let mut agent = format!(
-        "{{\"mode\":\"primary\",\"description\":\"NexQ meeting assistant\",\"permission\":{permission}"
+        "{{\"mode\":\"primary\",\"description\":\"CueTrace meeting assistant\",\"permission\":{permission}"
     );
     if let Some(prompt) = prompt.filter(|p| !p.trim().is_empty()) {
         agent.push_str(&format!(",\"prompt\":{}", json_string(prompt)));
@@ -406,7 +406,7 @@ fn platform_packages(node_modules: &Path) -> Vec<PathBuf> {
 /// `.exe` is itself (a scoop shim is followed to the app it starts), an npm
 /// `.cmd` shim leads to the package's `bin/opencode.exe` (the native program
 /// its postinstall step put there) or, failing that, the platform package's.
-/// NexQ never goes through a shell, so nothing else counts.
+/// CueTrace never goes through a shell, so nothing else counts.
 pub fn resolve_program(found: &Path) -> Option<PathBuf> {
     let ext = found.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
     match ext.as_deref() {
@@ -448,26 +448,26 @@ pub fn find_opencode_in(on_path: Vec<PathBuf>, dirs: &Dirs) -> Option<PathBuf> {
 }
 
 /// Where `opencode` is, resolved on every call so a new install is found
-/// without restarting NexQ.
+/// without restarting CueTrace.
 pub fn find_opencode() -> Option<PathBuf> {
     find_opencode_in(find_on_path("opencode"), &Dirs::current())
 }
 
 // ---- tested version -----------------------------------------------------
 
-/// The OpenCode release line NexQ is tested with: 1.19.x. OpenCode changes its
+/// The OpenCode release line CueTrace is tested with: 1.19.x. OpenCode changes its
 /// ACP messages, config keys and permission rules between minor versions, and
-/// NexQ's lock-down depends on them, so another line is refused with a
+/// CueTrace's lock-down depends on them, so another line is refused with a
 /// message rather than run without its guards.
 pub const TESTED_VERSION: (u64, u64) = (1, 19);
 
-/// The command that installs the release line NexQ is tested with
+/// The command that installs the release line CueTrace is tested with
 /// (`npm i -g opencode-ai@1.19`): the one place the pin is written into a command.
 pub fn install_command() -> String {
     format!("npm i -g opencode-ai@{}.{}", TESTED_VERSION.0, TESTED_VERSION.1)
 }
 
-/// Whether the output of `opencode --version` names a release NexQ is tested
+/// Whether the output of `opencode --version` names a release CueTrace is tested
 /// with. A version that can't be read is let through (the session's own
 /// handshake then tells if something is wrong); a newer or older line is not.
 pub fn check_tested_version(version_output: Option<&str>) -> Result<(), String> {
@@ -484,7 +484,7 @@ pub fn check_tested_version(version_output: Option<&str>) -> Result<(), String> 
     match found {
         Some(v) if v == TESTED_VERSION => Ok(()),
         Some((major, minor)) => Err(format!(
-            "OpenCode {major}.{minor} hasn't been tested with NexQ, which works with OpenCode {}.{}.x. Install that version (for example `{}`), then check the connection.",
+            "OpenCode {major}.{minor} hasn't been tested with CueTrace, which works with OpenCode {}.{}.x. Install that version (for example `{}`), then check the connection.",
             TESTED_VERSION.0,
             TESTED_VERSION.1,
             install_command()
@@ -493,7 +493,7 @@ pub fn check_tested_version(version_output: Option<&str>) -> Result<(), String> 
     }
 }
 
-/// `1.19.x` when `version_output` names a release NexQ is not tested with (what
+/// `1.19.x` when `version_output` names a release CueTrace is not tested with (what
 /// the status shows as the version it needs), else `None`.
 pub fn required_release(version_output: Option<&str>) -> Option<String> {
     check_tested_version(version_output).err().map(|_| tested_line())
@@ -514,7 +514,7 @@ pub fn no_answer_error(agent: &str, reason: &str) -> String {
     format!("{agent} {NO_ANSWER}: {reason}")
 }
 
-/// `1.19.x`: the release line NexQ is tested with, as screens name it.
+/// `1.19.x`: the release line CueTrace is tested with, as screens name it.
 pub fn tested_line() -> String {
     format!("{}.{}.x", TESTED_VERSION.0, TESTED_VERSION.1)
 }
@@ -522,7 +522,7 @@ pub fn tested_line() -> String {
 // ---- who is signed in ---------------------------------------------------
 
 /// `%USERPROFILE%\.local\share\opencode` (or `$XDG_DATA_HOME/opencode`): where
-/// OpenCode keeps `auth.json`. NexQ reads the names of the providers in it and
+/// OpenCode keeps `auth.json`. CueTrace reads the names of the providers in it and
 /// nothing else.
 pub fn opencode_data_dir() -> Option<PathBuf> {
     let var = |k: &str| std::env::var_os(k).map(PathBuf::from).filter(|p| p.is_absolute());
@@ -561,7 +561,7 @@ pub enum OpenCodeLogin {
     /// A provider other than OpenCode's own hosted one is connected (an
     /// account, an API key in `auth.json`, or a key in the environment).
     SignedIn,
-    /// Nothing NexQ can use: OpenCode's own hosted models (free cloud, Zen) are not.
+    /// Nothing CueTrace can use: OpenCode's own hosted models (free cloud, Zen) are not.
     SignedOut,
 }
 
@@ -583,7 +583,7 @@ pub fn is_free_cloud_model(model: &str, signed_in: &[String]) -> bool {
 
 /// The login the probe shows: connected when any model comes from a provider other
 /// than OpenCode's own, or auth.json holds a credential for one. A key for OpenCode
-/// itself (Zen) is not a login NexQ can use: it never runs those models.
+/// itself (Zen) is not a login CueTrace can use: it never runs those models.
 pub fn login_from(models: &[(String, String)], signed_in: &[String]) -> OpenCodeLogin {
     let other_provider = models.iter().any(|(id, _)| provider_of(id) != FREE_PROVIDER);
     let any_credential = signed_in.iter().any(|p| !p.is_empty() && p != FREE_PROVIDER);
@@ -596,7 +596,7 @@ pub fn login_from(models: &[(String, String)], signed_in: &[String]) -> OpenCode
 
 /// The catalog the picker shows: one entry per `provider/model`. OpenCode's own
 /// hosted models (the free cloud ones, and the OpenCode Zen ones, whose free tier
-/// cannot be told from the paid one) are left out: NexQ never runs them.
+/// cannot be told from the paid one) are left out: CueTrace never runs them.
 /// A model of a provider with no entry in `auth.json` is there because of a key
 /// in the environment, and says it bills per use. Nothing is picked for the user.
 ///
@@ -757,7 +757,7 @@ mod tests {
         assert_eq!(rules["nexq_notes_search_notes"], "allow");
         assert_eq!(rules["mira_*"], "allow");
         assert_eq!(rules["mira_send_mail"], "deny");
-        // Not a tool of any server NexQ allows: nothing names bash, edit, webfetch ... (the `*` covers them).
+        // Not a tool of any server CueTrace allows: nothing names bash, edit, webfetch ... (the `*` covers them).
         for builtin in ["bash", "edit", "webfetch", "websearch", "read", "write", "task", "skill", "external_directory"] {
             assert!(rules.get(builtin).is_none(), "{builtin} must only be covered by the deny-all rule");
         }
@@ -861,7 +861,7 @@ mod tests {
         ] {
             assert_eq!(get(flag), Some("1"), "{flag}");
         }
-        // Config and home point at NexQ's empty folders; the data folder (auth.json) is not touched.
+        // Config and home point at CueTrace's empty folders; the data folder (auth.json) is not touched.
         assert_eq!(get("XDG_CONFIG_HOME"), Some(at("config").as_str()));
         assert_eq!(get("OPENCODE_TEST_HOME"), Some(at("home").as_str()));
         // The conversation (meeting text included) is kept in memory only: no database file anywhere.
@@ -1059,7 +1059,7 @@ mod tests {
         assert_eq!(login_from(&only_free, &["anthropic".into()]), OpenCodeLogin::SignedIn);
         assert_eq!(login_from(&models(&["opencode/big-pickle", "openai/gpt-x"]), &[]), OpenCodeLogin::SignedIn);
         assert_eq!(login_from(&[], &[]), OpenCodeLogin::SignedOut);
-        // A key for OpenCode Zen is not a login NexQ can use (it never runs those models).
+        // A key for OpenCode Zen is not a login CueTrace can use (it never runs those models).
         assert_eq!(login_from(&only_free, &["opencode".into()]), OpenCodeLogin::SignedOut);
         assert_eq!(login_from(&only_free, &["opencode".into(), "anthropic".into()]), OpenCodeLogin::SignedIn);
     }

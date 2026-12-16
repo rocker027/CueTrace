@@ -1,7 +1,7 @@
 import { register, unregister } from "./globalShortcut";
 
 /**
- * Does the operating system let NexQ have this system-wide key right now? It is registered and given back
+ * Does the operating system let CueTrace have this system-wide key right now? It is registered and given back
  * at once: false means another app holds it. Outside the app (a browser preview) there is no OS to ask,
  * so the key is accepted.
  */

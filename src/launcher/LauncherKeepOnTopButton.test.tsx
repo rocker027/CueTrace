@@ -30,7 +30,7 @@ describe("LauncherKeepOnTopButton", () => {
     render(<LauncherKeepOnTopButton />);
     const btn = screen.getByRole("button");
     expect(btn.getAttribute("aria-pressed")).toBe("false");
-    expect(btn.getAttribute("aria-label")).toContain("Other apps can cover NexQ");
+    expect(btn.getAttribute("aria-label")).toContain("Other apps can cover CueTrace");
   });
 
   it("turning it off saves false and tells the backend 'off'", async () => {

@@ -1,4 +1,4 @@
-//! The tools NexQ's own answer loop offers a model that can call tools: look
+//! The tools CueTrace's own answer loop offers a model that can call tools: look
 //! further into the chat's meetings and library than the starting package did.
 //!
 //! Everything here is read-only and scoped to the chat. Every call re-reads the

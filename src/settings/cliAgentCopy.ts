@@ -71,7 +71,7 @@ export function outdatedLine(t: T, status: CliAgentStatus | undefined, kind?: st
     : t("outdated.lineNoVersion", { product: "Claude Code" });
 }
 
-/** What to do about an outdated Claude Code, or an OpenCode release NexQ is not tested with. */
+/** What to do about an outdated Claude Code, or an OpenCode release CueTrace is not tested with. */
 export function outdatedNote(t: T, status: CliAgentStatus | undefined, kind?: string): string {
   if (needsReleaseLine(status, kind)) {
     return t("outdated.noteRelease", { line: releaseLineOf(status), command: opencodeInstallCommand(status) });

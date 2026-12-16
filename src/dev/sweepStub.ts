@@ -269,7 +269,7 @@ function handler(cmd: string, args: Json, state: { store: Record<string, unknown
       return "[]";
     case "get_mcp_status":
       return {
-        enabled: true, workspace_ids: [], exe_path: "C:\\Program Files\\NexQ\\nexq.exe", config_json: "{}",
+        enabled: true, workspace_ids: [], exe_path: "C:\\Program Files\\CueTrace\\nexq.exe", config_json: "{}",
         apps: [
           { id: "claude_desktop", name: "Claude Desktop", path: "C:\\Users\\x\\AppData\\Roaming\\Claude\\claude_desktop_config.json", file_exists: true, state: "not_installed", method: "file", problem: null, problem_kind: null },
           { id: "claude_code", name: "Claude Code", path: "C:\\Users\\x\\.claude.json", file_exists: true, state: "installed", method: "cli", problem: null, problem_kind: null },

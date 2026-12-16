@@ -397,7 +397,7 @@ fn import_json(
 
 /// Add the servers in pasted `mcpServers` JSON. Secret values are stored in
 /// Credential Manager and are not in the returned servers. New keys avoid the
-/// keys NexQ has saved (not a list the webview sends).
+/// keys CueTrace has saved (not a list the webview sends).
 #[command]
 pub fn import_mcp_servers_json(json: String, state: State<'_, AppState>) -> Result<Vec<McpServer>, UserError> {
     let known = known_servers(&state);
@@ -508,7 +508,7 @@ pub fn list_claude_code_mcp_servers() -> Result<Vec<ClaudeCodeMcpServer>, UserEr
     }
 }
 
-/// Copy the named Claude Code servers into NexQ. A server that signs in with
+/// Copy the named Claude Code servers into CueTrace. A server that signs in with
 /// OAuth comes back `needs_sign_in` and off; header values and secret env
 /// values are stored in Credential Manager.
 #[command]
@@ -743,7 +743,7 @@ fn save_form(
 
 /// Save the add/edit form: builds the server, stores its secrets in
 /// Credential Manager and drops the ones an edit removed. The returned server
-/// holds names only. An edit (`form.id`) must name a server NexQ has saved: its
+/// holds names only. An edit (`form.id`) must name a server CueTrace has saved: its
 /// key, tool switches and on/off state come from that server. If the edit
 /// changes the command, arguments, URL or plain environment, the stored
 /// secrets are not kept and must be typed in the form again (the error says

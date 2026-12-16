@@ -1,5 +1,5 @@
 //! Calendar from an ICS link (no sign-in): the user pastes the secret address
-//! Google or Outlook gives for a calendar, and NexQ reads it every 15 minutes.
+//! Google or Outlook gives for a calendar, and CueTrace reads it every 15 minutes.
 //!
 //! - The links are secrets. Each is kept in the OS credential store under a
 //!   reserved name (`calendar_feed_0`, `calendar_feed_1`, ...) that only this

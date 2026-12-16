@@ -18,7 +18,7 @@ fn off() -> serde_json::Value {
     serde_json::json!({ "state": "off", "shortcuts": [] })
 }
 
-/// Whether the portal holds NexQ's global shortcuts, and their triggers.
+/// Whether the portal holds CueTrace's global shortcuts, and their triggers.
 #[command]
 pub fn get_portal_shortcuts() -> PortalShortcuts {
     #[cfg(target_os = "linux")]

@@ -1,8 +1,8 @@
 {
   "app": {
-    "starting": "Starting NexQ…",
+    "starting": "Starting CueTrace…",
     "couldntEndMeeting": "Couldn't end meeting",
-    "errorApp": "NexQ encountered an error",
+    "errorApp": "CueTrace encountered an error",
     "errorOverlay": "Failed to load overlay",
     "errorLauncher": "Failed to load launcher",
     "errorWizard": "Failed to load setup wizard",
@@ -55,13 +55,13 @@
   },
   "databaseDamage": {
     "title": "Your meetings file has some damage",
-    "keepsWorking": "NexQ keeps working with it and has changed nothing.",
+    "keepsWorking": "CueTrace keeps working with it and has changed nothing.",
     "copies_one": "A copy of your meetings exists in the app data folder: {{folder}}",
     "copies_other": "{{count}} copies of your meetings exist in the app data folder: {{folder}}",
     "noCopy": "No copy of your meetings was found yet. The file is in the app data folder: {{folder}}"
   },
   "devLog": {
-    "windowTitle": "NexQ Dev Log",
+    "windowTitle": "CueTrace Dev Log",
     "resize": "Resize dev log panel",
     "title": "Dev Log",
     "filterAll": "all",
@@ -82,7 +82,7 @@
     "label": "Notices"
   },
   "starPrompt": {
-    "title": "Is NexQ working for you?",
+    "title": "Is CueTrace working for you?",
     "body": "It's free and open source. A star on GitHub helps other people find it.",
     "thanks": "Thanks. GitHub is open in your browser.",
     "openFailed": "Couldn't open your browser.",
@@ -96,7 +96,7 @@
       "updatePreferences": "your update preferences",
       "translationSettings": "your translation settings"
     },
-    "restored": "The file with {{what}} was damaged. NexQ put back the last good copy.",
+    "restored": "The file with {{what}} was damaged. CueTrace put back the last good copy.",
     "reset": "The file with {{what}} was damaged and there was no good copy, so they start from the defaults.",
     "kept": "The damaged file is kept in the app data folder as {{files}}.",
     "titleRestored": "Settings restored",
@@ -114,10 +114,10 @@
   "selectionToolbar": {
     "translate": "Translate",
     "copy": "Copy",
-    "translateHelp": "Translates the selected text with the translation service chosen in Settings. If the text is from a meeting kept out of AI and the service is online, NexQ asks first."
+    "translateHelp": "Translates the selected text with the translation service chosen in Settings. If the text is from a meeting kept out of AI and the service is online, CueTrace asks first."
   },
   "updateToast": {
-    "ready": "NexQ v{{version}} is ready",
+    "ready": "CueTrace v{{version}} is ready",
     "installOrQuit": "Install it from the footer, or it installs when you quit.",
     "install": "Install it from the footer.",
     "whatsNew": "What's new",
@@ -143,7 +143,7 @@
     "ready": "Update ready",
     "fullNotes": "Full release notes",
     "later": "Later",
-    "laterHelp": "It installs by itself when you quit NexQ"
+    "laterHelp": "It installs by itself when you quit CueTrace"
   },
   "select": {
     "choose": "Choose",
@@ -210,11 +210,11 @@
       "line": "{{product}} {{version}} is too old",
       "lineNoVersion": "{{product}} is too old",
       "needsRelease": "Needs OpenCode {{line}}",
-      "noteRelease": "NexQ is tested with OpenCode {{line}}. Install it with `{{command}}`, then check the connection.",
-      "noteMinimum": "NexQ needs Claude Code {{version}} or newer. Update it, then check the connection.",
-      "noteNewer": "NexQ needs a newer Claude Code. Update it, then check the connection."
+      "noteRelease": "CueTrace is tested with OpenCode {{line}}. Install it with `{{command}}`, then check the connection.",
+      "noteMinimum": "CueTrace needs Claude Code {{version}} or newer. Update it, then check the connection.",
+      "noteNewer": "CueTrace needs a newer Claude Code. Update it, then check the connection."
     },
-    "codexApiKey": "This Codex login uses an API key. NexQ needs Codex signed in with your ChatGPT account: run `codex login` and choose Sign in with ChatGPT."
+    "codexApiKey": "This Codex login uses an API key. CueTrace needs Codex signed in with your ChatGPT account: run `codex login` and choose Sign in with ChatGPT."
   },
   "actionItems": {
     "none": "No action items found in this meeting",
@@ -251,7 +251,7 @@
   },
   "updater": {
     "unknownError": "Unknown error",
-    "endMeetingBody": "Your meeting will be saved, then NexQ restarts on the new version.",
+    "endMeetingBody": "Your meeting will be saved, then CueTrace restarts on the new version.",
     "endMeetingTitle": "End meeting and update?",
     "endMeetingOk": "End & update",
     "saveFailed": "Couldn't finish saving the meeting. Update postponed.",
@@ -409,7 +409,7 @@
     },
     "limit": {
       "knowledgeCli": "{{agent}} reads the folders' files itself.",
-      "knowledgeSearch": "With this provider NexQ searches the folders and sends the best matching passages with your question.",
+      "knowledgeSearch": "With this provider CueTrace searches the folders and sends the best matching passages with your question.",
       "tools": "Tools work with a Claude, Codex or Antigravity subscription. Switch provider in Settings to use them."
     }
   },

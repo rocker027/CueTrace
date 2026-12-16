@@ -363,7 +363,7 @@ fn apply_in(conn: &Connection, meeting_id: &str, decisions: &[ReviewDecision], i
             applied.created += 1;
         }
         let taught = memory::link(conn, meeting_id, key, &person, true)?;
-        // The user confirmed it: it is no longer a match NexQ made on its own.
+        // The user confirmed it: it is no longer a match CueTrace made on its own.
         conn.execute("UPDATE meeting_speakers SET match_score = NULL WHERE meeting_id = ?1 AND speaker_id = ?2", params![meeting_id, key])?;
         linked += 1;
         if names_before.get(key).is_none_or(|n| *n != person.name) {

@@ -13,7 +13,7 @@ const MODES: ProxyMode[] = ["system", "none", "manual"];
 const INPUT =
   "w-full rounded-lg border border-border/50 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20";
 
-/** Settings → General: the proxy for every connection NexQ makes (AI, speech, translation, downloads, updates). */
+/** Settings → General: the proxy for every connection CueTrace makes (AI, speech, translation, downloads, updates). */
 export function NetworkSettings() {
   const t = useT("settings");
   const secretStore = useSecretStore();

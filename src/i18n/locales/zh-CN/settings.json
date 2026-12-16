@@ -23,15 +23,15 @@
       },
       "windows": {
         "title": "窗口和视图",
-        "description": "在 NexQ 的窗口和设置之间切换。"
+        "description": "在 CueTrace 的窗口和设置之间切换。"
       },
       "ai": {
         "title": "AI 和提问",
-        "description": "在 NexQ 或任意应用中运行 AI 操作。"
+        "description": "在 CueTrace 或任意应用中运行 AI 操作。"
       },
       "privacy": {
         "title": "隐私",
-        "description": "让 NexQ 不出现在屏幕共享中。"
+        "description": "让 CueTrace 不出现在屏幕共享中。"
       },
       "panels": {
         "title": "悬浮窗面板",
@@ -42,7 +42,7 @@
       "anyApp": "任意应用",
       "overlay": "悬浮窗",
       "meetingWindow": "会议窗口",
-      "inApp": "在 NexQ 中"
+      "inApp": "在 CueTrace 中"
     },
     "badKey": "不能使用该按键。请试试字母、数字、符号、Space、F 键或方向键。",
     "layoutKey": "在你的键盘布局上，这个键不在系统级快捷键所需的位置。请试试字母、数字、Space、F 键或方向键。",
@@ -58,11 +58,11 @@
     "changeFor": "更改“{{action}}”的快捷键，当前为 {{keys}}",
     "cancel": "取消",
     "switchAria": "{{action}}：在所有应用中有效",
-    "locked": "此按键由 NexQ 自用，无法更改。",
+    "locked": "此按键由 CueTrace 自用，无法更改。",
 
-    "portalHeld": "此快捷键由你的桌面环境管理：{{keys}}。如需更改，请在系统设置中修改（GNOME：设置 > 应用 > NexQ；KDE Plasma：系统设置 > 键盘 > 快捷键）。",
+    "portalHeld": "此快捷键由你的桌面环境管理：{{keys}}。如需更改，请在系统设置中修改（GNOME：设置 > 应用 > CueTrace；KDE Plasma：系统设置 > 键盘 > 快捷键）。",
 
-    "portalChange": "在此桌面上，该快捷键需在系统设置中更改，而不是在这里。GNOME：设置 > 应用 > NexQ。KDE Plasma：系统设置 > 键盘 > 快捷键。",
+    "portalChange": "在此桌面上，该快捷键需在系统设置中更改，而不是在这里。GNOME：设置 > 应用 > CueTrace。KDE Plasma：系统设置 > 键盘 > 快捷键。",
     "lockedAria": "{{action}}：{{keys}}，固定",
     "link": {
       "change": "在快捷键中更改",
@@ -72,7 +72,7 @@
     "capture": {
       "noImages": "已关闭：此 AI 无法读取图片。请使用 Claude（订阅）或 OpenCode。"
     },
-    "footer": "更改会立即保存。在文本框中输入时，NexQ 内和悬浮窗的按键不会触发。标有“任意应用”的按键在 NexQ 运行期间会从其他所有应用中取走：关闭它的开关即可归还。如果其他应用已占用某个按键，NexQ 会告诉你。",
+    "footer": "更改会立即保存。在文本框中输入时，CueTrace 内和悬浮窗的按键不会触发。标有“任意应用”的按键在 CueTrace 运行期间会从其他所有应用中取走：关闭它的开关即可归还。如果其他应用已占用某个按键，CueTrace 会告诉你。",
     "actions": {
       "startEnd": {
         "description": "开始一场会议，或结束正在进行的会议。",
@@ -84,7 +84,7 @@
       },
       "mute": {
         "description": "静音或取消静音你的麦克风。",
-        "help": "为 NexQ 静音或取消静音你的麦克风。通话中的其他人不受影响。"
+        "help": "为 CueTrace 静音或取消静音你的麦克风。通话中的其他人不受影响。"
       },
       "notes": {
         "description": "立即更新实时笔记。",
@@ -96,11 +96,11 @@
       },
       "settings": {
         "description": "打开或关闭设置。",
-        "help": "在 NexQ 的任何位置打开此“设置”界面。关闭后，{{keys}} 会还给其他应用。"
+        "help": "在 CueTrace 的任何位置打开此“设置”界面。关闭后，{{keys}} 会还给其他应用。"
       },
       "mode_assist": {
         "description": "回答刚才所说的内容。",
-        "help": "请 AI 给出最符合当前对话的回答。NexQ 窗口处于焦点时可用。"
+        "help": "请 AI 给出最符合当前对话的回答。CueTrace 窗口处于焦点时可用。"
       },
       "mode_say": {
         "description": "建议接下来要说的话。",
@@ -123,7 +123,7 @@
         "help": "打开提问框，让你为 AI 输入问题。按 Enter 发送。"
       },
       "assistAnyApp": {
-        "description": "会议期间，不用切换到 NexQ 就能请求回答。空格键只在悬浮窗中有效。",
+        "description": "会议期间，不用切换到 CueTrace 就能请求回答。空格键只在悬浮窗中有效。",
         "help": "在另一个应用位于前台时请 AI 给出回答，这样你在通话中无需切换窗口。"
       },
       "capture": {
@@ -131,7 +131,7 @@
         "help": "在你的屏幕上打开区域选择：拖动选出一块区域，把它的截图放入提问框，或按 Enter 选择整个屏幕。在你按下发送之前不会发送任何内容。"
       },
       "stealth": {
-        "description": "在屏幕共享和录制中显示或隐藏 NexQ。",
+        "description": "在屏幕共享和录制中显示或隐藏 CueTrace。",
         "help": "在任意应用中开启或关闭“共享屏幕时隐藏”的按键。请选一个没有其他程序使用的按键。"
       },
       "stats": {
@@ -166,7 +166,7 @@
   },
   "retention": {
     "title": "保留录音和转录文本",
-    "description": "除非你选择一个期限，否则不会删除任何内容。NexQ 每天检查一次，绝不会在会议期间检查。你用“保留”固定的会议不会受影响，保存到你的导出文件夹的副本也不会。录音会移到{{trash}}。",
+    "description": "除非你选择一个期限，否则不会删除任何内容。CueTrace 每天检查一次，绝不会在会议期间检查。你用“保留”固定的会议不会受影响，保存到你的导出文件夹的副本也不会。录音会移到{{trash}}。",
     "previewFailed": "无法检查将会移除什么，所以没有更改任何内容",
     "periods": {
       "forever": "永久",
@@ -198,7 +198,7 @@
       "summary": "录音：{{audio}}。转录文本：{{transcripts}}。",
       "summary_wholeMeeting": "录音：{{audio}}。转录文本：{{transcripts}}，并删除整场会议。",
       "nothingYet": "目前还没有这么旧的内容，所以现在不会移除任何内容。更早的内容会从下一次每日检查起被移除。",
-      "willRemove": "NexQ 会在下一次每日检查时移除以下内容，之后随着内容变旧，会再次移除：",
+      "willRemove": "CueTrace 会在下一次每日检查时移除以下内容，之后随着内容变旧，会再次移除：",
       "listLabel": "将被移除的内容"
     }
   },
@@ -206,19 +206,19 @@
     "toggleFailed": "无法更改屏幕共享可见性：{{error}}",
     "hide": {
       "label": "共享屏幕时隐藏",
-      "description": "NexQ 仍显示在你的屏幕上，但不会出现在屏幕共享、录制或截图中（Zoom、Teams、Meet、OBS 等）。请仅在允许的场合使用。",
-      "help": "让别人看不到 NexQ 的窗口，而你仍能看到它们。它适用于大多数屏幕共享和录制工具。",
+      "description": "CueTrace 仍显示在你的屏幕上，但不会出现在屏幕共享、录制或截图中（Zoom、Teams、Meet、OBS 等）。请仅在允许的场合使用。",
+      "help": "让别人看不到 CueTrace 的窗口，而你仍能看到它们。它适用于大多数屏幕共享和录制工具。",
       "unsupported": "此电脑上不可用。"
     },
     "keepOnTop": {
-      "label": "让 NexQ 保持置顶",
-      "description": "NexQ 保持在其他应用之上，这样你查看别的应用时不会丢失会议窗口。关闭后，其他应用可以覆盖 NexQ。",
-      "help": "默认只有正在进行的会议窗口保持置顶。关闭后，NexQ 的窗口都不会置顶；再次开启后，仪表板也会保持置顶。"
+      "label": "让 CueTrace 保持置顶",
+      "description": "CueTrace 保持在其他应用之上，这样你查看别的应用时不会丢失会议窗口。关闭后，其他应用可以覆盖 CueTrace。",
+      "help": "默认只有正在进行的会议窗口保持置顶。关闭后，CueTrace 的窗口都不会置顶；再次开启后，仪表板也会保持置顶。"
     }
   },
   "network": {
     "title": "网络",
-    "description": "NexQ 如何连接 AI、语音和翻译服务。Ollama 和 LM Studio 等本地应用从不使用代理。",
+    "description": "CueTrace 如何连接 AI、语音和翻译服务。Ollama 和 LM Studio 等本地应用从不使用代理。",
     "webViewNote": "Web Speech、Azure MAI Streaming 和更新说明运行在应用的网页视图中。无论你在这里选哪种模式，它们都只遵循系统的代理设置。",
     "mode": {
       "label": "代理模式",
@@ -244,7 +244,7 @@
     "password": {
       "label": "密码",
       "description": "密码保存在系统凭据存储中，而不是设置里。",
-      "help": "你离开此字段时会保存到 {{store}}，绝不会保存在 NexQ 的设置文件里。NexQ 无法再把它显示给你。",
+      "help": "你离开此字段时会保存到 {{store}}，绝不会保存在 CueTrace 的设置文件里。CueTrace 无法再把它显示给你。",
       "saved": "已保存。输入新密码可替换",
       "remove": "移除已保存的密码",
       "saveFailed": "无法保存密码：{{error}}",
@@ -254,13 +254,13 @@
       "label": "不使用代理的地址（可选）",
       "none": "无",
       "description": "用逗号分隔。主机名、*.domain、IP 地址和范围都可以。",
-      "help": "NexQ 不经过代理直接访问的地址，例如公司服务器。其他所有内容仍通过代理。",
+      "help": "CueTrace 不经过代理直接访问的地址，例如公司服务器。其他所有内容仍通过代理。",
       "placeholder": "intranet.company.com, *.internal, 10.0.0.0/8"
     },
     "test": {
       "label": "测试连接",
       "testing": "正在测试…",
-      "help": "应用你输入的内容，然后像 NexQ 那样发出一个测试请求。它会显示是否成功以及速度如何。",
+      "help": "应用你输入的内容，然后像 CueTrace 那样发出一个测试请求。它会显示是否成功以及速度如何。",
       "okDirect": "已直接连接，用时 {{ms}} 毫秒。",
       "okVia": "已通过 {{via}} 连接，用时 {{ms}} 毫秒。",
       "failed": "连接失败。"
@@ -268,7 +268,7 @@
   },
   "thinking": {
     "label": "思考",
-    "description": "关闭时回答更快。并非每个模型都支持；NexQ 会自动回退。",
+    "description": "关闭时回答更快。并非每个模型都支持；CueTrace 会自动回退。",
     "help": "让推理模型在回答前先思考。思考得越多，回答可能越好，但耗时更长、费用更高。",
     "options": {
       "auto": "自动",
@@ -280,7 +280,7 @@
     "advancedHelp": "显示一个字段，用于填写随每个请求发送给此 AI 的额外设置。大多数人都用不到。",
     "json": {
       "label": "额外的请求 JSON",
-      "description": "合并到每个请求中的 JSON 对象，位于 NexQ 自己的字段之后。",
+      "description": "合并到每个请求中的 JSON 对象，位于 CueTrace 自己的字段之后。",
       "ollamaNote": "“options”会逐键合并。",
       "ignored": "“model”、“messages”和“stream”会被忽略。",
       "invalid": "{{error}}。在修正之前不会发送任何内容。",
@@ -301,7 +301,7 @@
     },
     "enabled": {
       "label": "检测会议",
-      "description": "当这些应用中开始通话时，会弹出一个小提示，询问是否启动 NexQ，并以该通话命名。NexQ 只检查哪个应用在使用你的麦克风；在你开始之前绝不会收听。",
+      "description": "当这些应用中开始通话时，会弹出一个小提示，询问是否启动 CueTrace，并以该通话命名。CueTrace 只检查哪个应用在使用你的麦克风；在你开始之前绝不会收听。",
       "help": "监视哪些应用在使用你的麦克风，并在通话类应用使用时提示你开始会议。在你说开始之前，它绝不会录音或收听。"
     },
     "apps": {
@@ -333,7 +333,7 @@
     "check": {
       "label": "检查通话",
       "description": "每次检查只需几毫秒。越频繁，通话开始后提示出现得越快。",
-      "help": "NexQ 多久查看一次哪些应用在使用麦克风。检查越快，越早发现通话，而且几乎没有开销。",
+      "help": "CueTrace 多久查看一次哪些应用在使用麦克风。检查越快，越早发现通话，而且几乎没有开销。",
       "options": {
         "1": "每 1 秒",
         "2": "每 2 秒",
@@ -346,8 +346,8 @@
   "general": {
     "language": {
       "label": "语言",
-      "description": "NexQ 自己界面的语言。默认是英语。",
-      "help": "立即更改 NexQ 界面中的文字，无需重启。标有“预览”的语言由机器翻译，尚未经过审阅；许可证和隐私文本仍保持英文。",
+      "description": "CueTrace 自己界面的语言。默认是英语。",
+      "help": "立即更改 CueTrace 界面中的文字，无需重启。标有“预览”的语言由机器翻译，尚未经过审阅；许可证和隐私文本仍保持英文。",
       "preview": "{{name}}（预览）"
     },
     "theme": {
@@ -363,8 +363,8 @@
     },
     "autoSummary": {
       "label": "每场会议结束后生成摘要",
-      "description": "会议结束时，NexQ 会生成摘要。很短的会议和已设为不让 AI 使用的会议会被跳过。",
-      "help": "会议结束时，NexQ 会用你选择的 AI 模型生成与“摘要”选项卡相同的摘要，并保存到该会议中。它会把转录文本发送给该模型，所以对已设为不让 AI 使用的会议和很短的会议（不足 2 分钟或只有几行）绝不会这样做。如果失败，该会议的“摘要”选项卡会显示错误并提供“重试”。关闭后，只有在你提出时才会生成摘要。没有摘要的会议随时可以手动生成。"
+      "description": "会议结束时，CueTrace 会生成摘要。很短的会议和已设为不让 AI 使用的会议会被跳过。",
+      "help": "会议结束时，CueTrace 会用你选择的 AI 模型生成与“摘要”选项卡相同的摘要，并保存到该会议中。它会把转录文本发送给该模型，所以对已设为不让 AI 使用的会议和很短的会议（不足 2 分钟或只有几行）绝不会这样做。如果失败，该会议的“摘要”选项卡会显示错误并提供“重试”。关闭后，只有在你提出时才会生成摘要。没有摘要的会议随时可以手动生成。"
     },
     "aiTitles": {
       "label": "AI 标题",
@@ -373,9 +373,9 @@
     },
     "startOnLogin": {
       "label": "登录时启动",
-      "description": "登录时自动启动 NexQ",
-      "helpLinux": "你登录时，NexQ 会通过桌面的自启动列表在托盘中打开。不会显示任何窗口，也绝不会自行开始录音。",
-      "help": "你登录 Windows 时，NexQ 会在托盘中打开。不会显示任何窗口，也绝不会自行开始录音。"
+      "description": "登录时自动启动 CueTrace",
+      "helpLinux": "你登录时，CueTrace 会通过桌面的自启动列表在托盘中打开。不会显示任何窗口，也绝不会自行开始录音。",
+      "help": "你登录 Windows 时，CueTrace 会在托盘中打开。不会显示任何窗口，也绝不会自行开始录音。"
     },
     "export": {
       "title": "导出",
@@ -387,7 +387,7 @@
         "none": "尚未选择文件夹",
         "pick": "选择",
         "choose": "选择一个文件夹以开始保存。",
-        "help": "副本写入的位置。NexQ 会记住该文件夹，并且每种格式生成一个文件。"
+        "help": "副本写入的位置。CueTrace 会记住该文件夹，并且每种格式生成一个文件。"
       },
       "formats": {
         "label": "格式",
@@ -416,7 +416,7 @@
     },
     "positions": {
       "label": "窗口位置",
-      "description": "NexQ 会为每种显示器设置记住每个窗口的位置。如果某个窗口跑到了够不到的地方，可以把两个窗口都放回主屏幕。",
+      "description": "CueTrace 会为每种显示器设置记住每个窗口的位置。如果某个窗口跑到了够不到的地方，可以把两个窗口都放回主屏幕。",
       "help": "把主窗口和会议悬浮窗移回你的主屏幕。显示器变化后窗口跑到屏幕之外时使用。",
       "reset": "重置窗口位置"
     },
@@ -445,7 +445,7 @@
     },
     "updates": {
       "title": "更新",
-      "help": "显示此 NexQ 副本是否为最新版本，并让你手动检查。更新从 GitHub 下载，并在安装前用 NexQ 的签名验证。",
+      "help": "显示此 CueTrace 副本是否为最新版本，并让你手动检查。更新从 GitHub 下载，并在安装前用 CueTrace 的签名验证。",
       "justNow": "刚刚",
       "lastChecked": "上次检查：{{when}}",
       "notChecked": "尚未检查",
@@ -456,7 +456,7 @@
       "downloadingVersion": "正在下载 v{{version}}",
       "inBackground": "在后台进行",
       "ready": "v{{version}} 已可安装",
-      "installsOnQuit": "退出 NexQ 时安装",
+      "installsOnQuit": "退出 CueTrace 时安装",
       "openToInstall": "打开即可安装",
       "downloadFailed": "下载失败",
       "checkFailed": "检查更新失败",
@@ -470,7 +470,7 @@
       "retry": "重试",
       "retryHelp": "再次尝试下载。",
       "download": "下载",
-      "downloadHelp": "立即下载新版本。它会在你退出 NexQ 时安装，或从“新增内容”窗口安装。",
+      "downloadHelp": "立即下载新版本。它会在你退出 CueTrace 时安装，或从“新增内容”窗口安装。",
       "packageInstall": "安装新的 .deb 或 .rpm 进行更新",
       "openRelease": "打开发布页",
       "openReleaseHelp": "打开 GitHub 上的发布页面，其中有新的 .deb 和 .rpm。",
@@ -482,17 +482,17 @@
       "auto": {
         "label": "自动更新",
         "description": "在后台下载，并在你退出时安装",
-        "help": "在后台悄悄下载新版本，并在你退出 NexQ 时安装，绝不会在会议进行中安装。关闭后，只有在你选择时才会更新。"
+        "help": "在后台悄悄下载新版本，并在你退出 CueTrace 时安装，绝不会在会议进行中安装。关闭后，只有在你选择时才会更新。"
       }
     },
     "diagnostics": {
       "title": "诊断",
-      "description": "NexQ 会在此电脑上保留一份日志，帮助诊断问题。API 密钥会被自动移除；报告问题时请附上它。",
+      "description": "CueTrace 会在此电脑上保留一份日志，帮助诊断问题。API 密钥会被自动移除；报告问题时请附上它。",
       "copyFailed": "无法复制日志：{{error}}",
       "folder": {
         "label": "日志文件夹",
         "open": "打开日志文件夹",
-        "help": "在资源管理器中打开保存 NexQ 日志文件的文件夹。"
+        "help": "在资源管理器中打开保存 CueTrace 日志文件的文件夹。"
       },
       "copy": {
         "label": "最近的日志",
@@ -509,7 +509,7 @@
     "links": {
       "github": {
         "label": "GitHub",
-        "help": "在浏览器中打开 NexQ 在 GitHub 上的项目页面。"
+        "help": "在浏览器中打开 CueTrace 在 GitHub 上的项目页面。"
       },
       "changelog": {
         "label": "更新日志",
@@ -524,11 +524,11 @@
         "help": "在浏览器中打开用户指南。"
       }
     },
-    "footer": "NexQ 是一款开源桌面应用。所有处理都可以通过 Ollama 或 LM Studio 在本地运行，也可以选择连接云端 AI 提供商。",
+    "footer": "CueTrace 是一款开源桌面应用。所有处理都可以通过 Ollama 或 LM Studio 在本地运行，也可以选择连接云端 AI 提供商。",
     "upstream": "CueTrace 是基于 Vahid Alizadeh 的 NexQ 项目的分支，依 MIT 许可证使用。",
     "licenses": {
       "label": "开源许可证",
-      "help": "打开 NexQ 所用开源项目及其许可证的列表。"
+      "help": "打开 CueTrace 所用开源项目及其许可证的列表。"
     }
   },
   "scenarios": {
@@ -581,7 +581,7 @@
     },
     "resetAll": {
       "label": "全部重置",
-      "help": "把此场景的每个提示词恢复为 NexQ 的原始文本。"
+      "help": "把此场景的每个提示词恢复为 CueTrace 的原始文本。"
     },
     "form": {
       "cloneLabel": "把场景复制为：",
@@ -595,7 +595,7 @@
     },
     "prompts": {
       "title": "提示词",
-      "resetHelp": "把此提示词恢复为 NexQ 的原始文本。",
+      "resetHelp": "把此提示词恢复为 CueTrace 的原始文本。",
       "resetAria": "把{{prompt}}重置为默认值",
       "editHelp": "打开此提示词进行编辑。更改会应用到下一个回答。",
       "editAria": "编辑{{prompt}}",
@@ -623,7 +623,7 @@
   "noise": {
     "label": "噪声环境",
     "description": "主要影响线下会议",
-    "help": "调整 NexQ 对语音的灵敏度，以及它忽略多少背景噪声。请选择你所在的房间类型；不确定时保持“默认”。",
+    "help": "调整 CueTrace 对语音的灵敏度，以及它忽略多少背景噪声。请选择你所在的房间类型；不确定时保持“默认”。",
     "none": {
       "name": "默认",
       "description": "不做噪声过滤，使用提供商的默认设置"
@@ -757,10 +757,10 @@
       "about": "关于"
     },
     "intros": {
-      "meeting_audio": "选择 NexQ 在通话两方各听什么。",
-      "vocabulary": "让 NexQ 学会你的会议中使用的名称和术语。",
+      "meeting_audio": "选择 CueTrace 在通话两方各听什么。",
+      "vocabulary": "让 CueTrace 学会你的会议中使用的名称和术语。",
       "calendar": "添加日历链接，显示你即将进行的会议。",
-      "speakers": "区分不同的声音，并管理 NexQ 记住的人员。",
+      "speakers": "区分不同的声音，并管理 CueTrace 记住的人员。",
       "llm": "选择回答问题和撰写摘要的 AI。",
       "stt": "选择把音频变成文字的语音转文字引擎。",
       "translation": "在人们说话时翻译转录文本。",
@@ -770,7 +770,7 @@
       "live_notes": "在你说话时同步更新的笔记和简报。",
       "other_apps": "让 Claude、Cursor、Codex 等应用读取你的会议。",
       "scenarios": "选择会议类型并编辑它的指令。",
-      "noise_presets": "让 NexQ 适应你所在的房间。",
+      "noise_presets": "让 CueTrace 适应你所在的房间。",
       "confidence": "标出转录文本不确定的词。",
       "hotkeys": "所有键盘快捷键集中在一处：更改按键、归还全局按键，或搜索。",
       "general": "外观、隐私、存储和日常行为。",

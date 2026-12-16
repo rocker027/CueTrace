@@ -5,7 +5,7 @@
    "name": "own terms first, the vocabulary after, repeats dropped whatever their case",
    "keyterms": [
     "Acme",
-    "NexQ",
+    "CueTrace",
     "Parakeet"
    ],
    "global": [
@@ -15,7 +15,7 @@
    ],
    "terms": [
     "Acme",
-    "NexQ",
+    "CueTrace",
     "Parakeet",
     "Kubernetes",
     "Zed"
@@ -23,7 +23,7 @@
    "overflow": [],
    "sent": [
     "Acme",
-    "NexQ",
+    "CueTrace",
     "Parakeet",
     "Kubernetes",
     "Zed"
@@ -32,19 +32,19 @@
   {
    "name": "a repeat inside the keyterms keeps its first spelling",
    "keyterms": [
-    "NexQ",
+    "CueTrace",
     "nexq",
     "Acme",
     "ACME"
    ],
    "global": [],
    "terms": [
-    "NexQ",
+    "CueTrace",
     "Acme"
    ],
    "overflow": [],
    "sent": [
-    "NexQ",
+    "CueTrace",
     "Acme"
    ]
   },
@@ -97,14 +97,14 @@
     "",
     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "bell\u0007term",
-    "NexQ"
+    "CueTrace"
    ],
    "global": [
     "Zed"
    ],
    "terms": [
     "Acme",
-    "NexQ",
+    "CueTrace",
     "Zed"
    ],
    "overflow": [
@@ -113,7 +113,7 @@
    ],
    "sent": [
     "Acme",
-    "NexQ",
+    "CueTrace",
     "Zed"
    ]
   },

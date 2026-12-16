@@ -59,7 +59,7 @@ function useMaximized(enabled: boolean): boolean {
  * window and a double-click maximizes it (Tauri's injected script does both for `data-tauri-drag-region`;
  * "deep" lets a click on any plain child count, while buttons and other controls never drag).
  * On macOS the system keeps its traffic lights (titleBarStyle Overlay in tauri.macos.conf.json), so the
- * bar only leaves room for them. Closing goes through the window's close request, which hides NexQ to the tray.
+ * bar only leaves room for them. Closing goes through the window's close request, which hides CueTrace to the tray.
  */
 export function TitleBar({
   center,

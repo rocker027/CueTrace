@@ -1,6 +1,6 @@
 //! The area picker for "Read screen text" and screenshots.
 //!
-//! A capture starts by grabbing every monitor once (NexQ's own windows left out,
+//! A capture starts by grabbing every monitor once (CueTrace's own windows left out,
 //! see `screen_capture_commands`). The frames stay in memory in a [`PickerSlot`]
 //! and one borderless window per monitor shows its frame frozen and dimmed. The
 //! user drags a rectangle inside one monitor (Enter takes the whole monitor the
@@ -9,7 +9,7 @@
 //! original full-resolution frame, and only that crop goes on to OCR or PNG
 //! encoding. Nothing is written to disk or logged beyond steps and timings.
 //!
-//! The picker windows are NexQ windows: they get "Hide from screen share" like
+//! The picker windows are CueTrace windows: they get "Hide from screen share" like
 //! the others through the page-load hook and the show hook in
 //! `stealth_commands`. They are built hidden, shown once the page has drawn its
 //! frame, and destroyed (never hidden) when the pick ends, so no hidden WebView2

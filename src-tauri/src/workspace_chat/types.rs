@@ -211,7 +211,7 @@ pub struct SkippedFile {
     pub folder_id: String,
     pub path: String,
     pub reason: String,
-    /// With `reason`: the code and values of NexQ's own sentence (the window shows it in its own language).
+    /// With `reason`: the code and values of CueTrace's own sentence (the window shows it in its own language).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reason_code: String,
     #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]

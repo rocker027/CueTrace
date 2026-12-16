@@ -80,12 +80,12 @@ async function toggleSettingsFromShortcut(): Promise<void> {
     return;
   }
   toggleSettingsHere();
-  // NexQ may be hidden (it has no taskbar button under stealth mode).
+  // CueTrace may be hidden (it has no taskbar button under stealth mode).
   const settingsShowing = useMeetingStore.getState().currentView === "settings";
   if (settingsShowing && !(await isWindowShown("launcher"))) await showLauncherWindow();
 }
 
-/** Stealth shortcut: hide NexQ from screen sharing, or show it again. */
+/** Stealth shortcut: hide CueTrace from screen sharing, or show it again. */
 export async function toggleStealthMode(): Promise<void> {
   const config = useConfigStore.getState();
   const enabled = !config.stealthMode;
@@ -124,7 +124,7 @@ function pressSettings(): void {
 }
 
 function pressSwitchView(key: string): void {
-  // In a NexQ editor Ctrl+B is bold: while the switch key is that chord, the global key hands it over.
+  // In a CueTrace editor Ctrl+B is bold: while the switch key is that chord, the global key hands it over.
   if (sameAccelerator(key, "CmdOrCtrl+B") && forwardChordToEditor("b")) return;
   (async () => {
     const target = switchShortcutTarget(await isOverlayVisible(), !!useMeetingStore.getState().activeMeeting);
@@ -201,7 +201,7 @@ export function useGlobalShortcut() {
   const isLauncher = windowLabel === "launcher";
   const isOverlay = windowLabel === "overlay";
 
-  // Start/end, switch view and Settings (the keys NexQ always had) win a clash with the other keys, then
+  // Start/end, switch view and Settings (the keys CueTrace always had) win a clash with the other keys, then
   // Hide from screen share, then Assist. Settings > Hotkeys refuses a clash; this guards a saved or hand-edited one.
   const yieldsToBuiltin = (key: string) => [startEndKey, switchViewKey, settingsKey].some((k) => sameAccelerator(k, key));
   const stealthFree = !yieldsToBuiltin(stealthShortcut);
@@ -245,7 +245,7 @@ export function useGlobalShortcut() {
     onPortalShortcutPressed((id) => {
       const action = actionForPortalId(id);
       if (action === "startEnd") pressStartEnd();
-      // In a NexQ editor Ctrl+B is bold: when the desktop's key for this is Ctrl+B, the press goes to the editor.
+      // In a CueTrace editor Ctrl+B is bold: when the desktop's key for this is Ctrl+B, the press goes to the editor.
       else if (action === "switchView") pressSwitchView(triggerIsCtrlLetter(triggerOf("switchView", portalRef.current), "b") ? "CmdOrCtrl+B" : "");
     })
       .then((fn) => { if (cancelled) fn(); else stop = fn; })

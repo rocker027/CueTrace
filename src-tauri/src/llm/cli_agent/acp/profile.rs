@@ -1,4 +1,4 @@
-//! What differs between the ACP agents NexQ drives: a small profile layer on
+//! What differs between the ACP agents CueTrace drives: a small profile layer on
 //! top of the one client in `session.rs`.
 //!
 //! - **Antigravity** (`agy acp`): asks `session/request_permission` for every
@@ -6,8 +6,8 @@
 //!   names MCP tools `mcp_<server>_<tool>`, lists models in `models`, takes the
 //!   system prompt in `session/new`'s `_meta`, and switches model with
 //!   `session/set_model`.
-//! - **OpenCode** (`opencode acp`): its own config decides what runs. NexQ
-//!   hands it a config in which everything is denied but the MCP tools NexQ
+//! - **OpenCode** (`opencode acp`): its own config decides what runs. CueTrace
+//!   hands it a config in which everything is denied but the MCP tools CueTrace
 //!   allows, so those run WITHOUT a permission request (the request path stays
 //!   as a second wall that refuses everything). It names MCP tools
 //!   `<server>_<tool>`, lists models, effort and modes in `configOptions`,
@@ -25,7 +25,7 @@ pub enum AcpProfile {
 impl AcpProfile {
     /// The agent runs the tools its own config allows without asking: a call
     /// of an MCP tool the policy allows needs no `session/request_permission`
-    /// answer (any other call that runs without NexQ's approval still ends
+    /// answer (any other call that runs without CueTrace's approval still ends
     /// the session).
     pub fn config_enforced(self) -> bool {
         matches!(self, AcpProfile::OpenCode)
@@ -45,9 +45,9 @@ impl AcpProfile {
         }
     }
 
-    /// The mode a session must run in. OpenCode: the `nexq` agent of NexQ's
+    /// The mode a session must run in. OpenCode: the `nexq` agent of CueTrace's
     /// config; a session that cannot be put there is refused, because it
-    /// would not be under NexQ's lock-down.
+    /// would not be under CueTrace's lock-down.
     pub fn required_mode(self) -> Option<&'static str> {
         match self {
             AcpProfile::OpenCode => Some(OPENCODE_AGENT),
@@ -61,7 +61,7 @@ impl AcpProfile {
         matches!(self, AcpProfile::OpenCode)
     }
 
-    /// NexQ sends image blocks to this agent (when it also says it takes them).
+    /// CueTrace sends image blocks to this agent (when it also says it takes them).
     /// Antigravity advertises image input too, but its sessions have never
     /// carried images and stay as they were.
     pub fn sends_images(self) -> bool {
@@ -77,7 +77,7 @@ impl AcpProfile {
     }
 }
 
-/// The OpenCode agent NexQ defines in its config (system prompt, deny-all
+/// The OpenCode agent CueTrace defines in its config (system prompt, deny-all
 /// permissions) and makes the default.
 pub const OPENCODE_AGENT: &str = "nexq";
 

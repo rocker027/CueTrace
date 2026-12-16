@@ -63,7 +63,7 @@ pub fn get_per_app_support() -> PerAppSupport {
     per_app::support()
 }
 
-/// Running call apps, running browsers and every app with an audio session (playing or idle), with icons (NexQ left out).
+/// Running call apps, running browsers and every app with an audio session (playing or idle), with icons (CueTrace left out).
 #[command]
 pub async fn list_audio_apps() -> Result<Vec<AudioApp>, UserError> {
     #[cfg(target_os = "windows")]

@@ -38,7 +38,7 @@ type MenuKind = "scenario" | "workspace";
 
 /**
  * The meeting-detection prompt: a small always-on-top card at the top of the
- * screen when Zoom, Teams, Meet… start a call. Start opens a NexQ meeting
+ * screen when Zoom, Teams, Meet… start a call. Start opens a CueTrace meeting
  * named after the call; it goes away on its own after a while.
  */
 export function MeetingPrompt({

@@ -117,7 +117,7 @@ const IDLE_PROGRESS = {
   requestAbout: null,
 };
 
-/** Requests to drop when they end (automatic answers NexQ stopped). */
+/** Requests to drop when they end (automatic answers CueTrace stopped). */
 const discarded = new Set<string>();
 
 /** Activity that arrived before its request's stream started, by request id. */
@@ -295,7 +295,7 @@ export const useStreamStore = create<StreamState>((set, get) => ({
       scope_label: state.streamMeta?.scopeLabel ?? null,
       ...(state.requestAbout ? { about: state.requestAbout } : {}),
     };
-    // A stream stopped before any words is nothing to keep, nor is one NexQ
+    // A stream stopped before any words is nothing to keep, nor is one CueTrace
     // stopped and asked to drop.
     const dropped = state.streamRequestId !== null && discarded.delete(state.streamRequestId);
     const keep = !dropped && content.trim().length > 0;

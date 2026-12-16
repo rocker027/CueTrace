@@ -1,4 +1,4 @@
-// Settings > Audio & Devices: what NexQ hears on each side of a meeting and which engine writes it down.
+// Settings > Audio & Devices: what CueTrace hears on each side of a meeting and which engine writes it down.
 // Two panels, You (left) and Them (right), then recording, echo cancellation and the levels. Speakers and People have their own page.
 
 import { useEffect, useState, useCallback, useRef } from "react";

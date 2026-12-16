@@ -466,7 +466,7 @@ pub(crate) mod tests_support {
                 Operation::new("BT", vec![]),
                 Operation::new("Tf", vec!["F1".into(), 24.into()]),
                 Operation::new("Td", vec![72.into(), 700.into()]),
-                Operation::new("Tj", vec![Object::string_literal("Hello NexQ")]),
+                Operation::new("Tj", vec![Object::string_literal("Hello CueTrace")]),
                 Operation::new("Td", vec![0.into(), (-30).into()]),
                 Operation::new(
                     "TJ",
@@ -540,7 +540,7 @@ mod tests {
         let text = extract_text_from_pdf(path.to_str().unwrap());
         let _ = std::fs::remove_file(&path);
         let text = text.unwrap();
-        assert!(text.contains("Hello NexQ"), "got: {text:?}");
+        assert!(text.contains("Hello CueTrace"), "got: {text:?}");
         assert!(text.contains("upgrade"), "got: {text:?}");
     }
 
@@ -551,7 +551,7 @@ mod tests {
         let result = super::super::extract_text("pdf", path.to_str().unwrap());
         let _ = std::fs::remove_file(&path);
         let text = result.unwrap();
-        assert!(text.contains("Hello NexQ"));
+        assert!(text.contains("Hello CueTrace"));
         assert!(text.contains("upgrade"));
     }
 
@@ -562,7 +562,7 @@ mod tests {
         let text = extract_with_lopdf(path.to_str().unwrap());
         let _ = std::fs::remove_file(&path);
         let text = text.unwrap();
-        assert!(text.contains("Hello NexQ"), "got: {text:?}");
+        assert!(text.contains("Hello CueTrace"), "got: {text:?}");
         assert!(text.contains("PDFupgrade"), "got: {text:?}");
     }
 

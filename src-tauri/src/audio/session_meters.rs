@@ -1,7 +1,7 @@
 //! The live level of every app's audio session, for the "One app" meters in Settings.
 //!
 //! The meter is Windows' own (`IAudioMeterInformation` on the session), so it works with no
-//! capture running: before a meeting, during one, and for an app NexQ is not capturing. The
+//! capture running: before a meeting, during one, and for an app CueTrace is not capturing. The
 //! device monitor owns one [`SessionMeters`] and emits the result as the `app_levels` event.
 
 #![cfg(target_os = "windows")]

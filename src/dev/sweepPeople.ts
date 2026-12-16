@@ -1,4 +1,4 @@
-// Review-only (see sweepStub.ts): the people NexQ remembers, for Settings > Speakers & People in the browser.
+// Review-only (see sweepStub.ts): the people CueTrace remembers, for Settings > Speakers & People in the browser.
 // About forty people with varied names, meetings and voice confidence, and "You" first. Rename, merge and
 // forget change this list, so the dialogs can be clicked through. Deterministic: no random numbers.
 

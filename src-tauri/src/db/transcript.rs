@@ -165,7 +165,7 @@ pub fn final_lines(conn: &Connection, meeting_id: &str) -> rusqlite::Result<Vec<
 }
 
 /// The saved names of a meeting's speakers: `meeting_speakers.speaker_id` ("you", "them:S1",
-/// "speaker_0") to the display name the person chose or NexQ gave ("Erin", "Speaker 1").
+/// "speaker_0") to the display name the person chose or CueTrace gave ("Erin", "Speaker 1").
 /// Names only: nothing of a voice is read here.
 pub type SpeakerNames = std::collections::HashMap<String, String>;
 

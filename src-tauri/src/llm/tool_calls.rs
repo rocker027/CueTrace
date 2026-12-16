@@ -1,5 +1,5 @@
 //! Tool (function) calling for chat: one non-streaming completion that may ask
-//! for tools, in the three wire formats NexQ's API and local providers speak.
+//! for tools, in the three wire formats CueTrace's API and local providers speak.
 //!
 //! - Anthropic `/v1/messages`: `tool_use` and `tool_result` content blocks.
 //! - OpenAI-compatible `/chat/completions` (OpenAI, Groq, OpenRouter, LM Studio,

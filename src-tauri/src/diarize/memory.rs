@@ -131,7 +131,7 @@ pub(super) fn table_exists(conn: &Connection, name: &str) -> bool {
 
 // ---------------------------------------------------------------- names and keys
 
-/// Whether `name` is one of the placeholders NexQ gives a speaker nobody named
+/// Whether `name` is one of the placeholders CueTrace gives a speaker nobody named
 /// ("Speaker 3"), not something the user typed.
 pub fn is_default_name(name: &str) -> bool {
     let trimmed = name.trim();
@@ -431,7 +431,7 @@ pub(super) struct Row {
     pub(super) display_name: String,
     pub(super) person_id: Option<String>,
     pub(super) suggested_person_id: Option<String>,
-    /// Set when NexQ matched the speaker with the person; a person the user chose has none.
+    /// Set when CueTrace matched the speaker with the person; a person the user chose has none.
     pub(super) match_score: Option<f64>,
     pub(super) color: Option<String>,
     /// How long the speaker talked, as the meeting's screen worked it out (0 when unknown).
@@ -1267,7 +1267,7 @@ pub struct PersonInfo {
     pub last_heard: Option<String>,
     pub positive_prints: i64,
     pub seconds: f64,
-    /// 0 to 100: how well NexQ knows the voice (see [`voiceprint::confidence`]).
+    /// 0 to 100: how well CueTrace knows the voice (see [`voiceprint::confidence`]).
     pub confidence: u8,
     pub confidence_parts: ConfidenceParts,
     /// When the person was added.
@@ -1301,7 +1301,7 @@ fn positive_prints_with_seconds(conn: &Connection, person_id: &str) -> rusqlite:
     Ok(out)
 }
 
-/// How well NexQ knows a person's voice.
+/// How well CueTrace knows a person's voice.
 pub fn person_confidence(conn: &Connection, person_id: &str) -> rusqlite::Result<voiceprint::Confidence> {
     let prints = positive_prints_with_seconds(conn, person_id)?;
     let borrowed: Vec<(&[f32], f32)> = prints.iter().map(|(e, s)| (e.as_slice(), *s)).collect();

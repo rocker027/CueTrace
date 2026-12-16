@@ -1,4 +1,4 @@
-//! NexQ's own read-only notes server for the Antigravity and Codex CLIs.
+//! CueTrace's own read-only notes server for the Antigravity and Codex CLIs.
 //!
 //! Those CLIs read files with their own tools, and what such a tool will read
 //! is decided by the CLI (it can auto-allow, and its arguments are free-form).
@@ -15,7 +15,7 @@
 //! The folders arrive in the environment variable [`DIRS_ENV`] as a JSON array
 //! of paths (paths are not secrets, and this keeps the argument list short).
 //! The mode is picked in `main` before anything of the app starts, so it never
-//! hands over to a running NexQ and never opens a window.
+//! hands over to a running CueTrace and never opens a window.
 
 pub mod vault;
 
@@ -30,12 +30,12 @@ use vault::Notes;
 pub const NOTES_MCP_ARG: &str = "--notes-mcp";
 /// The environment variable that carries the allowed folders (a JSON array).
 pub const DIRS_ENV: &str = "NEXQ_NOTES_DIRS";
-/// The key NexQ gives the server in the CLI's MCP configuration.
+/// The key CueTrace gives the server in the CLI's MCP configuration.
 pub const SERVER_KEY: &str = "nexq_notes";
 /// The tools it offers.
 pub const TOOLS: [&str; 3] = ["list_notes", "search_notes", "read_note"];
 
-/// Was NexQ started as the notes server?
+/// Was CueTrace started as the notes server?
 pub fn is_notes_mode<I, S>(args: I) -> bool
 where
     I: IntoIterator<Item = S>,

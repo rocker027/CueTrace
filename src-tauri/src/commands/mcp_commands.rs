@@ -1,5 +1,5 @@
-//! Settings → "Use NexQ in other AI apps": the switch that lets other AI apps
-//! read the meetings, the workspace limit, and adding NexQ's `--mcp` server to
+//! Settings → "Use CueTrace in other AI apps": the switch that lets other AI apps
+//! read the meetings, the workspace limit, and adding CueTrace's `--mcp` server to
 //! Claude Desktop, Claude Code, Cursor, Codex and OpenCode (or taking it out).
 //! The editing rules live in `mcp_install`; the server and the setting file in
 //! `meetings_mcp`.
@@ -64,7 +64,7 @@ fn app_of(id: &str) -> Result<App, UserError> {
     App::from_id(id).ok_or_else(|| UserError::new("mcp.unknownApp").with("app", id))
 }
 
-/// Add NexQ's server to one app's configuration.
+/// Add CueTrace's server to one app's configuration.
 #[command]
 pub async fn install_mcp_app(app: String) -> Result<Change, UserError> {
     let app = app_of(&app)?;
@@ -72,11 +72,11 @@ pub async fn install_mcp_app(app: String) -> Result<Change, UserError> {
     let change = tokio::task::spawn_blocking(move || mcp_install::install(app, &mcp_install::Env::current(), &SystemCli, &exe, &stamp()))
         .await
         .map_err(UserError::internal)??;
-    log::info!("NexQ's meetings server added to {} (changed: {}, via {})", app.name(), change.changed, change.method);
+    log::info!("CueTrace's meetings server added to {} (changed: {}, via {})", app.name(), change.changed, change.method);
     Ok(change)
 }
 
-/// Take NexQ's server out of one app's configuration.
+/// Take CueTrace's server out of one app's configuration.
 #[command]
 pub async fn remove_mcp_app(app: String) -> Result<Change, UserError> {
     let app = app_of(&app)?;
@@ -84,6 +84,6 @@ pub async fn remove_mcp_app(app: String) -> Result<Change, UserError> {
     let change = tokio::task::spawn_blocking(move || mcp_install::remove(app, &mcp_install::Env::current(), &SystemCli, &exe, &stamp()))
         .await
         .map_err(UserError::internal)??;
-    log::info!("NexQ's meetings server removed from {} (changed: {}, via {})", app.name(), change.changed, change.method);
+    log::info!("CueTrace's meetings server removed from {} (changed: {}, via {})", app.name(), change.changed, change.method);
     Ok(change)
 }

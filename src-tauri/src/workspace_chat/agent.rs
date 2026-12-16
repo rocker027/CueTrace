@@ -1,4 +1,4 @@
-//! NexQ's own answer loop, for an API or local model that can call tools.
+//! CueTrace's own answer loop, for an API or local model that can call tools.
 //!
 //! The model starts from the same package as ever (so a model that answers
 //! directly still works) and may ask for more: list the meetings, search, read a

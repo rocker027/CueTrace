@@ -323,7 +323,7 @@ export function OverlayView() {
   // view, so RETURN, Ctrl+B or the tray bring it straight back.
   // Under stealth mode AND an active meeting, hide the overlay to the tray
   // instead of revealing the launcher — showing the dashboard full-size
-  // during a meeting would leak NexQ to anyone looking at the screen.
+  // during a meeting would leak CueTrace to anyone looking at the screen.
   const stealthHide = stealthMode && !!activeMeeting;
   const handleMinimizeToDashboard = useCallback(async () => {
     if (stealthHide) {
@@ -342,7 +342,7 @@ export function OverlayView() {
     showLauncherWindow().catch(() => {});
   }, [stealthHide]);
 
-  const meetingTitle = activeMeeting?.title || "NexQ";
+  const meetingTitle = activeMeeting?.title || "CueTrace";
 
   // A narrow window gives the header two rows, not three: the view toggles move into one menu
   // (every one still reachable, with its key and state).

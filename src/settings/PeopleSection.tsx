@@ -15,7 +15,7 @@ import { PersonCard } from "./PersonCard";
 import { PersonDialog } from "./PersonDialog";
 
 /**
- * Speakers & People > People: the people NexQ remembers by voice. Shown when "Recognize people I've named"
+ * Speakers & People > People: the people CueTrace remembers by voice. Shown when "Recognize people I've named"
  * is on, or while anybody is still remembered (so they can be forgotten after it is switched off).
  * A grid of compact cards you can search and sort; a person opens in a dialog, merging and forgetting have their own.
  */

@@ -82,7 +82,7 @@ interface RowProps {
   onChange: (patch: Partial<RowState>) => void;
 }
 
-/** One speaker of the review: who it is now, a sample of the voice, and what NexQ proposes. */
+/** One speaker of the review: who it is now, a sample of the voice, and what CueTrace proposes. */
 export function ReviewRow({ speaker, review, row, people, options, playing, canPlay, onPlay, onChange }: RowProps) {
   const t = useT("meeting");
   const label = shownLabel(speaker, t);
@@ -291,7 +291,7 @@ function PersonPicker({ label, placeholder, value, options, onChange }: { label:
   );
 }
 
-/** A new voice: the name field (starts as the speaker's name) and, when the name may be someone NexQ knows, the question. */
+/** A new voice: the name field (starts as the speaker's name) and, when the name may be someone CueTrace knows, the question. */
 function NewPersonFields({ speaker, row, people, unanswered, label, onChange }: { speaker: ReviewSpeaker; row: RowState; people: PersonInfo[]; unanswered: boolean; label: string; onChange: (patch: Partial<RowState>) => void }) {
   const t = useT("meeting");
   const question = useMemo(() => sameNameQuestion(speaker, row, people), [speaker, row, people]);

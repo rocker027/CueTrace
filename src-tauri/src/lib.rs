@@ -159,7 +159,7 @@ fn show_overlay(app: &tauri::AppHandle) {
     }
 }
 
-/// Launching NexQ again while it runs: bring up the overlay during a meeting
+/// Launching CueTrace again while it runs: bring up the overlay during a meeting
 /// (hiding it would hide the meeting), else the launcher.
 fn show_for_second_launch(app: &tauri::AppHandle) {
     let meeting_active = app
@@ -250,7 +250,7 @@ fn startup_gate<R: tauri::Runtime>(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Relaunched by the installer of an update installed on quit: the user
-    // quit NexQ, so exit before anything (single-instance hand-off, windows,
+    // quit CueTrace, so exit before anything (single-instance hand-off, windows,
     // tray) happens.
     if updater_commands::is_post_update_quit(std::env::args_os()) {
         return;
@@ -263,7 +263,7 @@ pub fn run() {
     // folder is known). Without a logger every log statement is a no-op.
     logging::init();
 
-    // In an AppImage, nothing NexQ starts (an update's relaunch above all) keeps the image it
+    // In an AppImage, nothing CueTrace starts (an update's relaunch above all) keeps the image it
     // runs from alive.
     #[cfg(target_os = "linux")]
     appimage::keep_runtime_descriptors_to_self();
@@ -532,7 +532,7 @@ pub fn run() {
             let _ = app_state.app_handle.set(app.handle().clone());
             if let Some(rt) = live_runtime::app::build(app.handle(), &app_state) {
                 live_runtime::init(rt.clone());
-                // Automatic memory suggestions that were waiting out their 30 s when NexQ last closed carry on.
+                // Automatic memory suggestions that were waiting out their 30 s when CueTrace last closed carry on.
                 tauri::async_runtime::spawn(async move { rt.resume_memory_runs() });
             }
             // Models that stay loaded between meetings are freed when idle.
@@ -730,7 +730,7 @@ pub fn run() {
             });
 
             // -- Handle tray icon click events --
-            //   Left click (Windows) or double-click: bring NexQ back (the
+            //   Left click (Windows) or double-click: bring CueTrace back (the
             //   meeting overlay during a meeting, else the dashboard)
             //   Middle click: mute toggle
             //   Right-click: context menu (handled by Tauri's menu system)
@@ -822,7 +822,7 @@ pub fn run() {
                 stealth_commands::float_over_full_screen(&overlay.as_ref().window());
             }
 
-            log::info!("NexQ initialized successfully (setup took {} ms)", setup_started.elapsed().as_millis());
+            log::info!("CueTrace initialized successfully (setup took {} ms)", setup_started.elapsed().as_millis());
             Ok(())
         })
         .invoke_handler(startup_gate(tauri::generate_handler![
@@ -1220,9 +1220,9 @@ pub fn run() {
             mcp_commands::remove_mcp_app,
         ]))
         .build(context)
-        .expect("error while building NexQ")
+        .expect("error while building CueTrace")
         .run(|app, event| {
-            // How NexQ ends up quitting, for bug reports (a window closing,
+            // How CueTrace ends up quitting, for bug reports (a window closing,
             // an exit request, or the OS terminating the app).
             if let tauri::RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } = &event {
                 log::info!("Window '{label}' closed");
@@ -1242,7 +1242,7 @@ pub fn run() {
             // children still see stdin EOF and exit on their own.
             if let tauri::RunEvent::Exit = &event {
                 let meeting_active = app.state::<AppState>().meeting_active.load(std::sync::atomic::Ordering::SeqCst);
-                log::info!("NexQ is exiting (meeting active: {meeting_active})");
+                log::info!("CueTrace is exiting (meeting active: {meeting_active})");
                 // Running notes and briefs are saved as interrupted (resumable).
                 if let Some(rt) = live_runtime::global() {
                     tauri::async_runtime::block_on(rt.shutdown(std::time::Duration::from_secs(2)));

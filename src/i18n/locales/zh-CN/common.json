@@ -12,7 +12,7 @@
     "maximize": "最大化",
     "restore": "还原",
     "close": "关闭",
-    "closeEffect": "将 NexQ 隐藏到系统托盘。正在进行的会议会继续。"
+    "closeEffect": "将 CueTrace 隐藏到系统托盘。正在进行的会议会继续。"
   },
   "actionNames": {
     "Assist": "协助",

@@ -17,7 +17,7 @@
 //!   keeps its tags: only the voice of each tag is worked out, for speaker memory.
 //!
 //! Never touched: lines of "You", lines the person gave another speaker, lines
-//! of a speaker the person named or NexQ matched with a remembered person, and
+//! of a speaker the person named or CueTrace matched with a remembered person, and
 //! lines the voices do not place clearly. Speaker memory (storing voices and
 //! matching them with the people) runs only with its switch on.
 
@@ -180,7 +180,7 @@ pub struct Row {
 }
 
 impl Row {
-    /// The person named this speaker, or NexQ matched it with a remembered person: its lines stay.
+    /// The person named this speaker, or CueTrace matched it with a remembered person: its lines stay.
     fn locked(&self) -> bool {
         !memory::is_default_name(&self.display_name) || self.person_id.is_some()
     }

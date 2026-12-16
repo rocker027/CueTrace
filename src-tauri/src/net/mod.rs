@@ -1,4 +1,4 @@
-//! Every outgoing connection NexQ makes goes through here, so one setting
+//! Every outgoing connection CueTrace makes goes through here, so one setting
 //! (Settings → General → Network) decides whether it uses a proxy.
 //!
 //! - HTTP: [`builder`] / [`client`] return a `reqwest` client whose proxy is
@@ -335,7 +335,7 @@ pub fn apply_child_proxy_env(cmd: &mut std::process::Command) {
     cmd.envs(plan.set);
 }
 
-/// The proxy variables NexQ's own manual setting puts in a child's environment
+/// The proxy variables CueTrace's own manual setting puts in a child's environment
 /// (empty in any other mode).
 pub fn child_env() -> Vec<(String, String)> {
     let active = active();
@@ -423,7 +423,7 @@ impl ProxyTestResult {
 
 const TEST_URL: &str = "https://api.github.com/";
 
-/// Makes one request to a well-known HTTPS host the way NexQ would.
+/// Makes one request to a well-known HTTPS host the way CueTrace would.
 pub async fn test_connection() -> ProxyTestResult {
     let url = Url::parse(TEST_URL).expect("test url");
     let via = route_label(&url);

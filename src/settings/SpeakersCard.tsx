@@ -84,7 +84,7 @@ export function SpeakersCard() {
   };
 
   // Remembering voices needs the voice model on this PC (also beside Deepgram, which names the lines itself)
-  // and an engine NexQ listens to. Without them the switch cannot be turned on, and says why.
+  // and an engine CueTrace listens to. Without them the switch cannot be turned on, and says why.
   const engineOutOfReach = method.kind === "unavailable";
   const needsModel = !engineOutOfReach && !modelReady;
   const memoryBlocked = !LOCAL_SPEAKERS_AVAILABLE || engineOutOfReach || needsModel;

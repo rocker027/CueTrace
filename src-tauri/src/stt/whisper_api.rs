@@ -746,8 +746,8 @@ mod tests {
     fn the_vocabulary_becomes_the_prompt_within_the_token_budget() {
         let mut p = WhisperApiSTT::new();
         assert_eq!(p.target().prompt, "", "no vocabulary: no prompt is sent");
-        p.set_vocabulary(vec!["NexQ".into(), "Acme Corp".into()]);
-        assert_eq!(p.target().prompt, "NexQ, Acme Corp");
+        p.set_vocabulary(vec!["CueTrace".into(), "Acme Corp".into()]);
+        assert_eq!(p.target().prompt, "CueTrace, Acme Corp");
         p.set_vocabulary((0..500).map(|i| format!("term{i}")).collect());
         let prompt = p.target().prompt;
         assert!(crate::vocabulary::estimate_whisper_tokens(&prompt) <= crate::vocabulary::WHISPER_PROMPT_TOKENS);

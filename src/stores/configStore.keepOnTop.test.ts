@@ -1,4 +1,4 @@
-// "Keep NexQ on top" against saved configs: one saved before the setting existed has no key.
+// "Keep CueTrace on top" against saved configs: one saved before the setting existed has no key.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
-/// What NexQ does when an app starts a call.
+/// What CueTrace does when an app starts a call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AppPolicy {
@@ -180,7 +180,7 @@ pub struct AppRule {
 /// A call app, as a row of [`RULES`].
 pub type CallApp = &'static AppRule;
 
-/// Every call app NexQ recognizes, in the order the settings list them. The
+/// Every call app CueTrace recognizes, in the order the settings list them. The
 /// order also decides which wins when a browser window matches two.
 pub const RULES: &[AppRule] = &[
     AppRule {
@@ -339,7 +339,7 @@ pub fn may_be_call(capturing: &[String]) -> bool {
 
 /// Every call in progress, if call apps are using the microphone, the one
 /// shown first. `capturing` holds the lowercase executable names of
-/// processes with an active microphone session (NexQ itself excluded). What
+/// processes with an active microphone session (CueTrace itself excluded). What
 /// to do about a call is its app's policy, decided by the caller.
 pub fn detect_all(capturing: &[String], windows: &[WindowInfo], cfg: &MeetingDetectionConfig) -> Vec<DetectedMeeting> {
     let mut found: Vec<DetectedMeeting> = Vec::new();
@@ -577,11 +577,11 @@ fn web_whatsapp(page: &str) -> Option<Option<String>> {
 /// What to do after a detection tick.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrackerEvent {
-    /// A meeting started (held for `CONFIRM_FOR`) and NexQ isn't recording: offer to start.
+    /// A meeting started (held for `CONFIRM_FOR`) and CueTrace isn't recording: offer to start.
     Prompt(DetectedMeeting),
     /// The call ended (no mic session for `END_GRACE`).
     Ended,
-    /// NexQ started a meeting: the offer is moot.
+    /// CueTrace started a meeting: the offer is moot.
     Hide,
 }
 
@@ -598,7 +598,7 @@ pub struct Tracker {
     active: Option<DetectedMeeting>,
     gone_since: Option<Instant>,
     prompt_open: bool,
-    /// The next call is offered even though NexQ is still busy ending a meeting.
+    /// The next call is offered even though CueTrace is still busy ending a meeting.
     reoffer: bool,
 }
 
@@ -613,7 +613,7 @@ impl Tracker {
     }
 
     /// Forget the call being followed, so the one on the line now is offered
-    /// afresh (its app's policy applies) once NexQ is free: a different call
+    /// afresh (its app's policy applies) once CueTrace is free: a different call
     /// took over from the one a meeting was linked to.
     pub fn reoffer(&mut self) {
         self.active = None;
@@ -655,7 +655,7 @@ impl Tracker {
             (Some(seen), None) => match &self.pending {
                 Some((app, since)) if *app == seen.app => {
                     if now.duration_since(*since) >= CONFIRM_FOR {
-                        // A call that must be offered waits for NexQ to be free.
+                        // A call that must be offered waits for CueTrace to be free.
                         if !(meeting_active && self.reoffer) {
                             self.pending = None;
                             self.active = Some(seen.clone());
@@ -989,7 +989,7 @@ mod tests {
         assert!(tr.tick(s(10), zoom(), true).is_empty());
         assert!(tr.tick(s(14), zoom(), true).is_empty());
         assert!(tr.tick(s(15), zoom(), true).is_empty());
-        // NexQ is free: offered at once, it has held long enough.
+        // CueTrace is free: offered at once, it has held long enough.
         assert_eq!(tr.tick(s(16), zoom(), false), vec![TrackerEvent::Prompt(zoom().unwrap())]);
     }
 

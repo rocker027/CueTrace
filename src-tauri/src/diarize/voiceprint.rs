@@ -362,7 +362,7 @@ pub const CONFIDENCE_SECONDS_FULL: f32 = 240.0;
 pub const AGREEMENT_FROM: f32 = 0.55;
 pub const AGREEMENT_FULL: f32 = 0.85;
 
-/// How well NexQ knows a person's voice.
+/// How well CueTrace knows a person's voice.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Confidence {
     /// 0 to 100.

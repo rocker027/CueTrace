@@ -6,9 +6,9 @@
    "saved": {
     "model": "nova-3", "smart_format": false, "interim_results": true, "endpointing": 300, "punctuate": true,
     "diarize": true, "profanity_filter": false, "numerals": false, "dictation": false, "vad_events": true,
-    "keyterms": ["NexQ", "Acme Corp", "Parakeet"]
+    "keyterms": ["CueTrace", "Acme Corp", "Parakeet"]
    },
-   "expect": { "model": "nova-3", "endpointing": 300, "diarize": true, "keyterms": ["NexQ", "Acme Corp", "Parakeet"], "vad_events": true }
+   "expect": { "model": "nova-3", "endpointing": 300, "diarize": true, "keyterms": ["CueTrace", "Acme Corp", "Parakeet"], "vad_events": true }
   },
   {
    "name": "v3.3.0: the same, with a model and a diarize that were changed",

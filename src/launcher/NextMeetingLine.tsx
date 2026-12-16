@@ -10,7 +10,7 @@ import { TruncatedText } from "../ui";
 /**
  * "Next: Weekly sync at 14:00 · Join" under the launcher header. Shown only when a calendar
  * is added and an event is running or starts within a day. Join opens the link in the
- * browser after the click: NexQ never opens it, reminds, or notifies by itself.
+ * browser after the click: CueTrace never opens it, reminds, or notifies by itself.
  */
 export function NextMeetingLine({ enabled = true }: { enabled?: boolean }) {
   const t = useT("launcher");

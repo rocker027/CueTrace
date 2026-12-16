@@ -7,14 +7,14 @@
 //!   every copy of it is closed;
 //! - the mount point (descriptor 1023), to keep the mount busy while the app runs.
 //!
-//! Every program NexQ started inherited both, among them the NexQ an update relaunches. The new
+//! Every program CueTrace started inherited both, among them the CueTrace an update relaunches. The new
 //! copy then kept the old image alive: its FUSE server and its `/tmp/.mount_*` stayed until
-//! logout, one more per update (#230). Helpers NexQ starts (an AI CLI, a terminal) did the same
+//! logout, one more per update (#230). Helpers CueTrace starts (an AI CLI, a terminal) did the same
 //! for as long as they ran.
 
-/// Mark every descriptor NexQ inherited above stderr close-on-exec. NexQ keeps them, so its own
+/// Mark every descriptor CueTrace inherited above stderr close-on-exec. CueTrace keeps them, so its own
 /// mount lives as long as it does; what it starts no longer inherits them. Call it at start,
-/// before NexQ opens anything of its own (the standard library opens files close-on-exec anyway).
+/// before CueTrace opens anything of its own (the standard library opens files close-on-exec anyway).
 /// Does nothing outside an AppImage.
 pub fn keep_runtime_descriptors_to_self() {
     if std::env::var_os("APPIMAGE").is_none() {

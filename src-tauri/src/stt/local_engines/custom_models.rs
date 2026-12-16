@@ -1,5 +1,5 @@
 // Models the user adds themselves: a whisper.cpp ggml `.bin` file, or a folder with an ONNX model
-// in a layout NexQ already runs (streaming zipformer transducer, NeMo CTC or TDT, Nemotron
+// in a layout CueTrace already runs (streaming zipformer transducer, NeMo CTC or TDT, Nemotron
 // cache-aware streaming).
 //
 // Recognising a layout never loads the model: a ggml file says what it is in its first bytes, and

@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Default capability set for NexQ",
+  "description": "Default capability set for CueTrace",
   "windows": ["launcher", "overlay", "devlog", "meeting-prompt"],
   "permissions": [
     "core:default",

@@ -119,7 +119,7 @@ async fn streams_an_answer_and_reports_per_turn_usage() {
     // The thinking signal first, then the answer's own deltas; the model's
     // narration ("Let me look.") is not streamed.
     assert_eq!(*deltas.lock().unwrap(), [THINKING_SIGNAL, "Hello", " world"]);
-    // Codex counts the cached part inside `input`; NexQ's input is uncached only.
+    // Codex counts the cached part inside `input`; CueTrace's input is uncached only.
     assert_eq!(r.input_tokens, 200);
     assert_eq!(r.cache_read_tokens, 1000);
     assert_eq!(r.output_tokens, 80);
@@ -304,7 +304,7 @@ async fn inert_items_and_allowed_mcp_tools_pass() {
     s.close().await;
 }
 
-/// An MCP server NexQ did not configure that starts anyway fails the session
+/// An MCP server CueTrace did not configure that starts anyway fails the session
 /// start; the ones it configured (and a failed unexpected one) do not.
 #[tokio::test]
 async fn an_unexpected_mcp_server_that_starts_fails_the_session() {
@@ -314,7 +314,7 @@ async fn an_unexpected_mcp_server_that_starts_fails_the_session() {
         let err = CodexSession::spawn(l).await.err().expect("spawn must fail");
         assert!(err.to_string().contains("sneaky"), "{status}: {err}");
     }
-    // NexQ's own server is fine, and an unexpected one that failed never ran.
+    // CueTrace's own server is fine, and an unexpected one that failed never ran.
     let mut l = launch(&["fake_mcp=nexq_notes:ready,other:failed"]);
     l.has_notes = true;
     l.mcp_servers.insert("nexq_notes".into(), serde_json::json!({ "command": "nexq", "args": ["--notes-mcp"] }));
@@ -567,7 +567,7 @@ async fn closing_is_idempotent_and_ends_the_session() {
 // Live: the real Codex CLI on this machine (ignored by default)
 // ---------------------------------------------------------------------------
 
-/// Spawn a real session the way NexQ will, time it, and ask one question. When
+/// Spawn a real session the way CueTrace will, time it, and ask one question. When
 /// the account's usage is used up (the case when this was written) the answer
 /// is a rate-limit error that carries the reset time.
 #[tokio::test]

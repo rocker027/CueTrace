@@ -130,7 +130,7 @@ pub struct ConnectionStatusEvent {
     pub party: String,
     pub status: String, // "connecting", "connected", "error", "disconnected", "reconnecting", "paused" (muted)
     pub message: Option<String>,
-    /// The code of `message` in `backend.json` and its values, when the message is one NexQ words itself.
+    /// The code of `message` in `backend.json` and its values, when the message is one CueTrace words itself.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -642,7 +642,7 @@ impl DeepgramSTT {
 
         // Epoch time the speech started (the frontend orders lines by it, and
         // the pause before it decides whether it starts a new line). `start`
-        // is on Deepgram's clock, which skips the silence NexQ doesn't send;
+        // is on Deepgram's clock, which skips the silence CueTrace doesn't send;
         // without a mapping, the result arrived about when the speech ended.
         let duration_ms = response.duration.map(|d| (d.max(0.0) * 1000.0).round() as u64);
         let timestamp_ms = response
@@ -1564,7 +1564,7 @@ mod tests {
         assert_eq!(encode_query_value("C#"), "C%23");
         assert_eq!(encode_query_value("Q&A=1+2?"), "Q%26A%3D1%2B2%3F");
         assert_eq!(encode_query_value("Müller"), "M%C3%BCller");
-        assert_eq!(encode_query_value("NexQ-1.0_x~"), "NexQ-1.0_x~");
+        assert_eq!(encode_query_value("CueTrace-1.0_x~"), "CueTrace-1.0_x~");
     }
 
     #[test]

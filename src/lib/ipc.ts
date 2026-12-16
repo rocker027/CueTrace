@@ -1,5 +1,5 @@
 // ============================================================================
-// NexQ IPC — Typed invoke() wrappers for all Tauri commands
+// CueTrace IPC — Typed invoke() wrappers for all Tauri commands
 // Each sub-PRD fills its section. Stubs return placeholder data.
 // ============================================================================
 
@@ -209,7 +209,7 @@ export async function getPerAppSupport(): Promise<PerAppSupport> {
   return invoke("get_per_app_support");
 }
 
-/** Running call apps and apps playing audio now, with icons (NexQ left out). */
+/** Running call apps and apps playing audio now, with icons (CueTrace left out). */
 export async function listAudioApps(): Promise<AudioApp[]> {
   return invoke("list_audio_apps");
 }
@@ -809,7 +809,7 @@ export async function setModelIdleMinutes(minutes: number): Promise<void> {
   return invoke("set_model_idle_minutes", { minutes });
 }
 
-/** Start on Login: registers (or removes) NexQ's start at Windows sign-in for this user. */
+/** Start on Login: registers (or removes) CueTrace's start at Windows sign-in for this user. */
 export async function setLoginItem(enabled: boolean): Promise<void> {
   return invoke("set_login_item", { enabled });
 }
@@ -1159,12 +1159,12 @@ export async function rebuildTrayMenu(meetingActive: boolean): Promise<void> {
   return invoke("rebuild_tray_menu", { meetingActive });
 }
 
-/** Stealth mode: keep every NexQ window out of screen sharing, recordings and screenshots. */
+/** Stealth mode: keep every CueTrace window out of screen sharing, recordings and screenshots. */
 export async function setStealthMode(enabled: boolean): Promise<void> {
   return invoke("set_stealth_mode", { enabled });
 }
 
-/** Keep NexQ on top: put the meeting window and the dashboard above other apps, or not (see lib/keepOnTop.ts). */
+/** Keep CueTrace on top: put the meeting window and the dashboard above other apps, or not (see lib/keepOnTop.ts). */
 export async function setKeepOnTop(mode: "meeting" | "all" | "off"): Promise<void> {
   return invoke("set_keep_on_top", { mode });
 }
@@ -1286,7 +1286,7 @@ export async function getStealthSupport(): Promise<StealthSupport> {
   return invoke<StealthSupport>("get_stealth_support");
 }
 
-/** Whether the desktop portal holds NexQ's global shortcuts (Wayland), and their triggers. */
+/** Whether the desktop portal holds CueTrace's global shortcuts (Wayland), and their triggers. */
 export async function getPortalShortcuts(): Promise<PortalShortcuts> {
   return invoke<PortalShortcuts>("get_portal_shortcuts");
 }
@@ -1494,7 +1494,7 @@ export async function listClaudeCodeMcpServers(): Promise<ClaudeCodeMcpServer[]>
   return servers?.map((s) => (s.unsupported_code ? { ...s, unsupported: codedText(s.unsupported_code, s.unsupported_params, s.unsupported ?? "") } : s));
 }
 
-/** Copy the named Claude Code servers into NexQ (OAuth ones come back off, `needs_sign_in`). */
+/** Copy the named Claude Code servers into CueTrace (OAuth ones come back off, `needs_sign_in`). */
 export async function importClaudeCodeMcpServers(names: string[]): Promise<McpServer[]> {
   return invoke<McpServer[]>("import_claude_code_mcp_servers", { names });
 }
@@ -2065,7 +2065,7 @@ export function takeStoreRecovery(): Promise<StoreRecovery[]> {
   return invoke<StoreRecovery[]>("take_store_recovery");
 }
 
-// == IPC: Use NexQ in other AI apps ==
+// == IPC: Use CueTrace in other AI apps ==
 
 /** The switch, the workspace limit and what each app has now. */
 export function getMcpStatus(): Promise<McpStatus> {
@@ -2075,11 +2075,11 @@ export function getMcpStatus(): Promise<McpStatus> {
 export function setMcpAccess(enabled: boolean, workspaceIds: string[]): Promise<void> {
   return invoke("set_mcp_access", { enabled, workspaceIds });
 }
-/** Add NexQ's meetings server to one app's configuration (merged, backed up first). */
+/** Add CueTrace's meetings server to one app's configuration (merged, backed up first). */
 export function installMcpApp(app: McpAppId): Promise<McpChange> {
   return invoke<McpChange>("install_mcp_app", { app });
 }
-/** Take NexQ's meetings server out of one app's configuration. */
+/** Take CueTrace's meetings server out of one app's configuration. */
 export function removeMcpApp(app: McpAppId): Promise<McpChange> {
   return invoke<McpChange>("remove_mcp_app", { app });
 }

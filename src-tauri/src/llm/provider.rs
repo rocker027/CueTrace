@@ -371,7 +371,7 @@ impl LLMError {
         }
     }
 
-    /// A sentence of NexQ's own the error carries (one with a code of its own), if it has one.
+    /// A sentence of CueTrace's own the error carries (one with a code of its own), if it has one.
     pub fn coded(&self) -> Option<UserError> {
         match self {
             LLMError::NotConfigured(s) | LLMError::AuthError(s) | LLMError::ConnectionFailed(s) | LLMError::InvalidResponse(s) | LLMError::ProviderError(s) => {
@@ -381,13 +381,13 @@ impl LLMError {
         }
     }
 
-    /// The message for the user: NexQ's own sentence when the error carries one, else `wrap` of the provider's text.
+    /// The message for the user: CueTrace's own sentence when the error carries one, else `wrap` of the provider's text.
     pub fn user_error(&self, wrap: impl FnOnce(String) -> UserError) -> UserError {
         self.coded().unwrap_or_else(|| wrap(self.detail()))
     }
 }
 
-/// A provider failure as a message for the user: NexQ's own sentence keeps its code, the provider's
+/// A provider failure as a message for the user: CueTrace's own sentence keeps its code, the provider's
 /// own text goes in as the reason.
 impl From<LLMError> for UserError {
     fn from(e: LLMError) -> Self {

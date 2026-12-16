@@ -12,7 +12,7 @@ import {
 
 describe("cleanTerm", () => {
   it("trims, folds whitespace and refuses empty, over-long and unreadable terms", () => {
-    expect(cleanTerm("  NexQ  ")).toEqual({ term: "NexQ" });
+    expect(cleanTerm("  CueTrace  ")).toEqual({ term: "CueTrace" });
     expect(cleanTerm("Acme \t\n Corp")).toEqual({ term: "Acme Corp" });
     expect(cleanTerm("﻿Kubernetes")).toEqual({ term: "Kubernetes" });
     expect(cleanTerm("   ")).toEqual({ problem: "empty" });
@@ -26,8 +26,8 @@ describe("cleanTerm", () => {
 
 describe("previewTerms", () => {
   it("counts added, duplicate (case-insensitive) and invalid terms", () => {
-    const r = previewTerms(["NexQ", "nexq", " NEXQ ", "Zoom", "", "x".repeat(101)], []);
-    expect(r.terms).toEqual(["NexQ", "Zoom"]);
+    const r = previewTerms(["CueTrace", "nexq", " NEXQ ", "Zoom", "", "x".repeat(101)], []);
+    expect(r.terms).toEqual(["CueTrace", "Zoom"]);
     expect([r.added, r.duplicates, r.invalid, r.overLimit]).toEqual([2, 2, 2, 0]);
   });
 
@@ -59,31 +59,31 @@ describe("parseCsvRows", () => {
   });
 
   it("ignores a byte order mark and a missing final newline", () => {
-    expect(parseCsvRows("﻿term\nNexQ")).toEqual([["term"], ["NexQ"]]);
+    expect(parseCsvRows("﻿term\nCueTrace")).toEqual([["term"], ["CueTrace"]]);
   });
 });
 
 describe("parseTermsCsv", () => {
   it("skips a header row (any case) and reads the term column", () => {
-    expect(parseTermsCsv("term\nNexQ\nZoom")).toEqual(["NexQ", "Zoom"]);
-    expect(parseTermsCsv("Term\r\nNexQ")).toEqual(["NexQ"]);
-    expect(parseTermsCsv("TERMS\nNexQ")).toEqual(["NexQ"]);
+    expect(parseTermsCsv("term\nCueTrace\nZoom")).toEqual(["CueTrace", "Zoom"]);
+    expect(parseTermsCsv("Term\r\nCueTrace")).toEqual(["CueTrace"]);
+    expect(parseTermsCsv("TERMS\nCueTrace")).toEqual(["CueTrace"]);
   });
 
   it("works without a header", () => {
-    expect(parseTermsCsv("NexQ\nZoom\n")).toEqual(["NexQ", "Zoom"]);
+    expect(parseTermsCsv("CueTrace\nZoom\n")).toEqual(["CueTrace", "Zoom"]);
   });
 
   it("takes the first column of a header-less file with several columns", () => {
-    expect(parseTermsCsv("NexQ,product\nZoom,app")).toEqual(["NexQ", "Zoom"]);
+    expect(parseTermsCsv("CueTrace,product\nZoom,app")).toEqual(["CueTrace", "Zoom"]);
   });
 
   it("takes the column called term when there is one", () => {
-    expect(parseTermsCsv("kind,term\nproduct,NexQ\napp,Zoom")).toEqual(["NexQ", "Zoom"]);
+    expect(parseTermsCsv("kind,term\nproduct,CueTrace\napp,Zoom")).toEqual(["CueTrace", "Zoom"]);
   });
 
   it("does not drop a first line that only looks like a header (a term called Terminal)", () => {
-    expect(parseTermsCsv("Terminal\nNexQ")).toEqual(["Terminal", "NexQ"]);
+    expect(parseTermsCsv("Terminal\nCueTrace")).toEqual(["Terminal", "CueTrace"]);
   });
 
   it("is empty for an empty file", () => {
@@ -95,9 +95,9 @@ describe("parseTermsCsv", () => {
 describe("previewCsv", () => {
   it("previews a file with a BOM, quotes, duplicates and invalid rows", () => {
     const text =
-      "﻿term\r\nNexQ\r\n\"Acme, Inc.\"\r\nnexq\r\n\"\"\r\n" + "x".repeat(101) + "\r\nZoom\r\n";
+      "﻿term\r\nCueTrace\r\n\"Acme, Inc.\"\r\nnexq\r\n\"\"\r\n" + "x".repeat(101) + "\r\nZoom\r\n";
     const r = previewCsv(text, ["zoom"]);
-    expect(r.terms).toEqual(["NexQ", "Acme, Inc."]);
+    expect(r.terms).toEqual(["CueTrace", "Acme, Inc."]);
     expect([r.added, r.duplicates, r.invalid]).toEqual([2, 2, 2]);
   });
 
@@ -110,13 +110,13 @@ describe("previewCsv", () => {
 
 describe("termsToCsv", () => {
   it("writes a header and one term per line, quoting what needs it, with a BOM", () => {
-    const csv = termsToCsv(["NexQ", "Acme, Inc.", 'Say "hi"']);
+    const csv = termsToCsv(["CueTrace", "Acme, Inc.", 'Say "hi"']);
     expect(csv.startsWith("﻿term\r\n")).toBe(true);
-    expect(csv).toBe('﻿term\r\nNexQ\r\n"Acme, Inc."\r\n"Say ""hi"""\r\n');
+    expect(csv).toBe('﻿term\r\nCueTrace\r\n"Acme, Inc."\r\n"Say ""hi"""\r\n');
   });
 
   it("round-trips through the parser", () => {
-    const terms = ["NexQ", "Acme, Inc.", 'Say "hi"', "Müller", "会议"];
+    const terms = ["CueTrace", "Acme, Inc.", 'Say "hi"', "Müller", "会议"];
     expect(parseTermsCsv(termsToCsv(terms))).toEqual(terms);
   });
 });

@@ -1,5 +1,5 @@
 // ============================================================================
-// NexQ Events — Typed listen() wrappers for all IPC events
+// CueTrace Events — Typed listen() wrappers for all IPC events
 // ============================================================================
 
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -241,7 +241,7 @@ export interface STTConnectionStatusEvent {
   party: string;
   status: string; // "connecting", "connected", "error", "disconnected", "reconnecting", "paused" (muted)
   message?: string;
-  /** The code of `message` in the "backend" catalog and its values (see backendMessage.ts), when NexQ worded it. */
+  /** The code of `message` in the "backend" catalog and its values (see backendMessage.ts), when CueTrace worded it. */
   code?: string;
   params?: Record<string, unknown>;
 }
@@ -535,7 +535,7 @@ export function onMeetingIslandClosed(handler: () => void): Promise<UnlistenFn> 
   return listen("meeting_island_closed", () => handler());
 }
 
-/** Prompt -> launcher: start a NexQ meeting for the detected call. */
+/** Prompt -> launcher: start a CueTrace meeting for the detected call. */
 export interface StartDetectedMeetingEvent {
   title: string;
   scenario: AIScenario;

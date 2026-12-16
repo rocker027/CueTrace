@@ -1920,7 +1920,7 @@ async fn a_run_waiting_when_the_app_closes_carries_on_after_the_restart_counted_
     let written = pending_value(&h, &m).expect("the run is remembered");
     assert!(written.parse::<i64>().is_ok(), "{written}");
     assert_eq!(h.fake.count(AiPurpose::Memory), 0);
-    // NexQ closed and started again, 31 s after the meeting ended: the wait is over, the run goes
+    // CueTrace closed and started again, 31 s after the meeting ended: the wait is over, the run goes
     let restarted = harness_on(h.conn.clone());
     let ended = chrono::Utc::now().timestamp_millis() - 31_000;
     restarted.rt.deps().db.kv_set(&format!("memory_auto_pending:{m}"), &ended.to_string()).unwrap();

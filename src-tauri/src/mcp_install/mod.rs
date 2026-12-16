@@ -11,7 +11,7 @@
 //!   and the UI offers the config to copy);
 //! - a timestamped backup is written next to a file before it changes;
 //! - installing twice changes nothing the second time; removing takes out
-//!   only NexQ's own entry;
+//!   only CueTrace's own entry;
 //! - Claude Code and Codex are asked through their own command when it
 //!   exists (`claude mcp add --scope user`, `codex mcp add`), and their file
 //!   is edited directly when it does not.
@@ -155,7 +155,7 @@ impl Env {
         ClaudeDesktopPlace::StoreUnknown { package }
     }
 
-    /// Why NexQ doesn't edit `app`'s file here, when it doesn't: the Store build of Claude Desktop is
+    /// Why CueTrace doesn't edit `app`'s file here, when it doesn't: the Store build of Claude Desktop is
     /// installed and none of the places it could keep its settings is live.
     pub fn manual_only_reason(&self, app: App) -> Option<UserError> {
         if app != App::ClaudeDesktop {
@@ -167,7 +167,7 @@ impl Env {
         Some(UserError::new("mcp.storeUnknown").with("package", package.display().to_string()))
     }
 
-    /// The file NexQ's entry lives in for `app`.
+    /// The file CueTrace's entry lives in for `app`.
     pub fn config_path(&self, app: App) -> PathBuf {
         match app {
             App::ClaudeDesktop => match self.claude_desktop_place() {
@@ -403,7 +403,7 @@ pub struct AppStatus {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProblemKind {
-    /// The app's config file can't be read or isn't valid JSON/TOML: NexQ left it alone.
+    /// The app's config file can't be read or isn't valid JSON/TOML: CueTrace left it alone.
     Unparseable,
     /// The Store build of Claude Desktop: no live config folder was found, so the config is copied by hand.
     StoreUnknown,
@@ -433,7 +433,7 @@ fn state_of(command: Option<String>, args: Vec<String>, exe: &str) -> EntryState
     }
 }
 
-/// The state of NexQ's entry in the file's text. Err: the text can't be read as its format.
+/// The state of CueTrace's entry in the file's text. Err: the text can't be read as its format.
 fn read_state(app: App, text: &str, exe: &str) -> Result<EntryState, String> {
     match app.format() {
         Format::Toml => {
@@ -664,12 +664,12 @@ pub fn status(app: App, env: &Env, cli: &dyn Cli, exe: &Path) -> AppStatus {
     }
 }
 
-/// Add NexQ to `app`. `stamp` names the backup.
+/// Add CueTrace to `app`. `stamp` names the backup.
 pub fn install(app: App, env: &Env, cli: &dyn Cli, exe: &Path, stamp: &str) -> Result<Change, UserError> {
     change(app, env, cli, exe, stamp, true)
 }
 
-/// Take NexQ out of `app`.
+/// Take CueTrace out of `app`.
 pub fn remove(app: App, env: &Env, cli: &dyn Cli, exe: &Path, stamp: &str) -> Result<Change, UserError> {
     change(app, env, cli, exe, stamp, false)
 }

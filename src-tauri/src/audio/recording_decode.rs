@@ -2,7 +2,7 @@
 //!
 //! For features that work on a side at a time (re-transcribing "You" and
 //! "Them" separately, telling speakers apart on one track). Handles every
-//! recording NexQ has written:
+//! recording CueTrace has written:
 //!
 //! * Ogg Opus `split` (2 channels): "You" on channel 0, "Them" on channel 1.
 //! * Ogg Opus `mixed` (1 channel), including every file from before the split.

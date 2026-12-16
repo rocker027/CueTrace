@@ -100,7 +100,7 @@ pub fn migrate_recap_state(conn: &rusqlite::Connection) -> rusqlite::Result<()> 
     )
 }
 
-/// v26: one summary concept. NexQ no longer writes recaps with AI in the background, so
+/// v26: one summary concept. CueTrace no longer writes recaps with AI in the background, so
 /// the cards an AI wrote are dropped (the indexer rebuilds each as the plain extract, or
 /// the meeting's own summary) and the two tables that tracked those recaps go. Safe to run again.
 pub fn migrate_one_summary(conn: &rusqlite::Connection) -> rusqlite::Result<()> {

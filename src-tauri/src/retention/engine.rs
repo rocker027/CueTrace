@@ -81,7 +81,7 @@ impl Plan {
     }
 }
 
-/// When the meeting was added to NexQ. `added_at` is set when it is added from
+/// When the meeting was added to CueTrace. `added_at` is set when it is added from
 /// outside (an import); a meeting that was recorded here has none and is as old
 /// as its start.
 const ADDED: &str = "COALESCE(added_at, start_time)";
@@ -120,7 +120,7 @@ fn recording_files(root: &Path, dir: &Path, meeting_id: &str, named: &[Option<St
             }
             Ok(None) => {}
             Err(()) => {
-                log::warn!("Retention leaves meeting {meeting_id} alone: its recording is outside NexQ's recordings folder");
+                log::warn!("Retention leaves meeting {meeting_id} alone: its recording is outside CueTrace's recordings folder");
                 return None;
             }
         }
@@ -589,7 +589,7 @@ mod tests {
         rig.meeting("old_row", 400);
         rig.conn.execute("UPDATE meetings SET added_at = ?1 WHERE id = 'imported'", params![(rig.now - Duration::days(1)).to_rfc3339()]).unwrap(); // ... added yesterday
         let p = rig.plan(&rig.settings(Period::Month, Period::Month, false));
-        assert_eq!(Rig::ids(&p.audio), vec!["old_row"], "the imported one is a day old in NexQ");
+        assert_eq!(Rig::ids(&p.audio), vec!["old_row"], "the imported one is a day old in CueTrace");
         assert_eq!(p.transcripts.len(), 1);
     }
 
@@ -716,7 +716,7 @@ mod tests {
         let sneaky = rig.dir.join("..").join("exports").join("m.ogg");
         rig.conn.execute("UPDATE meetings SET recording_path = ?1", params![sneaky.to_string_lossy()]).unwrap();
         let s = rig.settings(Period::Day, Period::Day, true);
-        assert_eq!(rig.plan(&s), Plan::default(), "the recording is not NexQ's to move, so the meeting is left alone");
+        assert_eq!(rig.plan(&s), Plan::default(), "the recording is not CueTrace's to move, so the meeting is left alone");
         let trash = MockTrash::default();
         assert!(rig.run(&s, &trash, &MockBusy::default()).is_empty());
         assert!(copy.exists() && trash.names().is_empty());

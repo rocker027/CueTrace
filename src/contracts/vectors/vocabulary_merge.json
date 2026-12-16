@@ -4,26 +4,26 @@
   {
    "name": "workspace terms first, then the global list",
    "workspace": ["Acme", "Zed"],
-   "global": ["NexQ", "Kubernetes"],
-   "merged": ["Acme", "Zed", "NexQ", "Kubernetes"]
+   "global": ["CueTrace", "Kubernetes"],
+   "merged": ["Acme", "Zed", "CueTrace", "Kubernetes"]
   },
   {
    "name": "a term in both keeps the workspace spelling and its place",
    "workspace": ["Acme", "zed"],
-   "global": ["ZED", "NexQ", "acme"],
-   "merged": ["Acme", "zed", "NexQ"]
+   "global": ["ZED", "CueTrace", "acme"],
+   "merged": ["Acme", "zed", "CueTrace"]
   },
   {
    "name": "moved Deepgram keyterms sit at the top of the global list, after the workspace's terms",
    "workspace": ["Workspace Term"],
-   "global": ["Acme", "NexQ", "Parakeet", "Own Term"],
-   "merged": ["Workspace Term", "Acme", "NexQ", "Parakeet", "Own Term"]
+   "global": ["Acme", "CueTrace", "Parakeet", "Own Term"],
+   "merged": ["Workspace Term", "Acme", "CueTrace", "Parakeet", "Own Term"]
   },
   {
    "name": "no workspace list: the global list as it is",
    "workspace": [],
-   "global": ["Acme", "NexQ"],
-   "merged": ["Acme", "NexQ"]
+   "global": ["Acme", "CueTrace"],
+   "merged": ["Acme", "CueTrace"]
   }
  ]
 }

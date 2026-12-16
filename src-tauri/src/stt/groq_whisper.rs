@@ -922,11 +922,11 @@ mod tests {
         let mut p = GroqWhisperSTT::new();
         p.set_shared_config(shared.clone());
         assert_eq!(p.current_config().prompt, "Weekly sync.", "no vocabulary: the prompt is untouched");
-        p.set_vocabulary(vec!["NexQ".into(), "Acme".into()]);
-        assert_eq!(p.current_config().prompt, "Weekly sync. NexQ, Acme");
+        p.set_vocabulary(vec!["CueTrace".into(), "Acme".into()]);
+        assert_eq!(p.current_config().prompt, "Weekly sync. CueTrace, Acme");
         // their prompt can still be edited while the meeting runs
         shared.write().unwrap().prompt = String::new();
-        assert_eq!(p.current_config().prompt, "NexQ, Acme");
+        assert_eq!(p.current_config().prompt, "CueTrace, Acme");
         // the shared config itself is never changed by the vocabulary
         assert_eq!(shared.read().unwrap().prompt, "");
     }

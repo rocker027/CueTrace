@@ -63,7 +63,7 @@
       "latency": "Latenz"
     },
     "aiPrivate": "Von der KI fernhalten",
-    "aiPrivateHelp": "Wird nie von selbst an die KI gesendet. Wenn Sie etwas starten, das KI braucht, fragt NexQ vorher nach. Das gilt für Fragen zum Meeting, seine Zusammenfassung, Aufgaben, Lesezeichen- und Gedächtnisvorschläge, das Aktualisieren der Notizen sowie für das Übersetzen oder das Transkribieren der Aufnahme mit einem Cloud-Dienst. Auch das Speichern in einem Bibliotheksordner, den Ihre KI-Chats lesen, wird erst nach Rückfrage ausgeführt. Chats im Arbeitsbereich, automatische Zusammenfassungen, automatische Gedächtnisvorschläge und andere KI-Apps nutzen es nie. Auf diesem PC lässt es sich weiterhin durchsuchen.",
+    "aiPrivateHelp": "Wird nie von selbst an die KI gesendet. Wenn Sie etwas starten, das KI braucht, fragt CueTrace vorher nach. Das gilt für Fragen zum Meeting, seine Zusammenfassung, Aufgaben, Lesezeichen- und Gedächtnisvorschläge, das Aktualisieren der Notizen sowie für das Übersetzen oder das Transkribieren der Aufnahme mit einem Cloud-Dienst. Auch das Speichern in einem Bibliotheksordner, den Ihre KI-Chats lesen, wird erst nach Rückfrage ausgeführt. Chats im Arbeitsbereich, automatische Zusammenfassungen, automatische Gedächtnisvorschläge und andere KI-Apps nutzen es nie. Auf diesem PC lässt es sich weiterhin durchsuchen.",
     "aiPrivateFailed": "„Von der KI fernhalten“ konnte nicht geändert werden: {{error}}",
     "aiPrivateLiveTip": "Sie können ein Meeting von der KI fernhalten, sobald es beendet ist."
   },
@@ -146,7 +146,7 @@
     "copy": "Kopieren",
     "export": "Exportieren",
     "none": "Noch keine Zusammenfassung",
-    "noneHint": "NexQ schreibt mit Ihrem KI-Modell eine Zusammenfassung aus dem Transkript",
+    "noneHint": "CueTrace schreibt mit Ihrem KI-Modell eine Zusammenfassung aus dem Transkript",
     "copied": "In die Zwischenablage kopiert",
     "copyFailed": "Kopieren in die Zwischenablage nicht möglich",
     "summarize": "Zusammenfassen",
@@ -312,21 +312,21 @@
       "rememberHelp": "Speichert auf diesem PC eine kurze Stimmsignatur für {{name}}, damit andere Meetings die Person benennen können. Sie wird nirgendwohin gesendet.",
       "rememberYes": "Merken",
       "update": "Stimme von {{name}} mit diesem Meeting aktualisieren?",
-      "updateHelp": "Fügt die Stimme aus diesem Meeting zu dem hinzu, was NexQ über {{name}} weiß. Pro Person werden bis zu 8 Stimmen behalten.",
+      "updateHelp": "Fügt die Stimme aus diesem Meeting zu dem hinzu, was CueTrace über {{name}} weiß. Pro Person werden bis zu 8 Stimmen behalten.",
       "updateYes": "Aktualisieren",
       "notNow": "Jetzt nicht",
       "notNowHelp": "Behält den Namen und lernt nichts.",
-      "noPrint": "NexQ hat für diesen Sprecher in diesem Meeting noch keine Stimme.",
+      "noPrint": "CueTrace hat für diesen Sprecher in diesem Meeting noch keine Stimme.",
       "findVoice": "Diese Stimme finden",
       "findVoiceHelp": "Hört die Aufnahme auf diesem PC ab und ermittelt die Stimmen dieses Meetings. Nichts verlässt diesen PC.",
       "finding": "Diese Stimme wird gesucht",
-      "notFound": "NexQ konnte diese Stimme in der Aufnahme nicht finden."
+      "notFound": "CueTrace konnte diese Stimme in der Aufnahme nicht finden."
     }
   },
   "recognize": {
     "title": "Personen erkennen",
     "action": "Personen erkennen",
-    "help": "Vergleicht jede Stimme in diesem Meeting mit den Personen, die Sie benannt haben. Es läuft mit einem lokalen Stimmmodell auf diesem PC, nichts wird irgendwohin gesendet. Hat das Meeting noch keine Sprecher, unterscheidet NexQ die Stimmen zuerst. Sie prüfen, wer wer ist, bevor etwas gespeichert wird.",
+    "help": "Vergleicht jede Stimme in diesem Meeting mit den Personen, die Sie benannt haben. Es läuft mit einem lokalen Stimmmodell auf diesem PC, nichts wird irgendwohin gesendet. Hat das Meeting noch keine Sprecher, unterscheidet CueTrace die Stimmen zuerst. Sie prüfen, wer wer ist, bevor etwas gespeichert wird.",
     "offReason": "Schalten Sie in den Einstellungen „Von mir benannte Personen erkennen“ ein, um dies zu nutzen.",
     "openSettings": "Einstellungen öffnen",
     "openSettingsTip": "Öffnet die Einstellungen, in denen Sie „Von mir benannte Personen erkennen“ einschalten können.",
@@ -349,7 +349,7 @@
     "reviewResults": "Ergebnisse prüfen",
     "review": {
       "title": "Wer hat in diesem Meeting gesprochen?",
-      "description": "NexQ hat jede Stimme mit den Personen verglichen, die Sie benannt haben. Es ändert sich nichts, bis Sie auf „Namen speichern“ klicken.",
+      "description": "CueTrace hat jede Stimme mit den Personen verglichen, die Sie benannt haben. Es ändert sich nichts, bis Sie auf „Namen speichern“ klicken.",
       "empty": "In dieser Aufnahme wurden keine Stimmen gefunden.",
       "counts": "Erkannt: {{recognized}} · Neue Stimmen: {{fresh}} · Zu prüfen: {{check}}",
       "colSpeaker": "Sprecher",
@@ -357,7 +357,7 @@
       "apply": "Änderung für {{name}} übernehmen",
       "playClip": "Spielt einen kurzen Ausschnitt dieser Stimme ab.",
       "stopClip": "Beendet den Ausschnitt.",
-      "noClip": "NexQ hat keinen sauberen Ausschnitt dieser Stimme.",
+      "noClip": "CueTrace hat keinen sauberen Ausschnitt dieser Stimme.",
       "noRecording": "Dieses Meeting hat keine Aufnahme zum Abspielen.",
       "playClipFor": "Ausschnitt von {{name}} abspielen",
       "stopClipFor": "Ausschnitt von {{name}} beenden",

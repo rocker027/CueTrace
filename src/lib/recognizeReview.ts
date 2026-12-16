@@ -108,7 +108,7 @@ export function initialRows(review: RecognizeReview, people: PersonInfo[]): RowS
     if (s.status === "clear" || s.status === "close") {
       rows[s.speaker_id] = { include: !!first, pick: first?.person_id ?? NEW_PERSON, name: s.label, same: null, mergeInto: null };
     } else if (s.status === "none") {
-      // A numbered name is not worth saving; a name someone gave is, unless it may be a person NexQ already knows (asked first).
+      // A numbered name is not worth saving; a name someone gave is, unless it may be a person CueTrace already knows (asked first).
       const asked = sameNameMatches(s, s.label, people).length > 0;
       rows[s.speaker_id] = { include: !isDefaultLabel(s) && !asked, pick: NEW_PERSON, name: s.label, same: null, mergeInto: null };
     } else {
