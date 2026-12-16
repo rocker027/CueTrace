@@ -2,7 +2,8 @@
 name = "nexq"
 version = "3.9.0"
 description = "AI Meeting Assistant & Real-Time Interview Copilot"
-authors = ["NexQ"]
+authors = ["CueTrace contributors"]
+license = "MIT"
 edition = "2021"
 
 [lib]

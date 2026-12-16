@@ -181,7 +181,7 @@ export function MeetingPrompt({
           </Tooltip>
 
           <div className="flex items-center gap-3 py-3 pl-8 pr-3">
-            <img src="/nexq-icon.png" alt="" className="h-9 w-9 shrink-0 rounded-xl" />
+            <img src="/cuetrace-icon.png" alt="" className="h-9 w-9 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] font-medium text-muted-foreground">
                 <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">

@@ -37,7 +37,12 @@ describe("fork configuration", () => {
       });
     }
     expect(license).toContain("Copyright (c) 2026 Vahid Alizadeh");
+    expect(license).toContain("Copyright (c) 2026 CueTrace contributors");
     expect(license).toContain("The above copyright notice and this permission notice shall be included in all");
+    expect(tauriConf.bundle.license).toBe("MIT");
+    expect(tauriConf.bundle.publisher).toBe("CueTrace");
+    expect(tauriConf.bundle.copyright).toContain("Vahid Alizadeh");
+    expect(tauriConf.bundle.copyright).toContain("CueTrace");
   });
 
   it("links to the fork's own pages, never upstream's", () => {

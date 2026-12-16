@@ -177,9 +177,9 @@ export function AboutSettings() {
       {/* App identity */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-6">
         <div className="flex items-start gap-5">
-          <img src="/nexq-icon.png" alt="NexQ" className="h-14 w-14 shrink-0 rounded-2xl" />
+          <img src="/cuetrace-icon.png" alt="CueTrace" className="h-14 w-14 shrink-0 rounded-2xl" />
           <div>
-            <h3 className="text-lg font-bold text-foreground">NexQ</h3>
+            <h3 className="text-lg font-bold text-foreground">CueTrace</h3>
             <p className="text-xs text-muted-foreground">v{NEXQ_VERSION}</p>
             <p className="mt-2 text-sm text-muted-foreground">{t("about.tagline")}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -257,6 +257,7 @@ export function AboutSettings() {
 
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
         <p className="text-xs leading-relaxed text-muted-foreground/60">{t("about.footer")}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground/60">{t("about.upstream")}</p>
         <Tooltip content={t("about.licenses.help")}>
           <button
             type="button"

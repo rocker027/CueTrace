@@ -525,6 +525,7 @@
       }
     },
     "footer": "NexQ 是一款开源桌面应用。所有处理都可以通过 Ollama 或 LM Studio 在本地运行，也可以选择连接云端 AI 提供商。",
+    "upstream": "CueTrace 是基于 Vahid Alizadeh 的 NexQ 项目的分支，依 MIT 许可证使用。",
     "licenses": {
       "label": "开源许可证",
       "help": "打开 NexQ 所用开源项目及其许可证的列表。"

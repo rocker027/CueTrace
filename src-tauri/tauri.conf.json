@@ -60,6 +60,10 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "CueTrace",
+    "copyright": "Copyright (c) 2026 Vahid Alizadeh; Copyright (c) 2026 CueTrace contributors",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
     "targets": ["nsis"],
     "createUpdaterArtifacts": false,
     "icon": [

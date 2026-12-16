@@ -380,7 +380,7 @@ If NexQ helps you, a star helps others find it.
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Vahid Alizadeh.
+[MIT](LICENSE). Copyright (c) 2026 Vahid Alizadeh (original NexQ project); Copyright (c) 2026 CueTrace contributors (CueTrace modifications).
 
 CueTrace is a fork of NexQ. The MIT copyright and permission notice in [LICENSE](LICENSE) covers NexQ's code and must stay with every copy, in source and in builds: the installers for macOS, Windows and Linux carry `LICENSE` and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). CueTrace uses its own app identifier, product name and update settings, so it never replaces or updates a NexQ install.
 

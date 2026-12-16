@@ -525,6 +525,7 @@
       }
     },
     "footer": "NexQ ist eine offene Desktop-Anwendung. Die gesamte Verarbeitung kann lokal mit Ollama oder LM Studio laufen, oder Sie verbinden optional Cloud-KI-Anbieter.",
+    "upstream": "CueTrace ist ein Fork von NexQ von Vahid Alizadeh, genutzt unter der MIT-Lizenz.",
     "licenses": {
       "label": "Open-Source-Lizenzen",
       "help": "Öffnet die Liste der Open-Source-Projekte, die NexQ nutzt, und ihrer Lizenzen."

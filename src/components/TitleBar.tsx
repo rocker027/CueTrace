@@ -81,8 +81,8 @@ export function TitleBar({
       className="flex h-10 shrink-0 select-none items-stretch border-b border-border bg-background"
     >
       <div className={cn("flex min-w-0 flex-1 basis-0 items-center gap-2.5 pl-4", mac && MAC_LIGHTS_PAD)}>
-        <img src="/nexq-icon.png" alt="NexQ" draggable={false} className="h-6 w-6 rounded-md" />
-        <span className="text-sm font-bold tracking-tight text-foreground">NexQ</span>
+        <img src="/cuetrace-icon.png" alt="CueTrace" draggable={false} className="h-6 w-6 rounded-md" />
+        <span className="text-sm font-bold tracking-tight text-foreground">CueTrace</span>
       </div>
 
       {center && <div className="flex min-w-0 items-center px-2">{center}</div>}

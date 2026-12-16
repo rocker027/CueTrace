@@ -8,6 +8,7 @@
     "Web Speech",
     "Windows Speech",
     "NexQ",
+    "CueTrace",
     "Deepgram",
     "Groq",
     "OpenAI",
@@ -112,7 +113,7 @@
     },
     {
       "file": "lib/version.ts",
-      "match": "Vahid Alizadeh",
+      "match": "CueTrace contributors",
       "reason": "The author's name, not translated."
     },
     {
