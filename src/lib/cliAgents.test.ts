@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import settingsCli from "../i18n/locales/en/settings-cli.json";
 import {
+  ALL_CLI_AGENTS,
+  ANTIGRAVITY_CLI_ENABLED,
+  antigravityCliOffered,
+  CLAUDE_CLI_ENABLED,
+  claudeCliOffered,
   CLI_AGENTS,
   cliAgentInfo,
   cliAgentName,
@@ -33,11 +38,29 @@ function model(value: string, display: string, levels: string[], def?: string): 
   };
 }
 
-describe("OpenCode switch", () => {
-  it("is on in the shipped build and listed; the switch still hides it when off", () => {
+describe("CLI agent switches", () => {
+  it("disables Claude and Antigravity by default while keeping Codex available", () => {
+    expect(CLAUDE_CLI_ENABLED).toBe(false);
+    expect(ANTIGRAVITY_CLI_ENABLED).toBe(false);
     expect(OPENCODE_ENABLED).toBe(true);
-    expect(visibleCliAgents(CLI_AGENTS, false).map((a) => a.id)).toEqual(["claude_cli", "antigravity_cli", "codex_cli"]);
-    expect(visibleCliAgents(CLI_AGENTS, true).map((a) => a.id)).toContain("opencode_cli");
+
+    expect(claudeCliOffered(false)).toBe(false);
+    expect(claudeCliOffered(true)).toBe(true);
+    expect(antigravityCliOffered(false)).toBe(false);
+    expect(antigravityCliOffered(true)).toBe(true);
+
+    expect(
+      visibleCliAgents(ALL_CLI_AGENTS, { claude: false, antigravity: false, opencode: false }).map((a) => a.id),
+    ).toEqual(["codex_cli"]);
+    expect(
+      visibleCliAgents(ALL_CLI_AGENTS, { claude: false, antigravity: false, opencode: true }).map((a) => a.id),
+    ).toEqual(["codex_cli", "opencode_cli"]);
+    expect(
+      visibleCliAgents(ALL_CLI_AGENTS, { claude: true, antigravity: true, opencode: false }).map((a) => a.id),
+    ).toEqual(["claude_cli", "antigravity_cli", "codex_cli"]);
+    expect(
+      visibleCliAgents(ALL_CLI_AGENTS, { claude: true, antigravity: true, opencode: true }).map((a) => a.id),
+    ).toContain("opencode_cli");
   });
 });
 

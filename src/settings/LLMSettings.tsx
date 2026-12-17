@@ -16,7 +16,7 @@ import {
 import type { CustomLlmAuthType as CustomAuthType, LLMProviderType, ModelInfo, OpenRouterModel } from "../lib/types";
 import { OpenRouterModelCatalog } from "./openrouter/OpenRouterModelCatalog";
 import { CliAgentSettings } from "./CliAgentSettings";
-import { cliTierLabel, isCliAgent } from "../lib/cliAgents";
+import { cliTierLabel, isCliAgent, isKnownCliAgent } from "../lib/cliAgents";
 import { ThinkingSettings } from "./ThinkingSettings";
 import { ProviderCard, type StatusTone } from "./ProviderCard";
 import { SettingsSection } from "./SettingsSection";
@@ -424,14 +424,14 @@ export function LLMSettings() {
   const requiresApiKey = info?.requiresKey ?? false;
   const isLocal = info?.isLocal ?? false;
   const isCustom = selectedProvider === "custom";
-  const isCliProvider = isCliAgent(selectedProvider);
+  const isCliProvider = isKnownCliAgent(selectedProvider);
   // A CLI agent can be made active once the CLI is found and logged in (or
   // while its login state is unknown); it has no model of its own to pick here.
   const agentStatus = isCliAgent(selectedProvider) ? agentStatuses[selectedProvider] : undefined;
   const cliUnusable =
     isCliProvider &&
-    !!agentStatus &&
-    (!agentStatus.installed || isOutdated(agentStatus) || agentStatus.auth?.logged_in === false);
+    (!isCliAgent(selectedProvider) ||
+      (!!agentStatus && (!agentStatus.installed || isOutdated(agentStatus) || agentStatus.auth?.logged_in === false)));
 
   // Same path as the footer. Without a pick, the model last used with the
   // provider; Claude takes its Fast model.

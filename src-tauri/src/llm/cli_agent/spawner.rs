@@ -40,9 +40,18 @@ use std::sync::Arc;
 /// The spawner the app uses.
 pub struct CliSpawner;
 
+fn ensure_spawn_available(kind: CliAgentKind, available: bool) -> Result<(), AgentError> {
+    if available {
+        Ok(())
+    } else {
+        Err(AgentError::Spawn(kind.not_available_error().message))
+    }
+}
+
 #[async_trait]
 impl SessionSpawner for CliSpawner {
     async fn spawn(&self, cfg: SessionConfig) -> Result<Arc<dyn SessionHandle>, AgentError> {
+        ensure_spawn_available(cfg.kind, cfg.kind.is_available())?;
         match cfg.kind {
             CliAgentKind::Claude => spawn_claude(cfg).await,
             CliAgentKind::Antigravity => spawn_antigravity(cfg).await,
@@ -493,6 +502,16 @@ mod tests {
         assert_eq!(missing.kind(), AgentErrorKind::NotInstalled);
         assert_eq!(claude_binary_for_spawn(None).unwrap_err().kind(), AgentErrorKind::NotInstalled);
         assert_eq!(claude_binary_for_spawn(Some(Ok(PathBuf::from("claude.exe")))), Ok(PathBuf::from("claude.exe")));
+    }
+
+    #[test]
+    fn disabled_cli_agents_are_refused_before_spawning() {
+        for kind in [CliAgentKind::Claude, CliAgentKind::Antigravity] {
+            let err = ensure_spawn_available(kind, false).unwrap_err();
+            assert!(matches!(err, AgentError::Spawn(_)), "{err:?}");
+            assert!(err.to_string().contains(kind.short_name()), "{err}");
+        }
+        assert!(ensure_spawn_available(CliAgentKind::Codex, true).is_ok());
     }
 
     #[test]

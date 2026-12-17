@@ -5,7 +5,7 @@
 use tauri::{command, State};
 
 use crate::commands::cli_agent_commands::{
-    cli_agent_models_impl, cli_agent_status_impl, open_cli_login_terminal, set_cli_agent_config_impl,
+    cli_agent_models_impl, cli_agent_status_impl, open_cli_login_terminal, require_available, set_cli_agent_config_impl,
 };
 use crate::llm::cli_agent::manager::{AgentSessionStatus, ClaudeCliConfig};
 use crate::llm::cli_agent::models::ClaudeModelInfo;
@@ -38,6 +38,7 @@ pub async fn seed_claude_cli_models(
     models: Vec<ClaudeModelInfo>,
     state: State<'_, AppState>,
 ) -> Result<bool, UserError> {
+    require_available(CliAgentKind::Claude)?;
     Ok(state.cli_settings.catalog(CliAgentKind::Claude).seed(models))
 }
 

@@ -25,8 +25,21 @@ pub(crate) async fn cli_agent_status_impl(kind: CliAgentKind, state: &AppState) 
     cli_agent_status_force(kind, false, state).await
 }
 
+pub(crate) fn require_available_with(kind: CliAgentKind, available: bool) -> Result<(), UserError> {
+    if available {
+        Ok(())
+    } else {
+        Err(kind.not_available_error())
+    }
+}
+
+pub(crate) fn require_available(kind: CliAgentKind) -> Result<(), UserError> {
+    require_available_with(kind, kind.is_available())
+}
+
 /// A status younger than a minute is reused unless `force` (an explicit "check again").
 async fn cli_agent_status_force(kind: CliAgentKind, force: bool, state: &AppState) -> Result<CliAgentStatus, UserError> {
+    require_available(kind)?;
     if force {
         status::forget_statuses();
     }
@@ -54,6 +67,7 @@ pub(crate) async fn cli_agent_models_impl(
     refresh: bool,
     state: &AppState,
 ) -> Result<Vec<ClaudeModelInfo>, UserError> {
+    require_available(kind)?;
     let catalog = state.cli_settings.catalog(kind);
     if !refresh {
         if let Some(models) = catalog.get() {
@@ -73,6 +87,7 @@ pub async fn seed_cli_agent_models(
     models: Vec<ClaudeModelInfo>,
     state: State<'_, AppState>,
 ) -> Result<bool, UserError> {
+    require_available(kind)?;
     Ok(state.cli_settings.catalog(kind).seed(models))
 }
 
@@ -150,6 +165,7 @@ pub async fn set_cli_agent_config(
 }
 
 pub(crate) fn set_cli_agent_config_impl(kind: CliAgentKind, config: ClaudeCliConfig, state: &AppState) -> Result<(), UserError> {
+    require_available(kind)?;
     validate_config(kind, &config)?;
     state.cli_settings.set_config(kind, config);
     // a changed path or setting can change what the status says
@@ -199,6 +215,7 @@ pub fn login_launch(kind: CliAgentKind, bin: Option<&Path>) -> (Option<PathBuf>,
 /// nothing from it; credentials stay between the user and the CLI.
 #[command]
 pub async fn open_cli_login_terminal(kind: CliAgentKind) -> Result<(), UserError> {
+    require_available(kind)?;
     // the account is about to change: the next status is a fresh one
     status::forget_statuses();
     let bin = tokio::task::spawn_blocking(move || status::find_binary(kind).map(|(p, _)| p))
@@ -336,5 +353,15 @@ mod tests {
         let (dir, line) = login_launch(CliAgentKind::OpenCode, None);
         assert_eq!((dir, line.as_str()), (None, r#"/d /c start "OpenCode login" cmd.exe /k opencode auth login"#));
         assert_eq!(login_launch(CliAgentKind::OpenCode, Some(Path::new(r"C:\x\oc.exe"))).0, None);
+    }
+
+    #[test]
+    fn disabled_cli_agents_are_rejected_by_availability_gate() {
+        for kind in [CliAgentKind::Claude, CliAgentKind::Antigravity, CliAgentKind::OpenCode] {
+            let err = require_available_with(kind, false).unwrap_err();
+            assert_eq!(err.code, "cliAgent.notAvailable");
+            assert_eq!(err.params.get("agent").and_then(serde_json::Value::as_str), Some(kind.short_name()));
+        }
+        assert!(require_available_with(CliAgentKind::Codex, true).is_ok());
     }
 }

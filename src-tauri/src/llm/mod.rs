@@ -206,7 +206,7 @@ pub fn create_provider(config: &ProviderConfig) -> Result<Box<dyn LLMProvider>, 
 
     if let Some(kind) = provider_type.cli_agent_kind() {
         if !kind.is_available() {
-            return Err(UserError::new("cliAgent.notAvailable").with("agent", kind.short_name()).message);
+            return Err(kind.not_available_error().message);
         }
     }
 

@@ -39,6 +39,9 @@ export const CLAUDE_INSTALL_URL = "https://code.claude.com/docs/en/setup";
 export const ANTIGRAVITY_INSTALL_URL = "https://antigravity.google";
 export const OPENCODE_INSTALL_URL = "https://opencode.ai";
 
+export const CLAUDE_CLI_ENABLED = false;
+export const ANTIGRAVITY_CLI_ENABLED = false;
+
 /**
  * OpenCode switch: while this is false it is not offered anywhere (settings,
  * footer, setup, model picker). On since it was run for real against OpenCode
@@ -47,12 +50,22 @@ export const OPENCODE_INSTALL_URL = "https://opencode.ai";
  */
 export const OPENCODE_ENABLED = true;
 
-/** The agents shown, given whether OpenCode is switched on. */
-export function visibleCliAgents(all: readonly CliAgentInfo[], opencodeOn: boolean): CliAgentInfo[] {
-  return all.filter((a) => a.id !== "opencode_cli" || opencodeOn);
+export interface CliAgentFlags {
+  claude: boolean;
+  antigravity: boolean;
+  opencode: boolean;
 }
 
-const ALL_CLI_AGENTS: CliAgentInfo[] = [
+export function visibleCliAgents(all: readonly CliAgentInfo[], flags: CliAgentFlags): CliAgentInfo[] {
+  return all.filter((a) => {
+    if (a.id === "claude_cli") return flags.claude;
+    if (a.id === "antigravity_cli") return flags.antigravity;
+    if (a.id === "opencode_cli") return flags.opencode;
+    return true;
+  });
+}
+
+export const ALL_CLI_AGENTS: readonly CliAgentInfo[] = [
   {
     id: "claude_cli",
     name: "Claude",
@@ -96,6 +109,14 @@ const ALL_CLI_AGENTS: CliAgentInfo[] = [
   },
 ];
 
+export function claudeCliOffered(test = import.meta.env.MODE === "test"): boolean {
+  return CLAUDE_CLI_ENABLED || test;
+}
+
+export function antigravityCliOffered(test = import.meta.env.MODE === "test"): boolean {
+  return ANTIGRAVITY_CLI_ENABLED || test;
+}
+
 /** Is OpenCode offered: switched on and on Windows (always in tests, which cover its code). */
 export function opencodeOffered(
   mac = isMacPlatform(),
@@ -105,24 +126,32 @@ export function opencodeOffered(
   return (OPENCODE_ENABLED && !mac && !linux) || test;
 }
 
-/** The agents the UI offers (OpenCode only where `opencodeOffered`). */
-export const CLI_AGENTS: CliAgentInfo[] = visibleCliAgents(ALL_CLI_AGENTS, opencodeOffered());
+export const CLI_AGENTS: CliAgentInfo[] = visibleCliAgents(ALL_CLI_AGENTS, {
+  claude: claudeCliOffered(),
+  antigravity: antigravityCliOffered(),
+  opencode: opencodeOffered(),
+});
 
+const ALL_BY_ID = new Map<string, CliAgentInfo>(ALL_CLI_AGENTS.map((a) => [a.id, a]));
 const BY_ID = new Map<string, CliAgentInfo>(CLI_AGENTS.map((a) => [a.id, a]));
 
-/** True when `provider` is one of the subscription CLI agents. */
+/** True when `provider` is one of the subscription CLI agents offered in this build. */
 export function isCliAgent(provider: string | null | undefined): provider is CliAgentKind {
   return !!provider && BY_ID.has(provider);
 }
 
+export function isKnownCliAgent(provider: string | null | undefined): provider is CliAgentKind {
+  return !!provider && ALL_BY_ID.has(provider);
+}
+
 /** The data row of a CLI agent (throws for an unknown id: use `isCliAgent` first). */
 export function cliAgentInfo(id: CliAgentKind): CliAgentInfo {
-  return BY_ID.get(id) as CliAgentInfo;
+  return ALL_BY_ID.get(id) as CliAgentInfo;
 }
 
 /** "Claude" / "Antigravity" / "Codex" / "OpenCode"; the id itself for anything else. */
 export function cliAgentName(provider: string): string {
-  return BY_ID.get(provider)?.name ?? provider;
+  return ALL_BY_ID.get(provider)?.name ?? provider;
 }
 
 /** The name of an effort level ("Low", "Extra high"); a level nobody named stays as the CLI says it. */

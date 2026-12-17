@@ -54,7 +54,8 @@ const GROUP_OF: Record<string, ProviderGroup> = {
  * agents and the custom server. A key can be stored for a provider that only transcribes
  * (Deepgram, AssemblyAI ...), and such a provider must never be offered as a model.
  */
-export const isLlmApiProvider = (provider: string): boolean => provider in GROUP_OF && !isCliAgent(provider) && provider !== "custom";
+export const isLlmApiProvider = (provider: string): boolean =>
+  provider in GROUP_OF && GROUP_OF[provider] !== "subscription" && provider !== "custom";
 
 export const GROUP_NAMES: Record<ProviderGroup, string> = {
   get subscription() {

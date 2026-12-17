@@ -500,6 +500,9 @@ pub async fn probe_kind_for(kind: CliAgentKind, settings: &super::settings::CliS
 /// No-cost check that the CLI is installed and logged in to a subscription
 /// (Claude: or, flagged in the UI, an API account). The health probe's check.
 pub async fn probe_kind(kind: CliAgentKind) -> Result<(), AgentErrorKind> {
+    if !kind.is_available() {
+        return Err(AgentErrorKind::Other);
+    }
     let (program, prefix_args) = tokio::task::spawn_blocking(move || find_binary(kind))
         .await
         .ok()

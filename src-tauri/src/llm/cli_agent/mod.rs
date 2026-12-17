@@ -29,11 +29,22 @@ pub mod spawner;
 pub mod status;
 pub mod transcripts;
 
+pub const CLAUDE_CLI_ENABLED: bool = false;
+pub const ANTIGRAVITY_CLI_ENABLED: bool = false;
+
 /// OpenCode switch: while this is false it is not offered (provider list) and
 /// cannot be routed to (`create_provider`). On since it was run for real against
 /// OpenCode 1.19. The frontend has the twin flag, `OPENCODE_ENABLED` in
 /// `src/lib/cliAgents.ts`: flip both together.
 pub const OPENCODE_ENABLED: bool = true;
+
+pub fn claude_cli_enabled() -> bool {
+    CLAUDE_CLI_ENABLED || cfg!(test)
+}
+
+pub fn antigravity_cli_enabled() -> bool {
+    ANTIGRAVITY_CLI_ENABLED || cfg!(test)
+}
 
 /// Whether OpenCode is switched on in this build (always in tests, which cover
 /// its code).
@@ -111,12 +122,20 @@ impl CliAgentKind {
 
     /// Whether this agent is offered and routable in this build.
     pub fn is_available(self) -> bool {
-        self.is_available_with(opencode_enabled())
+        self.is_available_with(claude_cli_enabled(), antigravity_cli_enabled(), opencode_enabled())
     }
 
-    /// [`Self::is_available`] for a given state of the OpenCode flag.
-    pub fn is_available_with(self, opencode_on: bool) -> bool {
-        self != CliAgentKind::OpenCode || opencode_on
+    pub fn is_available_with(self, claude_on: bool, antigravity_on: bool, opencode_on: bool) -> bool {
+        match self {
+            CliAgentKind::Claude => claude_on,
+            CliAgentKind::Antigravity => antigravity_on,
+            CliAgentKind::Codex => true,
+            CliAgentKind::OpenCode => opencode_on,
+        }
+    }
+
+    pub fn not_available_error(self) -> crate::user_error::UserError {
+        crate::user_error::UserError::new("cliAgent.notAvailable").with("agent", self.short_name())
     }
 
     pub fn provider_type(self) -> crate::llm::ProviderType {
@@ -180,13 +199,22 @@ mod tests {
     }
 
     #[test]
-    fn opencode_is_hidden_while_the_flag_is_off() {
-        for kind in [CliAgentKind::Claude, CliAgentKind::Antigravity, CliAgentKind::Codex] {
-            assert!(kind.is_available_with(false) && kind.is_available_with(true));
-        }
-        assert!(!CliAgentKind::OpenCode.is_available_with(false));
-        assert!(CliAgentKind::OpenCode.is_available_with(true));
-        // tests run with it on, so the OpenCode code stays covered
+    fn claude_and_antigravity_are_disabled_by_default_while_codex_stays_available() {
+        assert!(!CLAUDE_CLI_ENABLED);
+        assert!(!ANTIGRAVITY_CLI_ENABLED);
+        assert!(OPENCODE_ENABLED);
+
+        assert!(!CliAgentKind::Claude.is_available_with(false, false, false));
+        assert!(!CliAgentKind::Antigravity.is_available_with(false, false, false));
+        assert!(CliAgentKind::Codex.is_available_with(false, false, false));
+        assert!(!CliAgentKind::OpenCode.is_available_with(false, false, false));
+
+        assert!(CliAgentKind::Claude.is_available_with(true, false, false));
+        assert!(CliAgentKind::Antigravity.is_available_with(false, true, false));
+        assert!(CliAgentKind::OpenCode.is_available_with(false, false, true));
+
+        assert!(claude_cli_enabled() && CliAgentKind::Claude.is_available());
+        assert!(antigravity_cli_enabled() && CliAgentKind::Antigravity.is_available());
         assert!(opencode_enabled() && CliAgentKind::OpenCode.is_available());
     }
 

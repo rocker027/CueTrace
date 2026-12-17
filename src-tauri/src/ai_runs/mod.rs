@@ -819,7 +819,12 @@ impl AiRuns {
             return Err(AiRunError::Coded(UserError::new("radar.notOnDevice")));
         }
         match ptype.cli_agent_kind() {
-            Some(kind) => self.run_cli(kind, req, sink).await,
+            Some(kind) => {
+                if !kind.is_available() {
+                    return Err(AiRunError::Coded(kind.not_available_error()));
+                }
+                self.run_cli(kind, req, sink).await
+            }
             None => self.run_api(ptype, req, sink).await,
         }
     }
