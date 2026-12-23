@@ -5,6 +5,7 @@ import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { glossaryKeys, glossaryLink, type GlossaryId } from "../help/glossary";
 import { useT } from "../i18n";
+import { focusIsVisible } from "./focusIsVisible";
 import { anchorOf, type Anchor } from "./portal";
 import { BubbleText, BubbleTitle, TOOLTIP_DELAY_MS, TOOLTIP_GRACE_MS, TooltipBubble } from "./Tooltip";
 
@@ -38,14 +39,6 @@ export interface HelpTipProps {
 const claims = new Set<(id: string) => void>();
 function claim(id: string) {
   claims.forEach((fn) => fn(id));
-}
-
-function focusIsVisible(el: Element): boolean {
-  try {
-    return el.matches(":focus-visible");
-  } catch {
-    return true; // an engine without the selector: treat focus as keyboard focus
-  }
 }
 
 const TABBABLE =

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { isImeKey } from "../lib/ime";
+import { focusIsVisible } from "./focusIsVisible";
 import { Portal, anchorOf, placeBox, useMeasured, type Anchor } from "./portal";
 
 /** Wait before a hover bubble opens, for every kind of help (keyboard focus opens it at once). */
@@ -131,7 +132,8 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // A control can stop needing its hint without losing focus (for example a tab just selected).
   useEffect(() => {
-    if (disabled || !showOnFocus) hide();
+    // Until show() has run, there is no queued or open bubble to dismiss.
+    if (trigger.current && (disabled || !showOnFocus)) hide();
   }, [disabled, showOnFocus, hide]);
   // Esc hides the bubble. Inside a dialog it is taken in the capture phase, so the dialog stays open;
   // elsewhere it also reaches the page (one Esc still returns focus to a list row, for example).
@@ -182,7 +184,7 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
         onFocus: (e: FocusEvent) => {
           own.onFocus?.(e);
           // Focus that comes from a press is not a request for help; keyboard focus is.
-          if (showOnFocus && e.currentTarget.matches?.(":focus-visible") !== false) show(e.currentTarget, 0);
+          if (showOnFocus && focusIsVisible(e.currentTarget)) show(e.currentTarget, 0);
         },
         onBlur: (e: FocusEvent) => {
           own.onBlur?.(e);

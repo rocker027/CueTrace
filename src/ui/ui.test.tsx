@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -211,6 +211,32 @@ describe("Select and Combobox", () => {
 });
 
 describe("Tooltip", () => {
+  it("does not open a stale hint after the control stopped needing it", () => {
+    vi.useFakeTimers();
+    try {
+      const control = (disabled: boolean, showOnFocus = true) => (
+        <Tooltip content="Hint" delay={80} disabled={disabled} showOnFocus={showOnFocus}>
+          <button>Trigger</button>
+        </Tooltip>
+      );
+      const view = render(control(true));
+      view.rerender(control(false));
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      view.rerender(control(true));
+      act(() => vi.advanceTimersByTime(100));
+      view.rerender(control(false));
+      expect(screen.queryByRole("tooltip")).toBeNull();
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      act(() => vi.advanceTimersByTime(100));
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Hint");
+      view.rerender(control(false, false));
+      expect(screen.queryByRole("tooltip")).toBeNull();
+      expect(screen.getByRole("button")).not.toHaveAttribute("aria-describedby");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows on keyboard focus, describes the control, hides on blur and Escape", async () => {
     const user = userEvent.setup();
     render(
