@@ -34,6 +34,8 @@ interface ActionItemsTabProps {
   onItemsUpdated: (items: ActionItem[]) => void;
   savingElsewhere?: boolean;
   onSavingChange?: (saving: boolean) => void;
+  replaceRequested?: boolean;
+  onReplaceClose?: () => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -293,6 +295,8 @@ export function ActionItemsTab({
   onItemsUpdated,
   savingElsewhere = false,
   onSavingChange,
+  replaceRequested = false,
+  onReplaceClose,
 }: ActionItemsTabProps) {
   const t = useT("meeting");
   const items = meeting.action_items ?? [];
@@ -438,10 +442,10 @@ export function ActionItemsTab({
     extraction.extract();
   }, [items.length, extraction]);
 
-  const confirmReextract = useCallback(() => {
+  const closeReplacement = () => {
     setConfirmReplace(false);
-    extraction.extract();
-  }, [extraction]);
+    onReplaceClose?.();
+  };
 
   // ---- Extracting ---- //
   if (extraction.isExtracting) {
@@ -461,7 +465,7 @@ export function ActionItemsTab({
   }
 
   // ---- Error ---- //
-  if (extraction.error) {
+  if (extraction.error && items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-16">
         <div className="rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
@@ -479,6 +483,7 @@ export function ActionItemsTab({
     return (
       <div className="p-3" aria-busy={busy}>
         <span role="status" className="sr-only">{moveNotice}</span>
+        {extraction.error && <p role="alert" className="mb-2 text-xs text-destructive">{extraction.error}</p>}
         {/* Header bar */}
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-xs font-semibold text-muted-foreground">
@@ -548,14 +553,17 @@ export function ActionItemsTab({
           })}
         </div>
         <ConfirmDialog
-          open={confirmReplace}
+          open={confirmReplace || replaceRequested}
           title={t("actions.replaceTitle")}
           body={t("actions.confirmReplace", { count: items.length })}
           confirmLabel={t("actions.replaceConfirm")}
           cancelLabel={t("actions.cancel")}
           tone="danger"
-          onConfirm={confirmReextract}
-          onCancel={() => setConfirmReplace(false)}
+          onConfirm={() => {
+            closeReplacement();
+            if (!busy) void extraction.extract();
+          }}
+          onCancel={closeReplacement}
         />
       </div>
     );

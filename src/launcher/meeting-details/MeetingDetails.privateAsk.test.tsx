@@ -140,6 +140,32 @@ describe("a meeting kept out of AI: what you start asks first", () => {
     expect(document.querySelector("[data-ai-private]")).toBeNull();
   });
 
+  it("requires replacement approval before asking to send a private transcript for another extraction", async () => {
+    const mocked = mockBackend({
+      get_meeting: JSON.stringify({
+        ...JSON.parse(meeting(true)),
+        action_items: [{ id: "a", text: "Keep this", timestamp_ms: START, completed: false }],
+      }),
+      get_recording_info: null, get_transcript_edit_status: null, generate_assist: null,
+    });
+    render(<MeetingDetails meetingId="m1" onBack={() => {}} />);
+    await screen.findByRole("button", { name: "translate line" });
+    const extract = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "AI actions" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Extract action items" }));
+      return screen.findByRole("alertdialog", { name: "Replace the action items?" });
+    };
+    await userEvent.click(within(await extract()).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Keep this")).toBeVisible();
+    expect(mocked.called("generate_assist")).toHaveLength(0);
+    await userEvent.click(within(await extract()).getByRole("button", { name: "Replace" }));
+    const send = await screen.findByRole("alertdialog", { name: "Send this private meeting to AI?" });
+    expect(mocked.called("generate_assist")).toHaveLength(0);
+    await userEvent.click(within(send).getByRole("button", { name: "Cancel" }));
+    expect(mocked.called("generate_assist")).toHaveLength(0);
+    expect(screen.getByText("Keep this")).toBeVisible();
+  });
+
   it("asks before the Bookmarks tab suggests bookmarks, and sends the yes to the backend", async () => {
     const mocked = await open(true);
     await userEvent.click(screen.getByRole("tab", { name: /^Bookmarks/ }));
