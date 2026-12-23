@@ -32,6 +32,9 @@ const PIN_THRESHOLD = 80;
 
 interface AskMeetingTabProps {
   chat: MeetingChatState;
+  /** Arrow navigation stays on the selected tab. A pointer click can start typing right away. */
+  autoFocus?: boolean;
+  draftRef?: React.MutableRefObject<{ meetingId: string; text: string }>;
   /** The meeting being asked about: its Notes and Tools pills follow that meeting's sources session. */
   meetingId?: string | null;
   /** Why asking is unavailable right now (e.g. no transcript), if it is. */
@@ -41,10 +44,10 @@ interface AskMeetingTabProps {
 }
 
 /** "Ask this meeting": a chat about a past meeting, saved with it. */
-export function AskMeetingTab({ chat, meetingId = null, unavailableReason = null, otherTaskRunning = false }: AskMeetingTabProps) {
+export function AskMeetingTab({ chat, autoFocus = true, draftRef, meetingId = null, unavailableReason = null, otherTaskRunning = false }: AskMeetingTabProps) {
   const t = useT("meeting");
   const { items, loading, loadError, isAsking, session, ask, stop } = chat;
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(() => draftRef?.current.meetingId === meetingId ? draftRef.current.text : "");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const pinnedRef = useRef(true);
@@ -61,8 +64,8 @@ export function AskMeetingTab({ chat, meetingId = null, unavailableReason = null
   }, [items]);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -89,6 +92,10 @@ export function AskMeetingTab({ chat, meetingId = null, unavailableReason = null
       submit(draft);
     }
   };
+
+  useLayoutEffect(() => {
+    if (draftRef && meetingId) draftRef.current = { meetingId, text: draft };
+  }, [draftRef, meetingId, draft]);
 
   // Grow with the text, up to ~6 lines.
   useLayoutEffect(() => {

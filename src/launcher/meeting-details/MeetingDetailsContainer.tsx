@@ -71,6 +71,9 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<MeetingTab>("transcript");
+  const [focusAskInput, setFocusAskInput] = useState(false);
+  // Only this open meeting keeps the question. Typing never rerenders the transcript.
+  const questionDraft = useRef({ meetingId, text: "" });
   const [expandedInteraction, setExpandedInteraction] = useState<string | null>(null);
   const [scrollToSegmentIndex, setScrollToSegmentIndex] = useState<number | null>(null);
   const [recordingInfo, setRecordingInfo] = useState<RecordingInfo | null>(null);
@@ -720,7 +723,10 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       <MeetingTabBar
         panelId={panelId}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab, focusInput = false) => {
+          if (tab === "ask") setFocusAskInput(focusInput);
+          setActiveTab(tab);
+        }}
         meeting={meeting}
         showAsk={showAsk}
         aiLogCount={meeting.ai_interactions.length + chatExchanges.length}
@@ -797,6 +803,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         {activeTab === "ask" && showAsk && (
           <AskMeetingTab
             chat={guardedChat}
+            autoFocus={focusAskInput}
+            draftRef={questionDraft}
             meetingId={meetingId}
             otherTaskRunning={otherAiBusy}
             unavailableReason={meeting.transcript.length === 0 && !meeting.summary ? t("container.noTranscriptToAsk") : null}

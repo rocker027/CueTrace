@@ -9,7 +9,7 @@ export type MeetingTab = "transcript" | "summary" | "notes" | "ask" | "ai" | "sp
 interface MeetingTabBarProps {
   panelId?: string;
   activeTab: MeetingTab;
-  setActiveTab: (tab: MeetingTab) => void;
+  setActiveTab: (tab: MeetingTab, focusAskInput?: boolean) => void;
   meeting: Meeting;
   /** Show the "Ask" tab (finished meetings only). */
   showAsk?: boolean;
@@ -60,7 +60,7 @@ export function MeetingTabBar({ panelId, activeTab, setActiveTab, meeting, showA
           <TabButton
             panelId={panelId}
             active={activeTab === "ask"}
-            onClick={() => setActiveTab("ask")}
+            onClick={(event) => setActiveTab("ask", event.detail > 0)}
             icon={<MessageCircleQuestion className="h-3.5 w-3.5" />}
             label={t("tabs.ask")}
           />
@@ -113,7 +113,7 @@ function TabButton({
 }: {
   panelId?: string;
   active: boolean;
-  onClick: () => void;
+  onClick: React.MouseEventHandler<HTMLButtonElement>;
   icon: React.ReactNode;
   label: string;
   count?: number;
@@ -128,7 +128,7 @@ function TabButton({
       id={active && panelId ? `${panelId}-tab` : undefined}
       aria-controls={panelId}
       aria-selected={active}
-      className={`ui-focus relative flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1 min-[760px]:px-1.5 min-[960px]:gap-1.5 min-[960px]:px-2.5 text-xs font-medium transition-colors duration-150 ${
+      className={`ui-focus ui-focus-inset relative flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1 min-[760px]:px-1.5 min-[960px]:gap-1.5 min-[960px]:px-2.5 text-xs font-medium transition-colors duration-150 ${
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-secondary/40 hover:text-foreground"

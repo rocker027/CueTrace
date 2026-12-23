@@ -59,6 +59,40 @@ async function open(aiPrivate: boolean) {
   return mocked;
 }
 
+describe("moving through the meeting tabs", () => {
+  it("keeps an unsent question while checking another tab and forgets it after leaving the meeting", async () => {
+    const mocked = await open(true);
+    const ask = screen.getByRole("tab", { name: /^Ask/ });
+    await userEvent.click(ask);
+    await userEvent.type(await screen.findByRole("textbox"), "Who owns this?");
+    await userEvent.click(screen.getByRole("tab", { name: /^AI Log/ }));
+    await userEvent.click(ask);
+    expect(await screen.findByRole("textbox")).toHaveValue("Who owns this?");
+    expect(mocked.called("ask_meeting")).toHaveLength(0);
+    cleanup();
+    await open(true);
+    await userEvent.click(screen.getByRole("tab", { name: /^Ask/ }));
+    expect(await screen.findByRole("textbox")).toHaveValue("");
+  });
+
+  it("keeps arrows in the tab list, and lets a pointer click focus the question field", async () => {
+    const mocked = await open(true);
+    const ask = screen.getByRole("tab", { name: /^Ask/ });
+    const log = screen.getByRole("tab", { name: /^AI [Ll]og/ });
+    await userEvent.click(log);
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(ask).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("textbox")).not.toHaveFocus();
+    expect(ask).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(log).toHaveFocus();
+    expect(log).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(ask);
+    expect(await screen.findByRole("textbox")).toHaveFocus();
+    expect(mocked.called("ask_meeting")).toHaveLength(0);
+  });
+});
+
 describe("a meeting kept out of AI: what you start asks first", () => {
   it("asks before a cloud translation, names the service, and sends the yes with it", async () => {
     const mocked = await open(true);
