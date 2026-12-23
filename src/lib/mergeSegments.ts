@@ -1,4 +1,5 @@
 import type { TranscriptSegment } from "./types";
+import { relMs, transcriptBase } from "./time";
 import { effectiveText } from "./transcriptText";
 
 export interface MergedSegment extends TranscriptSegment {
@@ -49,15 +50,22 @@ function rowOf(seg: TranscriptSegment): MergedSegment {
  * as (edits applied); a hidden line is a row of its own, so it can be shown as
  * removed and brought back.
  */
-export function mergeConsecutiveSegments(segments: TranscriptSegment[]): MergedSegment[] {
+export function mergeConsecutiveSegments(segments: TranscriptSegment[], meetingStartMs?: number): MergedSegment[] {
   if (segments.length === 0) return [];
 
   const result: MergedSegment[] = [];
+  const base = transcriptBase(segments, meetingStartMs);
   let current = rowOf(segments[0]);
+  let previousTime = relMs(current.timestamp_ms, base);
+  let rowStart = previousTime;
 
   for (let i = 1; i < segments.length; i++) {
     const seg = segments[i];
-    const gap = seg.timestamp_ms - current.timestamp_ms;
+    // Keep each row within the window from its first word. A late arrival
+    // must not pull an earlier utterance into the current edit target.
+    const time = relMs(seg.timestamp_ms, base);
+    const inWindow = time >= previousTime && time - rowStart <= MERGE_GAP_MS;
+    previousTime = time;
     const sameKey = speakerKey(seg) === speakerKey(current);
     const mine = effectiveText(seg);
     const wouldExceedLength = (current.text + " " + mine.trim()).length > MERGE_MAX_CHARS;
@@ -67,7 +75,7 @@ export function mergeConsecutiveSegments(segments: TranscriptSegment[]): MergedS
     // A removed line stays on its own, and nothing joins a removed row.
     const keepsApart = !!seg.hidden || !!current.hidden;
 
-    if (sameKey && gap <= MERGE_GAP_MS && !wouldExceedLength && seg.is_final && !growing && !keepsApart) {
+    if (sameKey && inWindow && !wouldExceedLength && seg.is_final && !growing && !keepsApart) {
       current = {
         ...current,
         text: joinText(current.text, mine),
@@ -81,6 +89,7 @@ export function mergeConsecutiveSegments(segments: TranscriptSegment[]): MergedS
     } else {
       result.push(current);
       current = rowOf(seg);
+      rowStart = time;
     }
   }
   result.push(current);

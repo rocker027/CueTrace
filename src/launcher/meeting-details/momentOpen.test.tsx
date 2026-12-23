@@ -156,3 +156,12 @@ describe("what carries a moment", () => {
     expect(useMeetingStore.getState().selectedMeetingMoment).toBeNull();
   });
 });
+
+describe("a superseded moment", () => {
+  it("does not spread a long transcript into function arguments to find its clock", () => {
+    const line = seg(1, 45_000);
+    const list = Array<TranscriptSegment>(160_000).fill(line);
+    list[90_000] = seg(2, 500);
+    expect(rawIndexAtMs(list, 0, 10_000)).toBe(90_000);
+  });
+});

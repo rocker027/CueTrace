@@ -52,3 +52,20 @@ describe("mergeConsecutiveSegments", () => {
     });
   });
 });
+
+describe("saved lines with mixed timestamps", () => {
+  const start = 1_750_000_000_000;
+  it("measures the merge window on the meeting clock in either direction", () => {
+    const rows = mergeConsecutiveSegments([
+      seg("a", 5000), seg("b", start + 8000),
+      seg("c", start + 9000), seg("d", 15000),
+      seg("e", start + 17000),
+    ], start);
+    expect(rows.map(r => r.originalIds)).toEqual([["a", "b"], ["c"], ["d", "e"]]);
+  });
+
+  it("keeps late arrivals apart even within one speaker's turn", () => {
+    const rows = mergeConsecutiveSegments([seg("a", 5000), seg("b", 7500), seg("c", 6000)]);
+    expect(rows.map(r => r.originalIds)).toEqual([["a", "b"], ["c"]]);
+  });
+});

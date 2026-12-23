@@ -49,7 +49,7 @@ import { ActionItemsTab } from "./ActionItemsTab";
 import { BookmarksTab } from "./BookmarksTab";
 import { AskMeetingTab } from "./AskMeetingTab";
 import { NotesTab } from "./NotesTab";
-import { segmentAt } from "../../live-notes/jump";
+import { transcriptBase } from "../../lib/time";
 import { AudioPlayer, AudioPlayerSkeleton } from "../../components/AudioPlayer";
 import { Loader2 } from "lucide-react";
 import { recognizePeopleIn } from "../../lib/recognizePeople";
@@ -556,9 +556,13 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   }, [askFirst, retranslateAllNow, translateSend]);
 
   // Translation toolbar stats — use merged segments to match what the user sees
+  const meetingStartMs = useMemo(
+    () => meeting ? transcriptBase(meeting.transcript, Date.parse(meeting.start_time)) ?? 0 : 0,
+    [meeting?.transcript, meeting?.start_time],
+  );
   const mergedSegments = useMemo(
-    () => meeting ? mergeConsecutiveSegments(meeting.transcript) : [],
-    [meeting?.transcript]
+    () => meeting ? mergeConsecutiveSegments(meeting.transcript, meetingStartMs) : [],
+    [meeting?.transcript, meetingStartMs]
   );
   const totalSegments = mergedSegments.length;
   const { translatedCount, mismatchedCount } = useMemo(() => {
@@ -664,9 +668,9 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     if (!moment || !meeting || meeting.id !== meetingId || handledMoment.current === moment.nonce) return;
     handledMoment.current = moment.nonce;
     setActiveTab("transcript");
-    const at = rawIndexAtMs(meeting.transcript, new Date(meeting.start_time).getTime(), moment.ms);
+    const at = rawIndexAtMs(meeting.transcript, meetingStartMs, moment.ms);
     if (at !== null) setScrollToSegmentIndex(at);
-  }, [moment, meeting, meetingId]);
+  }, [moment, meeting, meetingId, meetingStartMs]);
 
   const handleToggleTranslationVisibility = useCallback(() => setTranslationsVisible((v) => !v), []);
 
@@ -755,7 +759,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
             segments={meeting.transcript}
             mergedSegments={mergedSegments}
             isVisible={activeTab === "transcript"}
-            meetingStartTime={new Date(meeting.start_time).getTime()}
+            meetingStartTime={meetingStartMs}
             recordingOffsetMs={recordingInfo?.offset_ms ?? 0}
             speakers={meeting.speakers}
             searchInputRef={searchInputRef}
@@ -795,9 +799,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
             aiPrivate={aiPrivate}
             askFirst={askFirst}
             onJump={(ms) => {
-              const seg = segmentAt(meeting.transcript, ms, new Date(meeting.start_time).getTime());
-              const idx = seg ? meeting.transcript.indexOf(seg) : -1;
-              setScrollToSegmentIndex(idx >= 0 ? idx : null);
+              setScrollToSegmentIndex(rawIndexAtMs(meeting.transcript, meetingStartMs, ms));
               setActiveTab("transcript");
             }}
           />
@@ -880,7 +882,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         open={compare !== null}
         onClose={() => setCompare(null)}
         meetingId={meetingId}
-        meetingStartMs={new Date(meeting.start_time).getTime()}
+        meetingStartMs={meetingStartMs}
         versions={versions}
         leftId={compare?.left ?? null}
         rightId={compare?.right ?? null}
@@ -940,7 +942,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       {recordingInfo && !recordingProcessing && (
         <AudioPlayer
           meetingId={meeting.id}
-          meetingStartMs={new Date(meeting.start_time).getTime()}
+          meetingStartMs={meetingStartMs}
           recordingPath={recordingInfo.path}
           recordingSize={recordingInfo.size_bytes}
           recordingOffsetMs={recordingInfo.offset_ms}

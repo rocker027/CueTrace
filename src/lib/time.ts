@@ -28,8 +28,13 @@ export function relMs(ts: number, base: number | null | undefined): number {
   return base != null && Number.isFinite(base) ? Math.max(0, ts - base) : 0;
 }
 
+/** Avoid copying every timestamp when the meeting has a usable start. */
+export function transcriptBase(segments: readonly { timestamp_ms: number }[], startMs: number | null | undefined): number | null {
+  return startMs != null && isEpochMs(startMs) ? startMs : meetingBase(null, segments.map(s => s.timestamp_ms));
+}
+
 /** `relMs` for a transcript's segments: the base comes from the meeting's start, or from the segments. */
 export function segmentsRel(segments: { timestamp_ms: number }[], startMs: number | null | undefined): number[] {
-  const base = meetingBase(startMs, segments.map((s) => s.timestamp_ms));
+  const base = transcriptBase(segments, startMs);
   return segments.map((s) => relMs(s.timestamp_ms, base));
 }
