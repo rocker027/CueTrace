@@ -195,15 +195,52 @@ async fn an_engine_that_cannot_start_fails_with_its_reason() {
 fn the_offline_program_is_called_with_flags_for_its_model_and_the_text_is_read_back() {
     use crate::stt::sherpa_offline::{offline_args, parse_offline_text, OfflineModelType};
     let args = offline_args(OfflineModelType::SenseVoice, Path::new("C:/m/model.int8.onnx"), Path::new("C:/m/tokens.txt"), "ja-JP", Path::new("C:/t/piece.wav"));
-    assert_eq!(&args[..2], ["--sense-voice-model", "C:/m/model.int8.onnx"]);
-    assert!(args.windows(2).any(|w| w == ["--sense-voice-language", "ja"]));
+    assert_eq!(args[0], "--sense-voice-model=C:/m/model.int8.onnx");
+    assert!(args.iter().any(|a| a == "--sense-voice-language=ja"));
     assert_eq!(args.last().unwrap(), "C:/t/piece.wav");
     let nemo = offline_args(OfflineModelType::NemoCtc, Path::new("m.onnx"), Path::new("t.txt"), "en", Path::new("p.wav"));
-    assert_eq!(nemo[0], "--nemo-ctc-model");
+    assert_eq!(nemo[0], "--nemo-ctc-model=m.onnx");
     assert!(!nemo.iter().any(|a| a.contains("sense-voice")));
     assert_eq!(parse_offline_text("started\n  text: hello there \nend", ""), "hello there");
     assert_eq!(parse_offline_text("", "text : from stdout"), "from stdout");
     assert_eq!(parse_offline_text("nothing", "here"), "");
+}
+
+/// A stand-in for sherpa-onnx-offline that, like the real one, refuses an option without
+/// `=` and prints JSON to stdout; its text is the model option it was given.
+#[cfg(unix)]
+fn fake_offline_program(dir: &Path) -> std::path::PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let program = dir.join("sherpa-onnx-offline");
+    let script = r#"#!/bin/sh
+for arg in "$@"; do
+  case "$arg" in
+    --*=*) ;;
+    --*) echo "Invalid option $arg (option format is --x=y)." >&2; exit 255 ;;
+    *) [ -f "$arg" ] || { echo "Failed to read '$arg'" >&2; exit 255; } ;;
+  esac
+done
+echo "Creating recognizer ..." >&2
+echo "{\"lang\": \"\", \"text\": \"${1%%=*}\", \"tokens\":[]}"
+"#;
+    std::fs::write(&program, script).unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    program
+}
+
+#[cfg(unix)]
+#[test]
+fn an_import_gets_a_line_for_each_stretch_from_the_offline_program() {
+    use crate::stt::sherpa_offline::OfflineModelType;
+    let dir = std::env::temp_dir().join(format!("nexq-import-offline-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let program = fake_offline_program(&dir);
+    let (samples, spans) = audio();
+    for (model_type, option) in [(OfflineModelType::SenseVoice, "--sense-voice-model"), (OfflineModelType::NemoCtc, "--nemo-ctc-model")] {
+        let lines = sherpa_offline(&program, Path::new("/m/model.int8.onnx"), Path::new("/m/tokens.txt"), model_type, "zh-CN", &samples, &spans, &no_stop, &|_| {}).unwrap();
+        assert_eq!(lines.iter().map(|l| (l.start_ms, l.end_ms, l.text.as_str())).collect::<Vec<_>>(), [(1000, 3000, option), (5000, 8000, option), (10_000, 11_000, option)]);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

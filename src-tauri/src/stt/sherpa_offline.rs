@@ -214,9 +214,6 @@ impl STTProvider for SherpaOfflineSTT {
                         .output()
                     {
                         Ok(output) => {
-                            // Parse output — sherpa-onnx-offline prints result to stderr:
-                            //   filename.wav
-                            //     text: recognized text here
                             let stderr = String::from_utf8_lossy(&output.stderr);
                             let stdout = String::from_utf8_lossy(&output.stdout);
 
@@ -261,7 +258,7 @@ impl STTProvider for SherpaOfflineSTT {
                                 segment_id += 1;
                                 segment_counter.store(segment_id, AtomicOrdering::Relaxed);
                             } else if output.status.success() {
-                                // Sidecar succeeded but no "text:" line found — log full output for debugging
+                                // Sidecar succeeded but no recognized text found — log full output for debugging
                                 let raw_stderr: String = stderr.chars().take(500).collect();
                                 let raw_stdout: String = stdout.chars().take(500).collect();
                                 log::warn!(
@@ -323,35 +320,7 @@ impl STTProvider for SherpaOfflineSTT {
             if !buffer.is_empty() && !stop_flag.load(AtomicOrdering::SeqCst) {
                 let wav_path = std::env::temp_dir().join("nexq_offline_stt_final.wav");
                 if write_wav(&wav_path, &buffer, SAMPLE_RATE).is_ok() && model_path.exists() {
-                    let model_flag = match model_type {
-                        OfflineModelType::SenseVoice => "--sense-voice-model",
-                        OfflineModelType::NemoCtc => "--nemo-ctc-model",
-                    };
-                    let model_str = model_path.to_string_lossy().to_string();
-                    let tokens_str = tokens_path.to_string_lossy().to_string();
-
-                    let mut args: Vec<String> = vec![
-                        model_flag.to_string(), model_str,
-                        "--tokens".to_string(), tokens_str,
-                        "--num-threads".to_string(), "4".to_string(),
-                        "--provider".to_string(), "cpu".to_string(),
-                    ];
-
-                    if matches!(model_type, OfflineModelType::SenseVoice) {
-                        let sv_lang = match language.split('-').next().unwrap_or("en") {
-                            "zh" => "zh",
-                            "ja" => "ja",
-                            "ko" => "ko",
-                            "yue" => "yue",
-                            _ => "en",
-                        };
-                        args.push("--sense-voice-language".to_string());
-                        args.push(sv_lang.to_string());
-                        args.push("--sense-voice-use-itn".to_string());
-                        args.push("true".to_string());
-                    }
-
-                    args.push(wav_path.to_string_lossy().to_string());
+                    let args = offline_args(model_type, &model_path, &tokens_path, &language, &wav_path);
 
                     log::debug!("SherpaOfflineSTT: final cmd={} args={:?}", binary_path.display(), args);
 
@@ -364,34 +333,24 @@ impl STTProvider for SherpaOfflineSTT {
                     {
                         let stderr = String::from_utf8_lossy(&output.stderr);
                         let stdout = String::from_utf8_lossy(&output.stdout);
-                        for line in stderr.lines().chain(stdout.lines()) {
-                            let trimmed = line.trim();
-                            if trimmed.starts_with("text:") || trimmed.starts_with("text :") {
-                                let text = trimmed
-                                    .trim_start_matches("text:")
-                                    .trim_start_matches("text :")
-                                    .trim()
-                                    .to_string();
-                                if !text.is_empty() {
-                                    let _ = result_tx.blocking_send(TranscriptResult {
-                                        text,
-                                        is_final: true,
-                                        confidence: 1.0,
-                                        timestamp_ms: std::time::SystemTime::now()
-                                            .duration_since(std::time::UNIX_EPOCH)
-                                            .unwrap_or_default()
-                                            .as_millis()
-                                            as u64,
-                                        speaker: None,
-                                        language: Some(language.clone()),
-                                        segment_id: Some(segment_id.to_string()),
-                                        duration_ms: None,
-                                        speaker_tag: None,
-                                        turn: None,
-                                    });
-                                }
-                                break;
-                            }
+                        let text = parse_offline_text(&stderr, &stdout);
+                        if !text.is_empty() {
+                            let _ = result_tx.blocking_send(TranscriptResult {
+                                text,
+                                is_final: true,
+                                confidence: 1.0,
+                                timestamp_ms: std::time::SystemTime::now()
+                                    .duration_since(std::time::UNIX_EPOCH)
+                                    .unwrap_or_default()
+                                    .as_millis()
+                                    as u64,
+                                speaker: None,
+                                language: Some(language.clone()),
+                                segment_id: Some(segment_id.to_string()),
+                                duration_ms: None,
+                                speaker_tag: None,
+                                turn: None,
+                            });
                         }
                     }
                     let _ = std::fs::remove_file(&wav_path);
@@ -442,23 +401,19 @@ impl STTProvider for SherpaOfflineSTT {
 }
 
 /// Write PCM i16 samples to a WAV file (mono, 16-bit, given sample rate).
-/// The command-line arguments that make the offline program recognize `wav_path`. Separate
-/// `--flag value` pairs, not `--flag=value`: sherpa-onnx's Kaldi-style option parser can
-/// misread a Windows path written with `=`.
+/// The command-line arguments that make the offline program recognize `wav_path`. Always
+/// `--key=value`: sherpa-onnx refuses `--key value`, and splits at the first `=` only, so
+/// a path may hold any character.
 pub fn offline_args(model_type: OfflineModelType, model_path: &std::path::Path, tokens_path: &std::path::Path, language: &str, wav_path: &std::path::Path) -> Vec<String> {
     let model_flag = match model_type {
         OfflineModelType::SenseVoice => "--sense-voice-model",
         OfflineModelType::NemoCtc => "--nemo-ctc-model",
     };
     let mut args: Vec<String> = vec![
-        model_flag.to_string(),
-        model_path.to_string_lossy().to_string(),
-        "--tokens".to_string(),
-        tokens_path.to_string_lossy().to_string(),
-        "--num-threads".to_string(),
-        "4".to_string(),
-        "--provider".to_string(),
-        "cpu".to_string(),
+        format!("{model_flag}={}", model_path.to_string_lossy()),
+        format!("--tokens={}", tokens_path.to_string_lossy()),
+        "--num-threads=4".to_string(),
+        "--provider=cpu".to_string(),
     ];
     // SenseVoice-specific: set language and enable ITN
     if matches!(model_type, OfflineModelType::SenseVoice) {
@@ -469,24 +424,27 @@ pub fn offline_args(model_type: OfflineModelType, model_path: &std::path::Path, 
             "yue" => "yue",
             _ => "en",
         };
-        args.push("--sense-voice-language".to_string());
-        args.push(sv_lang.to_string());
-        args.push("--sense-voice-use-itn".to_string());
-        args.push("true".to_string());
+        args.push(format!("--sense-voice-language={sv_lang}"));
+        args.push("--sense-voice-use-itn=true".to_string());
     }
     args.push(wav_path.to_string_lossy().to_string());
     args
 }
 
-/// The recognized text in what the offline program printed (it writes `text: ...` to stderr).
+/// The recognized text in what the offline program printed: a JSON object with a `text`
+/// field (stdout in v2.0.4, stderr in v1.12.0) or a plain `text: ...` line.
 pub fn parse_offline_text(stderr: &str, stdout: &str) -> String {
-    for line in stderr.lines().chain(stdout.lines()) {
-        let trimmed = line.trim();
-        if trimmed.starts_with("text:") || trimmed.starts_with("text :") {
-            return trimmed.trim_start_matches("text:").trim_start_matches("text :").trim().to_string();
-        }
+    stderr.lines().chain(stdout.lines()).filter_map(text_in_line).find(|text| !text.is_empty()).unwrap_or_default()
+}
+
+fn text_in_line(line: &str) -> Option<String> {
+    let line = line.trim();
+    if line.starts_with('{') {
+        let json: serde_json::Value = serde_json::from_str(line).ok()?;
+        return Some(json.get("text")?.as_str()?.trim().to_string());
     }
-    String::new()
+    let text = line.strip_prefix("text:").or_else(|| line.strip_prefix("text :"))?;
+    Some(text.trim().to_string())
 }
 
 
@@ -575,5 +533,75 @@ mod tests {
         assert_eq!(OFFLINE_BINARY.ends_with(".exe"), cfg!(windows));
         assert!(missing_binary_message(&models).contains("Parakeet TDT 0.6B v3"));
         let _ = std::fs::remove_dir_all(&models);
+    }
+
+    const MODEL: &str = "/Library/Application Support/m/model.int8.onnx";
+    const TOKENS: &str = "/Library/Application Support/m/tokens.txt";
+
+    fn args_for(model_type: OfflineModelType, language: &str) -> Vec<String> {
+        offline_args(model_type, MODEL.as_ref(), TOKENS.as_ref(), language, "/tmp/piece.wav".as_ref())
+    }
+
+    #[test]
+    fn sense_voice_options_are_each_one_key_value_argument() {
+        assert_eq!(
+            args_for(OfflineModelType::SenseVoice, "zh-CN"),
+            [
+                "--sense-voice-model=/Library/Application Support/m/model.int8.onnx",
+                "--tokens=/Library/Application Support/m/tokens.txt",
+                "--num-threads=4",
+                "--provider=cpu",
+                "--sense-voice-language=zh",
+                "--sense-voice-use-itn=true",
+                "/tmp/piece.wav",
+            ]
+        );
+    }
+
+    #[test]
+    fn nemo_ctc_options_are_each_one_key_value_argument() {
+        assert_eq!(
+            args_for(OfflineModelType::NemoCtc, "en-US"),
+            [
+                "--nemo-ctc-model=/Library/Application Support/m/model.int8.onnx",
+                "--tokens=/Library/Application Support/m/tokens.txt",
+                "--num-threads=4",
+                "--provider=cpu",
+                "/tmp/piece.wav",
+            ]
+        );
+    }
+
+    /// What sherpa-onnx-offline v2.0.4 printed for the model's own `test_wavs/zh.wav`.
+    const V2_JSON: &str = r#"{"lang": "<|zh|>", "lang_probs": [], "emotion": "<|NEUTRAL|>", "event": "<|Speech|>", "text": "开饭时间早上9点至下午5点。", "timestamps": [0.72, 0.96, 1.26, 1.50, 1.92, 2.10, 2.58, 2.82, 3.30, 3.90, 4.26, 4.62, 4.80, 5.52], "durations": [], "tokens":["开", "饭", "时", "间", "早", "上", "9", "点", "至", "下", "午", "5", "点", "。"], "ys_log_probs": [], "words": []}"#;
+
+    #[test]
+    fn json_text_is_read_from_stdout() {
+        let stderr = "OfflineRecognizerConfig(model_config=OfflineModelConfig(...))\nCreating recognizer ...\nStarted\nDone!\n\n/tmp/piece.wav\n----\nnum threads: 4\n";
+        assert_eq!(parse_offline_text(stderr, &format!("{V2_JSON}\n")), "开饭时间早上9点至下午5点。");
+    }
+
+    #[test]
+    fn json_text_is_read_from_stderr() {
+        let stderr = format!("Started\nDone!\n\n/tmp/piece.wav\n{V2_JSON}\n----\nnum threads: 4\n");
+        assert_eq!(parse_offline_text(&stderr, ""), "开饭时间早上9点至下午5点。");
+    }
+
+    #[test]
+    fn json_escapes_in_the_text_are_decoded() {
+        assert_eq!(parse_offline_text("", r#"{"text": " say \"hi\" ", "tokens":["text: no"]}"#), r#"say "hi""#);
+    }
+
+    #[test]
+    fn plain_text_lines_are_still_read_from_both_streams() {
+        assert_eq!(parse_offline_text("piece.wav\n  text: hello there \n", ""), "hello there");
+        assert_eq!(parse_offline_text("", "text : from stdout"), "from stdout");
+    }
+
+    #[test]
+    fn output_without_recognized_text_gives_nothing() {
+        assert_eq!(parse_offline_text("", r#"{"lang": "", "text": "", "tokens":[]}"#), "");
+        assert_eq!(parse_offline_text("{not json", r#"{"tokens":[]}"#), "");
+        assert_eq!(parse_offline_text("Invalid option --sense-voice-model (option format is --x=y).", ""), "");
     }
 }
