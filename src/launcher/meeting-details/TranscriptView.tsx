@@ -2,7 +2,7 @@ import { Fragment, useRef, useEffect, useLayoutEffect, useMemo, useState, useCal
 import { isImeKey } from "../../lib/ime";
 import { formatShortcut } from "../../lib/shortcutLabel";
 import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
-import { focusAndMarkRow } from "./momentIndex";
+import { focusAndMarkRow, focusMovedFrom } from "./momentIndex";
 import type { TranscriptSegment, SpeakerIdentity, MeetingBookmark, TranslationResult, TranslationDisplayMode } from "../../lib/types";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 import { useAudioPlayerStore } from "../../stores/audioPlayerStore";
@@ -184,7 +184,12 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   // not mounted, so there is no element to scrollIntoView.
   const scrollToMergedIndex = useCallback((index: number) => {
     if (index < 0 || index >= virtualizer.options.count) return;
-    virtualizer.scrollToIndex(index, { align: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    // A long smooth scroll traverses rows with unknown heights. Jump straight
+    // to the window instead and let the virtualizer refine its measurements.
+    const range = virtualizer.range;
+    const nearby = range && index >= range.startIndex - 1 && index <= range.endIndex + 1;
+    const animate = nearby && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    virtualizer.scrollToIndex(index, { align: "center", behavior: animate ? "smooth" : "auto" });
   }, [virtualizer]);
 
   // The view stays mounted while its tab is hidden, and browsers may reset
@@ -281,27 +286,38 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     return undefined;
   };
 
-  // Scroll to a specific segment (from speaker timeline / bookmark navigation)
+  // The parent clears its request immediately upon acknowledgement. Keep the
+  // focus attempt separate so it can wait for the target window to mount.
+  const [jump, setJump] = useState<{ index: number; id: string } | null>(null);
   useEffect(() => {
-    if (initialScrollToIndex == null) return;
+    if (!isVisible || initialScrollToIndex == null) return;
     const targetId = segments[initialScrollToIndex]?.id;
-    const mergedIdx = mergedIndexById.get(targetId) ?? initialScrollToIndex;
-    // Defer to next frame so a just-shown tab has laid out
-    const frame = requestAnimationFrame(() => {
-      if (mergedIdx >= 0 && mergedIdx < mergedSegments.length) {
-        scrollToMergedIndex(mergedIdx);
-        setSelectedId(targetId ?? mergedSegments[mergedIdx].id);
-        // Keyboard and screen reader users land on the line too, and it is marked for a moment.
-        if (scrollRef.current) stopFocus = focusAndMarkRow(scrollRef.current, mergedIdx);
+    const index = mergedIndexById.get(targetId);
+    const origin = document.activeElement;
+    // Let a newly visible tab commit without spending a frame on the old position.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (index !== undefined && !focusMovedFrom(origin)) {
+        pauseFollowing();
+        scrollToMergedIndex(index);
+        setSelectedId(targetId);
+        setJump({ index, id: mergedSegments[index].id });
       }
       onScrollHandled?.();
     });
-    let stopFocus: (() => void) | undefined;
-    return () => {
-      cancelAnimationFrame(frame);
-      stopFocus?.();
-    };
-  }, [initialScrollToIndex, segments, mergedIndexById, mergedSegments, scrollToMergedIndex, onScrollHandled]);
+    return () => { cancelled = true; };
+  }, [initialScrollToIndex, isVisible, segments, mergedIndexById, mergedSegments, scrollToMergedIndex, onScrollHandled, pauseFollowing]);
+
+  const jumpVisible = jump && isVisible && mergedSegments[jump.index]?.id === jump.id;
+  useLayoutEffect(() => {
+    if (!jump) return;
+    if (!jumpVisible || !scrollRef.current) {
+      setJump(null);
+      return;
+    }
+    return focusAndMarkRow(scrollRef.current, jump.index);
+  }, [jump, jumpVisible]);
 
   // Search: scroll to match (remap raw index → merged index)
   const activeMatch = search.matches[search.currentMatchIndex];

@@ -29,25 +29,38 @@ export function rawIndexAtMs(segments: TranscriptSegment[], meetingStartMs: numb
   return best >= 0 ? best : first;
 }
 
+/** An unmounted tab may leave focus on the body. A newly focused control wins. */
+export function focusMovedFrom(origin: Element | null): boolean {
+  return document.activeElement !== origin && document.activeElement !== document.body;
+}
+
 /** Finds the row of a merged index once the virtual list has drawn it, focuses it and marks it for a moment. */
 export function focusAndMarkRow(root: ParentNode, mergedIndex: number, onDone?: () => void): () => void {
-  let tries = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const origin = document.activeElement;
+  const deadline = performance.now() + 1200;
+  let frame: number | undefined;
   let clear: ReturnType<typeof setTimeout> | undefined;
+  let marked: HTMLElement | null = null;
+  const unmark = () => marked?.classList.remove("ring-2", "ring-primary");
   const attempt = () => {
-    const el = root.querySelector<HTMLElement>(`[data-testid="transcript-row"][data-index="${mergedIndex}"]`);
+    if (focusMovedFrom(origin)) return;
+    const el = root.querySelector<HTMLElement>(
+      `[data-testid="transcript-row"][data-index="${mergedIndex}"], [data-testid="transcript-row-removed"][data-index="${mergedIndex}"]`
+    );
     if (el) {
       el.focus({ preventScroll: true });
       el.classList.add("ring-2", "ring-primary");
-      clear = setTimeout(() => el.classList.remove("ring-2", "ring-primary"), 2200);
+      marked = el;
+      clear = setTimeout(unmark, 2200);
       onDone?.();
       return;
     }
-    if (++tries < 30) timer = setTimeout(attempt, 40);
+    if (performance.now() < deadline) frame = requestAnimationFrame(attempt);
   };
   attempt();
   return () => {
-    if (timer) clearTimeout(timer);
+    if (frame !== undefined) cancelAnimationFrame(frame);
     if (clear) clearTimeout(clear);
+    unmark();
   };
 }

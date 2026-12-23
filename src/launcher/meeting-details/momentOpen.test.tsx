@@ -158,10 +158,38 @@ describe("what carries a moment", () => {
 });
 
 describe("a superseded moment", () => {
+  it("clears a mark when another jump takes over", () => {
+    const root = document.createElement("div");
+    root.innerHTML = '<div data-testid="transcript-row" data-index="7" tabindex="-1"></div>';
+    const stop = focusAndMarkRow(root, 7);
+    expect(root.firstChild).toHaveClass("ring-2");
+    stop();
+    expect(root.firstChild).not.toHaveClass("ring-2");
+  });
   it("does not spread a long transcript into function arguments to find its clock", () => {
     const line = seg(1, 45_000);
     const list = Array<TranscriptSegment>(160_000).fill(line);
     list[90_000] = seg(2, 500);
     expect(rawIndexAtMs(list, 0, 10_000)).toBe(90_000);
   });
+});
+
+it("stops an unfinished focus attempt once the user moves on", () => {
+  vi.useFakeTimers();
+  const root = document.createElement("div");
+  const field = document.createElement("input");
+  document.body.append(root, field);
+  const stop = focusAndMarkRow(root, 1);
+  try {
+    field.focus();
+    root.innerHTML = '<div data-testid="transcript-row" data-index="1" tabindex="-1"></div>';
+    vi.advanceTimersByTime(100);
+    expect(field).toHaveFocus();
+    expect(root.firstChild).not.toHaveClass("ring-2");
+  } finally {
+    stop();
+    root.remove();
+    field.remove();
+    vi.useRealTimers();
+  }
 });

@@ -370,6 +370,33 @@ describe("saved transcript interaction during playback", () => {
     rerender(<TranscriptView {...props} segments={[]} mergedSegments={[]} />);
     expect(useAudioPlayerStore.getState().activeSegmentId).toBeNull();
   });
+
+  it("lets a pending jump finish after the parent consumes it and keeps removed text private", async () => {
+    const list = makeSegments(10);
+    list[3].hidden = true;
+    const base = { ...props, segments: list, mergedSegments: mergeConsecutiveSegments(list), editing };
+    const done = vi.fn();
+    const { rerender } = render(<TranscriptView {...base} initialScrollToIndex={3} onScrollHandled={done} />);
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+    rerender(<TranscriptView {...base} initialScrollToIndex={null} onScrollHandled={done} />);
+    const row = screen.getByTestId("transcript-row-removed");
+    await waitFor(() => expect(row).toHaveFocus());
+    expect(row).toHaveClass("ring-2");
+    expect(row).not.toHaveTextContent(list[3].text);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("navigation intent", () => {
+  it("does not take focus from a new search started while a jump is queued", async () => {
+    const done = vi.fn();
+    render(<><input aria-label="New search" /><TranscriptView segments={segments} mergedSegments={mergedSegments}
+      search={search} initialScrollToIndex={4} onScrollHandled={done} /></>);
+    const field = screen.getByLabelText("New search");
+    act(() => field.focus());
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+    expect(field).toHaveFocus();
+  });
 });
 
 it("saves a draft on Tab even after scrolling beyond the row's virtual window", async () => {
