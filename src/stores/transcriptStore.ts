@@ -122,7 +122,7 @@ export const useTranscriptStore = create<TranscriptState>((set) => ({
 
   clearSegments: () => {
     interimUpdatedAt.clear();
-    set({ segments: [], selectedSegmentIds: [] });
+    set({ segments: [], selectedSegmentIds: [], searchQuery: "", autoScroll: true });
   },
   setSearchQuery: (query) => set({ searchQuery: query }),
   setAutoScroll: (auto) => set({ autoScroll: auto }),

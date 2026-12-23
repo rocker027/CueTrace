@@ -15,6 +15,13 @@ import { useStreamStore } from "./streamStore";
 import { useConfigStore } from "./configStore";
 
 describe("resetMeetingScopedStores", () => {
+  it("starts the next meeting without the previous search or paused follow mode", async () => {
+    useTranscriptStore.setState({ searchQuery: "previous meeting", autoScroll: false });
+    await resetMeetingScopedStores();
+    expect(useTranscriptStore.getState().searchQuery).toBe("");
+    expect(useTranscriptStore.getState().autoScroll).toBe(true);
+  });
+
   it("clears the previous meeting's transcript, speakers and answers", async () => {
     useTranscriptStore.getState().appendSegment({
       id: "them_1_acc_1",
