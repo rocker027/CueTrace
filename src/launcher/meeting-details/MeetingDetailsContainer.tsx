@@ -750,7 +750,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
           },
           onSuggestBookmarks: () => {
             setActiveTab("bookmarks");
-            if (!bookmarkSuggestions.isSuggesting) {
+            if (!bookmarkSuggestions.isSuggesting && !bookmarkSuggestions.isAccepting) {
               void guardedBookmarks.suggest();
             }
           },

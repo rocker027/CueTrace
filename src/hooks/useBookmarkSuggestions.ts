@@ -8,6 +8,7 @@ import {
 import { addMeetingBookmark, generateAssist } from "../lib/ipc";
 import type { Meeting, MeetingBookmark, PrivateRunOptions } from "../lib/types";
 import { pastMeetingIdFor } from "../stores/meetingStore";
+import { showToast } from "../stores/toastStore";
 import { useConfigStore } from "../stores/configStore";
 import { assistSegments } from "../lib/assistSegments";
 import { isCliAgent } from "../lib/cliAgents";
@@ -25,12 +26,13 @@ export interface BookmarkSuggestion {
 
 export interface BookmarkSuggestionsState {
   isSuggesting: boolean;
+  isAccepting: boolean;
   suggestions: BookmarkSuggestion[];
   suggest: (opts?: PrivateRunOptions) => Promise<void>;
   cancel: () => void;
-  acceptSuggestion: (index: number) => void;
+  acceptSuggestion: (index: number) => Promise<void>;
   dismissSuggestion: (index: number) => void;
-  acceptAll: () => void;
+  acceptAll: () => Promise<void>;
   error: string | null;
 }
 
@@ -158,6 +160,8 @@ export function useBookmarkSuggestions(
   onBookmarkAccepted: (newBookmark: MeetingBookmark) => void,
 ): BookmarkSuggestionsState {
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isAccepting, setIsAccepting] = useState(false);
+  const accepting = useRef<Set<BookmarkSuggestion> | null>(null);
   const [suggestions, setSuggestions] = useState<BookmarkSuggestion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const contentRef = useRef("");
@@ -171,6 +175,8 @@ export function useBookmarkSuggestions(
     setSuggestions([]);
     setIsSuggesting(false);
     contentRef.current = "";
+    setIsAccepting(false);
+    return () => { accepting.current = null; };
   }, [meeting?.id]);
 
   // Cleanup listeners on unmount
@@ -181,82 +187,56 @@ export function useBookmarkSuggestions(
     };
   }, []);
 
-  const acceptSuggestion = useCallback(
-    async (index: number) => {
-      if (!meeting) return;
-
-      const suggestion = suggestions[index];
-      if (!suggestion) return;
-
-      const bookmark: MeetingBookmark = {
-        id: crypto.randomUUID(),
-        timestamp_ms: suggestion.timestamp_ms,
-        segment_id: suggestion.segment_id,
-        note: suggestion.note,
-        created_at: new Date().toISOString(),
-      };
-
-      try {
-        await addMeetingBookmark(
-          JSON.stringify({
-            id: bookmark.id,
-            meeting_id: meeting.id,
-            timestamp_ms: bookmark.timestamp_ms,
-            segment_id: bookmark.segment_id ?? null,
-            note: bookmark.note ?? null,
-            created_at: bookmark.created_at,
-          }),
-        );
-
-        // Remove accepted suggestion from the list
-        setSuggestions((prev) => prev.filter((_, i) => i !== index));
+  // Keep failed rows for retry. Removal by identity survives a change in row positions.
+  const saveSuggestions = useCallback(async (selected: BookmarkSuggestion[]) => {
+    if (!meeting || !selected.length || isSuggesting || accepting.current) return;
+    const batch = new Set<BookmarkSuggestion>();
+    accepting.current = batch;
+    setIsAccepting(true);
+    try {
+      for (const suggestion of selected) {
+        const bookmark: MeetingBookmark = {
+          id: crypto.randomUUID(),
+          timestamp_ms: suggestion.timestamp_ms,
+          segment_id: suggestion.segment_id,
+          note: suggestion.note,
+          created_at: new Date().toISOString(),
+        };
+        try {
+          await addMeetingBookmark(JSON.stringify({
+            ...bookmark, meeting_id: meeting.id, segment_id: bookmark.segment_id ?? null, note: bookmark.note ?? null,
+          }));
+        } catch {
+          if (accepting.current !== batch) return;
+          continue;
+        }
+        if (accepting.current !== batch) return;
+        batch.add(suggestion);
         onBookmarkAccepted(bookmark);
-      } catch (err) {
-        console.error("[bookmarkSuggestions] Failed to save bookmark:", err);
       }
-    },
-    [meeting, suggestions, onBookmarkAccepted],
-  );
-
-  const dismissSuggestion = useCallback((index: number) => {
-    setSuggestions((prev) => prev.filter((_, i) => i !== index));
-  }, []);
-
-  const acceptAll = useCallback(async () => {
-    if (!meeting) return;
-
-    // Process all remaining suggestions
-    for (let i = suggestions.length - 1; i >= 0; i--) {
-      const suggestion = suggestions[i];
-      if (!suggestion) continue;
-
-      const bookmark: MeetingBookmark = {
-        id: crypto.randomUUID(),
-        timestamp_ms: suggestion.timestamp_ms,
-        segment_id: suggestion.segment_id,
-        note: suggestion.note,
-        created_at: new Date().toISOString(),
-      };
-
-      try {
-        await addMeetingBookmark(
-          JSON.stringify({
-            id: bookmark.id,
-            meeting_id: meeting.id,
-            timestamp_ms: bookmark.timestamp_ms,
-            segment_id: bookmark.segment_id ?? null,
-            note: bookmark.note ?? null,
-            created_at: bookmark.created_at,
-          }),
-        );
-        onBookmarkAccepted(bookmark);
-      } catch (err) {
-        console.error("[bookmarkSuggestions] Failed to save bookmark:", err);
+      setSuggestions((current) => current.filter(s => !batch.has(s)));
+      if (batch.size !== selected.length) {
+        showToast(i18n.t("meetingTranscript:view.toast.addBookmarkFailed"), "error");
+      }
+    } finally {
+      if (accepting.current === batch) {
+        accepting.current = null;
+        setIsAccepting(false);
       }
     }
+  }, [meeting, isSuggesting, onBookmarkAccepted]);
 
-    setSuggestions([]);
-  }, [meeting, suggestions, onBookmarkAccepted]);
+  const acceptSuggestion = useCallback((index: number) =>
+    saveSuggestions(suggestions.slice(index, index + 1)), [suggestions, saveSuggestions]);
+
+  const dismissSuggestion = useCallback((index: number) => {
+    if (accepting.current) return;
+    const dismissed = suggestions[index];
+    setSuggestions((current) => current.filter(s => s !== dismissed));
+  }, [suggestions]);
+
+  const acceptAll = useCallback(() =>
+    saveSuggestions([...suggestions].reverse()), [suggestions, saveSuggestions]);
 
   const suggest = useCallback(async (opts?: PrivateRunOptions) => {
     if (!meeting || isSuggesting) return;
@@ -366,6 +346,7 @@ export function useBookmarkSuggestions(
 
   return {
     isSuggesting,
+    isAccepting,
     suggestions,
     suggest,
     cancel,

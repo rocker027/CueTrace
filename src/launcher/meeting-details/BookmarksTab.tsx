@@ -26,7 +26,7 @@ export function BookmarksTab({ meeting, onBookmarkUpdated, onNavigateToBookmark,
   const bookmarks = meeting.bookmarks ?? [];
   const meetingStartMs = transcriptBase(meeting.transcript, Date.parse(meeting.start_time)) ?? 0;
   const hasSuggestions = suggestions && suggestions.suggestions.length > 0;
-  const canSuggest = suggestions && !suggestions.isSuggesting && meeting.transcript.length > 0;
+  const canSuggest = suggestions && !suggestions.isSuggesting && !suggestions.isAccepting && meeting.transcript.length > 0;
 
   if (bookmarks.length === 0 && !hasSuggestions) {
     return (
@@ -88,7 +88,7 @@ export function BookmarksTab({ meeting, onBookmarkUpdated, onNavigateToBookmark,
               type="button"
               onClick={() => (suggestions.isSuggesting ? suggestions.cancel() : void suggestions.suggest())}
               disabled={!canSuggest && !suggestions.isSuggesting}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="ui-focus inline-flex min-h-7 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {suggestions.isSuggesting ? (
                 <>
@@ -154,7 +154,7 @@ function SuggestionsSection({
 }) {
   const t = useT("meeting");
   return (
-    <div className="mb-3 rounded-xl border border-dashed border-primary/25 bg-primary/[0.03] p-2.5">
+    <div aria-busy={suggestions.isAccepting} className="mb-3 rounded-xl border border-dashed border-primary/25 bg-primary/[0.03] p-2.5">
       {/* Header */}
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
@@ -168,10 +168,11 @@ function SuggestionsSection({
         </div>
         <button
           type="button"
+          disabled={suggestions.isAccepting || suggestions.isSuggesting}
           onClick={suggestions.acceptAll}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-success transition-colors hover:bg-success/10 cursor-pointer"
+          className="ui-focus inline-flex min-h-7 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-success transition-colors hover:bg-success/10 cursor-pointer"
         >
-          <Check className="h-2.5 w-2.5" />
+          {suggestions.isAccepting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
           {t("bookmarks.acceptAll")}
         </button>
       </div>
@@ -193,17 +194,18 @@ function SuggestionsSection({
               </span>
 
               {/* Note text */}
-              <span className="min-w-0 flex-1 text-xs leading-relaxed text-foreground/70">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/70">
                 {suggestion.note}
               </span>
 
               {/* Accept / Dismiss buttons */}
-              <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                 <Tooltip content={<KeyActionTip name={t("bookmarks.accept")} effect={t("help.bookmarkAccept")} />}>
                   <button
                     type="button"
+                    disabled={suggestions.isAccepting || suggestions.isSuggesting}
                     onClick={() => suggestions.acceptSuggestion(index)}
-                    className="rounded-md p-1 text-success/60 hover:text-success hover:bg-success/10 transition-colors cursor-pointer"
+                    className="ui-focus inline-flex h-7 w-7 items-center justify-center rounded-md text-success/60 hover:text-success hover:bg-success/10 transition-colors cursor-pointer"
                     aria-label={t("bookmarks.accept")}
                   >
                     <Check className="h-3 w-3" />
@@ -212,8 +214,9 @@ function SuggestionsSection({
                 <Tooltip content={<KeyActionTip name={t("bookmarks.dismiss")} effect={t("help.bookmarkDismiss")} />}>
                   <button
                     type="button"
+                    disabled={suggestions.isAccepting}
                     onClick={() => suggestions.dismissSuggestion(index)}
-                    className="rounded-md p-1 text-muted-foreground/40 hover:text-foreground/60 hover:bg-secondary/30 transition-colors cursor-pointer"
+                    className="ui-focus inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground/40 hover:text-foreground/60 hover:bg-secondary/30 transition-colors cursor-pointer"
                     aria-label={t("bookmarks.dismiss")}
                   >
                     <X className="h-3 w-3" />
