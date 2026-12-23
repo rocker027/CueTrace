@@ -65,7 +65,7 @@ export const useTranscriptStore = create<TranscriptState>((set) => ({
           segments: updated,
           // A final can keep growing under the same ID. Do not silently add
           // those new words to a selection the user already made.
-          selectedSegmentIds: segment.is_final && current.text !== segment.text
+          selectedSegmentIds: segment.is_final && current.text !== segment.text && state.selectedSegmentIds.includes(segment.id)
             ? state.selectedSegmentIds.filter((id) => id !== segment.id)
             : state.selectedSegmentIds,
         };
@@ -95,7 +95,7 @@ export const useTranscriptStore = create<TranscriptState>((set) => ({
             : { ...s, text: s.pending_text, pending_text: undefined }
           : { ...s, is_final: true }
       ),
-      selectedSegmentIds: state.selectedSegmentIds.filter((id) => {
+      selectedSegmentIds: !state.selectedSegmentIds.length ? state.selectedSegmentIds : state.selectedSegmentIds.filter((id) => {
         const line = state.segments.find((s) => s.id === id);
         return line && (!include(line) || line.pending_text === undefined || line.pending_text === line.text);
       }),

@@ -99,11 +99,28 @@ describe("the select circle", () => {
   });
 
   it("shows on every line once something is picked", () => {
-    render(<TranscriptPanel />);
-    const faint = (n: number) => circle(n).firstElementChild!.className;
-    expect(faint(1)).toContain("opacity-0");
-    fireEvent.click(circle(0));
-    expect(faint(1)).toContain("opacity-70");
+    const style = document.createElement("style");
+    style.textContent = indexCss;
+    document.head.append(style);
+    try {
+      render(<TranscriptPanel />);
+      const opacity = () => screen.getAllByRole("checkbox", { name: /^Select line by/ })
+        .map((el) => getComputedStyle(el.firstElementChild!).opacity);
+      expect(opacity()).toEqual(["0", "0", "0"]);
+      fireEvent.click(circle(1));
+      expect(opacity()).toEqual(["0.7", "1", "0.7"]);
+      act(() => useTranscriptStore.getState().appendSegment(segment("d", "Another question?", 30000)));
+      expect(opacity()).toEqual(["0.7", "1", "0.7", "0.7"]);
+      circle(0).focus();
+      expect(opacity()).toEqual(["1", "1", "0.7", "0.7"]);
+      circle(0).blur();
+      fireEvent.click(circle(1));
+      expect(opacity()).toEqual(["0", "0", "0", "0"]);
+      circle(2).focus();
+      expect(opacity()).toEqual(["0", "0", "1", "0"]);
+    } finally {
+      style.remove();
+    }
   });
 });
 

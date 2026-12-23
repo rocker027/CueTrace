@@ -34,8 +34,6 @@ interface TranscriptLineProps {
 
 export interface LineSelection {
   selected: boolean;
-  /** Something is picked: every select circle shows, so more lines can be added. */
-  active: boolean;
   /** The select circle, Ctrl/Cmd-click or Shift-click. */
   onPick: (kind: PickKind) => void;
   /** Double-click: ask about this line alone. */
@@ -295,14 +293,14 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           data-no-transcript-select
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => selection.onPick(pickKind(e))}
-          className="ui-focus ui-focus-sm live-line-pick absolute inset-y-0 left-0 z-[1] flex w-6 cursor-pointer items-start justify-center rounded-l-lg pt-[10px]"
+          className="ui-focus ui-focus-inset ui-focus-sm live-line-pick absolute inset-y-0 left-0 z-[1] flex w-6 cursor-pointer items-start justify-center rounded-l-lg pt-[10px]"
         >
           <span
             aria-hidden="true"
-            className={`flex h-3.5 w-3.5 items-center justify-center rounded-full ring-1 ring-inset transition-[opacity,background-color] duration-100 ${
+            className={`live-pick-indicator flex h-3.5 w-3.5 items-center justify-center rounded-full ring-1 ring-inset ${
               selection.selected
-                ? "bg-primary text-primary-foreground ring-primary opacity-100"
-                : `bg-background/60 ring-muted-foreground/60 group-hover:opacity-100 group-focus-within:opacity-100 ${selection.active ? "opacity-70" : "opacity-0"}`
+                ? "bg-primary text-primary-foreground ring-primary"
+                : "bg-background/60 ring-muted-foreground/60"
             }`}
           >
             {selection.selected && <Check className="h-2.5 w-2.5" strokeWidth={3.5} />}

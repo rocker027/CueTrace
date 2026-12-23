@@ -19,6 +19,30 @@ describe("incremental live transcript", () => {
     expect(draft.all[2].text).toBe("Words 3");
   });
 
+  it("keeps unrelated groups stable through a correction, insertion and reselection", () => {
+    const first = line(0);
+    const a = line(1);
+    const b = line(2);
+    const c = line(4);
+    const end = line(5);
+    const base = transcriptRows([first, a, b, c, end], []);
+    const edited = transcriptRows([{ ...first, text: "Changed" }, a, b, c, end], [], base);
+    expect(edited.confirmed[0].text).toBe("Changed");
+    expect(edited.confirmed[1]).toBe(base.confirmed[1]);
+    expect(edited.confirmed[2]).toBe(base.confirmed[2]);
+    const split = transcriptRows(edited.finals, [b.id], edited);
+    expect(split.confirmed.map(s => s.id)).toEqual(["0", "1", "2", "4", "5"]);
+    expect(split.confirmed[0]).toBe(edited.confirmed[0]);
+    expect(split.confirmed[split.confirmed.length - 1]).toBe(edited.confirmed[edited.confirmed.length - 1]);
+    const inserted = transcriptRows([line(6), ...edited.finals], [], split);
+    expect(inserted.all).toEqual(transcriptBubbles(inserted.finals, []));
+    expect(inserted.confirmed[inserted.confirmed.length - 1]).toBe(edited.confirmed[edited.confirmed.length - 1]);
+    const changedMiddle = transcriptRows([line(6), edited.finals[0], a, { ...b, text: "Different" }, c, end], [], inserted);
+    expect(changedMiddle.all).toEqual(transcriptBubbles(changedMiddle.finals, []));
+    expect(changedMiddle.all.some(s => s.text.includes("Different"))).toBe(true);
+    expect(changedMiddle.confirmed[changedMiddle.confirmed.length - 1]).toBe(inserted.confirmed[inserted.confirmed.length - 1]);
+  });
+
   it("matches a fresh merge after replacements, removals, changes of speaker, drafts, selection and reset", () => {
     let selected: string[] = [];
     let segments = Array.from({ length: 24 }, (_, n) => line(n));

@@ -130,6 +130,32 @@ describe("recording updates", () => {
     expect(view.container.querySelectorAll("[data-segment-id]")).toHaveLength(2);
   });
 
+  it("only commits the corrected row, even when the provider amends an earlier final", () => {
+    render(<TranscriptPanel />);
+    const last = screen.getByText("Line b").closest("[data-segment-id]");
+    for (const [id, time] of [["a", 0], ["b", 8000]] as const) {
+      events.commits.length = 0;
+      act(() => useTranscriptStore.getState().updateInterimSegment({ ...line(id, time), text: "Changed " + id }));
+      expect(screen.getByText("Changed " + id)).toBeVisible();
+      expect(events.commits).toEqual([id]);
+    }
+    expect(screen.getByText("Changed b").closest("[data-segment-id]")).toBe(last);
+  });
+
+  it("keeps focus and only commits the row being checked or unchecked", () => {
+    render(<TranscriptPanel />);
+    const [first, second] = screen.getAllByRole("checkbox");
+    first.focus();
+    for (const checked of [true, false]) {
+      events.commits.length = 0;
+      fireEvent.click(first);
+      expect(first).toHaveFocus();
+      expect(first).toHaveAttribute("aria-checked", String(checked));
+      expect(second).toHaveAttribute("aria-checked", "false");
+      expect(events.commits).toEqual(["a"]);
+    }
+  });
+
   it("a translation commits only its own row", () => {
     render(<TranscriptPanel />);
     events.commits.length = 0;

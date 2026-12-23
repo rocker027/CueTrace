@@ -29,11 +29,10 @@ export { TranscriptTabMeters } from "./TranscriptMeters";
 
 type SelectLine = (target: TranscriptSegment, kind: PickKind | "ask") => void;
 
-const LiveLine = memo(function LiveLine({ segment, query, selected, active, onSelect }: {
+const LiveLine = memo(function LiveLine({ segment, query, selected, onSelect }: {
   segment: TranscriptSegment;
   query: string;
   selected: boolean;
-  active: boolean;
   onSelect: SelectLine;
 }) {
   return <TranscriptLine
@@ -41,7 +40,6 @@ const LiveLine = memo(function LiveLine({ segment, query, selected, active, onSe
     searchQuery={query}
     selection={isPickable(segment) ? {
       selected,
-      active,
       onPick: (kind) => onSelect(segment, kind),
       onQuickAsk: () => onSelect(segment, "ask"),
     } : undefined}
@@ -66,7 +64,6 @@ const LiveRows = memo(function LiveRows({ segments, query, selectedSet, onSelect
         segment={item.segment}
         query={query}
         selected={selectedSet.size > 0 && bubbleIds(item.segment).every((id) => selectedSet.has(id))}
-        active={selectedSet.size > 0}
         onSelect={onSelect}
       />
     ),
@@ -313,6 +310,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
         onWheel={cancelScrollAnimation}
         onTouchMove={cancelScrollAnimation}
         data-scroll-container
+        data-selecting={selectedSet.size > 0 || undefined}
         className={`live-transcript absolute inset-0 overflow-y-auto overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
       >
         {query && filteredSegments.length === 0 && (
@@ -332,7 +330,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           meetingStart={meetingStart}
         />
         {splitDrafts && rows.drafts.map((segment) => (
-          <LiveLine key={segment.id} segment={segment} query="" selected={false} active={false} onSelect={onSelect} />
+          <LiveLine key={segment.id} segment={segment} query="" selected={false} onSelect={onSelect} />
         ))}
       </div>
       {selectedIds.length > 0 && <SelectionBar count={selectedCount} />}

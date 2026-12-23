@@ -230,7 +230,16 @@ html[data-stealth-cursor="true"] * {
 }
 
 /* The panel width is independent of the window when the assistant is docked beside it. */
-.live-transcript { container: live-transcript / inline-size; }
+.live-transcript { container: live-transcript / inline-size; transition-property: none; }
+/* Only skip offscreen paint inside the fixed-width control. Keep the full text
+   and real row heights available to keyboard navigation and scroll anchoring. */
+.live-line-pick { content-visibility: auto; }
+.live-transcript[data-selecting] { scroll-padding-bottom: min(5rem, 45%); }
+.live-pick-indicator { opacity: 0; transition-property: none; }
+[data-selecting="true"] .live-pick-indicator { opacity: 0.7; }
+.live-line-pick[aria-checked="true"] .live-pick-indicator,
+.live-line:hover .live-pick-indicator,
+.live-line:focus-within .live-pick-indicator { opacity: 1; }
 .live-line-meta { min-height: 1.5rem; }
 .live-line-body { line-height: 1.4; }
 @container live-transcript (max-width: 22rem) {
