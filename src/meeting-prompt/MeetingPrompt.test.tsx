@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The prompt window's own connections: what the backend and the other windows tell it, and what it tells them.
@@ -169,6 +170,66 @@ describe("MeetingPrompt", () => {
     fireEvent.click(screen.getByRole("option", { name: /Team Meeting/ }));
     fireEvent.click(screen.getByRole("button", { name: /Start CueTrace/ }));
     expect(onStart).toHaveBeenLastCalledWith("Board review — Meeting 2026-10-23 15:02", "team_meeting");
+  });
+
+  it("only dismisses when Enter activates Dismiss", async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    const onDismiss = vi.fn();
+    render(<MeetingPrompt info={info()} onStart={onStart} onDismiss={onDismiss} />);
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("activates Start exactly once with Enter on its button", async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    render(<MeetingPrompt info={info()} onStart={onStart} onDismiss={() => {}} />);
+    const start = screen.getByRole("button", { name: /Start CueTrace/ });
+    act(() => start.focus());
+    expect(start).toHaveAttribute("aria-keyshortcuts", "Enter");
+    expect(start).toHaveAccessibleDescription(/listening and transcribing/);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    await user.keyboard("{Enter}");
+    expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses the remaining timeout across keyboard focus changes and resumes on exit", () => {
+    const onDismiss = vi.fn();
+    render(<MeetingPrompt info={info({}, 2)} onStart={() => {}} onDismiss={onDismiss} />);
+    act(() => vi.advanceTimersByTime(800));
+    const input = screen.getByLabelText("Meeting name");
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: "業務週ㄏ" } });
+    act(() => vi.advanceTimersByTime(3100));
+    expect(onDismiss).not.toHaveBeenCalled();
+    expect(input).toHaveValue("業務週ㄏ");
+
+    const button = screen.getByRole("button", { name: /Start CueTrace/ });
+    act(() => button.focus());
+    act(() => vi.advanceTimersByTime(3000));
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => button.blur());
+    act(() => vi.advanceTimersByTime(1100));
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(100));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("respects an Enter key already handled by the focused field", () => {
+    const onStart = vi.fn();
+    render(<MeetingPrompt info={info()} onStart={onStart} onDismiss={() => {}} />);
+    const input = screen.getByLabelText("Meeting name");
+    input.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onStart).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
   it("goes away after the timeout, but not while hovered; Escape dismisses", () => {
@@ -402,6 +463,23 @@ describe("MeetingPrompt workspaces", () => {
     fireEvent.click(screen.getByRole("option", { name: /Acme/ }));
     fireEvent.click(screen.getByRole("button", { name: /Start CueTrace/ }));
     expect(onStart).toHaveBeenCalledWith(expect.any(String), "team_meeting", "acme");
+  });
+
+  it("uses Enter to open and choose a workspace without starting a meeting", async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    const onDismiss = vi.fn();
+    render(<MeetingPrompt info={info()} onStart={onStart} onDismiss={onDismiss} />);
+    act(() => screen.getByRole("button", { name: "Workspace: General" }).focus());
+    await user.keyboard("{Enter}");
+    expect(onStart).not.toHaveBeenCalled();
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    await user.keyboard("{End}{Enter}");
+    expect(screen.getByRole("button", { name: "Workspace: Acme" })).toHaveFocus();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it("Escape closes the workspace list without dismissing the prompt", () => {

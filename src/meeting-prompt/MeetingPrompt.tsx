@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Play, X } from "lucide-react";
+import { Check, ChevronDown, CornerDownLeft, Play, X } from "lucide-react";
 import {
   dismissMeetingPrompt,
   endDetectedMeetingNow,
@@ -69,6 +69,7 @@ export function MeetingPrompt({
   const scenarios = useMeetingScenarios();
   const scenario = useScenarioStore((s) => s.resolveScenario(pickedScenario));
   const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
   const [menu, setMenu] = useState<MenuKind | null>(null);
   const menuOpen = menu !== null;
   const [focusIdx, setFocusIdx] = useState(0);
@@ -117,9 +118,9 @@ export function MeetingPrompt({
     if (menuOpen) optionRefs.current[focusIdx]?.focus();
   }, [focusIdx, menuOpen]);
 
-  // Unanswered: goes away after auto_dismiss_secs (paused while hovered or the menu is open).
+  // Keep the remaining time while the user is interacting by pointer or keyboard.
   const total = info.auto_dismiss_secs * 1000;
-  const paused = hovered || menuOpen;
+  const paused = hovered || focusWithin || menuOpen;
   const [left, setLeft] = useState(total);
   useEffect(() => {
     if (total <= 0 || paused) return;
@@ -146,8 +147,9 @@ export function MeetingPrompt({
         e.preventDefault();
         return;
       }
+      // Enter already clicks a focused button, including Dismiss and the two pickers.
       if (e.key === "Escape") onDismiss();
-      else if (e.key === "Enter" && e.target !== chevronRef.current) start();
+      else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) start();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -165,6 +167,10 @@ export function MeetingPrompt({
         className="relative"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocusWithin(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
+        }}
       >
         <div
           role="dialog"
@@ -201,19 +207,22 @@ export function MeetingPrompt({
                 placeholder={t("prompt.namePlaceholder", { app: meeting.app_name })}
                 aria-label={t("prompt.nameLabel")}
                 maxLength={120}
-                className="mt-0.5 w-full truncate bg-transparent text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/50 focus:outline-none"
+                className="mt-0.5 w-full truncate bg-transparent text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/50 ui-focus ui-focus-sm"
               />
             </div>
 
             {/* Split button: Start, and the meeting type behind the chevron */}
             <div className="flex shrink-0 items-stretch overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30">
-              <Tooltip content={<KeyActionTip name={t("prompt.start")} shortcut="Enter" effect={t("help.promptStart")} />}>
+              <Tooltip showOnFocus={false} content={<KeyActionTip name={t("prompt.start")} shortcut="Enter" effect={t("help.promptStart")} />}>
                 <button
                   type="button"
                   onClick={start}
-                  className="flex items-center gap-1.5 py-2 pl-3.5 pr-3 text-xs font-semibold transition-all duration-150 hover:brightness-110 active:scale-[0.97] cursor-pointer"
+                  aria-keyshortcuts="Enter"
+                  aria-description={t("help.promptStart")}
+                  className="group flex items-center gap-1.5 py-2 pl-3.5 pr-3 focus-visible:-outline-offset-2 focus-visible:outline-primary-foreground text-xs font-semibold transition-all duration-150 hover:brightness-110 active:scale-[0.97] cursor-pointer"
                 >
-                  <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                  <Play className="h-3 w-3 fill-current group-focus-visible:hidden" aria-hidden="true" />
+                  <CornerDownLeft className="hidden h-3 w-3 group-focus-visible:block" aria-hidden="true" />
                   {t("prompt.start")}
                 </button>
               </Tooltip>
@@ -224,7 +233,7 @@ export function MeetingPrompt({
                 aria-haspopup="listbox"
                 aria-expanded={menu === "scenario"}
                 aria-label={t("prompt.meetingTypeIs", { name: scenarioName })}
-                className={`flex w-7 items-center justify-center border-l border-primary-foreground/20 transition-colors cursor-pointer ${
+                className={`flex w-7 items-center justify-center border-l border-primary-foreground/20 focus-visible:-outline-offset-2 focus-visible:outline-primary-foreground transition-colors cursor-pointer ${
                   menu === "scenario" ? "bg-black/15" : "hover:bg-black/10"
                 }`}
               >
