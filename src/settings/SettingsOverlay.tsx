@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef, useId } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, useId, useMemo } from "react";
 import { isImeKey } from "../lib/ime";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useConfigStore } from "../stores/configStore";
@@ -130,7 +130,18 @@ interface SettingsOverlayProps {
 
 export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   const t = useT("settings");
-  const tabLabel = (id: SettingsTab) => t(`nav.tabs.${id}`);
+  // The finder, sidebar, modal and heading share one translated navigation model.
+  const { groups, tabs } = useMemo(() => {
+    const groups = TAB_GROUPS.map((group) => {
+      const label = t(`nav.groups.${group.id}`);
+      const items = group.items.map(({ id, icon }) => {
+        const description = t(`nav.intros.${id}`);
+        return { id, value: id, icon, label: t(`nav.tabs.${id}`), description, searchText: `${label} ${description}` };
+      });
+      return { id: group.id, label, items };
+    });
+    return { groups, tabs: groups.flatMap((group) => group.items) };
+  }, [t]);
   const setSettingsOpen = useMeetingStore((s) => s.setSettingsOpen);
   const setCurrentView = useMeetingStore((s) => s.setCurrentView);
   const previousView = useMeetingStore((s) => s.previousView);
@@ -196,13 +207,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
 
   const finder = (
     <SettingsFinder
-      options={TAB_GROUPS.flatMap((group) => group.items.map((tab) => {
-        const description = t(`nav.intros.${tab.id}`);
-        return {
-          value: tab.id, icon: tab.icon, label: tabLabel(tab.id), description,
-          searchText: `${t(`nav.groups.${group.id}`)} ${description}`,
-        };
-      }))}
+      options={tabs}
       onSelect={(id) => {
         const page = tabOrFallback(id);
         if (!page) return;
@@ -296,8 +301,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
     }
   }, [isModal, handleCloseModal, setCurrentView]);
 
-  const currentTabLabel = tabLabel(activeTab);
-  const currentTabIntro = t(`nav.intros.${activeTab}`);
+  const { label: currentTabLabel, description: currentTabIntro } = tabs.find((tab) => tab.id === activeTab)!;
 
 
   // ─── Modal mode: render as overlay dialog ───
@@ -343,8 +347,8 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
 
           {/* Tab Navigation (horizontal, uses flat list) */}
           <div className="flex shrink-0 border-b border-border/30 px-2 overflow-x-auto" role="tablist" data-activation="manual" onKeyDown={tabKeys} onBlur={resetTabStop} aria-label={t("nav.navLabel")}>
-            {ALL_TABS.map((tab) => (
-              <Tooltip key={tab.id} showOnFocus={activeTab !== tab.id} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
+            {tabs.map((tab) => (
+              <Tooltip key={tab.id} showOnFocus={activeTab !== tab.id} content={<><strong className="block">{tab.label}</strong>{tab.description}</>}>
                 <button
                   role="tab"
                   ref={activeTab === tab.id ? selectedTab : undefined}
@@ -364,7 +368,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
                     activeTab === tab.id ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
                   }`} />
                   {tab.icon}
-                  {tabLabel(tab.id)}
+                  {tab.label}
                 </button>
               </Tooltip>
             ))}
@@ -401,11 +405,11 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
 
         {/* Grouped Navigation */}
         <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-2 pb-1" role="tablist" aria-orientation="vertical" data-activation="manual" onKeyDown={tabKeys} onBlur={resetTabStop} aria-label={t("nav.navLabel")}>
-          {TAB_GROUPS.map((group, gi) => (
+          {groups.map((group, gi) => (
             <div key={group.id} className={gi > 0 ? "mt-3" : ""}>
               {/* Group label */}
               <div className="mb-1 px-3 flex items-center gap-2">
-                <TruncatedText text={t(`nav.groups.${group.id}`)} className="min-w-0 text-meta font-semibold uppercase tracking-wider text-muted-foreground/70" />
+                <TruncatedText text={group.label} className="min-w-0 text-meta font-semibold uppercase tracking-wider text-muted-foreground/70" />
                 <div className="flex-1 h-px bg-primary/10" />
               </div>
 
@@ -414,7 +418,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
                 {group.items.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
-                    <Tooltip key={tab.id} showOnFocus={!isActive} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
+                    <Tooltip key={tab.id} showOnFocus={!isActive} content={<><strong className="block">{tab.label}</strong>{tab.description}</>}>
                     <button
                       role="tab"
                       ref={activeTab === tab.id ? selectedTab : undefined}
@@ -438,7 +442,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
                       }`}>
                         {tab.icon}
                       </span>
-                      <TruncatedText text={tabLabel(tab.id)} className="min-w-0" />
+                      <TruncatedText bare text={tab.label} className="min-w-0" />
                     </button>
                     </Tooltip>
                   );

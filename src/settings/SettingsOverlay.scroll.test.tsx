@@ -41,6 +41,22 @@ afterEach(() => {
 /** The box that scrolls: the content area in the page layout, the panel in the small modal. */
 const scrollBox = () => screen.getByRole("tabpanel");
 
+it("presents a single full label and description when hovering a clipped tab name", async () => {
+  const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400);
+  try {
+    const user = userEvent.setup();
+    render(<SettingsOverlay />);
+    const tab = screen.getByRole("tab", { name: "Calendar" });
+    await user.hover(tab.querySelector("span:last-child")!);
+    const tip = await screen.findByRole("tooltip");
+    expect(tip).toHaveTextContent("Calendar");
+    expect(tip).toHaveTextContent(/upcoming meetings/i);
+    expect(tab).toHaveAttribute("aria-describedby", tip.id);
+  } finally {
+    width.mockRestore();
+  }
+});
+
 describe.each([
   ["page", false],
   ["modal", true],
