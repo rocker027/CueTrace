@@ -303,7 +303,9 @@ export function TestSearchDialog({ isOpen, onClose }: TestSearchDialogProps) {
         {/* Results */}
         {failed && <div role="alert" className="px-4 py-2 text-xs text-foreground">{t("common:clipboard.failed")}</div>}
         {copiedId && <div role="status" className="sr-only">{t("common:clipboard.copied")}</div>}
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto [overflow-wrap:anywhere]">
+        {/* Reserve the scrollbar before the first results arrive. WebKit can otherwise
+            lay out the results at the old width and add a horizontal scrollbar. */}
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-scroll [overflow-wrap:anywhere]">
           {!hasSearched && suggestions}
 
           {/* Error state */}
