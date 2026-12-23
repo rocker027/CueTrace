@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ActionItem, Meeting } from "../../lib/types";
@@ -10,6 +10,7 @@ vi.mock("@tauri-apps/plugin-store", () => ({
   load: async () => ({ set: async () => {}, get: async () => undefined, onKeyChange: async () => () => {} }),
 }));
 
+import * as ipc from "../../lib/ipc";
 import { useToastStore } from "../../stores/toastStore";
 import { ActionItemsTab } from "./ActionItemsTab";
 
@@ -39,6 +40,27 @@ afterEach(() => {
   cleanup();
   useToastStore.setState({ toasts: [] });
   vi.restoreAllMocks();
+});
+
+describe("editing action items", () => {
+  it("keeps a failed edit available without publishing it, then saves once on retry", async () => {
+    const user = userEvent.setup();
+    const save = vi.spyOn(ipc, "saveMeetingActionItems").mockRejectedValueOnce(new Error("disk")).mockResolvedValue(undefined);
+    const update = vi.fn();
+    render(<ActionItemsTab meeting={meeting(items)} extraction={extraction()} onItemsUpdated={update} />);
+    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    const input = screen.getByRole("textbox");
+    await user.clear(input);
+    await user.type(input, "Send revised notes{Enter}");
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(update).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox")).toHaveValue("Send revised notes");
+    expect(useToastStore.getState().toasts.map(t => t.type)).toEqual(["error"]);
+    await user.click(screen.getByRole("button", { name: "Save edit" }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith([{ ...items[0], text: "Send revised notes" }, items[1]]));
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
 });
 
 describe("copying the action list", () => {

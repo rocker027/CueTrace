@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ActionItemRow } from "./ActionItemsTab";
@@ -23,6 +23,25 @@ function renderRow(onEdit = vi.fn()) {
 }
 
 describe("ActionItemRow", () => {
+  it("lets keyboard users cancel without saving on Tab or Enter during composition", async () => {
+    const user = userEvent.setup();
+    const onEdit = renderRow();
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const field = screen.getByRole("textbox");
+    await user.clear(field);
+    await user.type(field, "New text");
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    expect(onEdit).not.toHaveBeenCalled();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Save edit" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Cancel edit" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus();
+    expect(screen.getByText(item.text)).toBeVisible();
+  });
+
   it("throws the edit away when the X is clicked", async () => {
     const user = userEvent.setup();
     const onEdit = renderRow();

@@ -72,6 +72,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<MeetingTab>("transcript");
   const [focusAskInput, setFocusAskInput] = useState(false);
+  const [savingActions, setSavingActions] = useState(false);
   // Only this open meeting keeps the question. Typing never rerenders the transcript.
   const questionDraft = useRef({ meetingId, text: "" });
   const [expandedInteraction, setExpandedInteraction] = useState<string | null>(null);
@@ -703,7 +704,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
           },
           onExtractActions: () => {
             setActiveTab("actions");
-            if (!actionExtraction.isExtracting) {
+            if (!actionExtraction.isExtracting && !savingActions) {
               guardedExtraction.extract();
             }
           },
@@ -834,6 +835,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
           <ActionItemsTab
             meeting={meeting}
             extraction={guardedExtraction}
+            savingElsewhere={savingActions}
+            onSavingChange={setSavingActions}
             onItemsUpdated={(items) =>
               setMeeting((prev) => (prev ? { ...prev, action_items: items } : prev))
             }

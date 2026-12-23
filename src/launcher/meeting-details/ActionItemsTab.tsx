@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import { isImeKey } from "../../lib/ime";
 import type { Meeting, ActionItem } from "../../lib/types";
 import type { ActionItemsExtractionState } from "../../hooks/useActionItemsExtraction";
 import { updateActionItem, deleteActionItem, saveMeetingActionItems } from "../../lib/ipc";
@@ -24,7 +25,6 @@ import {
   Pencil,
   Trash2,
   Check,
-  Download,
   Copy,
 } from "lucide-react";
 
@@ -32,6 +32,8 @@ interface ActionItemsTabProps {
   meeting: Meeting;
   extraction: ActionItemsExtractionState;
   onItemsUpdated: (items: ActionItem[]) => void;
+  savingElsewhere?: boolean;
+  onSavingChange?: (saving: boolean) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -47,12 +49,14 @@ export function ActionItemRow({
   onDragStart,
   onDragEnd,
   isDragTarget,
+  busy = false,
 }: {
   item: ActionItem;
   assignee?: { display_name: string; color?: string };
   meetingStartMs: number;
   onToggle: (id: string, completed: boolean) => void;
-  onEdit: (id: string, text: string) => void;
+  onEdit: (id: string, text: string) => void | Promise<boolean>;
+  busy?: boolean;
   onDelete: (id: string) => void;
   onDragStart: (e: React.DragEvent, id: string) => void;
   onDragEnd: () => void;
@@ -64,20 +68,39 @@ export function ActionItemRow({
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(item.text);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const returnToEdit = useRef(false);
+  const submitting = useRef(false);
 
   useEffect(() => {
     if (editing) {
       inputRef.current?.focus();
       inputRef.current?.select();
+    } else if (returnToEdit.current) {
+      returnToEdit.current = false;
+      editButton.current?.focus();
     }
   }, [editing]);
 
-  const handleSave = () => {
-    const trimmed = editText.trim();
-    if (trimmed && trimmed !== item.text) {
-      onEdit(item.id, trimmed);
-    }
+  const closeEditor = () => {
+    returnToEdit.current = !!editor.current?.contains(document.activeElement);
     setEditing(false);
+  };
+
+  const handleSave = async () => {
+    if (submitting.current || busy) return;
+    const trimmed = editText.trim();
+    if (!trimmed || trimmed === item.text) {
+      closeEditor();
+      return;
+    }
+    submitting.current = true;
+    try {
+      if (await onEdit(item.id, trimmed) !== false) closeEditor();
+    } finally {
+      submitting.current = false;
+    }
   };
 
   const relativeMs = relMs(item.timestamp_ms, meetingStartMs);
@@ -91,9 +114,7 @@ export function ActionItemRow({
       draggable={!editing}
       onDragStart={(e) => onDragStart(e, item.id)}
       onDragEnd={onDragEnd}
-      className={`group flex items-start gap-1.5 rounded-xl px-2 py-2.5 transition-colors hover:bg-secondary/20 ${
-        ""
-      } ${isDragTarget ? "border-t-2 border-primary/40" : "border-t-2 border-transparent"}`}
+      className={`group flex items-start gap-1.5 rounded-xl px-2 py-2.5 transition-colors hover:bg-secondary/20 ${isDragTarget ? "border-t-2 border-primary/40" : "border-t-2 border-transparent"}`}
     >
       {/* Drag handle */}
       <div className="mt-0.5 shrink-0 cursor-grab text-muted-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity active:cursor-grabbing">
@@ -102,8 +123,10 @@ export function ActionItemRow({
 
       {/* Checkbox */}
       <button
-        onClick={() => onToggle(item.id, !item.completed)}
-        className="mt-0.5 shrink-0 text-muted-foreground/50 hover:text-primary transition-colors cursor-pointer"
+        onClick={() => !busy && onToggle(item.id, !item.completed)}
+        aria-disabled={busy}
+        aria-pressed={item.completed}
+        className="ui-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-primary transition-colors cursor-pointer"
         aria-label={item.completed ? t("actions.markIncomplete") : t("actions.markComplete")}
       >
         {item.completed ? (
@@ -116,31 +139,47 @@ export function ActionItemRow({
       {/* Content */}
       <div className="min-w-0 flex-1">
         {editing ? (
-          <div className="flex items-center gap-1.5">
+          <div
+            ref={editor}
+            className="flex items-center gap-1.5"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) void handleSave();
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== "Escape") return;
+              e.stopPropagation();
+              if (isImeKey(e.nativeEvent)) return;
+              if (e.key === "Enter" && e.target !== inputRef.current) return;
+              e.preventDefault();
+              if (submitting.current || busy) return;
+              if (e.key === "Enter") void handleSave();
+              else closeEditor();
+            }}
+          >
             <input
               ref={inputRef}
               type="text"
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSave();
-                if (e.key === "Escape") { setEditText(item.text); setEditing(false); }
-              }}
-              onBlur={handleSave}
-              className="flex-1 rounded-md border border-border/30 bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-primary/20"
+              aria-label={t("actions.edit")}
+              readOnly={busy}
+              className="min-w-0 flex-1 rounded-md border border-border/30 bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-primary/20"
             />
             <button
+              aria-disabled={busy}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={handleSave}
               aria-label={t("actions.saveEdit")}
-              className="rounded p-0.5 text-success hover:bg-success/10 cursor-pointer"
+              className="ui-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-success hover:bg-success/10 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" />
             </button>
             <button
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => { setEditText(item.text); setEditing(false); }}
+              aria-disabled={busy}
+              onClick={() => { if (!submitting.current && !busy) closeEditor(); }}
               aria-label={t("actions.cancelEdit")}
-              className="rounded p-0.5 text-muted-foreground hover:bg-secondary cursor-pointer"
+              className="ui-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -148,8 +187,8 @@ export function ActionItemRow({
         ) : (
           <Tooltip content={t("actions.doubleClickEdit")}>
             <p
-              onDoubleClick={() => { setEditText(item.text); setEditing(true); }}
-              className={`text-sm leading-relaxed text-foreground/80 cursor-default ${
+              onDoubleClick={() => { if (!busy) { setEditText(item.text); setEditing(true); } }}
+              className={`text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground/80 cursor-default ${
                 item.completed ? "line-through text-muted-foreground/50" : ""
               }`}
             >
@@ -158,13 +197,14 @@ export function ActionItemRow({
           </Tooltip>
         )}
         {showMeta && !editing && (
-          <div className="mt-1 flex items-center gap-2 text-[10px] text-muted-foreground/40">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground/40">
             {hasTimestamp && (
               <Tooltip content={t("actions.seek")} disabled={!isPlaying}>
                 <button
                   type="button"
                   onClick={() => { if (isPlaying) seekToTimestamp(item.timestamp_ms); }}
-                  className={`tabular-nums transition-colors ${isPlaying ? "cursor-pointer hover:text-primary" : "cursor-default"}`}
+                  disabled={!isPlaying}
+                  className={`ui-focus min-h-6 min-w-6 tabular-nums transition-colors ${isPlaying ? "cursor-pointer hover:text-primary" : "cursor-default"}`}
                 >
                   {formatTimestamp(relativeMs)}
                 </button>
@@ -172,7 +212,7 @@ export function ActionItemRow({
             )}
             {hasTimestamp && hasAssignee && <span>&middot;</span>}
             {hasAssignee && (
-              <span className="flex items-center gap-1 font-medium text-muted-foreground/60">
+              <span className="flex min-w-0 items-center gap-1 [overflow-wrap:anywhere] font-medium text-muted-foreground">
                 <span
                   className="inline-block h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: assignee.color ?? "#6b7280" }}
@@ -184,13 +224,15 @@ export function ActionItemRow({
         )}
       </div>
 
-      {/* Actions — visible on hover */}
+      {/* Keep actions visible while the keyboard is in this row. */}
       {!editing && (
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
           <Tooltip content={t("actions.edit")}>
             <button
-              onClick={() => { setEditText(item.text); setEditing(true); }}
-              className="rounded-md p-1 text-muted-foreground/30 hover:text-foreground/60 hover:bg-secondary/30 transition-colors cursor-pointer"
+              ref={editButton}
+              aria-disabled={busy}
+              onClick={() => { if (!busy) { setEditText(item.text); setEditing(true); } }}
+              className="ui-focus inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground/60 hover:bg-secondary/30 transition-colors cursor-pointer"
               aria-label={t("actions.edit")}
             >
               <Pencil className="h-3 w-3" />
@@ -198,8 +240,9 @@ export function ActionItemRow({
           </Tooltip>
           <Tooltip content={t("actions.delete")}>
             <button
-              onClick={() => onDelete(item.id)}
-              className="rounded-md p-1 text-muted-foreground/30 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+              aria-disabled={busy}
+              onClick={() => !busy && onDelete(item.id)}
+              className="ui-focus inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
               aria-label={t("actions.delete")}
             >
               <Trash2 className="h-3 w-3" />
@@ -218,6 +261,8 @@ export function ActionItemsTab({
   meeting,
   extraction,
   onItemsUpdated,
+  savingElsewhere = false,
+  onSavingChange,
 }: ActionItemsTabProps) {
   const t = useT("meeting");
   const items = meeting.action_items ?? [];
@@ -235,49 +280,48 @@ export function ActionItemsTab({
   const hasLlm = !!llmModel || isCliAgent(llmProvider);
   const completedCount = items.filter((i) => i.completed).length;
 
-  // Toggle completion
-  const handleToggle = useCallback(
-    async (itemId: string, completed: boolean) => {
-      const prev = items;
-      onItemsUpdated(items.map((a) => a.id === itemId ? { ...a, completed } : a));
-      try {
-        await updateActionItem(itemId, completed);
-      } catch {
-        onItemsUpdated(prev);
-      }
-    },
-    [items, onItemsUpdated]
-  );
+  // Editing or moving an item writes the entire list. Keep it stable until the write settles.
+  const [writing, setWriting] = useState(false);
+  const pending = useRef(false);
+  const busy = writing || savingElsewhere;
 
-  // Inline edit
-  const handleEdit = useCallback(
-    async (itemId: string, newText: string) => {
-      const updated = items.map((a) => a.id === itemId ? { ...a, text: newText } : a);
-      onItemsUpdated(updated);
-      try {
-        const itemsWithMeetingId = updated.map((a) => ({ ...a, meeting_id: meeting.id }));
-        await saveMeetingActionItems(meeting.id, JSON.stringify(itemsWithMeetingId));
-      } catch {
-        showToast(i18n.t("meeting:actions.saveFailed"), "error");
-      }
-    },
-    [items, meeting.id, onItemsUpdated]
-  );
+  const save = useCallback(async (
+    next: ActionItem[],
+    commit: () => Promise<void>,
+    failure: string,
+  ) => {
+    if (busy || pending.current) return false;
+    pending.current = true;
+    setWriting(true);
+    onSavingChange?.(true);
+    try {
+      await commit();
+      onItemsUpdated(next);
+      return true;
+    } catch {
+      showToast(failure, "error");
+      return false;
+    } finally {
+      pending.current = false;
+      setWriting(false);
+      onSavingChange?.(false);
+    }
+  }, [busy, onItemsUpdated, onSavingChange]);
 
-  // Delete
-  const handleDelete = useCallback(
-    async (itemId: string) => {
-      const prev = items;
-      onItemsUpdated(items.filter((a) => a.id !== itemId));
-      try {
-        await deleteActionItem(itemId);
-      } catch {
-        onItemsUpdated(prev);
-        showToast(i18n.t("meeting:actions.deleteFailed"), "error");
-      }
-    },
-    [items, onItemsUpdated]
-  );
+  const replaceItems = useCallback((next: ActionItem[], failure: string) =>
+    save(next, () => saveMeetingActionItems(
+      meeting.id, JSON.stringify(next.map((item) => ({ ...item, meeting_id: meeting.id }))),
+    ), failure), [meeting.id, save]);
+
+  const handleToggle = (id: string, completed: boolean) =>
+    save(items.map((item) => item.id === id ? { ...item, completed } : item),
+      () => updateActionItem(id, completed), t("actions.saveFailed"));
+
+  const handleEdit = (id: string, text: string) =>
+    replaceItems(items.map((item) => item.id === id ? { ...item, text } : item), t("actions.saveFailed"));
+
+  const handleDelete = (id: string) =>
+    save(items.filter((item) => item.id !== id), () => deleteActionItem(id), t("actions.deleteFailed"));
 
   // Drag & drop reorder — container-level handlers for reliability
   const findItemId = (el: HTMLElement | null): string | null => {
@@ -397,17 +441,17 @@ export function ActionItemsTab({
   // ---- Has items ---- //
   if (items.length > 0) {
     return (
-      <div className="p-3">
+      <div className="p-3" aria-busy={busy}>
         {/* Header bar */}
         <div className="mb-2 flex items-center justify-between px-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
+          <span className="text-xs font-semibold text-muted-foreground">
             {t("actions.completed", { done: completedCount, total: items.length })}
           </span>
           <div className="flex items-center gap-1">
             <Tooltip content={t("actions.copyTip")}>
               <button
                 onClick={handleExport}
-                className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-muted-foreground/40 hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
+                className="ui-focus flex min-h-7 items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
               >
                 <Copy className="h-3 w-3" />
                 {t("actions.copy")}
@@ -417,8 +461,8 @@ export function ActionItemsTab({
               <span className="inline-flex">
                 <button
                   onClick={handleReextract}
-                  disabled={isOtherStreaming || extraction.isExtracting}
-                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-muted-foreground/40 hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-30 cursor-pointer"
+                  disabled={busy || isOtherStreaming || extraction.isExtracting}
+                  className="ui-focus flex min-h-7 items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-30 cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   {t("actions.reextract")}
@@ -452,6 +496,7 @@ export function ActionItemsTab({
                 item={item}
                 assignee={speaker ? { display_name: speakerDisplayName(speaker.display_name, t, speaker.id), color: speaker.color } : undefined}
                 meetingStartMs={meetingStartMs}
+                busy={busy}
                 onToggle={handleToggle}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
