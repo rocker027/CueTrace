@@ -5,6 +5,7 @@ import { memo, useLayoutEffect, useEffect, useRef, useCallback, useMemo } from "
 import { isImeKey } from "../lib/ime";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { useMeetingStore } from "../stores/meetingStore";
+import { useTranscriptFollow } from "./useTranscriptFollow";
 import { TranscriptMeters } from "./TranscriptMeters";
 import { TranscriptLine } from "./TranscriptLine";
 import { TopicSectionDivider } from "./TopicSectionDivider";
@@ -15,7 +16,7 @@ import { NoTranscriptBanner } from "./NoTranscriptBanner";
 import { ThemSourceNotice } from "./ThemSourceNotice";
 import { SelectionBar } from "./SelectionBar";
 import {
-  announceRefused, askAboutSelection, bubbleIds, isPickable, pickBubble,
+  announceRefused, askAboutSelection, bubbleIds, isPickable, linesOnScreen, pickBubble,
   type PickKind,
 } from "../lib/transcriptSelection";
 import { Mic, Search, X } from "lucide-react";
@@ -23,6 +24,7 @@ import { ReadingSettings } from "./ReadingSettings";
 import type { TopicSection, TranscriptSegment } from "../lib/types";
 import { useT } from "../i18n";
 import { Tooltip } from "../ui";
+import { focusIsVisible } from "../ui/focusIsVisible";
 import { transcriptRows, type TranscriptRows } from "./transcriptRows";
 
 export { TranscriptTabMeters } from "./TranscriptMeters";
@@ -75,9 +77,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   const segments = useTranscriptStore((s) => s.segments);
   const searchQuery = useTranscriptStore((s) => s.searchQuery);
   const query = searchQuery.trim().toLowerCase();
-  const autoScroll = useTranscriptStore((s) => s.autoScroll);
   const setSearchQuery = useTranscriptStore((s) => s.setSearchQuery);
-  const setAutoScroll = useTranscriptStore((s) => s.setAutoScroll);
   const selectedIds = useTranscriptStore((s) => s.selectedSegmentIds);
   const setSelectedIds = useTranscriptStore((s) => s.setSelectedSegmentIds);
   const clearSelection = useTranscriptStore((s) => s.clearSelection);
@@ -97,96 +97,10 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
     if (selectedIds.length === 0) anchorId.current = null;
   }, [selectedIds]);
   const isRecording = useMeetingStore((s) => s.isRecording);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const { scrollRef, contentRef, handleScroll, cancelScrollAnimation, autoScroll, setAutoScroll } =
+    useTranscriptFollow(segments, query, selectedIds.length > 0);
   const searchRef = useRef<HTMLInputElement>(null);
-  const scrollAnimRef = useRef<number>(0);
-  const isAnimatingRef = useRef(false);
-
-  // Momentum-based smooth scroll — exponential deceleration for a buttery feel
-  const scrollToBottom = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    cancelAnimationFrame(scrollAnimRef.current);
-
-    const target = el.scrollHeight - el.clientHeight;
-    const start = el.scrollTop;
-    const distance = target - start;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      el.scrollTop = target;
-      isAnimatingRef.current = false;
-      return;
-    }
-    if (Math.abs(distance) < 2) {
-      isAnimatingRef.current = false;
-      return;
-    }
-
-    isAnimatingRef.current = true;
-    const duration = Math.min(400, Math.max(150, Math.abs(distance) * 0.8));
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Exponential ease-out: fast start, gentle deceleration
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.scrollTop = start + distance * eased;
-      if (progress < 1) {
-        scrollAnimRef.current = requestAnimationFrame(step);
-      } else {
-        isAnimatingRef.current = false;
-      }
-    };
-    scrollAnimRef.current = requestAnimationFrame(step);
-  }, []);
-
-  // Cancel scroll animation on unmount
-  useEffect(() => {
-    return () => {
-      cancelAnimationFrame(scrollAnimRef.current);
-      isAnimatingRef.current = false;
-    };
-  }, []);
-
-  // Auto-scroll to bottom when new segments arrive (if autoScroll is on)
-  useEffect(() => {
-    if (query || !autoScroll) {
-      cancelAnimationFrame(scrollAnimRef.current);
-      isAnimatingRef.current = false;
-    } else if (segments.length > 0) {
-      scrollToBottom();
-    }
-  }, [segments, autoScroll, scrollToBottom, query]);
-
-  useLayoutEffect(() => {
-    if (query && scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [query]);
-
-  // Cancel programmatic animation when user manually scrolls (wheel/touch)
-  const cancelScrollAnimation = useCallback(() => {
-    if (isAnimatingRef.current) {
-      cancelAnimationFrame(scrollAnimRef.current);
-      isAnimatingRef.current = false;
-    }
-  }, []);
-
-  // Detect manual scroll: if user scrolls up, pause auto-scroll.
-  // If they scroll back to the bottom, resume it.
-  // Ignores scroll events during programmatic animation to prevent false triggers.
-  const handleScroll = useCallback(() => {
-    if (isAnimatingRef.current || query || selectedIds.length) return;
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const isAtBottom =
-      Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight) < 30;
-
-    if (isAtBottom && !autoScroll) {
-      setAutoScroll(true);
-    } else if (!isAtBottom && autoScroll) {
-      setAutoScroll(false);
-    }
-  }, [autoScroll, setAutoScroll, query, selectedIds]);
+  const focusedPick = useRef<{ button: HTMLElement; id: string; meetingId?: string } | null>(null);
 
   // Merge consecutive same-speaker finals (never across the edge of the picked lines),
   // keep interims separate at the end
@@ -203,7 +117,16 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   useLayoutEffect(() => {
     previous.current = rows;
     visible.current = filteredSegments;
-  }, [rows, filteredSegments]);
+
+    // Selection changes and speaker corrections can merge the focused row into its
+    // predecessor. Only look for a replacement when the original control went away.
+    const pick = focusedPick.current;
+    if (!pick || pick.button.isConnected) return;
+    focusedPick.current = null;
+    if (pick.meetingId !== meetingId || document.activeElement !== document.body) return;
+    const line = linesOnScreen([pick.id]).find((row) => contentRef.current?.contains(row));
+    line?.querySelector<HTMLElement>('[role="checkbox"]')?.focus();
+  }, [rows, filteredSegments, meetingId, contentRef]);
 
   const onSelect = useCallback<SelectLine>((target, kind) => {
     const current = useTranscriptStore.getState();
@@ -307,8 +230,27 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        onWheel={cancelScrollAnimation}
+        onFocusCapture={({ target }) => {
+          const id = target.closest<HTMLElement>("[data-segment-id]")?.dataset.segmentId;
+          // Pause before a queued resize or animation can scroll the focused line away.
+          if (id && autoScroll && !query && focusIsVisible(target)) {
+            cancelScrollAnimation();
+            setAutoScroll(false);
+          }
+          focusedPick.current = id && target.matches('[role="checkbox"]') ? { button: target, id, meetingId } : null;
+        }}
+        onBlurCapture={({ target }) => {
+          const pick = focusedPick.current;
+          if (pick?.button !== target) return;
+          // A removal can fire blur before React's layout effects run.
+          queueMicrotask(() => {
+            if (focusedPick.current === pick) focusedPick.current = null;
+          });
+        }}
         onTouchMove={cancelScrollAnimation}
+        onKeyDown={(event) => {
+          if (!isImeKey(event.nativeEvent) && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) cancelScrollAnimation();
+        }}
         data-scroll-container
         data-selecting={selectedSet.size > 0 || undefined}
         className={`live-transcript absolute inset-0 overflow-y-auto overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
@@ -321,17 +263,19 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
             </button>
           </div>
         )}
-        <LiveRows
-          segments={splitDrafts ? rows.confirmed : filteredSegments}
-          query={query}
-          selectedSet={selectedSet}
-          onSelect={onSelect}
-          chapters={chapters}
-          meetingStart={meetingStart}
-        />
-        {splitDrafts && rows.drafts.map((segment) => (
-          <LiveLine key={segment.id} segment={segment} query="" selected={false} onSelect={onSelect} />
-        ))}
+        <div ref={contentRef}>
+          <LiveRows
+            segments={splitDrafts ? rows.confirmed : filteredSegments}
+            query={query}
+            selectedSet={selectedSet}
+            onSelect={onSelect}
+            chapters={chapters}
+            meetingStart={meetingStart}
+          />
+          {splitDrafts && rows.drafts.map((segment) => (
+            <LiveLine key={segment.id} segment={segment} query="" selected={false} onSelect={onSelect} />
+          ))}
+        </div>
       </div>
       {selectedIds.length > 0 && <SelectionBar count={selectedCount} />}
       </div>
@@ -345,10 +289,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
       {/* Auto-scroll paused indicator */}
       {!autoScroll && !query && segments.length > 0 && (
         <button
-          onClick={() => {
-            setAutoScroll(true);
-            scrollToBottom();
-          }}
+          onClick={() => setAutoScroll(true)}
           className="mx-auto mb-1.5 rounded-full bg-primary/10 px-4 py-1 text-meta font-medium text-primary shadow-sm transition-colors hover:bg-primary/20 fade-in-up"
         >
           {t("transcriptPanel.scrollLatest")}

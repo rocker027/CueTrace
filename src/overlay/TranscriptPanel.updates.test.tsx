@@ -55,6 +55,17 @@ afterEach(async () => {
   events.handlers.clear();
 });
 
+function watchResizes() {
+  const watched = new Map<Element, () => void>();
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(private notify: () => void) {}
+    observe(el: Element) { watched.set(el, this.notify); }
+    disconnect() { watched.forEach((fn, el) => { if (fn === this.notify) watched.delete(el); }); }
+  });
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  return watched;
+}
+
 describe("recording updates", () => {
   it("a meter tick changes its reading without committing any transcript row", () => {
     render(<TranscriptPanel />);
@@ -162,5 +173,246 @@ describe("recording updates", () => {
     act(() => useTranslationStore.getState().addTranslation({ segment_id: "b", translated_text: "你好" } as TranslationResult));
     expect(screen.getByText("你好")).toBeVisible();
     expect(events.commits).toEqual(["b"]);
+  });
+
+  it.each(["checkbox", "bookmark"] as const)("keeps keyboard focus in view across a queued resize (%s)", (kind) => {
+    const watched = watchResizes();
+    try {
+      useTranscriptStore.setState({ autoScroll: true });
+      const view = render(<TranscriptPanel />);
+      const scroller = view.container.querySelector<HTMLElement>("[data-scroll-container]")!;
+      let viewport = 360;
+      Object.defineProperties(scroller, {
+        scrollHeight: { value: 1200 },
+        clientHeight: { get: () => viewport },
+      });
+      const resize = watched.get(scroller)!;
+      act(resize);
+      expect(scroller.scrollTop).toBe(840);
+      const first = kind === "checkbox" ? screen.getAllByRole("checkbox")[0]
+        : screen.getAllByRole("button", { name: /^Bookmark this line/ })[0];
+      viewport = 260;
+      // Moving to a line above the viewport scrolls it into view before the resize callback.
+      scroller.scrollTop = 0;
+      act(() => first.focus());
+      fireEvent.scroll(scroller);
+      act(resize);
+      expect(first).toHaveFocus();
+      expect(scroller.scrollTop).toBe(0);
+      expect(useTranscriptStore.getState().autoScroll).toBe(false);
+      act(() => useTranscriptStore.getState().appendSegment(line("c", 16000)));
+      expect(scroller.scrollTop).toBe(0);
+      fireEvent.click(screen.getByRole("button", { name: "Scroll to latest" }));
+      expect(scroller.scrollTop).toBe(940);
+      expect(useTranscriptStore.getState().autoScroll).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps following when the pointer focuses a bookmark", () => {
+    useTranscriptStore.setState({ autoScroll: true });
+    render(<TranscriptPanel />);
+    const button = screen.getAllByRole("button", { name: /^Bookmark this line/ })[0];
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, "matches").mockImplementation((selector) => selector !== ":focus-visible" && matches(selector));
+    act(() => button.focus());
+    expect(button).toHaveFocus();
+    expect(useTranscriptStore.getState().autoScroll).toBe(true);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("protects keyboard reading when the focus selector is unsupported", () => {
+    useTranscriptStore.setState({ autoScroll: true });
+    render(<TranscriptPanel />);
+    const button = screen.getAllByRole("button", { name: /^Bookmark this line/ })[0];
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, "matches").mockImplementation((selector) => {
+      if (selector === ":focus-visible") throw new DOMException("Unsupported selector", "SyntaxError");
+      return matches(selector);
+    });
+    act(() => button.focus());
+    expect(button).toHaveFocus();
+    expect(useTranscriptStore.getState().autoScroll).toBe(false);
+    expect(screen.getByRole("tooltip")).toBeVisible();
+  });
+
+  it("keeps one wheel listener per scroller across pauses and searches, releasing it on removal", () => {
+    useTranscriptStore.setState({ autoScroll: true });
+    const view = render(<TranscriptPanel />);
+    const scroller = () => view.container.querySelector<HTMLElement>("[data-scroll-container]")!;
+    const el = scroller();
+    const add = vi.spyOn(el, "addEventListener");
+    const remove = vi.spyOn(el, "removeEventListener");
+    const up = { deltaY: -120, cancelable: true };
+    const position = (node: HTMLElement) => {
+      Object.defineProperties(node, { scrollHeight: { value: 900 }, clientHeight: { value: 300 } });
+      node.scrollTop = 600;
+    };
+    position(el);
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    expect(useTranscriptStore.getState().autoScroll).toBe(false);
+    expect(fireEvent.wheel(el, up)).toBe(true);
+    expect(el.scrollTop).toBe(600);
+    act(() => useTranscriptStore.setState({ selectedSegmentIds: [], autoScroll: true, searchQuery: "Line" }));
+    el.scrollTop = 200;
+    expect(fireEvent.wheel(el, up)).toBe(true);
+    expect(el.scrollTop).toBe(200);
+    act(() => useTranscriptStore.getState().setSearchQuery(""));
+    expect(scroller()).toBe(el);
+    expect(el.scrollTop).toBe(600);
+    expect(add.mock.calls.filter(([name]) => name === "wheel")).toHaveLength(0);
+    expect(remove.mock.calls.filter(([name]) => name === "wheel")).toHaveLength(0);
+
+    act(() => useTranscriptStore.setState({ segments: [] }));
+    expect(remove.mock.calls.filter(([name]) => name === "wheel")).toHaveLength(1);
+    expect(fireEvent.wheel(el, up)).toBe(true);
+    act(() => useTranscriptStore.setState({ segments: [line("c", 10000)] }));
+    const next = scroller();
+    expect(next).not.toBe(el);
+    position(next);
+    expect(fireEvent.wheel(next, up)).toBe(false);
+    expect(next.scrollTop).toBe(480);
+    act(() => useTranscriptStore.getState().setAutoScroll(true));
+    view.unmount();
+    expect(fireEvent.wheel(next, up)).toBe(true);
+    expect(useTranscriptStore.getState().autoScroll).toBe(true);
+  });
+
+  it("hands the second upward step back to the browser even before React commits the pause", () => {
+    useTranscriptStore.setState({ autoScroll: true });
+    const { container } = render(<TranscriptPanel />);
+    const el = container.querySelector<HTMLElement>("[data-scroll-container]")!;
+    Object.defineProperties(el, { scrollHeight: { value: 900 }, clientHeight: { value: 300 } });
+    el.scrollTop = 600;
+    const wheel = () => el.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, cancelable: true }));
+    act(() => {
+      expect(wheel()).toBe(false);
+      expect(wheel()).toBe(true);
+    });
+    expect(el.scrollTop).toBe(480);
+    expect(useTranscriptStore.getState().autoScroll).toBe(false);
+  });
+
+  it("releases the blocking wheel listener while reading or searching in Chromium and resumes it once", () => {
+    const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Chrome/149.0 Safari/537.36 Edg/149.0");
+    try {
+      const { container, unmount } = render(<TranscriptPanel />);
+      const el = container.querySelector<HTMLElement>("[data-scroll-container]")!;
+      Object.defineProperties(el, { scrollHeight: { value: 900 }, clientHeight: { value: 300 } });
+      const add = vi.spyOn(el, "addEventListener");
+      const remove = vi.spyOn(el, "removeEventListener");
+      const up = { deltaY: -120, cancelable: true };
+      el.scrollTop = 600;
+      expect(fireEvent.wheel(el, up)).toBe(true);
+      act(() => useTranscriptStore.getState().setAutoScroll(true));
+      expect(fireEvent.wheel(el, up)).toBe(false);
+      expect(el.scrollTop).toBe(480);
+      expect(remove.mock.calls.filter(([name]) => name === "wheel")).toHaveLength(1);
+      expect(fireEvent.wheel(el, up)).toBe(true);
+      act(() => useTranscriptStore.getState().setAutoScroll(true));
+      act(() => useTranscriptStore.getState().setSearchQuery("Line"));
+      expect(remove.mock.calls.filter(([name]) => name === "wheel")).toHaveLength(2);
+      el.scrollTop = 200;
+      expect(fireEvent.wheel(el, up)).toBe(true);
+      act(() => useTranscriptStore.getState().setSearchQuery(""));
+      const listeners = add.mock.calls.filter(([name]) => name === "wheel");
+      expect(listeners).toHaveLength(3);
+      unmount();
+      expect(remove.mock.calls.filter(([name]) => name === "wheel").map(([, fn]) => fn))
+        .toEqual(listeners.map(([, fn]) => fn));
+    } finally {
+      ua.mockRestore();
+    }
+  });
+
+  it("keeps an upward wheel step even if a follow update was queued in the same frame", () => {
+    const watched = watchResizes();
+    try {
+      useTranscriptStore.setState({ autoScroll: true });
+      const view = render(<TranscriptPanel />);
+      const el = view.container.querySelector<HTMLElement>("[data-scroll-container]")!;
+      let height = 900;
+      Object.defineProperties(el, {
+        scrollHeight: { get: () => height },
+        clientHeight: { value: 300 },
+      });
+      const resize = watched.get(el)!;
+      act(resize);
+      expect(el.scrollTop).toBe(600);
+      const up = { deltaY: -120, cancelable: true };
+      for (const native of [{ ctrlKey: true }, { shiftKey: true }, { deltaMode: 1 }, { deltaX: 200 }, { cancelable: false }]) {
+        expect(fireEvent.wheel(el, { ...up, ...native })).toBe(true);
+        expect(el.scrollTop).toBe(600);
+      }
+      height += 60;
+      expect(fireEvent.wheel(el, up)).toBe(false);
+      act(resize);
+      expect(useTranscriptStore.getState().autoScroll).toBe(false);
+      expect(el.scrollTop).toBe(480);
+      expect(fireEvent.wheel(el, up)).toBe(true); // The browser owns the rest of the gesture.
+      expect(el.scrollTop).toBe(480);
+      el.scrollTop = 660;
+      fireEvent.scroll(el);
+      expect(useTranscriptStore.getState().autoScroll).toBe(true);
+      expect(fireEvent.wheel(el, { ...up, deltaY: 120 })).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("follows a late translation and a resized panel, but stays put while reading older lines", () => {
+    const watched = watchResizes();
+    try {
+      useTranscriptStore.setState({ autoScroll: true });
+      const view = render(<TranscriptPanel />);
+      const scroller = view.container.querySelector<HTMLElement>("[data-scroll-container]")!;
+      let height = 1000;
+      let viewport = 300;
+      Object.defineProperties(scroller, {
+        scrollHeight: { get: () => height },
+        clientHeight: { get: () => viewport },
+      });
+      const resize = watched.get(scroller);
+      const content = [...watched.keys()].find((el) => el !== scroller && el.contains(screen.getByText("Line b")));
+      expect(resize).toBeDefined();
+      expect(content).toBeDefined();
+      act(() => resize!());
+      expect(scroller.scrollTop).toBe(700);
+      act(() => useTranslationStore.getState().addTranslation({ segment_id: "b", translated_text: "晚到的翻譯" } as TranslationResult));
+      height += 80;
+      act(() => watched.get(content!)!());
+      expect(scroller.scrollTop).toBe(780);
+      viewport = 210;
+      // A resize may arrive between the last scroll write and its scroll event.
+      fireEvent.scroll(scroller);
+      expect(useTranscriptStore.getState().autoScroll).toBe(true);
+      act(() => resize!());
+      expect(scroller.scrollTop).toBe(870);
+      // The browser clamped scrollTop when the lines rewrapped. Another line arrived
+      // before either resize notification and before the queued scroll event.
+      scroller.scrollTop = 510;
+      height = 785;
+      fireEvent.scroll(scroller);
+      expect(useTranscriptStore.getState().autoScroll).toBe(true);
+      act(() => resize!());
+      expect(scroller.scrollTop).toBe(575);
+      height = 1080;
+      act(() => resize!());
+      scroller.scrollTop = 220;
+      fireEvent.scroll(scroller);
+      expect(useTranscriptStore.getState().autoScroll).toBe(false);
+      expect(watched.has(scroller)).toBe(false);
+      height += 100;
+      act(() => resize!()); // A delayed observer notification after pause is harmless.
+      expect(scroller.scrollTop).toBe(220);
+      fireEvent.click(screen.getByRole("button", { name: "Scroll to latest" }));
+      expect(scroller.scrollTop).toBe(970);
+      expect(watched.has(scroller)).toBe(true);
+      view.unmount();
+      expect(watched.size).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

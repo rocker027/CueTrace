@@ -201,6 +201,38 @@ describe("merged bubbles and arriving speech", () => {
     expect(bubble("First Second").getAttribute("data-selected")).toBe("true");
   });
 
+  it.each(["pick", "unpick", "correction"] as const)("follows the focused checkbox into a merged row (%s)", (change) => {
+    const a = segment("a", "First", 1000);
+    const b = segment("b", "Second", 2000);
+    useTranscriptStore.setState({ segments: change === "pick" ? [a] : change === "unpick" ? [b] : [a, { ...b, speaker_id: "other" }] });
+    render(<TranscriptPanel />);
+    if (change !== "correction") {
+      fireEvent.click(circle());
+      act(() => useTranscriptStore.setState({ segments: [a, b] }));
+    }
+    const focused = circle(1);
+    act(() => focused.focus());
+    if (change === "correction") act(() => useTranscriptStore.getState().updateInterimSegment(b));
+    else fireEvent.click(focused);
+    expect(focused).not.toBeInTheDocument();
+    expect(bubble("First Second")).toBeVisible();
+    expect(ids()).toEqual(change === "pick" ? ["a", "b"] : []);
+    expect(circle()).toHaveFocus();
+  });
+
+  it("does not take focus back from the search field when the old checkbox disappears", () => {
+    const a = segment("a", "First", 1000);
+    const b = segment("b", "Second", 2000);
+    useTranscriptStore.setState({ segments: [a, { ...b, speaker_id: "other" }] });
+    render(<TranscriptPanel />);
+    act(() => circle(1).focus());
+    const search = screen.getByRole("textbox");
+    act(() => search.focus());
+    act(() => useTranscriptStore.getState().updateInterimSegment(b));
+    expect(bubble("First Second")).toBeVisible();
+    expect(search).toHaveFocus();
+  });
+
   it("keeps the selection while new lines arrive and drops a line that is removed", () => {
     render(<TranscriptPanel />);
     fireEvent.click(circle(0));
