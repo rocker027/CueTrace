@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
+import { transcriptPattern } from "../lib/transcriptPattern";
 import type { MergedSegment } from "../lib/mergeSegments";
 
 export interface SearchMatch {
@@ -33,9 +34,7 @@ export function useTranscriptSearch(rows: readonly MergedSegment[], original = f
 
   const matches = useMemo(() => {
     if (!query.trim()) return [];
-    // Literal, non-overlapping matches in the original string. Lowercasing the whole
-    // string would shift UTF-16 offsets after letters such as uppercase dotted I.
-    const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+    const pattern = transcriptPattern(query);
     const result: SearchMatch[] = [];
     rows.forEach((row, segmentIndex) => {
       if (row.hidden || row.removed) return;

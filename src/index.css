@@ -235,6 +235,9 @@ html[data-stealth-cursor="true"] * {
    and real row heights available to keyboard navigation and scroll anchoring. */
 .live-line-pick { content-visibility: auto; }
 .live-transcript[data-selecting] { scroll-padding-bottom: min(5rem, 45%); }
+/* Keep controls mounted, but fully remove nonmatches from layout and focus.
+   Toggling content-visibility on each row made repeated searches stall in WebKit. */
+.live-line[aria-hidden="true"] { display: none; }
 .live-pick-indicator { opacity: 0; transition-property: none; }
 [data-selecting="true"] .live-pick-indicator { opacity: 0.7; }
 .live-line-pick[aria-checked="true"] .live-pick-indicator,
@@ -259,7 +262,9 @@ html[data-stealth-cursor="true"] * {
   .live-line-body { width: 100%; }
 }
 
-.transcript-line-enter { animation: ui-fade-in 140ms var(--ui-ease) both; }
+/* Keep the button's hit area and accessible name without laying out every
+   invisible icon when clearing a search in a long meeting. */
+.live-line:not(:hover):not(:focus-within) .live-bookmark > svg { display: none; }
 
 /* Audio level bar: spring-like transition */
 .audio-bar-spring {

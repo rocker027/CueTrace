@@ -7,6 +7,7 @@ import { isImeKey } from "../lib/ime";
 import { Tooltip } from "../ui/Tooltip";
 import { TruncatedText } from "../ui/TruncatedText";
 import { useT } from "../i18n";
+import { HighlightedText, SearchableLine } from "./TranscriptSearch";
 import { ActionTip } from "./ActionTip";
 import { readableOn, readingTextColor, useIsLight } from "../lib/themeText";
 import { useState, useRef } from "react";
@@ -26,8 +27,6 @@ import { meetingBase, relMs } from "../lib/time";
 
 interface TranscriptLineProps {
   segment: TranscriptSegment;
-  /** Optional search query to highlight matches */
-  searchQuery?: string;
   /** Present on a line you can pick (a final one): its select circle and the gestures. */
   selection?: LineSelection;
 }
@@ -56,7 +55,7 @@ function pickKind(e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }):
  * - Confidence underline when confidenceHighlightEnabled and below threshold
  * - Hover state showing full timestamp with milliseconds
  */
-export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLineProps) {
+export function TranscriptLine({ segment, selection }: TranscriptLineProps) {
   const t = useT("overlay");
   const ids = bubbleIds(segment);
   const [isEditing, setIsEditing] = useState(false);
@@ -201,48 +200,6 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
       ? segment.pending_text.slice(segment.text.length)
       : null;
 
-  // Highlight search matches in text
-  const renderText = () => {
-    const text = segment.text;
-
-    if (!searchQuery || searchQuery.trim().length === 0) {
-      return <span>{text}</span>;
-    }
-
-    const query = searchQuery.trim().toLowerCase();
-    const lowerText = text.toLowerCase();
-    const parts: React.ReactNode[] = [];
-    let lastIndex = 0;
-    let matchIndex = lowerText.indexOf(query, lastIndex);
-
-    while (matchIndex !== -1) {
-      // Text before match
-      if (matchIndex > lastIndex) {
-        parts.push(
-          <span key={`t-${lastIndex}`}>{text.slice(lastIndex, matchIndex)}</span>
-        );
-      }
-      // Highlighted match
-      parts.push(
-        <span
-          key={`m-${matchIndex}`}
-          className="rounded-sm bg-highlight/30 px-0.5 text-highlight"
-        >
-          {text.slice(matchIndex, matchIndex + query.length)}
-        </span>
-      );
-      lastIndex = matchIndex + query.length;
-      matchIndex = lowerText.indexOf(query, lastIndex);
-    }
-
-    // Remaining text after last match
-    if (lastIndex < text.length) {
-      parts.push(<span key={`t-${lastIndex}`}>{text.slice(lastIndex)}</span>);
-    }
-
-    return <>{parts}</>;
-  };
-
   const hasHoverTranslation = displayMode === "hover" && !!translation;
   const detail = (
     <>
@@ -259,10 +216,10 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
   );
 
   return (
-    <div
+    <SearchableLine
       tabIndex={-1}
-      data-segment-id={segment.id}
-      data-segment-ids={selection ? ids.join(" ") : undefined}
+      segment={segment}
+      pickIds={selection ? ids.join(" ") : undefined}
       data-selected={selection ? selection.selected : undefined}
       // A plain click and a plain drag are left to the text (select, copy). Ctrl/Cmd or
       // Shift pick the line, so the browser must not also extend a text range.
@@ -283,7 +240,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         window.getSelection()?.removeAllRanges();
         selection.onQuickAsk();
       } : undefined}
-      className={`group live-line relative flex items-start gap-2.5 rounded-lg ${selection ? "pl-6" : "pl-2"} pr-6 py-1.5 transition-colors duration-100 border-l-[3px] transcript-line-enter ${selection?.selected ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-accent/25"}`}
+      className={`group live-line relative flex items-start gap-2.5 rounded-lg ${selection ? "pl-6" : "pl-2"} pr-6 py-1.5 transition-colors duration-100 border-l-[3px] ${selection?.selected ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-accent/25"}`}
       style={{ borderLeftColor: isBookmarked ? 'hsl(var(--primary))' : isPending ? "transparent" : `${speakerHex}66` }}
       onContextMenu={handleContextMenu}
     >
@@ -415,7 +372,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           }`}
           style={{ fontSize: `${transcriptFontSize}px`, color: segment.is_final ? readingTextColor(transcriptTextColor) : undefined }}
         >
-          {renderText()}
+          <HighlightedText text={segment.text} />
           {pendingTail && (
             <span className="italic text-muted-foreground">
               {pendingTail}
@@ -462,7 +419,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         >
           <button
             onClick={handleToggleBookmark}
-            className="-m-1 rounded p-1.5 hover:bg-accent/50 transition-colors ui-focus"
+            className="live-bookmark ui-focus -m-1 grid h-6 w-6 place-items-center rounded hover:bg-accent/50 transition-colors"
             aria-label={isBookmarked ? t("transcriptLine.removeBookmarkLine", { speaker: speakerLabel, time: bookmarkTime }) : t("transcriptLine.bookmarkLine", { speaker: speakerLabel, time: bookmarkTime })}
           >
             <BookmarkIcon className={`h-3 w-3 ${isBookmarked ? "fill-primary text-primary" : "text-muted-foreground/40"}`} aria-hidden="true" />
@@ -480,6 +437,6 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           onClose={() => setContextMenu(null)}
         />
       )}
-    </div>
+    </SearchableLine>
   );
 }

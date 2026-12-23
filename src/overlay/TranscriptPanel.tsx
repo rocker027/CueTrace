@@ -7,6 +7,8 @@ import { useTranscriptStore } from "../stores/transcriptStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useTranscriptFollow } from "./useTranscriptFollow";
 import { TranscriptMeters } from "./TranscriptMeters";
+import { transcriptPattern } from "../lib/transcriptPattern";
+import { TranscriptSearch } from "./TranscriptSearch";
 import { TranscriptLine } from "./TranscriptLine";
 import { TopicSectionDivider } from "./TopicSectionDivider";
 import { withChapters } from "./chapterDividers";
@@ -31,15 +33,13 @@ export { TranscriptTabMeters } from "./TranscriptMeters";
 
 type SelectLine = (target: TranscriptSegment, kind: PickKind | "ask") => void;
 
-const LiveLine = memo(function LiveLine({ segment, query, selected, onSelect }: {
+const LiveLine = memo(function LiveLine({ segment, selected, onSelect }: {
   segment: TranscriptSegment;
-  query: string;
   selected: boolean;
   onSelect: SelectLine;
 }) {
   return <TranscriptLine
     segment={segment}
-    searchQuery={query}
     selection={isPickable(segment) ? {
       selected,
       onPick: (kind) => onSelect(segment, kind),
@@ -49,22 +49,21 @@ const LiveLine = memo(function LiveLine({ segment, query, selected, onSelect }: 
 });
 
 // While the speaker is still talking, the whole confirmed portion can stay mounted as-is.
-const LiveRows = memo(function LiveRows({ segments, query, selectedSet, onSelect, chapters, meetingStart }: {
+const LiveRows = memo(function LiveRows({ segments, filtering, selectedSet, onSelect, chapters, meetingStart }: {
   segments: TranscriptSegment[];
-  query: string;
+  filtering: boolean;
   selectedSet: Set<string>;
   onSelect: SelectLine;
   chapters: TopicSection[];
   meetingStart?: string;
 }) {
-  return withChapters(segments, query ? [] : chapters, meetingStart ? new Date(meetingStart).getTime() : null).map((item) =>
+  return withChapters(segments, filtering ? [] : chapters, meetingStart ? new Date(meetingStart).getTime() : null).map((item) =>
     item.kind === "chapter" ? (
       <TopicSectionDivider key={`chapter-${item.section.id}`} section={item.section} />
     ) : (
       <LiveLine
         key={item.segment.id}
         segment={item.segment}
-        query={query}
         selected={selectedSet.size > 0 && bubbleIds(item.segment).every((id) => selectedSet.has(id))}
         onSelect={onSelect}
       />
@@ -76,7 +75,8 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   const t = useT("overlay");
   const segments = useTranscriptStore((s) => s.segments);
   const searchQuery = useTranscriptStore((s) => s.searchQuery);
-  const query = searchQuery.trim().toLowerCase();
+  const query = searchQuery.trim();
+  const pattern = useMemo(() => query ? transcriptPattern(query) : null, [query]);
   const setSearchQuery = useTranscriptStore((s) => s.setSearchQuery);
   const selectedIds = useTranscriptStore((s) => s.selectedSegmentIds);
   const setSelectedIds = useTranscriptStore((s) => s.setSelectedSegmentIds);
@@ -110,9 +110,9 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   const selectedCount = useMemo(() => selectedSet.size === 0 ? 0 :
     rows.confirmed.filter((row) => bubbleIds(row).some((id) => selectedSet.has(id))).length, [rows.confirmed, selectedSet]);
   const splitDrafts = !query && chapters.length === 0;
-  const filteredSegments = useMemo(() => query
-    ? rows.all.filter((s) => s.text.toLowerCase().includes(query))
-    : rows.all, [query, rows.all]);
+  const filteredSegments = useMemo(() => pattern
+    ? rows.all.filter((s) => s.text.search(pattern) >= 0)
+    : rows.all, [pattern, rows.all]);
   const visible = useRef(filteredSegments);
   useLayoutEffect(() => {
     previous.current = rows;
@@ -225,7 +225,8 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
         {!short && !searchQuery && <ReadingSettings panel="transcript" />}
       </div>
 
-      {/* Transcript lines — relative+absolute breaks out of flex min-height */}
+      {/* Reserve the scrollbar even for short searches. WebKit otherwise wraps rows at
+          the old width when the list grows and clips the right edge of the bookmark. */}
       <div className="relative flex-1 min-h-0">
       <div
         ref={scrollRef}
@@ -253,7 +254,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
         }}
         data-scroll-container
         data-selecting={selectedSet.size > 0 || undefined}
-        className={`live-transcript absolute inset-0 overflow-y-auto overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
+        className={`live-transcript absolute inset-0 overflow-y-scroll overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
       >
         {query && filteredSegments.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
@@ -264,17 +265,19 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           </div>
         )}
         <div ref={contentRef}>
-          <LiveRows
-            segments={splitDrafts ? rows.confirmed : filteredSegments}
-            query={query}
-            selectedSet={selectedSet}
-            onSelect={onSelect}
-            chapters={chapters}
-            meetingStart={meetingStart}
-          />
-          {splitDrafts && rows.drafts.map((segment) => (
-            <LiveLine key={segment.id} segment={segment} query="" selected={false} onSelect={onSelect} />
-          ))}
+          <TranscriptSearch.Provider value={pattern}>
+            <LiveRows
+              segments={splitDrafts ? rows.confirmed : rows.all}
+              filtering={!!pattern}
+              selectedSet={selectedSet}
+              onSelect={onSelect}
+              chapters={chapters}
+              meetingStart={meetingStart}
+            />
+            {splitDrafts && rows.drafts.map((segment) => (
+              <LiveLine key={segment.id} segment={segment} selected={false} onSelect={onSelect} />
+            ))}
+          </TranscriptSearch.Provider>
         </div>
       </div>
       {selectedIds.length > 0 && <SelectionBar count={selectedCount} />}

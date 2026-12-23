@@ -5,6 +5,7 @@ import { useMeetingStore } from "../stores/meetingStore";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { useTranslationStore } from "../stores/translationStore";
 import { useConfigStore } from "../stores/configStore";
+import indexCss from "../index.css?raw";
 import { TranscriptPanel, TranscriptTabMeters } from "./TranscriptPanel";
 
 const events = vi.hoisted(() => ({
@@ -151,6 +152,92 @@ describe("recording updates", () => {
       expect(events.commits).toEqual([id]);
     }
     expect(screen.getByText("Changed b").closest("[data-segment-id]")).toBe(last);
+  });
+
+  it("highlights literal matches at the original offsets after a dotted I or an emoji", () => {
+    const text = "İstanbul 🧭 [Q]+ and [q]+.";
+    useTranscriptStore.setState({ segments: [{ ...line("a", 0), text }, line("b", 8000)] });
+    const { container } = render(<TranscriptPanel />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "  [q]+ " } });
+    expect(Array.from(container.querySelectorAll("mark"), (m) => m.textContent)).toEqual(["[Q]+", "[q]+"]);
+    expect(container.querySelector("[data-segment-id] .live-line-body")?.textContent).toBe(text);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  });
+
+  it("immediately removes filtered controls from accessibility queries and restores them on clear", () => {
+    const { container } = render(<TranscriptPanel />);
+    const input = screen.getByRole("textbox");
+    const [a, b] = container.querySelectorAll(".live-line");
+    fireEvent.change(input, { target: { value: "Line b" } });
+    expect(a).toHaveAttribute("aria-hidden", "true");
+    expect(b).not.toHaveAttribute("aria-hidden");
+    fireEvent.change(input, { target: { value: "No match" } });
+    expect(b).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(a).not.toHaveAttribute("aria-hidden");
+    expect(b).not.toHaveAttribute("aria-hidden");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+  });
+
+  it("keeps filtered lines out of layout and jump targets, even after a correction", () => {
+    const style = document.createElement("style");
+    style.textContent = indexCss;
+    document.head.append(style);
+    try {
+      const { container } = render(<TranscriptPanel />);
+      const [first, second] = container.querySelectorAll<HTMLElement>(".live-line");
+      const input = screen.getByRole("textbox");
+      fireEvent.change(input, { target: { value: "Line b" } });
+      expect(first).not.toBeVisible();
+      expect(first).not.toHaveAttribute("data-segment-id");
+      expect(first).not.toHaveAttribute("data-segment-ids");
+      expect(second).toBeVisible();
+      act(() => useTranscriptStore.getState().updateInterimSegment({ ...line("b", 8000), text: "Corrected" }));
+      expect(second).not.toBeVisible();
+      expect(container.querySelector("[data-segment-id], [data-segment-ids]")).toBeNull();
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(first).toBeVisible();
+      expect(second).toBeVisible();
+      expect(second).toHaveAttribute("data-segment-id", "b");
+      expect(second).toHaveTextContent("Corrected");
+    } finally {
+      style.remove();
+    }
+  });
+
+  it("returns to the paused reading position and reuses controls after a search", () => {
+    const { container } = render(<TranscriptPanel />);
+    const input = screen.getByRole("textbox");
+    const box = container.querySelector<HTMLElement>("[data-scroll-container]")!;
+    const [first] = screen.getAllByRole("checkbox");
+    box.scrollTop = 412;
+    fireEvent.scroll(box);
+    fireEvent.change(input, { target: { value: "Line b" } });
+    expect(box.scrollTop).toBe(0);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    act(() => useTranscriptStore.getState().appendSegment(line("c", 20000)));
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(box.scrollTop).toBe(412);
+    expect(screen.getAllByRole("checkbox")[0]).toBe(first);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(input).toHaveFocus();
+  });
+
+  it("keeps hidden rows out of range selection, including new and corrected lines", () => {
+    const view = render(<TranscriptPanel />);
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "Hit" } });
+    act(() => {
+      const transcript = useTranscriptStore.getState();
+      transcript.updateInterimSegment({ ...line("a", 0), text: "First hit" });
+      transcript.appendSegment({ ...line("c", 16000), text: "Next hit" });
+    });
+    const [first, last] = screen.getAllByRole("checkbox");
+    fireEvent.click(first);
+    fireEvent.click(last, { shiftKey: true });
+    expect(useTranscriptStore.getState().selectedSegmentIds).toEqual(["a", "c"]);
+    expect(view.container.querySelectorAll("[data-segment-ids]")).toHaveLength(2);
   });
 
   it("keeps focus and only commits the row being checked or unchecked", () => {
@@ -415,4 +502,27 @@ describe("recording updates", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+it("restores readable text immediately on clearing a search and flashing a citation", () => {
+  const style = document.createElement("style");
+  style.textContent = indexCss;
+  document.head.append(style);
+  try {
+    const { container } = render(<TranscriptPanel />);
+    const input = screen.getByRole("textbox");
+    const first = container.querySelector<HTMLElement>('[data-segment-id="a"]')!;
+    const bookmark = screen.getAllByRole("button", { name: /Bookmark this line/ })[0];
+    fireEvent.change(input, { target: { value: "Line b" } });
+    expect(first).not.toBeVisible();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(first).toBeVisible();
+    expect(getComputedStyle(first).animation).not.toContain("ui-fade-in");
+    first.classList.add("transcript-line-flash");
+    expect(getComputedStyle(first).animation).not.toContain("ui-fade-in");
+    expect(getComputedStyle(first).animation).toContain("transcript-line-flash");
+    expect(screen.getAllByRole("button", { name: /Bookmark this line/ })[0]).toBe(bookmark);
+  } finally {
+    style.remove();
+  }
 });
