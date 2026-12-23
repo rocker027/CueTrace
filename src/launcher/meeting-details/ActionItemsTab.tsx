@@ -13,7 +13,7 @@ import { speakerDisplayName } from "../../lib/displayNames";
 import { relMs } from "../../lib/time";
 import { isCliAgent } from "../../lib/cliAgents";
 import i18n, { useT } from "../../i18n";
-import { ConfirmDialog, Tooltip } from "../../ui";
+import { ConfirmDialog, Menu, Tooltip } from "../../ui";
 import {
   CheckSquare,
   Square,
@@ -50,6 +50,9 @@ export function ActionItemRow({
   onDragEnd,
   isDragTarget,
   busy = false,
+  onMove,
+  canMoveUp,
+  canMoveDown,
 }: {
   item: ActionItem;
   assignee?: { display_name: string; color?: string };
@@ -57,6 +60,9 @@ export function ActionItemRow({
   onToggle: (id: string, completed: boolean) => void;
   onEdit: (id: string, text: string) => void | Promise<boolean>;
   busy?: boolean;
+  onMove?: (id: string, direction: -1 | 1) => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
   onDelete: (id: string) => void;
   onDragStart: (e: React.DragEvent, id: string) => void;
   onDragEnd: () => void;
@@ -111,15 +117,39 @@ export function ActionItemRow({
   return (
     <div
       data-item-id={item.id}
-      draggable={!editing}
+      draggable={!editing && !busy && !!onMove}
       onDragStart={(e) => onDragStart(e, item.id)}
       onDragEnd={onDragEnd}
       className={`group flex items-start gap-1.5 rounded-xl px-2 py-2.5 transition-colors hover:bg-secondary/20 ${isDragTarget ? "border-t-2 border-primary/40" : "border-t-2 border-transparent"}`}
     >
-      {/* Drag handle */}
-      <div className="mt-0.5 shrink-0 cursor-grab text-muted-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity active:cursor-grabbing">
-        <GripVertical className="h-4 w-4" />
-      </div>
+      {onMove && (
+        <Menu
+          label={t("talkingPoints:list.reorderName")}
+          items={[
+            { id: "up", label: t("talkingPoints:list.moveUp"), disabled: !canMoveUp || busy, onSelect: () => onMove(item.id, -1) },
+            { id: "down", label: t("talkingPoints:list.moveDown"), disabled: !canMoveDown || busy, onSelect: () => onMove(item.id, 1) },
+          ]}
+          renderTrigger={(props) => (
+            <button
+              {...props}
+              type="button"
+              aria-label={t("talkingPoints:list.reorder", { title: item.text })}
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              aria-disabled={busy || editing}
+              className="ui-focus inline-flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-secondary active:cursor-grabbing"
+              onClick={() => { if (!busy && !editing) props.onClick(); }}
+              onKeyDown={(e) => {
+                if (isImeKey(e.nativeEvent) || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (!busy && !editing) onMove(item.id, e.key === "ArrowUp" ? -1 : 1);
+              }}
+            >
+              <GripVertical className="h-4 w-4" />
+            </button>
+          )}
+        />
+      )}
 
       {/* Checkbox */}
       <button
@@ -284,6 +314,7 @@ export function ActionItemsTab({
   const [writing, setWriting] = useState(false);
   const pending = useRef(false);
   const busy = writing || savingElsewhere;
+  const [moveNotice, setMoveNotice] = useState("");
 
   const save = useCallback(async (
     next: ActionItem[],
@@ -322,6 +353,21 @@ export function ActionItemsTab({
 
   const handleDelete = (id: string) =>
     save(items.filter((item) => item.id !== id), () => deleteActionItem(id), t("actions.deleteFailed"));
+
+  const move = useCallback(async (from: number, to: number) => {
+    if (from < 0 || to < 0 || to >= items.length || from === to) return;
+    const next = [...items];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    if (await replaceItems(next, t("actions.reorderFailed"))) {
+      setMoveNotice(t("talkingPoints:list.movedTo", { title: moved.text, position: to + 1, total: items.length }));
+    }
+  }, [items, replaceItems, t]);
+
+  const handleMove = (id: string, direction: -1 | 1) => {
+    const from = items.findIndex(item => item.id === id);
+    void move(from, from + direction);
+  };
 
   // Drag & drop reorder — container-level handlers for reliability
   const findItemId = (el: HTMLElement | null): string | null => {
@@ -362,19 +408,9 @@ export function ActionItemsTab({
       const toIdx = items.findIndex((a) => a.id === toId);
       if (fromIdx === -1 || toIdx === -1) return;
 
-      const reordered = [...items];
-      const [moved] = reordered.splice(fromIdx, 1);
-      reordered.splice(toIdx, 0, moved);
-      onItemsUpdated(reordered);
-
-      try {
-        const itemsWithMeetingId = reordered.map((a) => ({ ...a, meeting_id: meeting.id }));
-        await saveMeetingActionItems(meeting.id, JSON.stringify(itemsWithMeetingId));
-      } catch {
-        showToast(i18n.t("meeting:actions.reorderFailed"), "error");
-      }
+      await move(fromIdx, toIdx);
     },
-    [items, meeting.id, onItemsUpdated]
+    [items, move]
   );
 
   const handleDragEnd = useCallback(() => {
@@ -442,6 +478,7 @@ export function ActionItemsTab({
   if (items.length > 0) {
     return (
       <div className="p-3" aria-busy={busy}>
+        <span role="status" className="sr-only">{moveNotice}</span>
         {/* Header bar */}
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-xs font-semibold text-muted-foreground">
@@ -488,7 +525,7 @@ export function ActionItemsTab({
           onDragOver={handleContainerDragOver}
           onDrop={handleContainerDrop}
         >
-          {items.map((item) => {
+          {items.map((item, index) => {
             const speaker = meeting.speakers?.find((s) => s.id === item.assignee_speaker_id);
             return (
               <ActionItemRow
@@ -497,6 +534,9 @@ export function ActionItemsTab({
                 assignee={speaker ? { display_name: speakerDisplayName(speaker.display_name, t, speaker.id), color: speaker.color } : undefined}
                 meetingStartMs={meetingStartMs}
                 busy={busy}
+                onMove={items.length > 1 ? handleMove : undefined}
+                canMoveUp={index > 0}
+                canMoveDown={index < items.length - 1}
                 onToggle={handleToggle}
                 onEdit={handleEdit}
                 onDelete={handleDelete}

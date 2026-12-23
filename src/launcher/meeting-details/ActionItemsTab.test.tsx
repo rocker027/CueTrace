@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -43,6 +44,34 @@ afterEach(() => {
 });
 
 describe("editing action items", () => {
+  it("moves a row with arrows and the menu, skips the boundary and serializes writes", async () => {
+    const user = userEvent.setup();
+    const save = vi.spyOn(ipc, "saveMeetingActionItems").mockResolvedValue(undefined);
+    let finish!: () => void;
+    save.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    const toggle = vi.spyOn(ipc, "updateActionItem").mockResolvedValue(undefined);
+    function Checklist() {
+      const [current, setCurrent] = useState(items);
+      return <ActionItemsTab meeting={meeting(current)} extraction={extraction()} onItemsUpdated={setCurrent} />;
+    }
+    render(<Checklist />);
+    const grip = screen.getByRole("button", { name: /Reorder Email the client/ });
+    grip.focus();
+    await user.keyboard("{ArrowUp}");
+    expect(save).not.toHaveBeenCalled();
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    await user.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(toggle).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(save.mock.calls[0][1])).toEqual([items[1], items[0]].map(i => ({ ...i, meeting_id: "m1" })));
+    await act(async () => finish());
+    expect(screen.getByRole("status")).toHaveTextContent("Email the client moved to position 2 of 2");
+    await user.click(grip);
+    await user.click(screen.getByRole("menuitem", { name: "Move up" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(save.mock.calls[1][1])).toEqual(items.map(i => ({ ...i, meeting_id: "m1" })));
+  });
+
   it("keeps a failed edit available without publishing it, then saves once on retry", async () => {
     const user = userEvent.setup();
     const save = vi.spyOn(ipc, "saveMeetingActionItems").mockRejectedValueOnce(new Error("disk")).mockResolvedValue(undefined);
