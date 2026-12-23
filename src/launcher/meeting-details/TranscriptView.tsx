@@ -25,6 +25,7 @@ import { TranscriptRow, type RowEditing } from "./TranscriptRow";
 import { remoteKeyOf, remoteSpeakerColor } from "../../lib/speakerLabels";
 import { remoteSpeakerDisplayName, speakerDisplayName, speakerSideDisplayLabel } from "../../lib/displayNames";
 import i18n, { useT } from "../../i18n";
+import type { UpdateBookmarks } from "./BookmarksTab";
 import { ActionTip } from "./ActionTip";
 
 interface TranscriptViewProps {
@@ -44,7 +45,7 @@ interface TranscriptViewProps {
   /** Meeting ID for IPC bookmark mutations */
   meetingId?: string;
   /** Callback to update parent state after bookmark mutations */
-  onBookmarksChanged?: (bookmarks: MeetingBookmark[]) => void;
+  onBookmarksChanged?: UpdateBookmarks;
   /** Raw segment index to scroll to (from speaker timeline / bookmark navigation) */
   initialScrollToIndex?: number | null;
   /** Called after the initial scroll is handled */
@@ -229,15 +230,21 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     if (idx !== undefined) scrollToMergedIndex(idx);
   });
 
-  // Build bookmark lookup by segment_id
-  const bookmarkBySegment = useMemo(() => {
+  // A bookmark can point at any utterance in a merged row. Show and act
+  // on the same one, in transcript order regardless of the bookmark list.
+  const bookmarkFor = useMemo(() => {
     const map = new Map<string, MeetingBookmark>();
     if (bookmarks) {
       for (const b of bookmarks) {
         if (b.segment_id) map.set(b.segment_id, b);
       }
     }
-    return map;
+    return (row: MergedSegment) => {
+      for (const id of row.originalIds) {
+        const bookmark = map.get(id);
+        if (bookmark) return bookmark;
+      }
+    };
   }, [bookmarks]);
 
   // Build speaker lookup from saved speakers for label/color resolution
@@ -339,56 +346,38 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     return map;
   }, [search.matches]);
 
-  // Bookmark handlers (IPC-based for past meetings)
-  const handleToggleBookmark = useCallback(async (seg: TranscriptSegment) => {
-    if (!meetingId || !onBookmarksChanged) return;
-    const existing = seg.id ? bookmarkBySegment.get(seg.id) : undefined;
-    if (existing) {
-      try {
+  // Apply each completion to the current list. Other rows or tabs may have changed meanwhile.
+  const pendingBookmarks = useRef(new Set<string>());
+  const changeBookmark = useCallback(async (seg: MergedSegment, action: "toggle" | "note") => {
+    if (!meetingId || !onBookmarksChanged || pendingBookmarks.current.has(seg.id)) return;
+    pendingBookmarks.current.add(seg.id);
+    const existing = bookmarkFor(seg);
+    try {
+      if (existing && action === "toggle") {
         await deleteMeetingBookmark(existing.id);
-        onBookmarksChanged((bookmarks ?? []).filter(b => b.id !== existing.id));
-      } catch (err) {
-        console.error("[TranscriptView] Delete bookmark failed:", err);
-        showToast(i18n.t("meetingTranscript:view.toast.removeBookmarkFailed"), "error");
-      }
-    } else {
-      const newBookmark: MeetingBookmark = {
-        id: crypto.randomUUID(),
-        timestamp_ms: seg.timestamp_ms,
-        segment_id: seg.id,
-        created_at: new Date().toISOString(),
-      };
-      try {
-        await addMeetingBookmark(JSON.stringify({ ...newBookmark, meeting_id: meetingId }));
-        onBookmarksChanged([...(bookmarks ?? []), newBookmark]);
-      } catch (err) {
-        console.error("[TranscriptView] Add bookmark failed:", err);
-        showToast(i18n.t("meetingTranscript:view.toast.addBookmarkFailed"), "error");
-      }
-    }
-  }, [meetingId, bookmarks, bookmarkBySegment, onBookmarksChanged]);
-
-  const handleAddNote = useCallback(async (seg: TranscriptSegment) => {
-    if (!meetingId || !onBookmarksChanged) return;
-    let bm = seg.id ? bookmarkBySegment.get(seg.id) : undefined;
-    if (!bm) {
-      bm = {
-        id: crypto.randomUUID(),
-        timestamp_ms: seg.timestamp_ms,
-        segment_id: seg.id,
-        created_at: new Date().toISOString(),
-      };
-      try {
-        await addMeetingBookmark(JSON.stringify({ ...bm, meeting_id: meetingId }));
-        onBookmarksChanged([...(bookmarks ?? []), bm]);
-      } catch (err) {
-        console.error("[TranscriptView] Add bookmark for note failed:", err);
-        showToast(i18n.t("meetingTranscript:view.toast.createBookmarkFailed"), "error");
+        onBookmarksChanged((current) => current.filter(b => b.id !== existing.id));
         return;
       }
+      const bookmark: MeetingBookmark = existing ?? {
+        id: crypto.randomUUID(),
+        timestamp_ms: seg.timestamp_ms,
+        segment_id: seg.id,
+        created_at: new Date().toISOString(),
+      };
+      if (!existing) {
+        await addMeetingBookmark(JSON.stringify({ ...bookmark, meeting_id: meetingId }));
+        onBookmarksChanged((current) => current.some(b => b.id === bookmark.id) ? current : [...current, bookmark]);
+      }
+      if (action === "note" && isVisibleRef.current) {
+        setNoteEdit({ bookmarkId: bookmark.id, note: bookmark.note ?? "" });
+      }
+    } catch {
+      const message = existing ? "removeBookmarkFailed" : action === "note" ? "createBookmarkFailed" : "addBookmarkFailed";
+      showToast(i18n.t(`meetingTranscript:view.toast.${message}`), "error");
+    } finally {
+      pendingBookmarks.current.delete(seg.id);
     }
-    setNoteEdit({ bookmarkId: bm.id, note: bm.note ?? "" });
-  }, [meetingId, bookmarks, bookmarkBySegment, onBookmarksChanged]);
+  }, [meetingId, bookmarkFor, onBookmarksChanged]);
 
   const handleSaveNote = useCallback(async () => {
     if (!noteEdit || noteEdit.status === "saving" || !onBookmarksChanged) return;
@@ -397,13 +386,13 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     try {
       await updateMeetingBookmark(noteEdit.bookmarkId, trimmedNote ?? null);
       onBookmarksChanged(
-        (bookmarks ?? []).map(b => b.id === noteEdit.bookmarkId ? { ...b, note: trimmedNote } : b)
+        (current) => current.map(b => b.id === noteEdit.bookmarkId ? { ...b, note: trimmedNote } : b)
       );
       setNoteEdit(null);
     } catch {
       setNoteEdit({ ...noteEdit, status: "failed" });
     }
-  }, [noteEdit, bookmarks, onBookmarksChanged]);
+  }, [noteEdit, onBookmarksChanged]);
 
   const handleContextMenu = useCallback((e: React.MouseEvent, index: number) => {
     const point = transcriptMenuPosition(e);
@@ -422,8 +411,8 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
 
   // Stable row callbacks: they read the latest values from a ref, so memoised
   // rows are not re-rendered when bookmarks or segments change elsewhere.
-  const latestRef = useRef({ mergedSegments, mergedIndexById, handleToggleBookmark });
-  latestRef.current = { mergedSegments, mergedIndexById, handleToggleBookmark };
+  const latestRef = useRef({ mergedSegments, mergedIndexById, changeBookmark });
+  latestRef.current = { mergedSegments, mergedIndexById, changeBookmark };
 
   const handleRowSeek = useCallback((id: string) => {
     const { mergedSegments: merged, mergedIndexById: indexById } = latestRef.current;
@@ -436,9 +425,9 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   }, []);
 
   const handleRowToggleBookmark = useCallback((id: string) => {
-    const { mergedSegments: merged, mergedIndexById: indexById, handleToggleBookmark: toggle } = latestRef.current;
+    const { mergedSegments: merged, mergedIndexById: indexById, changeBookmark: toggle } = latestRef.current;
     const index = indexById.get(id);
-    if (index !== undefined) toggle(merged[index]);
+    if (index !== undefined) toggle(merged[index], "toggle");
   }, []);
 
   if (segments.length === 0) {
@@ -488,7 +477,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
               const previous = virtualItems[position - 1];
               const i = item.index;
               const segment = mergedSegments[i];
-              const segBookmark = bookmarkBySegment.get(segment.id);
+              const segBookmark = bookmarkFor(segment);
               const matchOffsets = segmentMatches.get(i);
               return (
                 <Fragment key={editorId != null && i === editorIndex ? editorId : item.key}>
@@ -543,9 +532,9 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
           x={contextMenu.x}
           y={contextMenu.y}
           returnTo={contextMenu.returnTo}
-          isBookmarked={bookmarkBySegment.has(menuRow.id)}
-          onBookmark={() => handleToggleBookmark(menuRow)}
-          onAddNote={() => handleAddNote(menuRow)}
+          isBookmarked={!!bookmarkFor(menuRow)}
+          onBookmark={() => changeBookmark(menuRow, "toggle")}
+          onAddNote={() => changeBookmark(menuRow, "note")}
           text={editing?.showOriginal ? menuRow.originalText : menuRow.text}
           copiedMessage={t("view.toast.copied")}
           onClose={() => setContextMenu(null)}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, useId } from "react";
 import { isImeKey } from "../../lib/ime";
-import type { Meeting, MeetingBookmark, RecordingInfo, RetranscribeInfo, SpeakersFound, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
+import type { Meeting, RecordingInfo, RetranscribeInfo, SpeakersFound, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
 import { getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
 import { withSpeakerName } from "../../lib/speakerLabels";
 import { showToast } from "../../stores/toastStore";
@@ -47,10 +47,10 @@ import { AIInteractionLog } from "./AIInteractionLog";
 import { SpeakersTab } from "./SpeakersTab";
 import { RecognizeReviewDialog } from "./RecognizeReviewDialog";
 import { ActionItemsTab } from "./ActionItemsTab";
-import { BookmarksTab } from "./BookmarksTab";
+import { BookmarksTab, type UpdateBookmarks } from "./BookmarksTab";
 import { AskMeetingTab } from "./AskMeetingTab";
 import { NotesTab } from "./NotesTab";
-import { transcriptBase } from "../../lib/time";
+import { relMs, transcriptBase } from "../../lib/time";
 import { AudioPlayer, AudioPlayerSkeleton } from "../../components/AudioPlayer";
 import { Loader2 } from "lucide-react";
 import { recognizePeopleIn } from "../../lib/recognizePeople";
@@ -663,8 +663,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     },
   });
 
-  const handleBookmarksChanged = useCallback((bookmarks: MeetingBookmark[]) => {
-    setMeeting((prev) => (prev ? { ...prev, bookmarks } : prev));
+  const handleBookmarksChanged = useCallback<UpdateBookmarks>((apply) => {
+    setMeeting((prev) => (prev ? { ...prev, bookmarks: apply(prev.bookmarks ?? []) } : prev));
   }, []);
 
   // Name a remote speaker (`them:S1`): every line with that tag follows, and
@@ -889,16 +889,15 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         {activeTab === "bookmarks" && (
           <BookmarksTab
             meeting={meeting}
-            onBookmarkUpdated={(bookmarks) =>
-              setMeeting((prev) => (prev ? { ...prev, bookmarks } : prev))
-            }
+            onBookmarkUpdated={handleBookmarksChanged}
             onNavigateToBookmark={(bookmark) => {
-              // Find the segment index matching this bookmark
-              const idx = meeting.transcript.findIndex(
-                (s) => (bookmark.segment_id && s.id === bookmark.segment_id)
-                  || s.timestamp_ms === bookmark.timestamp_ms
-              );
-              setScrollToSegmentIndex(idx >= 0 ? idx : null);
+              // Simultaneous lines can share a timestamp. Honour the explicit
+              // anchor first, falling back to elapsed time after retranscription.
+              const index = bookmark.segment_id
+                ? meeting.transcript.findIndex(s => s.id === bookmark.segment_id)
+                : -1;
+              const time = relMs(bookmark.timestamp_ms, meetingStartMs);
+              setScrollToSegmentIndex(index >= 0 ? index : rawIndexAtMs(meeting.transcript, meetingStartMs, time));
               setActiveTab("transcript");
             }}
             suggestions={guardedBookmarks}

@@ -9,7 +9,7 @@ import { useToastStore } from "../../stores/toastStore";
 import * as ipc from "../../lib/ipc";
 import { mockBackend } from "../../workspace/testUtils";
 import { MeetingDetails } from "./MeetingDetailsContainer";
-import type { TranscriptSegment } from "../../lib/types";
+import type { MeetingBookmark, TranscriptSegment } from "../../lib/types";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 
 // ---------------------------------------------------------------------------
@@ -157,13 +157,17 @@ describe("the transcript context menu", () => {
   function openRowMenu() {
     const list = makeSegments(1);
     const changed = vi.fn();
+    let current: MeetingBookmark[] = [{ id: "mark", segment_id: list[0].id, timestamp_ms: 0, created_at: "2020-01-01T00:00:00Z", note: "Initial" }];
     render(<TranscriptView
       segments={list}
       mergedSegments={mergeConsecutiveSegments(list)}
       search={search}
       meetingId="sample"
-      bookmarks={[{ id: "mark", segment_id: list[0].id, timestamp_ms: 0, created_at: "2020-01-01T00:00:00Z", note: "Initial" }]}
-      onBookmarksChanged={changed}
+      bookmarks={current}
+      onBookmarksChanged={(apply) => {
+        current = apply(current);
+        changed(current);
+      }}
     />);
     const row = screen.getByTestId("transcript-row");
     fireEvent.contextMenu(row, { clientX: 10, clientY: 100 });
@@ -219,6 +223,83 @@ describe("the transcript context menu", () => {
     expect(changed).toHaveBeenCalledWith([expect.objectContaining({ id: "mark", note: "Draft" })]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(row).toHaveFocus();
+  });
+});
+
+describe("bookmarks shared by the transcript and the bookmarks tab", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([false, true])("shows and acts on the same bookmark within a merged row (first also marked: %s)", async (first) => {
+    const list = makeSegments(3);
+    list[1] = { ...list[1], speaker: "User", timestamp_ms: MEETING_START + 1500 };
+    const rows = mergeConsecutiveSegments(list);
+    expect(rows[0].originalIds).toEqual(["seg-0", "seg-1"]);
+    const bookmarks = [list[2], list[1], ...(first ? [list[0]] : [])].map(seg => ({
+      id: "mark-" + seg.id, segment_id: seg.id, note: "Note " + seg.id,
+      timestamp_ms: seg.timestamp_ms, created_at: new Date(seg.timestamp_ms).toISOString(),
+    }));
+    const del = vi.spyOn(ipc, "deleteMeetingBookmark").mockResolvedValue(undefined);
+    const add = vi.spyOn(ipc, "addMeetingBookmark").mockResolvedValue(undefined);
+    const changed = vi.fn();
+    render(<TranscriptView segments={list} mergedSegments={rows} search={search} meetingId="ref"
+      bookmarks={bookmarks} onBookmarksChanged={update => changed(update(bookmarks))} />);
+    const target = first ? "seg-0" : "seg-1";
+    const row = screen.getAllByTestId("transcript-row")[0];
+    expect(within(row).getByText("Note " + target)).toBeVisible();
+    fireEvent.contextMenu(row, { clientX: 10, clientY: 100 });
+    expect(screen.getByRole("menuitem", { name: "Remove Bookmark" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(within(row).getByRole("button", { name: "Remove bookmark" }));
+    expect(del).toHaveBeenCalledExactlyOnceWith("mark-" + target);
+    expect(add).not.toHaveBeenCalled();
+    expect(changed).toHaveBeenCalledExactlyOnceWith(bookmarks.filter(b => b.segment_id !== target));
+  });
+
+  it.each([
+    ["remove B", 1, true, ["Revised"]],
+    ["remove B", 1, false, ["Revised"]],
+    ["add C", 2, true, ["Revised", "Second", "No note. Click to add"]],
+    ["add C", 2, false, ["Revised", "Second", "No note. Click to add"]],
+    ["remove A", 0, false, ["Second"]],
+  ] as const)("combines a note edit and %s (line %i, edit finishes first: %s)", async (_, line, first, expected) => {
+    const user = userEvent.setup();
+    const list = makeSegments(3);
+    const marks = list.slice(0, 2).map((seg, i) => ({
+      id: "mark" + i, segment_id: seg.id, note: i === 0 ? "Original" : "Second",
+      timestamp_ms: seg.timestamp_ms, created_at: new Date(seg.timestamp_ms).toISOString(),
+    }));
+    mockBackend({
+      get_meeting: JSON.stringify({
+        id: "sample", title: "Sample", start_time: new Date(MEETING_START).toISOString(),
+        end_time: new Date(MEETING_START + 60000).toISOString(), duration_seconds: 60,
+        transcript: list, bookmarks: marks, ai_interactions: [], summary: null, config_snapshot: null,
+      }),
+      get_recording_info: null, get_transcript_edit_status: null, list_meeting_chat: [],
+    });
+    let edited!: () => void;
+    let toggled!: () => void;
+    const edit = vi.spyOn(ipc, "updateMeetingBookmark")
+      .mockImplementation(() => new Promise<void>(resolve => { edited = resolve; }));
+    const toggle = vi.spyOn(ipc, line === 2 ? "addMeetingBookmark" : "deleteMeetingBookmark")
+      .mockImplementation(() => new Promise<void>(resolve => { toggled = resolve; }));
+    render(<MeetingDetails meetingId="sample" onBack={() => {}} />);
+    await user.click(await screen.findByRole("tab", { name: /^Bookmarks/ }));
+    await user.click(screen.getByRole("button", { name: "Original" }));
+    const input = screen.getByRole("textbox", { name: "Edit note" });
+    await user.clear(input);
+    await user.type(input, "Revised{Enter}");
+    expect(edit).toHaveBeenCalledWith("mark0", "Revised");
+    await user.click(screen.getByRole("tab", { name: /^Transcript/ }));
+    const row = screen.getAllByTestId("transcript-row")[line];
+    const action = within(row).getByRole("button", { name: line === 2 ? "Bookmark this line" : "Remove bookmark" });
+    await user.click(action);
+    if (line === 2) await user.click(action);
+    expect(toggle).toHaveBeenCalledTimes(1);
+    await act(async () => (first ? edited : toggled)());
+    await act(async () => (first ? toggled : edited)());
+    await user.click(screen.getByRole("tab", { name: /^Bookmarks/ }));
+    const panel = screen.getByRole("tabpanel");
+    expect(Array.from(panel.querySelectorAll("[data-note]"), el => el.textContent)).toEqual(expected);
   });
 });
 
@@ -398,6 +479,30 @@ describe("navigation intent", () => {
     act(() => field.focus());
     await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
     expect(field).toHaveFocus();
+  });
+
+  it.each([
+    ["explicit id ahead of a duplicate time", "seg-3", MEETING_START + 5000, "seg-3"],
+    ["relative time between two utterances", undefined, 11000, "seg-2"],
+    ["missing anchor with a relative timestamp", "old", 10000, "seg-2"],
+  ] as const)("opens a bookmark by %s", async (_, segment_id, timestamp_ms, target) => {
+    const user = userEvent.setup();
+    const list = makeSegments(5);
+    list[3].timestamp_ms = list[1].timestamp_ms;
+    mockBackend({
+      get_meeting: JSON.stringify({
+        id: "ref", title: "Ref", start_time: new Date(MEETING_START).toISOString(),
+        end_time: new Date(MEETING_START + 60000).toISOString(), duration_seconds: 60,
+        transcript: list, ai_interactions: [], summary: null, config_snapshot: null,
+        bookmarks: [{ id: "mark", segment_id, timestamp_ms, created_at: new Date(MEETING_START).toISOString() }],
+      }),
+      get_recording_info: null, get_transcript_edit_status: null, list_meeting_chat: [],
+    });
+    const { container } = render(<MeetingDetails meetingId="ref" onBack={() => {}} />);
+    await user.click(await screen.findByRole("tab", { name: /^Bookmarks/ }));
+    const chip = container.querySelector<HTMLElement>('[data-bookmark="mark"]')!;
+    await user.click(within(chip).getByRole("button", { name: /^0:/ }));
+    await waitFor(() => expect(container.querySelector(`[data-segment-id="${target}"]`)).toHaveFocus());
   });
 });
 
