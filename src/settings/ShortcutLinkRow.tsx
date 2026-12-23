@@ -24,7 +24,7 @@ export function ShortcutLinkRow({ id, note, label }: { id: ShortcutId; note?: Re
       description={note ? <span className="text-warning">{note}</span> : undefined}
       help={{ body: t(`hotkeys.actions.${id}.help`, { keys: shown || defaultText, default: defaultText }), defaultValue: defaultText }}
     >
-      <span className="inline-flex items-center gap-3">
+      <span className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="inline-flex gap-1" aria-label={keys} role="img">
           {shown ? (
             parts.map((part, i) => (

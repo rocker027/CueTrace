@@ -47,10 +47,12 @@ function GroupHeader({
 }) {
   const t = useT("settings-sources");
   return (
-    <div className="mb-2 flex items-center gap-1" data-help-row>
-      <span className={`mr-1 h-1.5 w-1.5 rounded-full ${tone === "highlight" ? "bg-highlight" : "bg-primary"}`} aria-hidden />
-      <h3 className="text-xs font-semibold text-foreground">{title}</h3>
-      <HelpTip label={title} body={help} />
+    <div className="mb-2 flex flex-wrap items-center gap-1" data-help-row>
+      <div className="flex items-center gap-1">
+        <span className={`mr-1 h-1.5 w-1.5 shrink-0 rounded-full ${tone === "highlight" ? "bg-highlight" : "bg-primary"}`} aria-hidden />
+        <h3 className="text-xs font-semibold text-foreground">{title}</h3>
+        <HelpTip label={title} body={help} />
+      </div>
       <Tooltip content={t("guide.linkHelp")}>
         <Button size="sm" variant="ghost" onClick={onGuide} className="ml-1 h-6 px-1.5 text-xs">
           <HelpCircle className="h-3 w-3" />

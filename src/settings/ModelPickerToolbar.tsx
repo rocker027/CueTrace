@@ -9,7 +9,7 @@ import type { LocalSTTModelInfo, ModelAvailability, ModelPickerPrefs, ModelSortK
 /** A label with its help, and the control under it, in one cell of the toolbar. */
 function Cell({ label, help, children }: { label: string; help: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-1 text-meta text-muted-foreground" data-help-row="">
+    <div className="flex min-w-0 max-w-full items-center gap-1 text-meta text-muted-foreground" data-help-row="">
       <span>{label}</span>
       <HelpTip label={label} body={help} />
       {children}

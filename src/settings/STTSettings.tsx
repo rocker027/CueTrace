@@ -1259,14 +1259,14 @@ function ProviderCard({
             : "border-border/40 bg-card/30 hover:border-border/70 hover:bg-accent/60"
         }`}
       >
-        <div className="mb-1 flex w-full items-start justify-between gap-1">
+        <div className="mb-1 flex w-full flex-wrap items-start justify-between gap-1">
           <div className="flex min-w-0 items-center gap-1.5">
             <ProviderIcon value={provider.value} isSelected={isSelected} />
-            <span className={`text-xs font-medium leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{provider.label}</span>
+            <span className={`text-xs font-medium leading-tight [overflow-wrap:anywhere] ${isSelected ? "text-primary" : "text-foreground"}`}>{provider.label}</span>
           </div>
           <ProviderBadge text={badge.text} variant={badge.variant} />
         </div>
-        <span className="text-meta leading-snug text-muted-foreground/70">{description}</span>
+        <span className="text-meta leading-snug text-muted-foreground [overflow-wrap:anywhere]">{description}</span>
       </button>
     </Tooltip>
   );
@@ -1276,13 +1276,13 @@ function ProviderCard({
 
 function ProviderBadge({ text, variant }: { text: string; variant: BadgeVariant }) {
   const styles: Record<BadgeVariant, string> = {
-    ready: "bg-success/20 text-success border-success/20",
-    warning: "bg-warning/20 text-warning border-warning/20",
-    error: "bg-destructive/20 text-destructive border-destructive/20",
+    ready: "text-success border-success/30",
+    warning: "text-warning border-warning/30",
+    error: "text-destructive border-destructive/30",
   };
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[8px] font-semibold tracking-wide ${styles[variant]}`}
+      className={`inline-flex max-w-full items-center rounded-lg border bg-card px-1.5 text-meta font-medium [overflow-wrap:anywhere] ${styles[variant]}`}
     >
       {text}
     </span>

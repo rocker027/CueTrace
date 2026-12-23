@@ -269,7 +269,7 @@ export function ScenarioSettings() {
     <div className="space-y-5">
       <SettingsSection
         action={
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center justify-end gap-2">
             <Tooltip content={t("scenarios.clone.help")}>
               <Button
                 size="sm"
