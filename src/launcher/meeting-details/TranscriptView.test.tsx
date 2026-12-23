@@ -355,6 +355,21 @@ describe("saved transcript interaction during playback", () => {
     fireEvent.scroll(list, { target: { scrollTop: 15000 } });
     expect(row).not.toBeInTheDocument();
   });
+
+  it("follows the last elapsed start, accounting for late arrivals, ties and the recording offset", () => {
+    const list = makeSegments(5);
+    [0, 4, 2, 2, 5].forEach((second, i) => {
+      list[i].timestamp_ms = (i % 2 ? 0 : MEETING_START) + 7000 + second * 1000;
+    });
+    const { rerender } = render(<TranscriptView {...props} segments={list}
+      mergedSegments={mergeConsecutiveSegments(list)} recordingOffsetMs={5000} />);
+    for (const [ms, id] of [[0, null], [2000, "seg-0"], [4000, "seg-3"], [6000, "seg-1"], [8000, "seg-4"]] as const) {
+      act(() => useAudioPlayerStore.setState({ isPlaying: true, currentTimeMs: ms }));
+      expect(useAudioPlayerStore.getState().activeSegmentId).toBe(id);
+    }
+    rerender(<TranscriptView {...props} segments={[]} mergedSegments={[]} />);
+    expect(useAudioPlayerStore.getState().activeSegmentId).toBeNull();
+  });
 });
 
 it("saves a draft on Tab even after scrolling beyond the row's virtual window", async () => {

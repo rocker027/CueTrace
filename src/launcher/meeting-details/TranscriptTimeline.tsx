@@ -3,10 +3,9 @@ import { isImeKey } from "../../lib/ime";
 import { useT } from "../../i18n";
 import { speakerSideDisplayLabel } from "../../lib/displayNames";
 import { effectiveText } from "../../lib/transcriptText";
-import type { TranscriptSegment } from "../../lib/types";
 import { formatTimestamp } from "../../lib/utils";
 import { TooltipBubble, type Anchor } from "../../ui";
-import { nearestEntry, timelineEntries, type TimelineEntry } from "./timelineIndex";
+import { nearestEntry, type TimelineEntry } from "./timelineIndex";
 
 const COLORS: Record<string, string> = {
   User: "hsl(var(--info))",
@@ -39,16 +38,14 @@ function speakerTrack(entries: TimelineEntry[]) {
 }
 
 interface Props {
-  segments: TranscriptSegment[];
-  base: number | null;
+  entries: TimelineEntry[];
   selectedId: string | null;
   onJump: (id: string) => void;
   showOriginal: boolean;
 }
 
-export const TranscriptTimeline = memo(function TranscriptTimeline({ segments, base, selectedId, onJump, showOriginal }: Props) {
+export const TranscriptTimeline = memo(function TranscriptTimeline({ entries, selectedId, onJump, showOriginal }: Props) {
   const t = useT("meetingTranscript");
-  const entries = useMemo(() => timelineEntries(segments, base), [segments, base]);
   const track = useMemo(() => speakerTrack(entries), [entries]);
   const byId = useMemo(() => new Map(entries.map(({ segment }, index) => [segment.id, index])), [entries]);
   const [hover, setHover] = useState<{ x: number; anchor: Anchor; entry: TimelineEntry } | null>(null);

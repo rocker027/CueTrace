@@ -7,7 +7,7 @@ import type { TranscriptSegment, SpeakerIdentity, MeetingBookmark, TranslationRe
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 import { useAudioPlayerStore } from "../../stores/audioPlayerStore";
 import { useAudioTranscriptSync } from "../../hooks/useAudioTranscriptSync";
-import { meetingBase, relMs } from "../../lib/time";
+import { transcriptBase, relMs } from "../../lib/time";
 import {
   formatTimestamp,
   getSpeakerColor,
@@ -19,6 +19,7 @@ import { TranscriptContextMenu, transcriptMenuPosition, type TranscriptMenuPosit
 import { addMeetingBookmark, deleteMeetingBookmark, updateMeetingBookmark } from "../../lib/ipc";
 import { showToast } from "../../stores/toastStore";
 import { useConfigStore } from "../../stores/configStore";
+import { timelineEntries } from "./timelineIndex";
 import { TranscriptTimeline } from "./TranscriptTimeline";
 import { TranscriptRow, type RowEditing } from "./TranscriptRow";
 import { remoteKeyOf, remoteSpeakerColor } from "../../lib/speakerLabels";
@@ -82,6 +83,7 @@ interface TranscriptViewProps {
 const ESTIMATED_ROW_HEIGHT = 48;
 const LIST_PADDING_Y = 8; // matches the former `py-2` wrapper
 const OVERSCAN_ROWS = 8;
+const MANUAL_SCROLL_COOLDOWN_MS = 5000;
 
 export function TranscriptView({ segments, mergedSegments, isVisible = true, search, meetingStartTime, recordingOffsetMs = 0, speakers, bookmarks, meetingId, onBookmarksChanged, initialScrollToIndex, onScrollHandled, translations, translatingSegments, translationDisplayMode, currentTargetLang, showTranslations = true, onTranslateSegment, onRetranslateSegment, showToolbar, translatedCount = 0, totalSegments = 0, mismatchedCount = 0, onDisplayModeChange, onRetranslateAll, onToggleTranslationVisibility, retranslating, onRenameSpeaker, editing }: TranscriptViewProps) {
   const t = useT("meetingTranscript");
@@ -90,11 +92,6 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   const [contextMenu, setContextMenu] = useState<(TranscriptMenuPosition & { segmentId: string }) | null>(null);
   const [noteEdit, setNoteEdit] = useState<{ bookmarkId: string; note: string; status?: "saving" | "failed" } | null>(null);
   const noteInputRef = useRef<HTMLTextAreaElement>(null);
-
-  // Audio player store — for active segment highlighting. Play state and
-  // seeking are read via getState() in the row click handler, so play/pause
-  // does not re-render the transcript.
-  const activeSegmentId = useAudioPlayerStore((s) => s.activeSegmentId);
 
   // Typeset settings — shared with meeting overlay
   const transcriptFontSize = useConfigStore((s) => s.transcriptFontSize);
@@ -209,26 +206,23 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     }
   }, [isVisible]);
 
-  // Bidirectional sync: audio position → active transcript segment + auto-scroll
-  const scrollToSegment = useCallback((segmentId: string) => {
-    if (!isVisibleRef.current) return;
-    const idx = mergedIndexById.get(segmentId);
-    if (idx !== undefined) scrollToMergedIndex(idx);
-  }, [mergedIndexById, scrollToMergedIndex]);
-
-  useAudioTranscriptSync(
-    segments,
-    meetingStartTime ?? 0,
-    recordingOffsetMs,
-    scrollToSegment,
-  );
-
-  // Segment stamps are epoch or already relative (provider dependent): show ms since the meeting start.
-  const timeBase = useMemo(
-    () => meetingBase(meetingStartTime, segments.map((s) => s.timestamp_ms)),
-    [meetingStartTime, segments],
-  );
+  const timeBase = useMemo(() => transcriptBase(segments, meetingStartTime), [meetingStartTime, segments]);
   const toElapsed = (ms: number) => relMs(ms, timeBase);
+  const entries = useMemo(() => timelineEntries(segments, timeBase), [segments, timeBase]);
+
+  // Follow playback only when the reader isn't searching, editing or navigating.
+  const resumeFollowingAt = useRef(0);
+  const pauseFollowing = useCallback(() => {
+    resumeFollowingAt.current = performance.now() + MANUAL_SCROLL_COOLDOWN_MS;
+  }, []);
+  const activeSegmentId = useAudioTranscriptSync(entries, recordingOffsetMs, (id) => {
+    if (!isVisible || editorId || search.query.trim() || contextMenu || noteEdit) return;
+    if (performance.now() < resumeFollowingAt.current) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && scrollRef.current?.contains(selection.anchorNode)) return;
+    const idx = mergedIndexById.get(id);
+    if (idx !== undefined) scrollToMergedIndex(idx);
+  });
 
   // Build bookmark lookup by segment_id
   const bookmarkBySegment = useMemo(() => {
@@ -405,9 +399,10 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   const handleTimelineJump = useCallback((id: string) => {
     const index = mergedIndexById.get(id);
     if (index === undefined) return;
+    pauseFollowing();
     setSelectedId(id);
     scrollToMergedIndex(index);
-  }, [mergedIndexById, scrollToMergedIndex]);
+  }, [mergedIndexById, scrollToMergedIndex, pauseFollowing]);
 
   // Stable row callbacks: they read the latest values from a ref, so memoised
   // rows are not re-rendered when bookmarks or segments change elsewhere.
@@ -447,8 +442,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   return (
     <div className="relative flex flex-1 min-h-0 flex-col">
       <TranscriptTimeline
-        segments={segments}
-        base={timeBase}
+        entries={entries}
         selectedId={selectedId}
         onJump={handleTimelineJump}
         showOriginal={!!editing?.showOriginal}
@@ -458,6 +452,11 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onWheelCapture={pauseFollowing}
+        onTouchMoveCapture={pauseFollowing}
+        onKeyDownCapture={(e) => {
+          if (!isImeKey(e.nativeEvent) && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) pauseFollowing();
+        }}
         onFocusCapture={e => trackEditorFocus(e.target)}
         onBlur={e => {
           if (e.target.matches("input,textarea")) trackEditorFocus(null);
