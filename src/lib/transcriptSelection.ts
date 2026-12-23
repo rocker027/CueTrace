@@ -166,14 +166,17 @@ export function askAboutSelection(mode: string, opts: { typed?: string; onFailed
 }
 
 /** The transcript lines (as drawn on screen) that hold any of `segmentIds`. */
-function linesOnScreen(segmentIds: readonly string[]): HTMLElement[] {
+export function linesOnScreen(segmentIds: readonly string[]): HTMLElement[] {
   const wanted = new Set(segmentIds);
-  return Array.from(document.querySelectorAll<HTMLElement>("[data-segment-ids]")).filter((el) =>
-    (el.dataset.segmentIds ?? "").split(" ").some((id) => wanted.has(id)),
+  // Interim lines have a single id but no select control. A merged final has both.
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-segment-ids], .live-line[data-segment-id]")).filter((el) =>
+    (el.dataset.segmentId !== undefined && wanted.has(el.dataset.segmentId)) ||
+    el.dataset.segmentIds?.split(" ").some((id) => wanted.has(id)),
   );
 }
 
 const FLASH_MS = 1200;
+const flashes = new WeakMap<HTMLElement, number>();
 
 /**
  * Scrolls the transcript back to the lines an answer was about and marks them for a moment.
@@ -186,14 +189,25 @@ export function revealSelection(segmentIds: readonly string[]): boolean {
     return false;
   }
   // Reading older lines: the transcript stays where it is until you scroll back down.
-  useTranscriptStore.getState().setAutoScroll(false);
+  const transcript = useTranscriptStore.getState();
+  if (transcript.autoScroll) transcript.setAutoScroll(false);
   const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  lines[0].scrollIntoView?.({ block: "center", behavior: calm ? "auto" : "smooth" });
+  // A native smooth scroll across many screens can outlast the highlight.
+  const area = lines[0].closest("[data-scroll-container]")?.getBoundingClientRect();
+  const target = lines[0].getBoundingClientRect();
+  const far = area && Math.abs(target.top + target.height / 2 - area.top - area.height / 2) > area.height;
+  lines[0].scrollIntoView?.({ block: "center", behavior: calm || far ? "auto" : "smooth" });
   for (const line of lines) {
+    window.clearTimeout(flashes.get(line));
     line.classList.remove("transcript-line-flash");
-    void line.offsetWidth; // restart the animation when the chip is pressed again
+  }
+  void lines[0].offsetWidth; // Restart all the animations with one layout read.
+  for (const line of lines) {
     line.classList.add("transcript-line-flash");
-    window.setTimeout(() => line.classList.remove("transcript-line-flash"), FLASH_MS);
+    flashes.set(line, window.setTimeout(() => {
+      line.classList.remove("transcript-line-flash");
+      flashes.delete(line);
+    }, FLASH_MS));
   }
   return true;
 }

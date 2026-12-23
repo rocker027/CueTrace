@@ -212,4 +212,24 @@ describe("revealSelection", () => {
     expect(revealSelection(["gone"])).toBe(false);
     expect(useToastStore.getState().toasts[0].message).toMatch(/not on screen/);
   });
+
+  it("keeps a nearby scroll smooth but reaches a distant target before its flash fades", () => {
+    document.body.innerHTML = '<div data-scroll-container><div data-segment-ids="a"></div></div>';
+    const target = document.querySelector<HTMLElement>("[data-segment-ids]")!;
+    const parent = target.parentElement!;
+    parent.getBoundingClientRect = () => new DOMRect(0, 100, 300, 400);
+    target.scrollIntoView = vi.fn();
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    try {
+      target.getBoundingClientRect = () => new DOMRect(0, 430, 300, 40);
+      revealSelection(["a"]);
+      expect(target.scrollIntoView).toHaveBeenLastCalledWith({ block: "center", behavior: "smooth" });
+      target.getBoundingClientRect = () => new DOMRect(0, -4000, 300, 40);
+      revealSelection(["a"]);
+      expect(target.scrollIntoView).toHaveBeenLastCalledWith({ block: "center", behavior: "auto" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

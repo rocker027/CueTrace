@@ -31,4 +31,10 @@ describe("segmentAt", () => {
     expect(segmentAt([seg("a", 5000)], 1000, START)?.id).toBe("a");
     expect(segmentAt([], 1000, START)).toBeNull();
   });
+
+  it("uses meeting time rather than arrival order for late provider updates", () => {
+    const lines = [seg("c", START + 12000), seg("b", 5000), seg("a", START + 1000)];
+    expect(segmentAt(lines, 5900, START)?.id).toBe("b");
+    expect(segmentAt(lines, 0, START)?.id).toBe("a");
+  });
 });

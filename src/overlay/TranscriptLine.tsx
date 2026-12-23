@@ -77,7 +77,12 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
 
   // SP2 Task 7: Bookmark state + context menu position
   const [contextMenu, setContextMenu] = useState<TranscriptMenuPosition | null>(null);
-  const bookmark = useBookmarkStore((s) => s.getBookmarkForSegment(segment.id));
+  const bookmark = useBookmarkStore((s) => {
+    for (const id of ids) {
+      const saved = s.getBookmarkForSegment(id);
+      if (saved) return saved;
+    }
+  });
   const isBookmarked = !!bookmark;
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
 
@@ -163,7 +168,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
 
   // SP2 Task 7: Bookmark handlers
   const handleToggleBookmark = () => {
-    const result = toggleBookmark(segment.id, segment.timestamp_ms);
+    const result = toggleBookmark(bookmark?.segment_id ?? segment.id, segment.timestamp_ms);
     if (result) {
       showBookmarkToast(result.id, elapsedMs);
     }
@@ -179,7 +184,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
     if (!bm) {
       bm = useBookmarkStore.getState().addBookmark(segment.timestamp_ms, undefined, segment.id);
     }
-    showBookmarkToast(bm.id, elapsedMs);
+    showBookmarkToast(bm.id, relMs(bm.timestamp_ms, meetingBase(meetingStartTime, [bm.timestamp_ms])));
   };
 
   // Confidence underline: low confidence text gets a dotted underline + reduced opacity

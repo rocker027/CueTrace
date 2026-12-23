@@ -2,6 +2,9 @@
 import { useMeetingStore } from "../stores/meetingStore";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import type { TranscriptSegment } from "../lib/types";
+import { linesOnScreen, revealSelection } from "../lib/transcriptSelection";
+import { showToast } from "../stores/toastStore";
+import i18n from "../i18n";
 import { meetingBase, relMs } from "../lib/time";
 
 /** Asks the meeting window to show a panel (the dock listens when it supports this). */
@@ -11,30 +14,45 @@ export const REVEAL_PANEL_EVENT = "nexq:reveal-panel";
 export function segmentAt(segments: TranscriptSegment[], ms: number, startedAt: number | null): TranscriptSegment | null {
   let before: TranscriptSegment | null = null;
   let after: TranscriptSegment | null = null;
+  let latest = -Infinity;
+  let earliest = Infinity;
   const base = meetingBase(startedAt, segments.map((s) => s.timestamp_ms));
   for (const s of segments) {
     const at = relMs(s.timestamp_ms, base);
-    if (at <= ms) before = s;
-    else if (!after) after = s;
+    if (at <= ms && at >= latest) {
+      before = s;
+      latest = at;
+    } else if (at > ms && at < earliest) {
+      after = s;
+      earliest = at;
+    }
   }
   return before ?? after;
 }
 
-export function jumpToTranscript(ms: number): boolean {
+let lastJump = 0;
+
+/** A bookmark anchored to a sentence must follow that id, even in a merged row. */
+export function jumpToSegment(id: string | null | undefined): boolean {
+  const jump = ++lastJump;
+  const meetingId = useMeetingStore.getState().activeMeeting?.id;
+  const transcript = useTranscriptStore.getState();
+  if (!id || !transcript.segments.some((s) => s.id === id)) {
+    showToast(i18n.t("app:selection.notOnScreen"), "info");
+    return false;
+  }
+  // Stop a queued scroll to the end before the dock opens. Keep a useful filter.
+  if (transcript.autoScroll) transcript.setAutoScroll(false);
+  if (transcript.searchQuery.trim() && !linesOnScreen([id]).length) transcript.setSearchQuery("");
   window.dispatchEvent(new CustomEvent(REVEAL_PANEL_EVENT, { detail: { panel: "transcript" } }));
-  const seg = segmentAt(useTranscriptStore.getState().segments, ms, useMeetingStore.getState().meetingStartTime);
-  if (!seg) return false;
-  // The panel may have just been revealed; look on the next frame.
-  const go = () => {
-    const el = document.querySelector(`[data-segment-id="${CSS.escape(seg.id)}"]`);
-    if (!el) return false;
-    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
-    el.classList.add("ring-1", "ring-primary/40");
-    setTimeout(() => el.classList.remove("ring-1", "ring-primary/40"), 1500);
-    return true;
-  };
-  if (go()) return true;
-  requestAnimationFrame(() => void go());
+  requestAnimationFrame(() => {
+    if (jump !== lastJump || useMeetingStore.getState().activeMeeting?.id !== meetingId) return;
+    revealSelection([id]);
+  });
   return true;
+}
+
+export function jumpToTranscript(ms: number): boolean {
+  const seg = segmentAt(useTranscriptStore.getState().segments, ms, useMeetingStore.getState().meetingStartTime);
+  return jumpToSegment(seg?.id);
 }

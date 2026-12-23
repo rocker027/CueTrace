@@ -9,8 +9,7 @@ import {
 import { Button, StatusPill, Tooltip, TruncatedText, type Tone } from "../ui";
 import { ActionTip } from "../overlay/ActionTip";
 import { useT } from "../i18n";
-import { REVEAL_PANEL_EVENT } from "../live-notes/jump";
-import { revealSelection } from "../lib/transcriptSelection";
+import { jumpToSegment } from "../live-notes/jump";
 import { meetingBase, relMs } from "../lib/time";
 import { formatDuration } from "../lib/utils";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -76,14 +75,6 @@ export function RadarCardRow({ card, selected, unread, onSelect }: { card: Card;
   );
 }
 
-function goToLine(segmentId: string): void {
-  window.dispatchEvent(new CustomEvent(REVEAL_PANEL_EVENT, { detail: { panel: "transcript" } }));
-  // The transcript may have just been shown: look for the line on the next frame.
-  requestAnimationFrame(() => {
-    revealSelection([segmentId]);
-  });
-}
-
 function EvidenceItem({ item, n }: { item: RadarEvidence; n: number }) {
   const t = useT("overlay");
   const [open, setOpen] = useState(false);
@@ -136,7 +127,7 @@ function Actions({ card }: { card: Card }) {
   };
   return (
     <div className="flex flex-wrap items-center gap-1">
-      {card.segmentId && act("goToLine", CornerUpLeft, () => goToLine(card.segmentId!))}
+      {card.segmentId && act("goToLine", CornerUpLeft, () => jumpToSegment(card.segmentId))}
       {fresh
         ? act("lookUp", Search, () => engine?.requery(card.id), !engine)
         : act("again", RefreshCw, () => engine?.requery(card.id), !engine)}
