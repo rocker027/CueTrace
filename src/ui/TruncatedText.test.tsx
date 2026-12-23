@@ -106,6 +106,23 @@ describe("TruncatedText with styled content and help", () => {
     expect(ref.current).toBe(screen.getByRole("button", { name: "Rename" }));
   });
 
+  it("skips layout reads and observers when the surrounding control always supplies the full label", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400);
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal("ResizeObserver", class { observe = observe; disconnect = disconnect; });
+    const { rerender } = render(<TruncatedText bare text="Full label" />);
+    expect(width).not.toHaveBeenCalled();
+    expect(observe).not.toHaveBeenCalled();
+    const onCutChange = vi.fn();
+    rerender(<TruncatedText bare text="Full label" onCutChange={onCutChange} />);
+    expect(onCutChange).toHaveBeenLastCalledWith(true);
+    expect(observe).toHaveBeenCalled();
+    disconnect.mockClear();
+    rerender(<TruncatedText bare text="Full label" />);
+    expect(disconnect).toHaveBeenCalled();
+  });
+
   it("tells the caller whether the text is cut", () => {
     layout(300, 100);
     const seen = vi.fn();

@@ -55,6 +55,9 @@ export function TruncatedText({ text, as = "span", lines = 1, className, childre
     [innerRef],
   );
   const [cut, setCut] = useState(false);
+  // A surrounding control may already give the full label even when it fits.
+  // In that case there is no reason to read layout or observe every label.
+  const needsMeasurement = !bare || !!onCutChange;
   const onCutChangeRef = useRef(onCutChange);
   onCutChangeRef.current = onCutChange;
   useEffect(() => {
@@ -62,18 +65,19 @@ export function TruncatedText({ text, as = "span", lines = 1, className, childre
   }, [cut]);
 
   const measure = useCallback(() => {
+    if (!needsMeasurement) return;
     const el = ref.current;
     if (el) setCut(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
-  }, []);
+  }, [needsMeasurement]);
   useLayoutEffect(measure, [text, lines, children, measure]);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!needsMeasurement || !el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
     // The tip wraps the element differently once something is cut, which remounts it: observe the new one.
-  }, [measure, cut]);
+  }, [measure, cut, needsMeasurement]);
 
   const clamp = lines === 1 ? "truncate" : lines === 2 ? "line-clamp-2" : "line-clamp-3";
   if (bare) return createElement(as, { ...rest, ref: setRef, className: clsx(clamp, className) }, children ?? text);
