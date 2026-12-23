@@ -330,3 +330,104 @@ describe("TranscriptView elapsed times", () => {
     expect(text).toContain("0:05");
   });
 });
+
+describe("saved transcript interaction during playback", () => {
+  const props = { segments, mergedSegments, search, meetingStartTime: MEETING_START };
+  const editing = { showOriginal: false, onSave: vi.fn(), onHide: vi.fn(), onRestore: vi.fn() };
+
+  it("keeps only the active draft mounted outside the visible window", () => {
+    const { container } = render(<TranscriptView {...props} editing={editing} />);
+    const list = container.querySelector(".overflow-y-auto")!;
+    const row = screen.getAllByTestId("transcript-row")[3];
+    fireEvent.click(within(row).getByRole("button", { name: "Edit this line" }));
+    const draft = screen.getByRole("textbox");
+    fireEvent.change(draft, { target: { value: "still composing" } });
+    fireEvent.scroll(list, { target: { scrollTop: 15000 } });
+    const mounted = screen.getAllByTestId("transcript-row");
+    expect(mounted.length).toBeLessThan(60);
+    expect(Number(mounted[mounted.length - 1].dataset.index)).toBeGreaterThan(200);
+    expect(draft).toHaveFocus();
+    expect(draft).toHaveValue("still composing");
+    expect(editing.onSave).not.toHaveBeenCalled();
+    fireEvent.scroll(list, { target: { scrollTop: 0 } });
+    fireEvent.keyDown(draft, { key: "Enter" });
+    expect(editing.onSave).toHaveBeenCalledExactlyOnceWith(mergedSegments[3], "still composing");
+    fireEvent.scroll(list, { target: { scrollTop: 15000 } });
+    expect(row).not.toBeInTheDocument();
+  });
+});
+
+it("saves a draft on Tab even after scrolling beyond the row's virtual window", async () => {
+  const user = userEvent.setup();
+  const editing = { showOriginal: false, onSave: vi.fn(), onHide: vi.fn(), onRestore: vi.fn() };
+  const { container } = render(<TranscriptView segments={segments} mergedSegments={mergedSegments}
+    search={search} editing={editing} meetingId="sample" />);
+  const row = screen.getAllByTestId("transcript-row")[3];
+  await user.click(within(row).getByRole("button", { name: "Edit this line" }));
+  const box = screen.getByRole("textbox");
+  fireEvent.change(box, { target: { value: "uncommitted text" } });
+  fireEvent.scroll(container.querySelector(".overflow-y-auto")!, { target: { scrollTop: 17000 } });
+  expect(box).toHaveFocus();
+  await user.tab();
+  expect(editing.onSave).toHaveBeenCalledExactlyOnceWith(mergedSegments[3], "uncommitted text");
+});
+
+describe("editing while neighbouring lines merge or split", () => {
+  function scene(options: { firstHidden?: boolean; secondHidden?: boolean; long?: boolean }) {
+    const [a, b] = makeSegments(2);
+    a.text = "a".repeat(210);
+    a.hidden = options.firstHidden;
+    b.speaker = a.speaker;
+    b.timestamp_ms = a.timestamp_ms + 500;
+    b.text = "b".repeat(options.long ? 120 : 20);
+    b.hidden = options.secondHidden;
+    const segments = [a, b];
+    return { segments, mergedSegments: mergeConsecutiveSegments(segments), search };
+  }
+
+  it.each(["Enter", "Restore", "blur"])("returns to the merged row after %s without taking focus from another field", async how => {
+    const user = userEvent.setup();
+    const actions = { showOriginal: false, onSave: vi.fn(), onRestore: vi.fn(), onHide: vi.fn() };
+    const before = scene(how === "Restore" ? { secondHidden: true } : { long: true });
+    const after = scene({});
+    const tree = (props: typeof before) => <><TranscriptView {...props} editing={actions} /><input aria-label="New search" /></>;
+    const { rerender } = render(tree(before));
+    actions.onSave.mockImplementation(() => rerender(tree(after)));
+    actions.onRestore.mockImplementation(() => rerender(tree(after)));
+    const other = screen.getByRole("textbox", { name: "New search" });
+    if (how === "Restore") {
+      const restore = screen.getByRole("button", { name: /Restore this line/ });
+      act(() => restore.focus());
+      await user.keyboard("{Enter}");
+      expect(actions.onRestore).toHaveBeenCalledExactlyOnceWith(before.mergedSegments[1]);
+    } else {
+      await user.click(screen.getAllByRole("button", { name: "Edit this line" })[1]);
+      const field = screen.getByRole("textbox", { name: "Edit this line" });
+      fireEvent.change(field, { target: { value: "short" } });
+      if (how === "blur") act(() => other.focus());
+      else await user.keyboard("{Enter}");
+      expect(actions.onSave).toHaveBeenCalledExactlyOnceWith(before.mergedSegments[1], "short");
+    }
+    expect(screen.getAllByTestId("transcript-row")).toHaveLength(1);
+    expect(how === "blur" ? other : screen.getByRole("button", { name: "Edit this line" })).toHaveFocus();
+  });
+
+  it.each([true, false])("keeps the original edit targets and typed draft across a rollback (split: %s)", async split => {
+    const user = userEvent.setup();
+    const actions = { showOriginal: false, onSave: vi.fn(), onRestore: vi.fn(), onHide: vi.fn() };
+    const before = scene({ firstHidden: !split });
+    const after = scene({ firstHidden: split });
+    const { rerender } = render(<TranscriptView {...before} editing={actions} />);
+    const original = before.mergedSegments[split ? 0 : 1];
+    await user.click(screen.getByRole("button", { name: "Edit this line" }));
+    const field = screen.getByRole("textbox");
+    fireEvent.change(field, { target: { value: "draft for my selection" } });
+    rerender(<TranscriptView {...after} editing={actions} />);
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("draft for my selection");
+    expect(actions.onSave).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    expect(actions.onSave).toHaveBeenCalledExactlyOnceWith(original, "draft for my selection");
+    expect(screen.getByRole("button", { name: split ? /Restore this line/ : "Edit this line" })).toHaveFocus();
+  });
+});

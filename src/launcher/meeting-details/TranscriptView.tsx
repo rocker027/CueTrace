@@ -1,7 +1,7 @@
-import { useRef, useEffect, useLayoutEffect, useMemo, useState, useCallback } from "react";
+import { Fragment, useRef, useEffect, useLayoutEffect, useMemo, useState, useCallback } from "react";
 import { isImeKey } from "../../lib/ime";
 import { formatShortcut } from "../../lib/shortcutLabel";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { focusAndMarkRow } from "./momentIndex";
 import type { TranscriptSegment, SpeakerIdentity, MeetingBookmark, TranslationResult, TranslationDisplayMode } from "../../lib/types";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
@@ -102,25 +102,6 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   const translationFontSize = useConfigStore((s) => s.translationFontSize);
   const translationTextColor = useConfigStore((s) => s.translationTextColor);
 
-  // ── Virtualized rows ──
-  const getItemKey = useCallback((i: number) => mergedSegments[i]?.id || i, [mergedSegments]);
-  const virtualizer = useVirtualizer({
-    count: mergedSegments.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    getItemKey,
-    overscan: OVERSCAN_ROWS,
-    paddingStart: LIST_PADDING_Y,
-    paddingEnd: LIST_PADDING_Y,
-  });
-
-  // Every "scroll to segment" goes through here: rows outside the window are
-  // not mounted, so there is no element to scrollIntoView.
-  const scrollToMergedIndex = useCallback((index: number) => {
-    if (index < 0 || index >= virtualizer.options.count) return;
-    virtualizer.scrollToIndex(index, { align: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [virtualizer]);
-
   // Raw segment id → merged index (every original id of a merged row maps to it)
   const mergedIndexById = useMemo(() => {
     const map = new Map<string, number>();
@@ -129,6 +110,85 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     });
     return map;
   }, [mergedSegments]);
+
+  // Keep a focused editor alive across virtual window changes. Removing a
+  // textarea from the DOM can discard the draft without firing blur.
+  const [editorId, setEditorId] = useState<string | null>(null);
+  const editorIndex = editorId == null ? undefined : mergedIndexById.get(editorId);
+  const rangeExtractor = useCallback((range: Range) => {
+    const rows = defaultRangeExtractor(range);
+    if (editorIndex !== undefined) {
+      if (editorIndex < rows[0]) rows.unshift(editorIndex);
+      else if (editorIndex > rows[rows.length - 1]) rows.push(editorIndex);
+    }
+    return rows;
+  }, [editorIndex]);
+
+  // ── Virtualized rows ──
+  const getItemKey = useCallback((i: number) => mergedSegments[i]?.id || i, [mergedSegments]);
+  const virtualizer = useVirtualizer({
+    count: mergedSegments.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ESTIMATED_ROW_HEIGHT,
+    getItemKey,
+    rangeExtractor,
+    // A wrapped line can grow after reaching the end of the estimated list.
+    anchorTo: "end",
+    overscan: OVERSCAN_ROWS,
+    paddingStart: LIST_PADDING_Y,
+    paddingEnd: LIST_PADDING_Y,
+  });
+
+  // A focused row can disappear entirely when its new text is short enough
+  // to join the preceding line. Return focus to the surviving row only if
+  // the browser lost it, never over the user's next destination.
+  const removedFocus = useRef<string | null>(null);
+  const rememberRemovedFocus = useCallback((id: string) => { removedFocus.current = id; }, []);
+  useLayoutEffect(() => {
+    const id = removedFocus.current;
+    removedFocus.current = null;
+    if (!id || !isVisible || document.activeElement !== document.body) return;
+    const index = mergedIndexById.get(id);
+    if (index !== undefined) {
+      scrollRef.current?.querySelector<HTMLButtonElement>(`[data-index="${index}"] [data-line-primary]`)?.focus();
+    }
+  });
+
+  // A key can close an offscreen editor before the browser has focused its
+  // next control. Keep the row for that handoff, including the blur that saves.
+  const releaseFrame = useRef<number | null>(null);
+  useLayoutEffect(() => () => {
+    if (releaseFrame.current != null) cancelAnimationFrame(releaseFrame.current);
+  }, []);
+  const trackEditorFocus = (target: HTMLElement | null) => {
+    if (releaseFrame.current != null) {
+      cancelAnimationFrame(releaseFrame.current);
+      releaseFrame.current = null;
+    }
+    const rowId = target?.closest<HTMLElement>("[data-segment-id]")?.dataset.segmentId;
+    if (target?.matches("input,textarea")) {
+      setEditorId(rowId ?? null);
+      return;
+    }
+    if (editorId == null) return;
+    const range = virtualizer.range;
+    if (editorIndex === undefined || !range || (editorIndex >= range.startIndex && editorIndex <= range.endIndex)) {
+      setEditorId(null);
+      return;
+    }
+    if (rowId && mergedIndexById.get(rowId) === editorIndex) virtualizer.scrollToIndex(editorIndex, { align: "center", behavior: "auto" });
+    releaseFrame.current = requestAnimationFrame(() => {
+      releaseFrame.current = null;
+      setEditorId(null);
+    });
+  };
+
+  // Every "scroll to segment" goes through here: rows outside the window are
+  // not mounted, so there is no element to scrollIntoView.
+  const scrollToMergedIndex = useCallback((index: number) => {
+    if (index < 0 || index >= virtualizer.options.count) return;
+    virtualizer.scrollToIndex(index, { align: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [virtualizer]);
 
   // The view stays mounted while its tab is hidden, and browsers may reset
   // scrollTop on `display: none` without a scroll event. Remember the position
@@ -398,6 +458,10 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onFocusCapture={e => trackEditorFocus(e.target)}
+        onBlur={e => {
+          if (e.target.matches("input,textarea")) trackEditorFocus(null);
+        }}
         className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-border/20"
       >
         <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
@@ -405,47 +469,53 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
             className="absolute inset-x-4 top-0"
             style={{ transform: `translateY(${virtualItems[0]?.start ?? 0}px)` }}
           >
-            {virtualItems.map((item) => {
+            {virtualItems.map((item, position) => {
+              const previous = virtualItems[position - 1];
               const i = item.index;
               const segment = mergedSegments[i];
               const segBookmark = bookmarkBySegment.get(segment.id);
               const matchOffsets = segmentMatches.get(i);
               return (
-                <TranscriptRow
-                  key={item.key}
-                  segment={segment}
-                  index={i}
-                  measureRef={virtualizer.measureElement}
-                  isActive={i === activeMergedIndex}
-                  isSelected={i === selectedIndex}
-                  isBookmarked={!!segBookmark}
-                  bookmarkNote={segBookmark?.note}
-                  translation={translationsEnabled ? translations.get(segment.id) : undefined}
-                  isTranslating={translationsEnabled && !!translatingSegments?.has(segment.id)}
-                  translationDisplayMode={translationDisplayMode}
-                  currentTargetLang={currentTargetLang}
-                  matchOffsets={matchOffsets}
-                  searchQuery={matchOffsets ? search.query : ""}
-                  isSearchMatch={i === activeMatch?.segmentIndex}
-                  activeMatchOffset={i === activeMatch?.segmentIndex ? activeMatch.startOffset : undefined}
-                  timestampLabel={formatTimestamp(toElapsed(segment.timestamp_ms))}
-                  speakerLabel={resolveSpeakerLabel(segment)}
-                  speakerColorClass={resolveSpeakerColorClass(segment)}
-                  speakerColorHex={resolveSpeakerColorHex(segment)}
-                  renameKey={onRenameSpeaker ? remoteKeyOf(segment) ?? undefined : undefined}
-                  onRenameSpeaker={onRenameSpeaker}
-                  transcriptFontSize={transcriptFontSize}
-                  transcriptTextColor={transcriptTextColor}
-                  translationFontSize={translationFontSize}
-                  translationTextColor={translationTextColor}
-                  canBookmark={!!meetingId}
-                  onSeek={handleRowSeek}
-                  onToggleBookmark={handleRowToggleBookmark}
-                  onContextMenu={meetingId ? handleContextMenu : undefined}
-                  onTranslate={translationsEnabled ? onTranslateSegment : undefined}
-                  onRetranslate={translationsEnabled ? onRetranslateSegment : undefined}
-                  editing={editing}
-                />
+                <Fragment key={editorId != null && i === editorIndex ? editorId : item.key}>
+                  {previous && previous.index + 1 < i && (
+                    <div aria-hidden="true" style={{ height: item.start - previous.end }} />
+                  )}
+                  <TranscriptRow
+                    segment={segment}
+                    index={i}
+                    measureRef={virtualizer.measureElement}
+                    onFocusedRowRemoved={rememberRemovedFocus}
+                    isActive={i === activeMergedIndex}
+                    isSelected={i === selectedIndex}
+                    isBookmarked={!!segBookmark}
+                    bookmarkNote={segBookmark?.note}
+                    translation={translationsEnabled ? translations.get(segment.id) : undefined}
+                    isTranslating={translationsEnabled && !!translatingSegments?.has(segment.id)}
+                    translationDisplayMode={translationDisplayMode}
+                    currentTargetLang={currentTargetLang}
+                    matchOffsets={matchOffsets}
+                    searchQuery={matchOffsets ? search.query : ""}
+                    isSearchMatch={i === activeMatch?.segmentIndex}
+                    activeMatchOffset={i === activeMatch?.segmentIndex ? activeMatch.startOffset : undefined}
+                    timestampLabel={formatTimestamp(toElapsed(segment.timestamp_ms))}
+                    speakerLabel={resolveSpeakerLabel(segment)}
+                    speakerColorClass={resolveSpeakerColorClass(segment)}
+                    speakerColorHex={resolveSpeakerColorHex(segment)}
+                    renameKey={onRenameSpeaker ? remoteKeyOf(segment) ?? undefined : undefined}
+                    onRenameSpeaker={onRenameSpeaker}
+                    transcriptFontSize={transcriptFontSize}
+                    transcriptTextColor={transcriptTextColor}
+                    translationFontSize={translationFontSize}
+                    translationTextColor={translationTextColor}
+                    canBookmark={!!meetingId}
+                    onSeek={handleRowSeek}
+                    onToggleBookmark={handleRowToggleBookmark}
+                    onContextMenu={meetingId ? handleContextMenu : undefined}
+                    onTranslate={translationsEnabled ? onTranslateSegment : undefined}
+                    onRetranslate={translationsEnabled ? onRetranslateSegment : undefined}
+                    editing={editing}
+                  />
+                </Fragment>
               );
             })}
           </div>

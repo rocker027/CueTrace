@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TranscriptRow, type RowEditing, type TranscriptRowProps } from "./TranscriptRow";
 
@@ -180,5 +180,84 @@ describe("TranscriptRow editing", () => {
     expect(screen.queryByTestId("transcript-row-removed")).toBeNull();
     expect(screen.getByText("We ship on Friday")).toBeTruthy();
     expect(screen.getByText("Removed")).toBeTruthy();
+  });
+});
+
+describe("keyboard access to the line and its editor", () => {
+  it.each(["Enter", "Escape"])("keeps the draft through an IME boundary %s", (key) => {
+    const actions = editing();
+    render(<TranscriptRow {...props({ editing: actions })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit this line" }));
+    const box = screen.getByRole("textbox");
+    fireEvent.change(box, { target: { value: "今天要開ㄏ" } });
+    expect(fireEvent.keyDown(box, { key, keyCode: 229, isComposing: false })).toBe(true);
+    expect(box).toHaveFocus();
+    expect(box).toHaveValue("今天要開ㄏ");
+    expect(actions.onSave).not.toHaveBeenCalled();
+
+    fireEvent.change(box, { target: { value: "今天要開會" } });
+    fireEvent.keyDown(box, { key });
+    expect(actions.onSave).toHaveBeenCalledTimes(key === "Enter" ? 1 : 0);
+    if (key === "Enter") expect(actions.onSave).toHaveBeenCalledWith(expect.anything(), "今天要開會");
+    expect(screen.getByRole("button", { name: "Edit this line" })).toHaveFocus();
+  });
+
+  it.each(["Enter", "Escape"])("returns to the edit action on %s", (key) => {
+    const actions = editing();
+    render(<TranscriptRow {...props({ editing: actions })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit this line" }));
+    const box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key, isComposing: true });
+    expect(box).toHaveFocus();
+    fireEvent.keyDown(box, { key });
+    expect(screen.getByRole("button", { name: "Edit this line" })).toHaveFocus();
+    expect(actions.onSave).toHaveBeenCalledTimes(key === "Enter" ? 1 : 0);
+  });
+
+  it("keeps focus in the same line when Remove, Restore or a rollback replaces the action", () => {
+    const actions = editing();
+    const normal = <TranscriptRow {...props({ editing: actions })} />;
+    const removed = <TranscriptRow {...props({ editing: actions, segment: row({ removed: true }) })} />;
+    const { rerender } = render(normal);
+    const hide = screen.getByRole("button", { name: /Remove this line/ });
+    act(() => hide.focus());
+    fireEvent.click(hide);
+    rerender(removed);
+    const restore = screen.getByRole("button", { name: /Restore/ });
+    expect(restore).toHaveFocus();
+    fireEvent.click(restore);
+    rerender(normal);
+    expect(screen.getByRole("button", { name: "Edit this line" })).toHaveFocus();
+    // A rejected restore collapses the line a second time.
+    rerender(removed);
+    expect(screen.getByRole("button", { name: /Restore/ })).toHaveFocus();
+  });
+
+  it("replaces Restore original with Edit unless the user has moved elsewhere", () => {
+    const renderRow = (edited: boolean) => (
+      <><TranscriptRow {...props({ editing: editing(), segment: row({ edited }) })} /><button>Next</button></>
+    );
+    const { rerender } = render(renderRow(true));
+    const restore = () => screen.getByRole("button", { name: /Restore the original/ });
+    act(() => restore().focus());
+    fireEvent.click(restore());
+    rerender(renderRow(false));
+    expect(screen.getByRole("button", { name: "Edit this line" })).toHaveFocus();
+    rerender(renderRow(true));
+    act(() => restore().focus());
+    const next = screen.getByRole("button", { name: "Next" });
+    act(() => next.focus());
+    rerender(renderRow(false));
+    expect(next).toHaveFocus();
+  });
+
+  it("leaves focus at the user's destination when saving on blur", () => {
+    const actions = editing();
+    render(<><TranscriptRow {...props({ editing: actions })} /><button>Next</button></>);
+    fireEvent.click(screen.getByRole("button", { name: "Edit this line" }));
+    const next = screen.getByRole("button", { name: "Next" });
+    act(() => next.focus());
+    expect(actions.onSave).toHaveBeenCalledTimes(1);
+    expect(next).toHaveFocus();
   });
 });

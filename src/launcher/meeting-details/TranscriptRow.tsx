@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isImeKey } from "../../lib/ime";
 import { readableOn, readingTextColor, useIsLight } from "../../lib/themeText";
 import { createPortal } from "react-dom";
 import { Bookmark as BookmarkIcon, EyeOff, Globe, Pencil, RefreshCw, Undo2 } from "lucide-react";
@@ -27,6 +28,8 @@ export interface TranscriptRowProps {
   index: number;
   /** Virtualizer `measureElement` (stable callback ref). */
   measureRef?: (el: HTMLElement | null) => void;
+  /** A neighbouring row can absorb the focused row after a save or restore. */
+  onFocusedRowRemoved?: (id: string) => void;
   isActive: boolean;
   isSelected: boolean;
   isBookmarked: boolean;
@@ -64,10 +67,22 @@ export interface TranscriptRowProps {
   editing?: RowEditing;
 }
 
+// React detaches a ref before removing its button. Only the focused action
+// needs a replacement, including when an optimistic change is rolled back.
+function useLineAction(restoreFocus: React.MutableRefObject<boolean>) {
+  const button = useRef<HTMLButtonElement | null>(null);
+  const ref = useCallback((node: HTMLButtonElement | null) => {
+    if (!node && button.current === document.activeElement) restoreFocus.current = true;
+    button.current = node;
+  }, [restoreFocus]);
+  return [button, ref] as const;
+}
+
 function TranscriptRowImpl({
   segment,
   index,
   measureRef,
+  onFocusedRowRemoved,
   isActive,
   isSelected,
   isBookmarked,
@@ -100,14 +115,29 @@ function TranscriptRowImpl({
 }: TranscriptRowProps) {
   const t = useT("meetingTranscript");
   const mode = useIsLight() ? "light" : "dark";
-  const [editingText, setEditingText] = useState(false);
+  // Keep the exact set of utterances that the user opened. A late rollback
+  // may split the row, merge it with a neighbour, or make it hidden again.
+  const [editingText, setEditingText] = useState<MergedSegment | null>(null);
+  const restoreEditFocus = useRef(false);
+  const [primaryAction, setPrimaryAction] = useLineAction(restoreEditFocus);
+  const [, setHideAction] = useLineAction(restoreEditFocus);
+  const [, setRestoreAction] = useLineAction(restoreEditFocus);
+  useLayoutEffect(() => {
+    if (!restoreEditFocus.current) return;
+    restoreEditFocus.current = false;
+    if (document.activeElement === document.body) primaryAction.current?.focus();
+  });
   const rowRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
+      const previous = rowRef.current;
+      if (!el && previous?.contains(document.activeElement) && previous.dataset.segmentId) {
+        onFocusedRowRemoved?.(previous.dataset.segmentId);
+      }
       rowRef.current = el;
       measureRef?.(el);
     },
-    [measureRef],
+    [measureRef, onFocusedRowRemoved],
   );
 
   const isMismatched = !!(translation && currentTargetLang && translation.target_lang !== currentTargetLang);
@@ -117,13 +147,14 @@ function TranscriptRowImpl({
   const showingOriginal = !!editing?.showOriginal;
   const canTranslate = !isTranslating && !translation && onTranslate && segment.id && currentTargetLang;
   // Lines taken out of the transcript fold into one quiet line that brings them back.
-  if (editing && segment.removed && !showingOriginal) {
+  if (editing && segment.removed && !showingOriginal && !editingText) {
     const n = segment.mergedCount;
     return (
       <div
         ref={setRef}
         data-index={index}
         data-testid="transcript-row-removed"
+        tabIndex={-1}
         data-segment-id={segment.id}
         className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-muted-foreground"
       >
@@ -132,18 +163,20 @@ function TranscriptRowImpl({
         <span aria-hidden="true">·</span>
         <button
           type="button"
+          ref={setPrimaryAction}
+          data-line-primary
+          aria-label={`${t("row.restore")} ${t("row.restoreTarget", { count: n })}`}
           onClick={() => editing.onRestore(segment)}
           className="ui-focus ui-r-md rounded-md px-1.5 py-0.5 font-medium text-foreground underline underline-offset-2 hover:bg-accent"
         >
           {t("row.restore")}
-          <span className="sr-only"> {t("row.restoreTarget", { count: n })}</span>
         </button>
       </div>
     );
   }
 
   const shownText = showingOriginal ? segment.originalText : segment.text;
-  const startEditing = editing && !segment.removed ? () => setEditingText(true) : undefined;
+  const startEditing = editing && !segment.removed ? () => setEditingText(segment) : undefined;
 
   return (
     <div
@@ -205,14 +238,14 @@ function TranscriptRowImpl({
       <div className="flex-1 min-w-0">
         {editingText && editing ? (
           <LineEditor
-            initial={segment.text}
+            initial={editingText.text}
             fontSize={transcriptFontSize}
-            lines={segment.mergedCount}
-            onSave={(text) => {
-              setEditingText(false);
-              editing.onSave(segment, text);
+            lines={editingText.mergedCount}
+            onFinish={(text, keyboard) => {
+              restoreEditFocus.current = keyboard;
+              setEditingText(null);
+              if (text !== null) editing.onSave(editingText, text);
             }}
-            onCancel={() => setEditingText(false)}
           />
         ) : (
           <>
@@ -301,16 +334,16 @@ function TranscriptRowImpl({
           {editing && !editingText && !showingOriginal && (
             <>
               {startEditing && (
-                <RowAction label={t("row.editLine")} help={t("help.editLine")} onClick={startEditing}>
+                <RowAction primary buttonRef={setPrimaryAction} label={t("row.editLine")} help={t("help.editLine")} onClick={startEditing}>
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                 </RowAction>
               )}
               {segment.edited && (
-                <RowAction label={t("row.restoreLine")} help={t("help.restoreLine")} onClick={() => editing.onRestore(segment)}>
+                <RowAction buttonRef={setRestoreAction} label={t("row.restoreLine")} help={t("help.restoreLine")} onClick={() => editing.onRestore(segment)}>
                   <Undo2 className="h-3 w-3" aria-hidden="true" />
                 </RowAction>
               )}
-              <RowAction label={t("row.removeLine")} help={t("help.removeLine")} onClick={() => editing.onHide(segment)}>
+              <RowAction buttonRef={setHideAction} label={t("row.removeLine")} help={t("help.removeLine")} onClick={() => editing.onHide(segment)}>
                 <EyeOff className="h-3 w-3" aria-hidden="true" />
               </RowAction>
             </>
@@ -349,10 +382,19 @@ export const TranscriptRow = memo(TranscriptRowImpl);
 
 // ── Edited lines ──
 
-function RowAction({ label, help, onClick, children }: { label: string; help: string; onClick: () => void; children: React.ReactNode }) {
+function RowAction({ label, help, onClick, buttonRef, primary, children }: {
+  label: string;
+  help: string;
+  onClick: () => void;
+  buttonRef?: React.Ref<HTMLButtonElement>;
+  primary?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <ActionTip name={label} effect={help}>
       <button
+        ref={buttonRef}
+        data-line-primary={primary}
         type="button"
         aria-label={label}
         onClick={(e) => {
@@ -422,14 +464,12 @@ function LineEditor({
   initial,
   fontSize,
   lines,
-  onSave,
-  onCancel,
+  onFinish,
 }: {
   initial: string;
   fontSize: number;
   lines: number;
-  onSave: (text: string) => void;
-  onCancel: () => void;
+  onFinish: (text: string | null, keyboard: boolean) => void;
 }) {
   const t = useT("meetingTranscript");
   const [value, setValue] = useState(initial);
@@ -450,11 +490,10 @@ function LineEditor({
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
 
-  const finish = (save: boolean) => {
+  const finish = (text: string | null, keyboard: boolean) => {
     if (done.current) return;
     done.current = true;
-    if (save) onSave(value);
-    else onCancel();
+    onFinish(text, keyboard);
   };
 
   return (
@@ -465,16 +504,16 @@ function LineEditor({
         rows={1}
         aria-label={t("row.editLine")}
         onChange={(e) => setValue(e.target.value)}
-        onBlur={() => finish(true)}
+        onBlur={() => finish(value, false)}
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.nativeEvent.isComposing) return;
+          if (isImeKey(e.nativeEvent)) return;
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            finish(true);
+            finish(value, true);
           } else if (e.key === "Escape") {
             e.preventDefault();
-            finish(false);
+            finish(null, true);
           }
         }}
         style={{ fontSize: `${fontSize}px` }}
@@ -539,7 +578,7 @@ function SpeakerNameEditor({
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+          if (isImeKey(e.nativeEvent) || (e.key !== "Enter" && e.key !== "Escape")) return;
           e.preventDefault();
           e.stopPropagation();
           restoreFocus.current = true;
