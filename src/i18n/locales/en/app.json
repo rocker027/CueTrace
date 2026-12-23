@@ -246,7 +246,7 @@
     "connected": "STT: {{provider}} connected ({{party}})"
   },
   "transcriptEdit": {
-    "saveFailed": "Couldn't save that change. The line is as it was.",
+    "saveFailed": "Couldn't save that change.",
     "restoreFailed": "Couldn't restore the original transcript."
   },
   "updater": {

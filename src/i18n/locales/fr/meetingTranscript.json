@@ -1,5 +1,6 @@
 {
   "editBar": {
+    "saving": "Enregistrement des modifications…",
     "hint": "Survolez une ligne pour la modifier. Votre original est toujours conservé.",
     "summary": {
       "edited_one": "{{count}} ligne modifiée",

@@ -245,3 +245,172 @@ describe("the helpers", () => {
     expect(next[0]).toBe(LINES[0]);
   });
 });
+
+function holdResponse() {
+  let resolve!: (s: TranscriptEditStatus) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<TranscriptEditStatus>((ok, fail) => {
+    resolve = ok;
+    reject = fail;
+  });
+  return {
+    promise,
+    answer: async (success: boolean, next = status()) => {
+      await act(async () => {
+        if (success) resolve(next);
+        else reject(new Error("storage unavailable"));
+      });
+    },
+  };
+}
+
+describe("overlapping transcript edits", () => {
+  it.each([
+    [true, true, "Second", "First"],
+    [true, false, "First", "teh plan"],
+    [false, true, "Second", "teh plan"],
+    [false, false, "teh plan", null],
+  ] as const)("keeps the last successful edit and undo target (first %s, second %s)", async (a, b, text, undoTo) => {
+    const first = holdResponse(), second = holdResponse();
+    ipc.setTranscriptLineEdits.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    const { result } = setup(LINES);
+    await flush();
+    const save = (value: string) => act(() => result.current.editing.rowEditing!.onSave(result.current.rows[0], value));
+    save("First");
+    save("Second");
+    expect(result.current.rows[0].text).toBe("Second");
+    expect(ipc.setTranscriptLineEdits).toHaveBeenCalledTimes(1);
+    await first.answer(a);
+    expect(result.current.rows[0].text).toBe("Second");
+    expect(result.current.editing.canUndo).toBe(false);
+    expect(ipc.setTranscriptLineEdits).toHaveBeenCalledTimes(2);
+    await second.answer(b);
+    expect(result.current.rows[0].text).toBe(text);
+    expect(result.current.editing.canUndo).toBe(undoTo !== null);
+    expect(showToast).toHaveBeenCalledTimes(Number(!a) + Number(!b));
+    if (undoTo) {
+      act(() => result.current.editing.undo());
+      await flush();
+      expect(result.current.rows[0].text).toBe(undoTo);
+    }
+  });
+
+  it("leaves a failed undo available to retry", async () => {
+    const { result } = setup(LINES);
+    await flush();
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[0]));
+    await flush();
+    ipc.setTranscriptLineEdits.mockRejectedValueOnce(new Error("storage unavailable"));
+    act(() => result.current.editing.undo());
+    await flush();
+    expect(result.current.rows[0].removed).toBe(true);
+    expect(result.current.editing.canUndo).toBe(true);
+    act(() => result.current.editing.undo());
+    await flush();
+    expect(result.current.rows[0].removed).toBe(false);
+    expect(result.current.editing.canUndo).toBe(false);
+  });
+
+  it("does not replace a successful write's status with a stale initial read", async () => {
+    const query = holdResponse();
+    ipc.getTranscriptEditStatus.mockReturnValueOnce(query.promise);
+    const { result } = setup(LINES);
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[0]));
+    await flush();
+    expect(result.current.editing.status?.summary_stale).toBe(true);
+    await query.answer(true, status({ summary_stale: false }));
+    expect(result.current.editing.status?.summary_stale).toBe(true);
+  });
+
+  it.each([false, true])("rebases a later edit when Restore all finishes (success %s)", async (ok) => {
+    const restore = holdResponse();
+    ipc.restoreTranscriptEdits.mockReturnValueOnce(restore.promise);
+    const { result } = setup([{ ...LINES[0], edited_text: "Changed" }, ...LINES.slice(1)]);
+    await flush();
+    act(() => { void result.current.editing.restoreAll(); });
+    act(() => result.current.editing.rowEditing!.onSave(result.current.rows[1], "Another line"));
+    expect(result.current.rows[1].text).toBe("Another line");
+    expect(ipc.setTranscriptLineEdits).not.toHaveBeenCalled();
+    await restore.answer(ok);
+    expect(result.current.rows[0].text).toBe(ok ? "teh plan" : "Changed");
+    expect(result.current.rows[1].text).toBe("Another line");
+    act(() => result.current.editing.undo());
+    await flush();
+    expect(result.current.rows[1].text).toBe(LINES[1].text);
+  });
+
+  it("leaves original view when there is no longer a switch to exit it", async () => {
+    const { result } = setup([{ ...LINES[0], edited_text: "Changed" }]);
+    await flush();
+    act(() => result.current.editing.setShowOriginal(true));
+    expect(result.current.editing.rowEditing?.showOriginal).toBe(true);
+    await act(() => result.current.editing.restoreAll());
+    expect(result.current.editing.rowEditing?.showOriginal).toBe(false);
+    expect(result.current.editing.counts.edited).toBe(0);
+  });
+});
+
+describe("transcript edit lifetime", () => {
+  it("does not let Undo or Restore all overtake an outstanding save", async () => {
+    const { result } = setup(LINES);
+    await flush();
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[0]));
+    await flush();
+    const later = holdResponse();
+    ipc.setTranscriptLineEdits.mockReturnValueOnce(later.promise);
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[1]));
+    const whileSaving = result.current.editing.canUndo;
+    act(() => result.current.editing.undo());
+    act(() => { void result.current.editing.restoreAll(); });
+    await later.answer(true);
+    expect(whileSaving).toBe(false);
+    expect(ipc.restoreTranscriptEdits).not.toHaveBeenCalled();
+    expect(ipc.setTranscriptLineEdits).toHaveBeenCalledTimes(2);
+    expect(result.current.editing.canUndo).toBe(true);
+    expect(result.current.editing.counts.removed).toBe(2);
+  });
+
+  it("refreshes the original meeting exactly once if writes finish after leaving it", async () => {
+    const later = holdResponse();
+    ipc.setTranscriptLineEdits.mockReturnValueOnce(later.promise);
+    const { result, unmount } = setup(LINES);
+    await flush();
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[0]));
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[1]));
+    unmount();
+    await later.answer(true);
+    expect(ipc.setTranscriptLineEdits).toHaveBeenCalledTimes(2);
+    expect(ipc.reindexMeetingTranscript).toHaveBeenCalledExactlyOnceWith("m1");
+    act(() => vi.advanceTimersByTime(REINDEX_AFTER_MS * 2));
+    expect(ipc.reindexMeetingTranscript).toHaveBeenCalledTimes(1);
+  });
+
+  it("separates history, status and indexing across meeting changes", async () => {
+    const later = holdResponse();
+    ipc.setTranscriptLineEdits.mockReturnValueOnce(later.promise);
+    const setTranscript = vi.fn();
+    const { result, rerender } = renderHook(({ id }) =>
+      useTranscriptEditing({ meetingId: id, transcript: LINES, enabled: true, active: true, setTranscript }),
+      { initialProps: { id: "m1" } });
+    await flush();
+    act(() => result.current.rowEditing!.onHide(mergeConsecutiveSegments(LINES)[0]));
+    rerender({ id: "m2" });
+    await flush();
+    await later.answer(true, status({ hidden_count: 1 }));
+    expect(result.current.status?.hidden_count).toBe(0);
+    expect(result.current.canUndo).toBe(false);
+    act(() => vi.advanceTimersByTime(REINDEX_AFTER_MS * 2));
+    expect(ipc.reindexMeetingTranscript).toHaveBeenCalledExactlyOnceWith("m1");
+  });
+
+  it("clears the prior version's undo targets when refreshing after a switch", async () => {
+    const { result } = setup(LINES);
+    await flush();
+    act(() => result.current.editing.rowEditing!.onHide(result.current.rows[0]));
+    await flush();
+    expect(result.current.editing.canUndo).toBe(true);
+    ipc.getTranscriptEditStatus.mockResolvedValueOnce(status({ active_version_id: "v2" }));
+    await act(async () => { await result.current.editing.refreshStatus(); });
+    expect(result.current.editing.canUndo).toBe(false);
+  });
+});

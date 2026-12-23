@@ -1,5 +1,6 @@
 {
   "editBar": {
+    "saving": "Saving edits…",
     "hint": "Hover a line to edit it. Your original is always kept.",
     "summary": {
       "edited_one": "{{count}} line edited",

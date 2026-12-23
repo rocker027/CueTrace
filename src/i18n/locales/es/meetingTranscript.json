@@ -1,5 +1,6 @@
 {
   "editBar": {
+    "saving": "Guardando cambios…",
     "hint": "Pasa el cursor por una línea para editarla. Tu original siempre se conserva.",
     "summary": {
       "edited_one": "{{count}} línea editada",

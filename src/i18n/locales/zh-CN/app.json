@@ -241,7 +241,7 @@
     "connected": "STT：{{provider}} 已连接（{{party}}）"
   },
   "transcriptEdit": {
-    "saveFailed": "无法保存此更改。该行保持原样。",
+    "saveFailed": "无法保存这次更改。",
     "restoreFailed": "无法恢复原始转录文本。"
   },
   "updater": {

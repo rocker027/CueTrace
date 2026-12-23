@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { History, PenLine, Undo2 } from "lucide-react";
 import { Button, ConfirmDialog, HelpTip, Kbd, Switch, TruncatedText } from "../../ui";
 import type { TranscriptEditing } from "../../hooks/useTranscriptEditing";
@@ -30,6 +30,14 @@ interface Props {
 export function TranscriptEditBar({ editing, versions, onOpenVersions, compact = false }: Props) {
   const t = useT("meetingTranscript");
   const [asking, setAsking] = useState(false);
+  const group = useRef<HTMLDivElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const returnToUndo = useRef(false);
+  useLayoutEffect(() => {
+    if (editing.saving || !returnToUndo.current) return;
+    returnToUndo.current = false;
+    if (editing.canUndo && document.activeElement === group.current) undo.current?.focus();
+  }, [editing.saving, editing.canUndo]);
   const { counts } = editing;
   const total = counts.edited + counts.removed;
   const active = versions.find((v) => v.is_active);
@@ -44,7 +52,10 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
   return (
     <div
       role="group"
+      ref={group}
+      tabIndex={-1}
       aria-label={t("editBar.label")}
+      aria-busy={editing.saving}
       className={inline
         ? "flex min-w-0 flex-wrap items-center gap-1.5"
         : "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border/40 bg-secondary/20 px-2 py-1"}
@@ -54,7 +65,9 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
         <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
         {t("editBar.label")}
       </span>
-      {total > 0 ? (
+      {editing.saving ? (
+        <p role="status" className="ui-meta text-muted-foreground">{t("editBar.saving")}</p>
+      ) : total > 0 ? (
         <p role="status" className="ui-meta text-muted-foreground">
           {editSummary(counts)}
         </p>
@@ -72,7 +85,7 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
               </span>
             </ActionTip>
             <ActionTip name={t("editBar.restoreAll")} effect={t("help.restoreAll")}>
-              <Button size="sm" variant="ghost" onClick={() => setAsking(true)}>
+              <Button size="sm" variant="ghost" disabled={editing.saving} onClick={() => setAsking(true)}>
                 {t("editBar.restoreAll")}
               </Button>
             </ActionTip>
@@ -80,7 +93,21 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
         )}
         {canEdit && (
           <ActionTip name={t("editBar.undo")} shortcut={formatShortcut("Ctrl+Z")} effect={t("help.undo")}>
-            <Button size="sm" variant="ghost" onClick={editing.undo} disabled={!editing.canUndo} aria-keyshortcuts="Control+Z">
+            <Button
+              ref={undo}
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                // A disabled button loses focus while its write is pending.
+                if (document.activeElement === undo.current) {
+                  returnToUndo.current = true;
+                  group.current?.focus();
+                }
+                editing.undo();
+              }}
+              disabled={!editing.canUndo}
+              aria-keyshortcuts="Control+Z"
+            >
               <Undo2 className="h-3 w-3" aria-hidden="true" />
               {t("editBar.undo")}
               <Kbd>{formatShortcut("Ctrl+Z")}</Kbd>
@@ -89,7 +116,7 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
         )}
         {versions.length > 0 && (
           <ActionTip name={`${t("editBar.versions")} · ${versionLabel}`} effect={t("help.versions")}>
-            <Button size="sm" onClick={onOpenVersions}>
+            <Button size="sm" disabled={editing.saving} onClick={onOpenVersions}>
               <History className="h-3 w-3" aria-hidden="true" />
               {t("editBar.versions")}
               <TruncatedText bare text={versionLabel} className="ui-meta max-w-32 text-muted-foreground" />
@@ -105,6 +132,7 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
         confirmLabel={t("editBar.restoreAll")}
         onConfirm={() => {
           setAsking(false);
+          group.current?.focus();
           void editing.restoreAll();
         }}
         onCancel={() => setAsking(false)}

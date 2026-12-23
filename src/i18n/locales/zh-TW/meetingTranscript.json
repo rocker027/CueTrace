@@ -1,5 +1,6 @@
 {
   "editBar": {
+    "saving": "正在儲存變更…",
     "hint": "將滑鼠懸停在某一行上即可編輯。你的原文始終會保留。",
     "summary": {
       "edited_other": "已編輯 {{count}} 行",

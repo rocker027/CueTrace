@@ -1,5 +1,6 @@
 {
   "editBar": {
+    "saving": "Änderungen werden gespeichert…",
     "hint": "Zeigen Sie auf eine Zeile, um sie zu bearbeiten. Ihr Original bleibt immer erhalten.",
     "summary": {
       "edited_one": "{{count}} Zeile bearbeitet",

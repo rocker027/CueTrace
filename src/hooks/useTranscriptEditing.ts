@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isImeKey } from "../lib/ime";
 import type { MergedSegment } from "../lib/mergeSegments";
 import type { RowEditing } from "../launcher/meeting-details/TranscriptRow";
 import { getTranscriptEditStatus, reindexMeetingTranscript, restoreTranscriptEdits, setTranscriptLineEdits } from "../lib/ipc";
 import type { TranscriptEditStatus, TranscriptLineEdit, TranscriptSegment } from "../lib/types";
+import { enqueueTranscriptWrite, pendingTranscriptWrite } from "../lib/transcriptWrites";
 import { showToast } from "../stores/toastStore";
 import i18n from "../i18n";
 
@@ -61,6 +62,8 @@ interface Options {
   enabled: boolean;
   /** The transcript tab is showing (Ctrl+Z only works there). */
   active: boolean;
+  /** A newly activated transcript invalidates the old Undo stack even if its status cannot be read. */
+  versionRevision?: number;
 }
 
 export interface TranscriptEditing {
@@ -70,6 +73,7 @@ export interface TranscriptEditing {
   setShowOriginal: (show: boolean) => void;
   status: TranscriptEditStatus | null;
   counts: { edited: number; removed: number };
+  saving: boolean;
   canUndo: boolean;
   undo: () => void;
   /** Puts every original line back (the window asks first). */
@@ -83,71 +87,135 @@ export interface TranscriptEditing {
  * saved beside the original line; if saving fails it is taken back. The last changes can be undone
  * (Ctrl+Z); search and the AI read the transcript again once the user has stopped editing.
  */
-export function useTranscriptEditing({ meetingId, transcript, setTranscript, enabled, active }: Options): TranscriptEditing {
-  const [showOriginal, setShowOriginal] = useState(false);
+export function useTranscriptEditing({ meetingId, transcript, setTranscript, enabled, active, versionRevision }: Options): TranscriptEditing {
+  const [original, setShowOriginal] = useState(false);
   const [status, setStatus] = useState<TranscriptEditStatus | null>(null);
   const [undoDepth, setUndoDepth] = useState(0);
-  const undoStack = useRef<LineChange[][]>([]);
+  const [saving, setSaving] = useState(false);
+  const counts = useMemo(() => countEdits(transcript), [transcript]);
+  const showOriginal = original && counts.edited + counts.removed > 0;
   const transcriptRef = useRef(transcript);
   transcriptRef.current = transcript;
-  const reindexTimer = useRef<number | undefined>(undefined);
-  const reindexDue = useRef(false);
-  const meetingRef = useRef(meetingId);
-  meetingRef.current = meetingId;
+
+  // A closed editor can still finish writes for its own meeting. It must not
+  // publish their history, status or rollbacks into a different editor.
+  const session = useMemo(() => ({
+    open: false,
+    request: 0,
+    version: undefined as string | null | undefined,
+    history: [] as LineChange[][],
+    saved: new Map<string, TranscriptLineEdit | null>(),
+    latest: new Map<string, LineChange>(),
+    dirty: false,
+    timer: undefined as number | undefined,
+  }), [meetingId, enabled, versionRevision]);
 
   const flushReindex = useCallback(() => {
-    window.clearTimeout(reindexTimer.current);
-    if (!reindexDue.current) return;
-    reindexDue.current = false;
-    reindexMeetingTranscript(meetingRef.current).catch((err) => console.warn("[transcript] could not refresh search for the edits:", err));
-  }, []);
+    window.clearTimeout(session.timer);
+    if (!session.dirty || session.latest.size) return;
+    session.dirty = false;
+    reindexMeetingTranscript(meetingId).catch((err) => console.warn("[transcript] could not refresh search for the edits:", err));
+  }, [meetingId, session]);
 
-  const scheduleReindex = useCallback(() => {
-    reindexDue.current = true;
-    window.clearTimeout(reindexTimer.current);
-    reindexTimer.current = window.setTimeout(flushReindex, REINDEX_AFTER_MS);
-  }, [flushReindex]);
+  const acceptStatus = useCallback((next: TranscriptEditStatus) => {
+    if (session.version !== undefined && session.version !== next.active_version_id) {
+      session.history.length = 0;
+      setUndoDepth(0);
+      setShowOriginal(false);
+    }
+    session.version = next.active_version_id;
+    setStatus(next);
+  }, [session]);
 
-  const refreshStatus = useCallback(() => {
+  const refreshStatus = useCallback(async () => {
     if (!enabled) return;
-    getTranscriptEditStatus(meetingRef.current)
-      .then(setStatus)
-      .catch(() => setStatus(null));
-  }, [enabled]);
+    const request = ++session.request;
+    const current = () => session.open && request === session.request;
+    const pending = pendingTranscriptWrite(meetingId);
+    if (pending) await pending;
+    if (!current()) return;
+    try {
+      const next = await getTranscriptEditStatus(meetingId);
+      if (current()) acceptStatus(next);
+    } catch {
+      if (current()) setStatus(null);
+    }
+  }, [enabled, session, meetingId, acceptStatus]);
 
-  // Another meeting: a fresh history, and the state of this one.
-  useEffect(() => {
-    undoStack.current = [];
+  useLayoutEffect(() => {
+    session.open = true;
+    setSaving(false);
     setUndoDepth(0);
     setShowOriginal(false);
     setStatus(null);
-    refreshStatus();
-    return () => flushReindex();
-  }, [meetingId, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    void refreshStatus();
+    return () => {
+      session.open = false;
+      flushReindex();
+    };
+  }, [session, refreshStatus, flushReindex]);
+
+  useEffect(() => {
+    if (!saving && !showOriginal) setShowOriginal(false);
+  }, [showOriginal, saving]);
 
   const apply = useCallback(
-    async (changes: LineChange[], undoable: boolean) => {
-      if (changes.length === 0) return;
-      const before: LineChange[] = changes.map((c) => {
-        const own = transcriptRef.current.find((s) => s.id === c.segment_id);
-        return { segment_id: c.segment_id, edit: own ? editOf(own) : null };
-      });
-      setTranscript((lines) => applyChanges(lines, changes));
-      try {
-        const next = await setTranscriptLineEdits(meetingRef.current, changes);
-        setStatus(next);
-        if (undoable) {
-          undoStack.current.push(before);
-          setUndoDepth(undoStack.current.length);
-        }
-        scheduleReindex();
-      } catch (err) {
-        console.error("[transcript] edit failed:", err);
-        setTranscript((lines) => applyChanges(lines, before));
-        showToast(i18n.t("app:transcriptEdit.saveFailed"), "error");
+    async (changes: LineChange[], kind: "edit" | "undo" | "restore") => {
+      if (!changes.length || !enabled || !session.open) return;
+      if (kind !== "edit" && session.latest.size) return;
+      // Remember the confirmed value only once per outstanding line. A newer
+      // keystroke is displayed immediately even if an earlier save is slow.
+      const pending = new Set(changes.map(c => c.segment_id));
+      for (const line of transcriptRef.current) {
+        if (pending.has(line.id) && !session.saved.has(line.id)) session.saved.set(line.id, editOf(line));
       }
+      for (const change of changes) session.latest.set(change.segment_id, change);
+      setSaving(true);
+      setTranscript((lines) => applyChanges(lines, changes));
+
+      await enqueueTranscriptWrite(meetingId, async () => {
+        // Build Undo from confirmed values when this operation actually starts.
+        const before = changes.map(({ segment_id }) => ({ segment_id, edit: session.saved.get(segment_id) ?? null }));
+        try {
+          const next = kind === "restore"
+            ? await restoreTranscriptEdits(meetingId)
+            : await setTranscriptLineEdits(meetingId, changes);
+          for (const change of changes) session.saved.set(change.segment_id, change.edit);
+          session.dirty = kind !== "restore"; // Restore already refreshes the index.
+          if (session.open) {
+            session.request++;
+            acceptStatus(next);
+            if (kind === "edit") session.history.push(before);
+            if (kind === "undo") session.history.pop();
+            if (kind === "restore") {
+              session.history.length = 0;
+              setShowOriginal(false);
+            }
+            setUndoDepth(session.history.length);
+          }
+        } catch (err) {
+          const restore = kind === "restore";
+          console.error(restore ? "[transcript] restore all failed:" : "[transcript] edit failed:", err);
+          const rollback = before.filter((item, i) => session.latest.get(item.segment_id) === changes[i]);
+          if (session.open && rollback.length) setTranscript(lines => applyChanges(lines, rollback));
+          showToast(i18n.t(restore ? "app:transcriptEdit.restoreFailed" : "app:transcriptEdit.saveFailed"), "error");
+        } finally {
+          for (const change of changes) {
+            if (session.latest.get(change.segment_id) === change) {
+              session.latest.delete(change.segment_id);
+              session.saved.delete(change.segment_id);
+            }
+          }
+          if (!session.latest.size) {
+            if (session.open) setSaving(false);
+            window.clearTimeout(session.timer);
+            if (!session.open) flushReindex();
+            else if (session.dirty) session.timer = window.setTimeout(flushReindex, REINDEX_AFTER_MS);
+          }
+        }
+      });
     },
-    [setTranscript, scheduleReindex],
+    [session, enabled, meetingId, setTranscript, acceptStatus, flushReindex],
   );
 
   const onSave = useCallback(
@@ -156,14 +224,14 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
       if (next === row.text.trim()) return;
       if (next === "") {
         // A line with nothing in it is a line taken out.
-        void apply(row.originalIds.map((id) => ({ segment_id: id, edit: { edited_text: null, hidden: true, edited_speaker: transcriptRef.current.find((s) => s.id === id)?.edited_speaker ?? null } })), true);
+        void apply(row.originalIds.map((id) => ({ segment_id: id, edit: { edited_text: null, hidden: true, edited_speaker: transcriptRef.current.find((s) => s.id === id)?.edited_speaker ?? null } })), "edit");
         return;
       }
       if (next === row.originalText.trim()) {
-        void apply(row.originalIds.map((id) => ({ segment_id: id, edit: null })), true);
+        void apply(row.originalIds.map((id) => ({ segment_id: id, edit: null })), "edit");
         return;
       }
-      void apply(changesForText(row, transcriptRef.current, next), true);
+      void apply(changesForText(row, transcriptRef.current, next), "edit");
     },
     [apply],
   );
@@ -175,7 +243,7 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
           const own = transcriptRef.current.find((s) => s.id === id);
           return { segment_id: id, edit: { edited_text: own?.edited_text ?? null, hidden: true, edited_speaker: own?.edited_speaker ?? null } };
         }),
-        true,
+        "edit",
       );
     },
     [apply],
@@ -183,31 +251,22 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
 
   const onRestore = useCallback(
     (row: MergedSegment) => {
-      void apply(row.originalIds.map((id) => ({ segment_id: id, edit: null })), true);
+      void apply(row.originalIds.map((id) => ({ segment_id: id, edit: null })), "edit");
     },
     [apply],
   );
 
   const undo = useCallback(() => {
-    const last = undoStack.current.pop();
-    setUndoDepth(undoStack.current.length);
-    if (last) void apply(last, false);
-  }, [apply]);
+    const last = session.history[session.history.length - 1];
+    if (last) void apply(last, "undo");
+  }, [apply, session]);
 
   const restoreAll = useCallback(async () => {
-    const before = transcriptRef.current;
-    const all: LineChange[] = before.filter((s) => editOf(s) !== null).map((s) => ({ segment_id: s.id, edit: null }));
-    setTranscript((lines) => applyChanges(lines, all));
-    try {
-      setStatus(await restoreTranscriptEdits(meetingRef.current));
-      undoStack.current = [];
-      setUndoDepth(0);
-    } catch (err) {
-      console.error("[transcript] restore all failed:", err);
-      setTranscript(() => before);
-      showToast(i18n.t("app:transcriptEdit.restoreFailed"), "error");
-    }
-  }, [setTranscript]);
+    const all = transcriptRef.current
+      .filter((line) => editOf(line) !== null)
+      .map((line) => ({ segment_id: line.id, edit: null }));
+    await apply(all, "restore");
+  }, [apply]);
 
   // Ctrl+Z (Cmd+Z) undoes the last change while the transcript is showing and nothing is being typed.
   useEffect(() => {
@@ -217,16 +276,14 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-      if (undoStack.current.length === 0) return;
+      if (session.latest.size || session.history.length === 0) return;
       e.preventDefault();
       undo();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enabled, active, undo]);
+  }, [enabled, active, undo, session]);
 
   const rowEditing = useMemo<RowEditing | undefined>(() => (enabled ? { showOriginal, onSave, onHide, onRestore } : undefined), [enabled, showOriginal, onSave, onHide, onRestore]);
-  const counts = useMemo(() => countEdits(transcript), [transcript]);
-
-  return { rowEditing, showOriginal, setShowOriginal, status, counts, canUndo: undoDepth > 0, undo, restoreAll, refreshStatus };
+  return { rowEditing, showOriginal, setShowOriginal, status, counts, saving, canUndo: !saving && undoDepth > 0, undo, restoreAll, refreshStatus };
 }

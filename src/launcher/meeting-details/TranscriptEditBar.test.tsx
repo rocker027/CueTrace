@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -29,6 +29,7 @@ function editing(over: Partial<TranscriptEditing> = {}): TranscriptEditing {
     setShowOriginal: vi.fn(),
     status: null,
     counts: { edited: 0, removed: 0 },
+    saving: false,
     canUndo: false,
     undo: vi.fn(),
     restoreAll: vi.fn().mockResolvedValue(undefined),
@@ -94,6 +95,39 @@ describe("the strip above a saved transcript", () => {
     expect(e.undo).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps keyboard focus in the editor while Undo is disabled, then restores it if still available", async () => {
+    const bar = (saving: boolean, canUndo: boolean) => (
+      <TranscriptEditBar editing={editing({ saving, canUndo })} versions={[live]} onOpenVersions={() => {}} />
+    );
+    const { rerender } = render(bar(false, true));
+    const undo = screen.getByRole("button", { name: /Undo/ });
+    const group = screen.getByRole("group", { name: "Transcript editor" });
+    act(() => undo.focus());
+    await userEvent.keyboard("{Enter}");
+    rerender(bar(true, false));
+    expect(group).toHaveFocus();
+    rerender(bar(false, true));
+    expect(undo).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    rerender(bar(true, false));
+    rerender(bar(false, false));
+    expect(group).toHaveFocus();
+  });
+
+  it("does not steal focus when the user leaves Undo during a write", async () => {
+    const bar = (saving: boolean) => (
+      <><TranscriptEditBar editing={editing({ saving, canUndo: !saving })} versions={[live]} onOpenVersions={() => {}} /><button>Next</button></>
+    );
+    const { rerender } = render(bar(false));
+    act(() => screen.getByRole("button", { name: /Undo/ }).focus());
+    await userEvent.keyboard("{Enter}");
+    rerender(bar(true));
+    const next = screen.getByRole("button", { name: "Next" });
+    act(() => next.focus());
+    rerender(bar(false));
+    expect(next).toHaveFocus();
+  });
+
   it("names the version in use, and how many there are", async () => {
     const onOpen = vi.fn();
     render(<TranscriptEditBar editing={editing()} versions={[live, { ...live, id: "b", is_active: false }]} onOpenVersions={onOpen} />);
@@ -123,4 +157,14 @@ describe("the stale summary banner", () => {
     render(<StaleSummaryBanner onRegenerate={() => {}} busy />);
     expect(screen.getByRole("button", { name: "Regenerate" })).toBeDisabled();
   });
+});
+
+it("announces a pending save and keeps version and history actions from overtaking it", () => {
+  const e = editing({ saving: true, counts: { edited: 1, removed: 0 } });
+  render(<TranscriptEditBar editing={e} versions={[live]} onOpenVersions={() => {}} />);
+  expect(screen.getByRole("group", { name: "Transcript editor" })).toHaveAttribute("aria-busy", "true");
+  expect(screen.getByRole("status")).toHaveTextContent("Saving edits");
+  expect(screen.getByRole("button", { name: /Versions/ })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Restore all edits" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /Undo/ })).toBeDisabled();
 });

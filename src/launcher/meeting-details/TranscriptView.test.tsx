@@ -7,6 +7,8 @@ import { mergeConsecutiveSegments } from "../../lib/mergeSegments";
 import { useAudioPlayerStore } from "../../stores/audioPlayerStore";
 import { useToastStore } from "../../stores/toastStore";
 import * as ipc from "../../lib/ipc";
+import { mockBackend } from "../../workspace/testUtils";
+import { MeetingDetails } from "./MeetingDetailsContainer";
 import type { TranscriptSegment } from "../../lib/types";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 
@@ -472,4 +474,53 @@ describe("editing while neighbouring lines merge or split", () => {
     expect(actions.onSave).toHaveBeenCalledExactlyOnceWith(original, "draft for my selection");
     expect(screen.getByRole("button", { name: split ? /Restore this line/ : "Edit this line" })).toHaveFocus();
   });
+});
+
+it("reopens a saved meeting after queued edits through the actual IPC wrappers", async () => {
+  const list = makeSegments(4);
+  const finish: Array<() => void> = [];
+  const status = { active_version_id: "v1", edited_count: 1, hidden_count: 0, summary_stale: true };
+  const backend = mockBackend({
+    get_meeting: () => JSON.stringify({
+      id: "reopen", title: "Reopen", start_time: new Date(MEETING_START).toISOString(),
+      end_time: new Date(MEETING_START + 60000).toISOString(), duration_seconds: 60,
+      transcript: list, ai_interactions: [], summary: null, config_snapshot: null,
+    }),
+    get_recording_info: null, get_transcript_edit_status: status, list_meeting_chat: [],
+    set_transcript_line_edits: ({ edits }: { edits: { edit: { edited_text: string } }[] }) =>
+      new Promise(resolve => {
+        finish.push(() => {
+          list[1].edited_text = edits[0].edit.edited_text;
+          resolve(status);
+        });
+      }),
+  });
+  const view = () => <MeetingDetails meetingId="reopen" onBack={() => {}} />;
+  const first = render(view());
+  const row = (await screen.findAllByTestId("transcript-row"))[1];
+  for (const value of ["First correction", "Final wording"]) {
+    fireEvent.click(within(row).getByRole("button", { name: "Edit this line" }));
+    const field = within(row).getByRole("textbox");
+    fireEvent.change(field, { target: { value } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(row).toHaveTextContent(value);
+  }
+  expect(finish).toHaveLength(1);
+  expect(screen.getByRole("button", { name: /Undo/ })).toBeDisabled();
+  first.unmount();
+  render(view());
+  expect(backend.called("get_meeting")).toHaveLength(1);
+  await act(async () => { finish[0](); });
+  expect(finish).toHaveLength(2);
+  expect(backend.called("get_meeting")).toHaveLength(1);
+  await act(async () => { finish[1](); });
+  expect((await screen.findAllByTestId("transcript-row"))[1]).toHaveTextContent("Final wording");
+  expect(backend.called("get_meeting")).toHaveLength(2);
+  expect(backend.called("set_transcript_line_edits").map(call => call.args)).toEqual(
+    ["First correction", "Final wording"].map(edited_text => ({
+      meetingId: "reopen",
+      edits: [{ segment_id: "seg-1", edit: { edited_text, hidden: false, edited_speaker: null } }],
+    })),
+  );
+  expect(backend.called("reindex_meeting_transcript").map(call => call.args)).toEqual([{ meetingId: "reopen" }]);
 });

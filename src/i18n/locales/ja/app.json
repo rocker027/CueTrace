@@ -241,7 +241,7 @@
     "connected": "STT: {{provider}}に接続しました（{{party}}）"
   },
   "transcriptEdit": {
-    "saveFailed": "変更を保存できませんでした。この行は元のままです。",
+    "saveFailed": "変更を保存できませんでした。",
     "restoreFailed": "元の文字起こしを復元できませんでした。"
   },
   "updater": {

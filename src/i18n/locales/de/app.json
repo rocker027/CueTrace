@@ -246,7 +246,7 @@
     "connected": "STT: {{provider}} verbunden ({{party}})"
   },
   "transcriptEdit": {
-    "saveFailed": "Die Änderung konnte nicht gespeichert werden. Die Zeile ist unverändert.",
+    "saveFailed": "Die Änderung konnte nicht gespeichert werden.",
     "restoreFailed": "Das ursprüngliche Transkript konnte nicht wiederhergestellt werden."
   },
   "updater": {

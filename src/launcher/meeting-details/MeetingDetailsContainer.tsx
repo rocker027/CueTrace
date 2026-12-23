@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo, useId } from "react";
 import { isImeKey } from "../../lib/ime";
 import type { Meeting, MeetingBookmark, RecordingInfo, RetranscribeInfo, SpeakersFound, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
-import { getMeeting, getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
+import { getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
 import { withSpeakerName } from "../../lib/speakerLabels";
 import { showToast } from "../../stores/toastStore";
 import { onTranscriptFinal, onRecordingReady, onTranslationResult, onTranslationError, onMeetingTitleChanged, onJobProgress, onMeetingSpeakersUpdated, onSpeakersFound, onTranscriptVersionsChanged } from "../../lib/events";
@@ -16,6 +16,7 @@ import { cancelBackgroundSummary } from "../../lib/autoSummary";
 import { useMeetingAiPrivate } from "../../lib/meetingPrivacy";
 import { aiSend, translationSend, type PrivateSend } from "../../lib/privateSend";
 import { usePrivateExportStore } from "../../stores/privateExportStore";
+import { readAfterTranscriptWrites, readMeetingAfterEdits } from "../../lib/transcriptWrites";
 import { useTranscriptEditing } from "../../hooks/useTranscriptEditing";
 import { useActionItemsExtraction } from "../../hooks/useActionItemsExtraction";
 import { useBookmarkSuggestions } from "../../hooks/useBookmarkSuggestions";
@@ -136,7 +137,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     }
 
     try {
-      const data = await getMeeting(meetingId);
+      const data = await readMeetingAfterEdits(meetingId);
       setMeeting(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : i18n.t("meeting:container.loadFailed"));
@@ -298,7 +299,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
 
   const refreshVersions = useCallback(() => {
     if (!canEditTranscript) return;
-    listTranscriptVersions(meetingId).then(setVersions).catch(() => setVersions([]));
+    readAfterTranscriptWrites(meetingId, () => listTranscriptVersions(meetingId))
+      .then(setVersions).catch(() => setVersions([]));
     getRetranscribeInfo(meetingId).then(setRetranscribeInfo).catch(() => setRetranscribeInfo(null));
   }, [meetingId, canEditTranscript]);
   useEffect(() => {
@@ -351,7 +353,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     if (!recognizeChanged || recognizeChanged.rev === seenChange.current) return;
     seenChange.current = recognizeChanged.rev;
     if (recognizeChanged.meetingId !== meetingId || isDemoActive) return;
-    getMeeting(meetingId)
+    readMeetingAfterEdits(meetingId)
       .then((data) => {
         setMeeting(data);
         setSpeakersRev((n) => n + 1);
@@ -363,7 +365,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const handleSpeakersFound = useCallback((found: SpeakersFound) => {
     refreshVersions();
     if (!found.active) return;
-    getMeeting(meetingId)
+    readMeetingAfterEdits(meetingId)
       .then((data) => {
         setMeeting(data);
         setSpeakersRev((n) => n + 1);
@@ -388,7 +390,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   // Another transcript is in use: the meeting is read again, and the summary may be written anew.
   const handleSwitched = useCallback(async (version: TranscriptVersion) => {
     try {
-      const data = await getMeeting(meetingId);
+      const data = await readMeetingAfterEdits(meetingId);
       setMeeting(data);
     } catch (err) {
       console.error("[MeetingDetails] could not read the meeting after switching transcripts:", err);
@@ -610,7 +612,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     let cancelled = false;
     onMeetingSpeakersUpdated((e) => {
       if (e.meeting_id && e.meeting_id !== meetingId) return;
-      getMeeting(meetingId)
+      readMeetingAfterEdits(meetingId)
         .then((fresh) => setMeeting((prev) => (prev && prev.id === fresh.id ? { ...prev, speakers: fresh.speakers } : prev)))
         .catch(() => {});
     })
@@ -628,7 +630,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     },
     onChanged: () => {
       if (isDemoActive) return;
-      getMeeting(meetingId).then(setMeeting).catch(() => { /* keeps what it shows */ });
+      readMeetingAfterEdits(meetingId).then(setMeeting).catch(() => { /* keeps what it shows */ });
       getRecordingInfo(meetingId).then((info) => setRecordingInfo(info ?? null)).catch(() => setRecordingInfo(null));
     },
     onGone: () => {
