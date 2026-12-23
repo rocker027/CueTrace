@@ -34,6 +34,7 @@
     "translating": "Wird übersetzt…",
     "translateTo": "Nach {{lang}} übersetzen",
     "retranslateTo": "Erneut nach {{lang}} übersetzen",
+    "selectAt": "Zeile bei {{time}} auswählen",
     "editLine": "Diese Zeile bearbeiten",
     "restoreLine": "Das Original dieser Zeile wiederherstellen",
     "removeLine": "Diese Zeile aus dem Transkript entfernen",

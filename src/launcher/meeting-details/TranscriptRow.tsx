@@ -204,11 +204,16 @@ function TranscriptRowImpl({
       }`}
     >
       {/* Timestamp */}
-      <span className={`shrink-0 pt-0.5 text-xs tabular-nums font-medium ${
-        isSelected ? "text-primary/70" : "text-muted-foreground/50"
-      }`}>
+      <button
+        type="button"
+        aria-label={t("row.selectAt", { time: timestampLabel })}
+        aria-pressed={isSelected}
+        className={`ui-focus ui-r-md -my-0.5 min-h-6 min-w-6 shrink-0 rounded text-xs font-medium tabular-nums hover:bg-accent hover:text-foreground ${
+          isSelected ? "text-primary" : "text-muted-foreground"
+        }`}
+      >
         {timestampLabel}
-      </span>
+      </button>
 
       {/* Bookmarked indicator — subtle filled icon near speaker label */}
       {isBookmarked && (

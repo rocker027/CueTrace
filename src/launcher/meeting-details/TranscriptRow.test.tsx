@@ -260,4 +260,13 @@ describe("keyboard access to the line and its editor", () => {
     expect(actions.onSave).toHaveBeenCalledTimes(1);
     expect(next).toHaveFocus();
   });
+
+  it("selects a line once through its timestamp without nesting the other actions", () => {
+    const onSeek = vi.fn();
+    render(<TranscriptRow {...props({ editing: editing(), onSeek, isSelected: true })} />);
+    const stamp = screen.getByRole("button", { name: /0:01/, pressed: true });
+    expect(stamp.querySelector("button")).toBeNull();
+    fireEvent.click(stamp);
+    expect(onSeek).toHaveBeenCalledExactlyOnceWith("s1");
+  });
 });

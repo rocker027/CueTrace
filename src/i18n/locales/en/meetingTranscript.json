@@ -34,6 +34,7 @@
     "translating": "Translating…",
     "translateTo": "Translate to {{lang}}",
     "retranslateTo": "Retranslate to {{lang}}",
+    "selectAt": "Select line at {{time}}",
     "editLine": "Edit this line",
     "restoreLine": "Restore the original of this line",
     "removeLine": "Remove this line from the transcript",

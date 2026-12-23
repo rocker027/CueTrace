@@ -38,6 +38,7 @@
     "translating": "Traduction…",
     "translateTo": "Traduire en {{lang}}",
     "retranslateTo": "Traduire à nouveau en {{lang}}",
+    "selectAt": "Sélectionner la ligne à {{time}}",
     "editLine": "Modifier cette ligne",
     "restoreLine": "Restaurer l'original de cette ligne",
     "removeLine": "Retirer cette ligne de la transcription",

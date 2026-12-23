@@ -30,6 +30,7 @@
     "translating": "正在翻译…",
     "translateTo": "翻译为 {{lang}}",
     "retranslateTo": "重新翻译为 {{lang}}",
+    "selectAt": "选择 {{time}} 的转写行",
     "editLine": "编辑这一行",
     "restoreLine": "恢复这一行的原文",
     "removeLine": "从转录文本中移除这一行",

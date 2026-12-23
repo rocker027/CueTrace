@@ -30,6 +30,7 @@
     "translating": "正在翻譯…",
     "translateTo": "翻譯為 {{lang}}",
     "retranslateTo": "重新翻譯為 {{lang}}",
+    "selectAt": "選取 {{time}} 的逐字稿",
     "editLine": "編輯這一行",
     "restoreLine": "恢復這一行的原文",
     "removeLine": "從逐字稿中移除這一行",

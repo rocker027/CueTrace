@@ -30,6 +30,7 @@
     "translating": "翻訳しています…",
     "translateTo": "{{lang}}に翻訳",
     "retranslateTo": "{{lang}}に再翻訳",
+    "selectAt": "{{time}} の行を選択",
     "editLine": "この行を編集",
     "restoreLine": "この行の元のテキストを復元",
     "removeLine": "この行を文字起こしから外す",
