@@ -4,8 +4,9 @@
 // with the same names and keys.
 
 import { useEffect, useMemo, useState } from "react";
-import { HelpCircle, Radar, Send, X } from "lucide-react";
+import { Check, HelpCircle, Radar, Send, X } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
+import { TruncatedText } from "../ui/TruncatedText";
 import { useT } from "../i18n";
 import { actionDisplayName } from "../lib/actionNames";
 import { ActionTip } from "./ActionTip";
@@ -22,8 +23,8 @@ import { lookUpSelection, radarEngine } from "../radar/runtime";
 
 /** An action button of the bar: the look of the assistant's mode buttons. */
 const ACTION_BASE =
-  "flex items-center gap-1 rounded-lg px-2 py-1 text-meta font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40";
-const ACTION = `${ACTION_BASE} text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground`;
+  "ui-focus ui-focus-inset flex min-h-7 min-w-7 items-center justify-center gap-1 rounded-lg px-2 py-1 text-meta font-medium transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40";
+const ACTION = `${ACTION_BASE} text-muted-foreground hover:bg-accent/50 hover:text-foreground`;
 const ACTION_ON = `${ACTION_BASE} bg-info/10 text-info`;
 
 export function SelectionBar({ count }: { count: number }) {
@@ -71,7 +72,7 @@ export function SelectionBar({ count }: { count: number }) {
   const askKey = modeHotkey("AskQuestion", hotkeys);
 
   return (
-    <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center">
+    <div className="selection-dock pointer-events-none absolute inset-x-1 bottom-2 z-10 flex justify-center">
       {/* One polite announcement per change of the count, for screen readers */}
       <span className="sr-only" role="status">{selectedLinesLabel(count)}</span>
       <div
@@ -92,7 +93,7 @@ export function SelectionBar({ count }: { count: number }) {
         }}
       >
         {askOpen && !locked && (
-          <div className="flex items-center gap-1.5 rounded-lg border border-info/20 bg-info/5 px-2 py-1">
+          <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-info/20 bg-info/5 px-1.5 py-0.5 focus-within:border-ring">
             <input
               type="text"
               value={typed}
@@ -115,16 +116,17 @@ export function SelectionBar({ count }: { count: number }) {
                 onClick={send}
                 disabled={!typed.trim()}
                 aria-label={t("selectionBar.send")}
-                className="rounded-md p-1 text-info/60 transition-colors hover:bg-info/10 hover:text-info disabled:cursor-not-allowed disabled:opacity-30"
+                className="ui-focus grid h-6 w-6 shrink-0 place-items-center rounded-md text-info transition-colors hover:bg-info/10 hover:text-info disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <Send className="h-3 w-3" aria-hidden="true" />
               </button>
             </Tooltip>
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-center gap-0.5">
-          <span className="px-2 text-meta font-semibold tabular-nums text-foreground" aria-hidden="true">
-            {t("selectionBar.selected", { count })}
+        <div className="selection-actions flex flex-wrap items-center justify-center gap-0.5">
+          <span className="selection-count shrink-0 px-2 text-meta font-semibold tabular-nums text-foreground" aria-hidden="true">
+            <span>{t("selectionBar.selected", { count })}</span>
+            <span className="hidden items-center gap-1"><Check className="h-3 w-3" />{count}</span>
           </span>
           {modes.map(({ mode, label, key, Icon }) => {
             const name = key ? `${label} (${key})` : label;
@@ -138,7 +140,7 @@ export function SelectionBar({ count }: { count: number }) {
                   className={ACTION}
                 >
                   <Icon className="h-3 w-3" aria-hidden="true" />
-                  <span>{label}</span>
+                  <TruncatedText bare text={label} className="min-w-0 max-w-40" />
                 </button>
               </Tooltip>
             );
@@ -154,7 +156,7 @@ export function SelectionBar({ count }: { count: number }) {
                 className={askOpen ? ACTION_ON : ACTION}
               >
                 <HelpCircle className="h-3 w-3" aria-hidden="true" />
-                <span>{askName}</span>
+                <TruncatedText bare text={askName} className="min-w-0 max-w-40" />
               </button>
             </Tooltip>
           )}
@@ -163,12 +165,12 @@ export function SelectionBar({ count }: { count: number }) {
             <Tooltip content={<ActionTip name={t("selectionBar.lookUp")} help={t("selectionBar.help.lookUp")} />}>
               <button type="button" onClick={() => lookUpSelection()} aria-label={t("selectionBar.lookUpAria")} className={ACTION}>
                 <Radar className="h-3 w-3" aria-hidden="true" />
-                <span>{t("selectionBar.lookUp")}</span>
+                <TruncatedText bare text={t("selectionBar.lookUp")} className="min-w-0 max-w-40" />
               </button>
             </Tooltip>
           )}
           <Tooltip content={<ActionTip name={t("selectionBar.clear")} shortcut="Esc" help={t("selectionBar.help.clear")} />}>
-            <button type="button" onClick={clear} aria-label={t("selectionBar.clear")} className={`${ACTION} px-1.5`}>
+            <button type="button" onClick={clear} aria-label={t("selectionBar.clear")} className={`${ACTION} selection-clear shrink-0 px-1.5`}>
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
           </Tooltip>
