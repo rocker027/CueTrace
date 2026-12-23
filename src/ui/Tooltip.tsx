@@ -53,6 +53,7 @@ export function TooltipBubble({
   id,
   children,
   interactive = false,
+  preferLeft = false,
   onPointerEnter,
   onPointerLeave,
 }: {
@@ -61,12 +62,28 @@ export function TooltipBubble({
   children: ReactNode;
   /** The pointer can move onto the bubble and it stays open (WCAG 1.4.13 "hoverable"); links inside work. */
   interactive?: boolean;
+  preferLeft?: boolean;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
 }) {
   const { setEl, size } = useMeasured<HTMLDivElement>(children);
   if (!anchor) return null;
   const pos = placeBox(anchor, size, { align: "center", gap: 8, prefer: "above" });
+  // A short window can have no room above or below its action. Leave a gap on
+  // each side of the bubble, and fall back to normal placement on narrow screens.
+  const room = anchor.left - 16;
+  const beside = preferLeft && room >= 160;
+  // Let long translations use the spare vertical margin before making them scroll.
+  const inset = beside ? Math.max(2, Math.min(8, (window.innerHeight - size.height) / 2)) : 8;
+  const position = beside
+    ? {
+        right: window.innerWidth - anchor.left + 8,
+        top: Math.max(inset, Math.min(anchor.top + (anchor.height - size.height) / 2, window.innerHeight - size.height - inset)),
+        maxWidth: `min(${BUBBLE_MAX_WIDTH}, ${room}px)`,
+        maxHeight: "calc(100vh - 4px)",
+        overflowY: "auto" as const,
+      }
+    : { left: pos.left, top: pos.top };
   return (
     <Portal>
       <div
@@ -76,8 +93,8 @@ export function TooltipBubble({
         onPointerEnter={interactive ? onPointerEnter : undefined}
         onPointerLeave={interactive ? onPointerLeave : undefined}
         data-bubble=""
-        data-side={pos.placement === "above" ? "top" : "bottom"}
-        style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: BUBBLE_Z, pointerEvents: interactive ? "auto" : "none" }}
+        data-side={beside ? "left" : pos.placement === "above" ? "top" : "bottom"}
+        style={{ position: "fixed", ...position, zIndex: BUBBLE_Z, pointerEvents: interactive ? "auto" : "none" }}
         className={BUBBLE_SURFACE}
       >
         {children}
@@ -96,6 +113,8 @@ export interface TooltipProps {
   disabled?: boolean;
   /** Leave hover help available when the focused item already shows its description on the page. */
   showOnFocus?: boolean;
+  /** Prefer the left side in short windows where the bubble could cover its trigger. */
+  preferLeft?: boolean;
 }
 
 /** How long the bubble waits after the pointer leaves, so the pointer can cross the gap onto it. */
@@ -105,7 +124,7 @@ export const TOOLTIP_GRACE_MS = 120;
  * Hover and keyboard-focus tooltip. Escape hides it. The pointer can move onto the bubble
  * without it closing (WCAG 1.4.13); it closes when the pointer leaves both.
  */
-export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled = false, showOnFocus = true }: TooltipProps) {
+export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled = false, showOnFocus = true, preferLeft = false }: TooltipProps) {
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const id = useId();
@@ -196,7 +215,7 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
         },
       })}
       {anchor && (
-        <TooltipBubble anchor={anchor} id={id} interactive onPointerEnter={keep} onPointerLeave={hideSoon}>
+        <TooltipBubble anchor={anchor} id={id} preferLeft={preferLeft} interactive onPointerEnter={keep} onPointerLeave={hideSoon}>
           {content}
         </TooltipBubble>
       )}

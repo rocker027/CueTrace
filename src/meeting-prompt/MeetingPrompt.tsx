@@ -213,7 +213,7 @@ export function MeetingPrompt({
 
             {/* Split button: Start, and the meeting type behind the chevron */}
             <div className="flex shrink-0 items-stretch overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30">
-              <Tooltip showOnFocus={false} content={<KeyActionTip name={t("prompt.start")} shortcut="Enter" effect={t("help.promptStart")} />}>
+              <Tooltip preferLeft showOnFocus={false} content={<KeyActionTip name={t("prompt.start")} shortcut="Enter" effect={t("help.promptStart")} />}>
                 <button
                   type="button"
                   onClick={start}

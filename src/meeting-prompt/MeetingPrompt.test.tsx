@@ -199,6 +199,19 @@ describe("MeetingPrompt", () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the full hover help beside Start in the short prompt window", () => {
+    render(<MeetingPrompt info={info()} onStart={() => {}} onDismiss={() => {}} />);
+    const start = screen.getByRole("button", { name: /Start CueTrace/ });
+    vi.spyOn(start, "getBoundingClientRect").mockReturnValue(new DOMRect(280, 25, 150, 32));
+    fireEvent.mouseEnter(start);
+    act(() => vi.advanceTimersByTime(350));
+    const tip = screen.getByRole("tooltip");
+    expect(tip).toHaveAttribute("data-side", "left");
+    expect(tip).toHaveTextContent("Enter");
+    expect(tip).toHaveTextContent(/listening and transcribing/);
+    expect(tip.style.right).toBe(`${window.innerWidth - 280 + 8}px`);
+  });
+
   it("pauses the remaining timeout across keyboard focus changes and resumes on exit", () => {
     const onDismiss = vi.fn();
     render(<MeetingPrompt info={info({}, 2)} onStart={() => {}} onDismiss={onDismiss} />);
