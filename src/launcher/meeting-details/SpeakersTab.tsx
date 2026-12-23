@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { isImeKey } from "../../lib/ime";
 import type { Meeting, SpeakerIdentity } from "../../lib/types";
 import { Users, Mic, Volume2, Check, X, Pencil, UserCheck } from "lucide-react";
 import { formatDurationLong } from "../../lib/utils";
@@ -168,6 +169,7 @@ function SpeakerRow({ speaker, color, allSpeakers, onRename, people, prompt, onC
   }, [shownName]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key === "Enter") handleSave();
     else if (e.key === "Escape") handleCancel();
   }, [handleSave, handleCancel]);

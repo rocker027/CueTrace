@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isImeKey } from "../lib/ime";
 import { useCopyFeedback } from "../hooks/useCopyFeedback";
 import { Check, MoreHorizontal } from "lucide-react";
 import type { TalkingPoint } from "../lib/types";
@@ -181,6 +182,7 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
           }}
           onBlur={(e) => commitTitle(e.target.value)}
           onKeyDown={(e) => {
+            if (isImeKey(e.nativeEvent)) return;
             if (e.key === "Enter") {
               e.preventDefault();
               editorRef.current?.focus();

@@ -1,4 +1,5 @@
 import { memo, useState, useCallback, useRef, useEffect } from "react";
+import { isImeKey } from "../lib/ime";
 import type { MeetingSummary, WorkspaceSummary } from "../lib/types";
 import { formatRelativeTime, formatDurationLong, cn } from "../lib/utils";
 import { formatMeetingWhen } from "../workspace/meetingGroups";
@@ -147,7 +148,7 @@ export const MeetingCard = memo(function MeetingCard({
 
   const handleEditKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+      if (isImeKey(e.nativeEvent) || (e.key !== "Enter" && e.key !== "Escape")) return;
       e.preventDefault();
       e.stopPropagation();
       if (e.key === "Enter") handleSaveEdit();
@@ -306,7 +307,7 @@ export const MeetingCard = memo(function MeetingCard({
         onSelect(meeting.id);
       }}
       onKeyDownCapture={(e) => {
-        if (!showDeleteConfirm || e.key !== "Escape" || e.nativeEvent.isComposing) return;
+        if (!showDeleteConfirm || e.key !== "Escape" || isImeKey(e.nativeEvent)) return;
         e.preventDefault();
         e.stopPropagation();
         restoreFocus.current = true;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Folder, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import type { NotesFolder, NotesFolderInfo } from "../lib/types";
 import { useT } from "../i18n";
 import { Switch, Tooltip } from "../ui";
@@ -53,6 +54,7 @@ export function NotesFolderCard({ folder, info, onToggle, onRename, onRemove }: 
             onChange={(e) => setLabel(e.target.value)}
             onBlur={commitLabel}
             onKeyDown={(e) => {
+              if (isImeKey(e.nativeEvent)) return;
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
               if (e.key === "Escape") setLabel(folder.label);
             }}

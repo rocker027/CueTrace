@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { CalendarDays, Trash2 } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { addCalendarFeed, getCalendarStatus, refreshCalendar, removeCalendarFeed } from "../lib/ipc";
 import { onCalendarUpdated } from "../lib/events";
 import { feedStatusLine, MAX_CALENDARS } from "../lib/calendar";
@@ -132,7 +133,7 @@ export function CalendarSettings() {
                   setLink(e.target.value);
                   setError(null);
                 }}
-                onKeyDown={(e) => e.key === "Enter" && void add()}
+                onKeyDown={(e) => e.key === "Enter" && !isImeKey(e.nativeEvent) && void add()}
                 placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"
                 spellCheck={false}
                 autoComplete="off"

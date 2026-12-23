@@ -82,6 +82,23 @@ describe("keyboard navigation", () => {
     expect(first).toHaveFocus();
   });
 
+  it("keeps the meeting title and focus while the IME is choosing a candidate", async () => {
+    const user = userEvent.setup();
+    render(<Shell />);
+    const first = await screen.findByRole("button", { name: /Meeting: Meeting 1/ });
+    first.focus();
+    await user.keyboard("{ArrowRight}{Enter}");
+    const input = screen.getByRole("textbox", { name: "Meeting title" });
+    fireEvent.change(input, { target: { value: "團隊開ㄏ" } });
+    for (const key of ["Enter", "Escape"]) {
+      expect(fireEvent.keyDown(input, { key, keyCode: 229 })).toBe(true);
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue("團隊開ㄏ");
+    }
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: /Meeting: Meeting 1/ })).toHaveFocus();
+  });
+
   it("can reach rename, save and cancel in a roving list without losing focus or committing an IME key", async () => {
     const user = userEvent.setup();
     render(<Shell />);

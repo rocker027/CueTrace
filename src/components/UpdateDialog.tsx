@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { open } from "@tauri-apps/plugin-shell";
+import { isImeKey } from "../lib/ime";
 import { useUpdaterStore } from "../stores/updaterStore";
 import { releaseNotesUrl, restartToUpdate } from "../hooks/useUpdater";
 import { NEXQ_VERSION } from "../lib/version";
@@ -204,6 +205,7 @@ export function UpdateDialog() {
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       if (e.key === "Escape" && !installing) setDialogOpen(false);
     };
     window.addEventListener("keydown", onKey);

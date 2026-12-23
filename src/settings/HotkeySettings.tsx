@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RotateCcw, Search, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useConfigStore } from "../stores/configStore";
 import { showToast } from "../stores/toastStore";
 import { providerReadsImages } from "../lib/imageAttachments";
@@ -78,6 +79,7 @@ export function HotkeySettings() {
     void loadKeyboardLayout(); // the layout may have changed since the last recording
 
     const handler = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       // Tab can't be a shortcut and must keep moving focus: stop recording, leave the key alone.
       if (e.code === "Tab") {
         setEditingId(null);

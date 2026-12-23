@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
+import { isImeKey } from "../../lib/ime";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 import { useT } from "../../i18n";
 import { ReadingSettings } from "../../overlay/ReadingSettings";
@@ -24,7 +25,7 @@ export function TranscriptToolbar({ search, searchInputRef, editBar }: Props) {
           value={search.query}
           onChange={(e) => search.setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
+            if (isImeKey(e.nativeEvent)) return;
             if (e.key === "Escape" && search.query) {
               e.preventDefault();
               e.stopPropagation();

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isImeKey } from "../lib/ime";
 
 /** Marks one row of a list that is a single tab stop (the rail's workspaces, the meetings, the Library). */
 export const ROW = "[data-rove-row]";
@@ -73,7 +74,7 @@ export function useRovingRows(root: HTMLElement | null): void {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || isImeKey(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement;
       if (!root.contains(target) || isTyping(target)) return;
       const row = rowOf(target);

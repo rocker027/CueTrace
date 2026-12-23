@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { isImeKey } from "../lib/ime";
 import { readableOn, readingTextColor, useIsLight } from "../lib/themeText";
 import { Popover, Tooltip, useFocusTrap } from "../ui";
 import { ChevronDown, Check } from "lucide-react";
@@ -75,7 +76,7 @@ export function ColorOptions({ value, onChange, onPick }: ColorPickerButtonProps
           }}
           onBlur={() => setHex(value.slice(1))}
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            if (e.key !== "Enter" || isImeKey(e.nativeEvent)) return;
             e.preventDefault();
             if (hex.length === 6) onPick?.();
           }}

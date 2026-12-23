@@ -1,6 +1,7 @@
 // AI Scenario settings: manage built-in and custom scenarios with prompt editing.
 
 import { useState, useCallback } from "react";
+import { isImeKey } from "../lib/ime";
 import { useScenarioStore } from "../stores/scenarioStore";
 import { BUILT_IN_SCENARIOS } from "../lib/scenarios";
 import type { AIScenario, ScenarioTemplate } from "../lib/types";
@@ -170,6 +171,7 @@ function NameScenarioForm({
               className="mb-3 w-full rounded-lg border border-border/40 bg-background/60 px-3 py-2 text-xs text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
               autoFocus
               onKeyDown={(e) => {
+                if (isImeKey(e.nativeEvent)) return;
                 if (e.key === "Enter" && name.trim()) onConfirm(name.trim());
                 if (e.key === "Escape") onCancel();
               }}

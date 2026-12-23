@@ -10,6 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { isImeKey } from "../lib/ime";
 import { Portal, anchorOf, placeBox, useMeasured, type Anchor } from "./portal";
 
 /** Wait before a hover bubble opens, for every kind of help (keyboard focus opens it at once). */
@@ -137,7 +138,7 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
   useEffect(() => {
     if (!anchor) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || isImeKey(e)) return;
       if (trigger.current?.closest('[aria-modal="true"]')) e.stopPropagation();
       hide();
     };

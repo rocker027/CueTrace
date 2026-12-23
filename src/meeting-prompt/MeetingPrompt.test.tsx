@@ -126,6 +126,29 @@ describe("MeetingPrompt", () => {
     expect(onStart).toHaveBeenCalledWith(expect.any(String), "team_meeting");
   });
 
+  it.each([
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ])("does not start or dismiss on an IME key ($keyCode) while naming the meeting", (ime) => {
+    const onStart = vi.fn();
+    const onDismiss = vi.fn();
+    render(<MeetingPrompt info={info()} onStart={onStart} onDismiss={onDismiss} />);
+    const input = screen.getByLabelText("Meeting name");
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: "業務週ㄏ" } });
+    fireEvent.keyDown(input, { ...ime, key: "Enter" });
+    fireEvent.keyDown(input, { ...ime, key: "Escape", keyCode: ime.isComposing ? 27 : 229 });
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onDismiss).not.toHaveBeenCalled();
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("業務週ㄏ");
+
+    fireEvent.change(input, { target: { value: "業務週會" } });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    expect(onStart).toHaveBeenCalledExactlyOnceWith("業務週會 — Meeting 2026-10-23 15:02", "interview");
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
   it("starts a meeting named after the call, with the default scenario", () => {
     const onStart = vi.fn();
     render(<MeetingPrompt info={info({ title: "Weekly sync" })} onStart={onStart} onDismiss={() => {}} />);

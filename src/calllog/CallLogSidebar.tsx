@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { isImeKey } from "../lib/ime";
 import { useCallLogStore } from "../stores/callLogStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { CallLogEntry } from "./CallLogEntry";
@@ -63,7 +64,7 @@ export function CallLogSidebar() {
   // Close on Escape (skip if settings overlay is open — it handles Escape first)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !isImeKey(e)) {
         if (useMeetingStore.getState().settingsOpen) return;
         handleClose();
       }

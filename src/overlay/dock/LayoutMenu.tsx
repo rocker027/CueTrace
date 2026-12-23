@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { isImeKey } from "../../lib/ime";
 import { Popover } from "../../ui/Popover";
 import { Check, LayoutDashboard, Lock, LockOpen, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { LayoutPreview } from "./LayoutPreview";
@@ -127,6 +128,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
               className="min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 py-1 ui-body ui-focus"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
+                if (isImeKey(e.nativeEvent)) return;
                 if (e.key === "Enter") {
                   dispatch({ type: "renameLayout", id: c.id, name: draft });
                   setRenaming(null);

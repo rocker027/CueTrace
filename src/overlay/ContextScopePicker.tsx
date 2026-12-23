@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isImeKey } from "../lib/ime";
 import { anchorOf, placeBox } from "../ui/portal";
 import { Clock3 } from "lucide-react";
 import { useConfigStore } from "../stores/configStore";
@@ -121,7 +122,7 @@ export function ContextScopePicker() {
   // Keys inside the popover never reach the window-level action shortcuts.
   const onPopoverKeyDown = (e: React.KeyboardEvent) => {
     e.stopPropagation();
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && !isImeKey(e.nativeEvent)) {
       e.preventDefault();
       close();
     }
@@ -283,6 +284,7 @@ export function ContextScopePicker() {
                           placeholder="…"
                           onChange={(e) => setCustomText(e.target.value)}
                           onKeyDown={(e) => {
+                            if (isImeKey(e.nativeEvent)) return;
                             if (e.key === "Enter") {
                               e.preventDefault();
                               commitCustom();

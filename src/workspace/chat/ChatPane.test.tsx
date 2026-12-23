@@ -146,6 +146,38 @@ describe("start state", () => {
 });
 
 describe("composer", () => {
+  it("does not submit a new chat draft when Enter selects an IME candidate", async () => {
+    setup();
+    const box = await typeQuestion("下週幾點開ㄏ");
+    // As soon as typing begins, a new draft has its own chat to keep the text.
+    await waitFor(() => expect(ipc.createWorkspaceChat).toHaveBeenCalledExactlyOnceWith(WS));
+    expect(fireEvent.keyDown(box, { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(box).toHaveValue("下週幾點開ㄏ");
+    expect(box).toHaveFocus();
+    expect(ipc.askWorkspace).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "下週幾點開會？" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() => expect(ipc.askWorkspace).toHaveBeenCalledTimes(1));
+    expect(ipc.createWorkspaceChat).toHaveBeenCalledTimes(1);
+    expect(ipc.askWorkspace.mock.calls[0][1]).toBe("下週幾點開會？");
+  });
+
+  it("does not create or send a chat when Enter selects a composition candidate", async () => {
+    setup({ chats: [chat("c1")], messages: pairs(1) });
+    await screen.findByText("Answer 1");
+    const box = await typeQuestion("下週幾點開ㄏ");
+    expect(fireEvent.keyDown(box, { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(box).toHaveValue("下週幾點開ㄏ");
+    expect(box).toHaveFocus();
+    expect(ipc.createWorkspaceChat).not.toHaveBeenCalled();
+    expect(ipc.askWorkspace).not.toHaveBeenCalled();
+
+    fireEvent.change(box, { target: { value: "下週幾點開會？" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() => expect(ipc.askWorkspace).toHaveBeenCalledTimes(1));
+    expect(ipc.askWorkspace.mock.calls[0][1]).toBe("下週幾點開會？");
+  });
+
   it("Enter sends in a new chat; Shift+Enter only adds a line", async () => {
     setup();
     const box = await typeQuestion("What is the plan?");

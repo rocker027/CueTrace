@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDownUp, MoreHorizontal, Search, Trash2, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useLanguage, useT } from "../i18n";
 import { onPeopleChanged } from "../lib/events";
 import { forgetEveryone, forgetPerson, listPeople, mergePeople, renamePerson } from "../lib/ipc";
@@ -114,7 +115,7 @@ export function PeopleSection() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape" && query) {
+                  if (e.key === "Escape" && !isImeKey(e.nativeEvent) && query) {
                     e.stopPropagation();
                     setQuery("");
                   }

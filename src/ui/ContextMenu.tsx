@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { isImeKey } from "../lib/ime";
 import { Portal, placeBox, useDismiss, useMeasured } from "./portal";
 import { closeContextMenu, useContextMenuStore, type ContextMenuRequest } from "./contextMenuStore";
 import { MenuRows } from "./MenuRows";
@@ -72,7 +73,7 @@ export function ContextMenuAt({ request, onClose }: { request: ContextMenuReques
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
-    if (e.nativeEvent.isComposing) return;
+    if (isImeKey(e.nativeEvent)) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();

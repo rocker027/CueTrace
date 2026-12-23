@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isImeKey } from "../lib/ime";
 import { useT } from "../i18n";
 
 /** The launcher's regions, in reading order: set `data-region` (and `id`, `tabIndex={-1}`, a name) on each. */
@@ -25,7 +26,7 @@ export function moveToRegion(direction: 1 | -1): boolean {
 export function useRegionKeys(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "F6" || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || modalOpen()) return;
+      if (e.key !== "F6" || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || modalOpen() || isImeKey(e)) return;
       if (moveToRegion(e.shiftKey ? -1 : 1)) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);

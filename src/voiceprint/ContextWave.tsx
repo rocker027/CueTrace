@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import i18n, { formatNumber, useT } from "../i18n";
 import { BubbleText, BubbleTitle, HelpTip, Tooltip, TooltipBubble } from "../ui";
@@ -147,7 +148,7 @@ export function ContextWave({ bars, window: modelWindow, budget, used, estimate 
   useEffect(() => {
     if (!tipOpen) return;
     const onEsc = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || isImeKey(e)) return;
       e.stopPropagation();
       setTip(null);
     };

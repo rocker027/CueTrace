@@ -3,6 +3,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { isImeKey } from "../lib/ime";
 import { useSpeakerStore } from "../stores/speakerStore";
 import { BarChart3, Pencil } from "lucide-react";
 import { useT } from "../i18n";
@@ -54,6 +55,7 @@ function InlineRename({ speakerId, displayName, color }: { speakerId: string; di
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
+            if (isImeKey(e.nativeEvent)) return;
             if (e.key === "Enter") handleSave();
             if (e.key === "Escape") { setValue(displayName); setEditing(false); }
           }}

@@ -17,6 +17,7 @@ import {
   onMeetingIsland,
   onMeetingIslandClosed,
 } from "../lib/events";
+import { isImeKey } from "../lib/ime";
 import { MeetingPill, PILL_WINDOW_HEIGHT } from "./MeetingPill";
 import { composeMeetingTitle } from "../lib/meetingTitle";
 import { useMeetingScenarios, useScenarioStore } from "../stores/scenarioStore";
@@ -132,6 +133,7 @@ export function MeetingPrompt({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || isImeKey(e)) return;
       if (menuOpen) {
         const count = options.length;
         if (e.key === "Escape") closeMenu();

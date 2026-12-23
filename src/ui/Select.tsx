@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { useT } from "../i18n";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "./portal";
@@ -119,7 +120,7 @@ export function Select({
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
-    if (e.nativeEvent.isComposing) return;
+    if (isImeKey(e.nativeEvent)) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();

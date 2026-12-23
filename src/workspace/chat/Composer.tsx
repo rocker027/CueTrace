@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Info, Square } from "lucide-react";
+import { isImeKey } from "../../lib/ime";
 import { Segmented, Select, Button, Tooltip, buttonClasses } from "../../ui";
 import i18n, { formatNumber, useT } from "../../i18n";
 import { KeyActionTip } from "../../launcher/KeyActionTip";
@@ -158,7 +159,7 @@ export function Composer(p: ComposerProps) {
     if (canSend) p.onSend(p.draft);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === "Enter" && !e.shiftKey && !isImeKey(e.nativeEvent)) {
       e.preventDefault();
       send();
     }

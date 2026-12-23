@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isImeKey } from "../lib/ime";
 import type { MergedSegment } from "../lib/mergeSegments";
 import type { RowEditing } from "../launcher/meeting-details/TranscriptRow";
 import { getTranscriptEditStatus, reindexMeetingTranscript, restoreTranscriptEdits, setTranscriptLineEdits } from "../lib/ipc";
@@ -212,6 +213,7 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
   useEffect(() => {
     if (!enabled || !active) return;
     const onKey = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isImeKey } from "../lib/ime";
 import { register, unregister } from "../lib/globalShortcut";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
@@ -293,6 +294,7 @@ export function useGlobalShortcut() {
   // Window-level shortcuts (work when window is active/focused)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      if (isImeKey(e)) return;
       const store = useMeetingStore.getState();
       if (!store.activeMeeting) return;
 

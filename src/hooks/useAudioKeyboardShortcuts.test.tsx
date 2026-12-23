@@ -20,6 +20,22 @@ function Player() {
   </>;
 }
 
+it("does not toggle or seek while the IME is processing a boundary key", () => {
+  const toggle = vi.fn();
+  const seekToTime = vi.fn();
+  useAudioPlayerStore.setState({ audioElement: document.createElement("audio"), currentTimeMs: 20000, seekToTime, toggle });
+  const { container } = render(<Player />);
+  const page = container.querySelector<HTMLElement>("[data-body]")!;
+  page.focus();
+  for (const key of [" ", "ArrowRight", "ArrowLeft"]) {
+    expect(fireEvent.keyDown(page, { key, keyCode: 229 })).toBe(true);
+  }
+  expect(toggle).not.toHaveBeenCalled();
+  expect(seekToTime).not.toHaveBeenCalled();
+  fireEvent.keyDown(page, { key: " " });
+  expect(toggle).toHaveBeenCalledOnce();
+});
+
 it("leaves keys to interactive controls and preserves playback keys on the page", () => {
   const seekToTime = vi.fn();
   const toggle = vi.fn();

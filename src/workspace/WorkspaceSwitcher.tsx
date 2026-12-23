@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Trans } from "react-i18next";
+import { isImeKey } from "../lib/ime";
 import { Dialog, Kbd } from "../ui";
 import { useT } from "../i18n";
 import { workspaceDisplayName } from "../lib/displayNames";
@@ -58,6 +59,7 @@ export function WorkspaceSwitcher({ open, onClose }: { open: boolean; onClose: (
     onClose();
   };
   const onKey = (e: KeyboardEvent) => {
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((a) => Math.min(a + 1, shown.length - 1));

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { isImeKey } from "../../lib/ime";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "../../ui/portal";
 import { Switch, Tooltip, HelpTip } from "../../ui";
 import i18n, { useFormat, useT } from "../../i18n";
@@ -214,7 +215,7 @@ export function ScopeControl({ workspaceId, chat, excluded, ensureChat, disabled
             role="dialog"
             aria-label={t("scope.dialog")}
             onKeyDown={(e) => {
-              if (e.key === "Escape") {
+              if (e.key === "Escape" && !isImeKey(e.nativeEvent)) {
                 e.stopPropagation();
                 close(true);
               }

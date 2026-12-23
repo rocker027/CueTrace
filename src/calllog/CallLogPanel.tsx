@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react";
+import { isImeKey } from "../lib/ime";
 import { useCallLogStore } from "../stores/callLogStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useTranslationStore } from "../stores/translationStore";
@@ -82,7 +83,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
   useEffect(() => {
     if (!isOpen || embedded) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !isImeKey(e)) {
         if (useMeetingStore.getState().settingsOpen) return;
         setOpen(false);
       }

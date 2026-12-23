@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { isImeKey } from "../lib/ime";
 
 /**
  * Keyboard behaviour of a footer picker: focus moves into it when it opens, Up/Down/Home/End move between
@@ -13,6 +14,7 @@ export function usePickerKeys(box: RefObject<HTMLElement | null>) {
     // After the content has rendered.
     const t = window.setTimeout(() => items()[0]?.focus({ preventScroll: true }), 0);
     const onKey = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       const list = items();
       const at = list.indexOf(document.activeElement as HTMLElement);
       if (at < 0 && e.key !== "ArrowDown") return;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Download, Minus, Upload, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { getVocabulary, getVocabularyUsage, setVocabulary } from "../lib/ipc";
 import type { VocabularyUsage } from "../lib/types";
 import {
@@ -153,6 +154,7 @@ export function VocabularySettings() {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key === "Enter") {
       e.preventDefault();
       submitDraft();

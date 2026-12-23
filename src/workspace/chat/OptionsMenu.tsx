@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { isImeKey } from "../../lib/ime";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "../../ui/portal";
 import { Segmented, Tooltip } from "../../ui";
 import { useT } from "../../i18n";
@@ -83,7 +84,7 @@ export function OptionsMenu({
             role="dialog"
             aria-label={t("options.name")}
             onKeyDown={(e) => {
-              if (e.key === "Escape") {
+              if (e.key === "Escape" && !isImeKey(e.nativeEvent)) {
                 e.stopPropagation();
                 close(true);
               }

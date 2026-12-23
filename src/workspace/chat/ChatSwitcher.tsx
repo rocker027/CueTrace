@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { isImeKey } from "../../lib/ime";
 import { ConfirmDialog, IconButton, InlineEdit, Tooltip } from "../../ui";
 import { useFormat, useT } from "../../i18n";
 import { KeyActionTip } from "../../launcher/KeyActionTip";
@@ -83,7 +84,7 @@ export function ChatSwitcher({
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (renaming) return;
+    if (renaming || isImeKey(e.nativeEvent)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((a) => Math.min(a + 1, shown.length - 1));
@@ -145,7 +146,7 @@ export function ChatSwitcher({
             role="dialog"
             aria-label={t("switcher.chats")}
             onKeyDown={(e) => {
-              if (e.key === "Escape" && !deleting) {
+              if (e.key === "Escape" && !isImeKey(e.nativeEvent) && !deleting) {
                 e.stopPropagation();
                 close(true);
               }
@@ -178,6 +179,7 @@ export function ChatSwitcher({
                       onChange={(e) => setRenameText(e.target.value)}
                       onBlur={() => commitRename(c)}
                       onKeyDown={(e) => {
+                        if (isImeKey(e.nativeEvent)) return;
                         if (e.key === "Enter") {
                           e.preventDefault();
                           commitRename(c);

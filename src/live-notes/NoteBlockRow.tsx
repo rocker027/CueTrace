@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MoreHorizontal, Pencil, Pin, Plus } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { Menu, Segmented, Tooltip, type MenuItemSpec } from "../ui";
 import { useT } from "../i18n";
 import { cn } from "../lib/utils";
@@ -113,6 +114,7 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (isImeKey(e.nativeEvent)) return;
     if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
     if (editable && (e.key === "Enter" || e.key === "F2")) {
       e.preventDefault();
@@ -243,6 +245,7 @@ export function BlockEditor({
         aria-label={block ? t("editor.editLine") : t("editor.newLine")}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
+          if (isImeKey(e.nativeEvent)) return;
           if (e.key === "Escape") {
             e.preventDefault();
             e.stopPropagation();

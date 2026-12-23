@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { useT } from "../i18n";
 import { TruncatedText } from "./TruncatedText";
@@ -85,7 +86,7 @@ export function InlineEdit({
           setEditing(true);
         }}
         onKeyDown={(e) => {
-          if (e.key === "F2") {
+          if (e.key === "F2" && !isImeKey(e.nativeEvent)) {
             e.preventDefault();
             setEditing(true);
           }
@@ -114,6 +115,7 @@ export function InlineEdit({
           if (error) setError(null);
         }}
         onKeyDown={(e) => {
+          if (isImeKey(e.nativeEvent)) return;
           if (e.key === "Enter") {
             e.preventDefault();
             finish(true, true);

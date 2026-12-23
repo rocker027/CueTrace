@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { isImeKey } from "../../lib/ime";
 import { cn } from "../../lib/utils";
 import { useT } from "../../i18n";
 import { TruncatedText } from "../../ui/TruncatedText";
@@ -64,6 +65,7 @@ export function Switcher({ notes, recent, currentId, onPick, onClose }: Props) {
   }, [active]);
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((a) => Math.min(ranked.length - 1, a + 1));

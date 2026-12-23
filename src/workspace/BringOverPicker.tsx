@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { BookA, Brain, Check, ChevronDown, ListChecks, Minus } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { HelpTip, Tooltip } from "../ui";
 import { TruncatedText } from "../ui/TruncatedText";
 import { cn } from "../lib/utils";
@@ -260,7 +261,7 @@ function ItemList({ group, selected, onToggle }: { group: Group; selected: Reado
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               // Escape clears the filter first; a second one closes the dialog.
-              if (e.key === "Escape" && query) {
+              if (e.key === "Escape" && !isImeKey(e.nativeEvent) && query) {
                 e.stopPropagation();
                 setQuery("");
               }

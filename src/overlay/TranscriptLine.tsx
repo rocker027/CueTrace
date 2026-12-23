@@ -3,6 +3,7 @@
 // Speaker color is dynamic via speakerStore; confidence underline when enabled.
 // SP2 Task 7: Hover bookmark icon, right-click context menu, bookmarked line indicator.
 
+import { isImeKey } from "../lib/ime";
 import { Tooltip } from "../ui/Tooltip";
 import { TruncatedText } from "../ui/TruncatedText";
 import { useT } from "../i18n";
@@ -328,7 +329,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
             onChange={(e) => setEditName(e.target.value)}
             onBlur={commitRename}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+              if (isImeKey(e.nativeEvent) || (e.key !== "Enter" && e.key !== "Escape")) return;
               e.preventDefault();
               e.stopPropagation();
               restoreNameFocus.current = true;

@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { FilePlus2, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { SlideOver, IconButton } from "../ui";
 import { useTauriFileDrop, describeAdd } from "../context/FileUpload";
 import { showToast } from "../stores/toastStore";
@@ -104,6 +105,7 @@ export function WorkspaceHome({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       // The keys are the ones in Settings > Hotkeys, read as the key is pressed.
       const keys = useConfigStore.getState().appShortcuts;
       if (matchesHotkey(e, keys.workspaceSwitcher)) setSwitcher((v) => !v);

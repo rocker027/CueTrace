@@ -1,4 +1,5 @@
 import { useRef, useEffect, useLayoutEffect, useMemo, useState, useCallback } from "react";
+import { isImeKey } from "../../lib/ime";
 import { formatShortcut } from "../../lib/shortcutLabel";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { focusAndMarkRow } from "./momentIndex";
@@ -567,7 +568,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
             value={noteEdit.note}
             onChange={(e) => setNoteEdit({ ...noteEdit, note: e.target.value, status: undefined })}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) {
+              if (isImeKey(e.nativeEvent)) {
                 e.stopPropagation();
                 return;
               }

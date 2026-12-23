@@ -102,6 +102,24 @@ describe("NotePage", () => {
     expect(a.setText).toHaveBeenCalledWith("b3", "Budget is $50k for {{o:Acme}}");
   });
 
+  it("leaves a live note open while confirming or dismissing an IME candidate", async () => {
+    const { a, container } = page();
+    container.querySelector<HTMLElement>('[data-block-id="b3"]')!.focus();
+    await userEvent.keyboard("{Enter}");
+    const box = screen.getByRole("textbox", { name: "Edit line" });
+    fireEvent.change(box, { target: { value: "會議紀ㄌ" } });
+    for (const key of ["Enter", "Escape"]) {
+      expect(fireEvent.keyDown(box, { key, isComposing: true })).toBe(true);
+      expect(fireEvent.keyDown(box, { key, keyCode: 229 })).toBe(true);
+      expect(box).toHaveFocus();
+      expect(box).toHaveValue("會議紀ㄌ");
+    }
+    expect(a.setText).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "會議紀錄" } });
+    await userEvent.keyboard("{Enter}");
+    expect(a.setText).toHaveBeenCalledExactlyOnceWith("b3", "會議紀錄");
+  });
+
   it("cancels an edit with Escape and changes the kind of a line", async () => {
     const { a, container } = page();
     const row = container.querySelector<HTMLElement>('[data-block-id="b3"]')!;

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo, useId } from "react";
+import { isImeKey } from "../../lib/ime";
 import type { Meeting, MeetingBookmark, RecordingInfo, RetranscribeInfo, SpeakersFound, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
 import { getMeeting, getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
 import { withSpeakerName } from "../../lib/speakerLabels";
@@ -469,7 +470,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      if (e.defaultPrevented || isImeKey(e) || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "f") {
         if (activeTab === "transcript") {
           e.preventDefault();

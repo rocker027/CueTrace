@@ -2,6 +2,7 @@
 // Displays transcript segments with auto-scroll behavior and search/filter.
 
 import { memo, useLayoutEffect, useEffect, useRef, useCallback, useMemo } from "react";
+import { isImeKey } from "../lib/ime";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { TranscriptMeters } from "./TranscriptMeters";
@@ -272,7 +273,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
             ref={searchRef}
             type="text"
             onKeyDown={(event) => {
-              if (event.key !== "Escape" || !searchQuery || event.nativeEvent.isComposing) return;
+              if (event.key !== "Escape" || !searchQuery || isImeKey(event.nativeEvent)) return;
               event.preventDefault();
               event.stopPropagation();
               clearSearch();

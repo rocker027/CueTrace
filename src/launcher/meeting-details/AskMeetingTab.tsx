@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { isImeKey } from "../../lib/ime";
 import { withoutImages } from "../../lib/answerMarkdown";
 import { findSourcesSession } from "../../lib/sourcePills";
 import { useAgentStore } from "../../stores/agentStore";
@@ -83,7 +84,7 @@ export function AskMeetingTab({ chat, meetingId = null, unavailableReason = null
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Keep meeting-view shortcuts (Space = play, arrows = seek) out of the input.
     e.stopPropagation();
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === "Enter" && !e.shiftKey && !isImeKey(e.nativeEvent)) {
       e.preventDefault();
       submit(draft);
     }

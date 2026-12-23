@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import type { NoteBlockType, NoteDoc } from "../lib/types";
 import { cn } from "../lib/utils";
 import { useT } from "../i18n";
@@ -119,6 +120,7 @@ export function NotePage({ doc, colors, editable, fresh, arrivals, follow = fals
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (isImeKey(e.nativeEvent)) return;
     const target = e.target as HTMLElement;
     const typing = target.tagName === "TEXTAREA" || target.tagName === "INPUT";
     if (typing) return;

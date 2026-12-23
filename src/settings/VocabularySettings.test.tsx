@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MeetingAudioConfig, STTProviderType, VocabularyUsage } from "../lib/types";
@@ -90,6 +90,22 @@ describe("VocabularySettings", () => {
     render(<VocabularySettings />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read your vocabulary");
     expect(screen.getByText(/No terms yet/)).toBeInTheDocument();
+  });
+
+  it("waits for the finished term after an IME candidate is chosen", async () => {
+    backend();
+    render(<VocabularySettings />);
+    await screen.findByText(/No terms yet/);
+    const input = addBox();
+    input.focus();
+    fireEvent.change(input, { target: { value: "逐字ㄍ" } });
+    expect(fireEvent.keyDown(input, { key: "Enter", isComposing: true })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(input).toHaveValue("逐字ㄍ");
+    expect(ipc.set).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "逐字稿" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(ipc.set).toHaveBeenCalledExactlyOnceWith(["逐字稿"], null));
   });
 
   it("adds a term with Enter, clears the box, and saves the whole list", async () => {

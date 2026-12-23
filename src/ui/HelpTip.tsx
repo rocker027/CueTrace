@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { glossaryKeys, glossaryLink, type GlossaryId } from "../help/glossary";
 import { useT } from "../i18n";
@@ -143,7 +144,7 @@ export function HelpTip({ label, className, title, defaultValue, learnMore, term
   useEffect(() => {
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || isImeKey(e)) return;
       e.stopPropagation();
       const inBubble = document.getElementById(bubbleId)?.contains(document.activeElement);
       closeAll();

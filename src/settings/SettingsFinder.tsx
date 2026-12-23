@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Search } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { formatShortcut } from "../lib/shortcutLabel";
 import { Combobox, Tooltip, type SelectOption } from "../ui";
 import { useT } from "../i18n";
@@ -11,7 +12,7 @@ export function SettingsFinder({ options, onSelect }: { options: SelectOption[];
 
   useEffect(() => {
     const find = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
+      if (event.defaultPrevented || isImeKey(event) || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
       if (event.key.toLowerCase() !== "f") return;
       const root = wrapper.current;
       const field = root?.querySelector<HTMLButtonElement>('[role="combobox"]');

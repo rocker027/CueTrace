@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { Button, buttonBase } from "./Button";
 import { Portal } from "./portal";
@@ -70,7 +71,7 @@ export function ModalLayer({
           aria-describedby={description && !header ? descId : undefined}
           tabIndex={-1}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && dismissible) {
+            if (e.key === "Escape" && !isImeKey(e.nativeEvent) && dismissible) {
               e.stopPropagation();
               onClose();
             }

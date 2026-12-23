@@ -159,6 +159,21 @@ it("the keys come from Settings > Hotkeys: a changed binding runs the action, th
   expect(invoked.find(([command]) => command === "generate_assist")?.[1]).toMatchObject({ mode: "WhatToSay" });
 });
 
+it("does not trigger Assist on IME candidate numbers even when focus is between fields", async () => {
+  const useMeetingStore = await mountWindow("overlay");
+  useMeetingStore.setState({ activeMeeting: { id: "m" } as Meeting });
+  for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
+    const key = new KeyboardEvent("keydown", { code: "Digit2", key: "2", cancelable: true, ...ime });
+    await act(async () => { window.dispatchEvent(key); });
+    expect(key.defaultPrevented).toBe(false);
+  }
+  expect(invoked.map(([command]) => command)).not.toContain("generate_assist");
+  await act(async () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "Digit2", key: "2" }));
+  });
+  await waitFor(() => expect(invoked.filter(([command]) => command === "generate_assist")).toHaveLength(1));
+});
+
 it("a held action key runs the action once", async () => {
   const useMeetingStore = await mountWindow("overlay");
   useMeetingStore.setState({ activeMeeting: { id: "m" } as Meeting });

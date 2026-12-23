@@ -2,6 +2,7 @@
 // Two panels, You (left) and Them (right), then recording, echo cancellation and the levels. Speakers and People have their own page.
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { isImeKey } from "../lib/ime";
 import { useConfigStore } from "../stores/configStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useLiveAudioConfig } from "../stores/liveAudioConfig";
@@ -1004,7 +1005,7 @@ function ProviderSelect({
         disabled={disabled}
         onClick={() => open ? close() : setOpen(true)}
         onKeyDown={(event) => {
-          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          if (isImeKey(event.nativeEvent) || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
           event.preventDefault();
           setOpen(true);
         }}
@@ -1026,7 +1027,7 @@ function ProviderSelect({
           tabIndex={-1}
           className="w-[min(20rem,calc(100vw-1rem))] outline-none"
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+            if (isImeKey(event.nativeEvent) || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
             const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
             if (!buttons.length) return;
             event.preventDefault();

@@ -100,6 +100,19 @@ describe("recording updates", () => {
     expect(screen.queryByText("Line b")).toBeNull();
   });
 
+  it("lets the IME dismiss candidates without clearing the live search", () => {
+    render(<TranscriptPanel />);
+    const input = screen.getByRole("textbox");
+    input.focus();
+    fireEvent.change(input, { target: { value: "講ㄓ" } });
+    expect(fireEvent.keyDown(input, { key: "Escape", keyCode: 229 })).toBe(true);
+    expect(input).toHaveValue("講ㄓ");
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+  });
+
   it("does not change follow mode while searching and returns focus after Escape", () => {
     const view = render(<TranscriptPanel />);
     const input = screen.getByRole("textbox");

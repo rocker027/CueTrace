@@ -231,6 +231,20 @@ it("the same key pressed again changes nothing and ends the recording", async ()
   expect(store.messages()).toEqual([]);
 });
 
+it("keeps waiting for a real shortcut after an IME key", async () => {
+  const store = await mount();
+  fireEvent.click(row("What to Say"));
+  fireEvent.keyDown(window, { code: "Escape", key: "Escape", isComposing: true });
+  fireEvent.keyDown(window, { code: "KeyQ", key: "q", keyCode: 229 });
+  expect(screen.getByText("Press a key…")).toBeTruthy();
+  expect(store.getState().hotkeys.mode_say).toBe("1");
+  await act(async () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyQ", key: "q" }));
+  });
+  expect(store.getState().hotkeys.mode_say).toBe("Q");
+  expect(screen.queryByText("Press a key…")).toBeNull();
+});
+
 it("Tab ends the recording, moves focus on and changes nothing", async () => {
   const store = await mount();
   fireEvent.click(row("What to Say"));

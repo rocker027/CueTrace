@@ -1,4 +1,5 @@
 import type { FocusEvent, KeyboardEvent } from "react";
+import { isImeKey } from "../lib/ime";
 
 function tabsOf(list: HTMLElement) {
   return Array.from(list.querySelectorAll<HTMLButtonElement>('button[role="tab"]:not(:disabled)'))
@@ -7,7 +8,7 @@ function tabsOf(list: HTMLElement) {
 
 /** Arrow keys stay in the strip. A slow page (settings) waits for Enter or Space to load. */
 export function tabKeys(event: KeyboardEvent<HTMLElement>) {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isImeKey(event.nativeEvent)) return;
   const list = event.currentTarget;
   const vertical = list.getAttribute("aria-orientation") === "vertical";
   const forward = vertical ? "ArrowDown" : "ArrowRight";

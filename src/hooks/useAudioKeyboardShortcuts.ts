@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isImeKey } from "../lib/ime";
 import { useAudioPlayerStore } from "@/stores/audioPlayerStore";
 
 const CONTROL = 'input, textarea, select, button, a[href], [contenteditable="true"], [role="slider"], [role="tab"], [role="dialog"], [role="menu"]';
@@ -10,7 +11,7 @@ export function useAudioKeyboardShortcuts() {
     if (!audioElement) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented || isImeKey(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (document.activeElement?.closest(CONTROL)) return;
 
       const store = useAudioPlayerStore.getState();

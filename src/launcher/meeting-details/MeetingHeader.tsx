@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import { isImeKey } from "../../lib/ime";
 import type { Meeting } from "../../lib/types";
 import type { MeetingStats } from "../../hooks/useMeetingStats";
 import { renameMeeting } from "../../lib/ipc";
@@ -105,7 +106,7 @@ export function MeetingHeader({
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.nativeEvent.isComposing) return;
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key !== "Escape" && (e.key !== "Enter" || e.target !== inputRef.current)) return;
     e.preventDefault();
     e.stopPropagation();

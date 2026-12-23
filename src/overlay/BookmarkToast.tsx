@@ -4,6 +4,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Bookmark, X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useBookmarkStore } from "../stores/bookmarkStore";
 import { formatDuration } from "../lib/utils";
 import { useT } from "../i18n";
@@ -190,6 +191,7 @@ export function BookmarkToast() {
                 onFocus={() => { pausedRef.current = true; }}
                 onBlur={() => { pausedRef.current = false; }}
                 onKeyDown={(e) => {
+                  if (isImeKey(e.nativeEvent)) return;
                   if (e.key === "Enter") {
                     e.preventDefault();
                     saveNote();

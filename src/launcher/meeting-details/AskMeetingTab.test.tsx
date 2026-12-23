@@ -87,6 +87,23 @@ describe("AskMeetingTab", () => {
     expect(ipc.listMeetingChat).toHaveBeenCalledWith("m1");
   });
 
+  it("waits for the finished question after the IME confirmation key", async () => {
+    ipc.askMeeting.mockResolvedValue(undefined);
+    render(<Harness />);
+    await screen.findByText("When do we ship?");
+    const input = screen.getByRole("textbox", { name: /ask about this meeting/i });
+    input.focus();
+    fireEvent.change(input, { target: { value: "誰負ㄗ" } });
+    expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(input).toHaveValue("誰負ㄗ");
+    expect(input).toHaveFocus();
+    expect(ipc.askMeeting).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "誰負責？" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(ipc.askMeeting).toHaveBeenCalledTimes(1));
+    expect(ipc.askMeeting.mock.calls[0][1]).toBe("誰負責？");
+  });
+
   it("appends a pending question, then streams only its own tokens", async () => {
     let requestId = "";
     let tokenListenersAtAsk = 0;

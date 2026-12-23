@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Check, Clock, GitMerge, Mic, MessageSquare, Pencil, Timer, Trash2, X, AudioLines } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useT } from "../i18n";
 import { useFormat } from "../i18n/format";
 import { listPersonMeetings } from "../lib/ipc";
@@ -151,6 +152,7 @@ export function PersonDialog({ person, label, canMerge, startRenaming = false, r
               aria-label={t("people.rename", { name: label })}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => {
+                if (isImeKey(e.nativeEvent)) return;
                 if (e.key === "Enter") saveName();
                 else if (e.key === "Escape") {
                   e.stopPropagation();

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useRef, useId } from "react";
+import { isImeKey } from "../lib/ime";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useConfigStore } from "../stores/configStore";
 import { GeneralSettings } from "./GeneralSettings";
@@ -222,7 +223,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   // Close on Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing) {
+      if (e.key === "Escape" && !e.defaultPrevented && !isImeKey(e)) {
         if (isModal) {
           handleCloseModal();
         } else {

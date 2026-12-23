@@ -7,6 +7,7 @@ import {
   Brain, Mic, MicOff, Volume2, VolumeX, Zap, Cpu,
   ChevronUp, CheckCircle, Globe, Monitor, HardDrive, Cloud, ArrowUpCircle,
 } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useConfigStore } from "../stores/configStore";
 import { useLiveAudioConfig } from "../stores/liveAudioConfig";
 import { useStreamStore } from "../stores/streamStore";
@@ -739,7 +740,7 @@ function STTPickerDropdown({
   // Escape to close
   useEffect(() => {
     function handler(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !isImeKey(e)) {
         setStealTarget(null);
         onClose();
       }
@@ -1053,7 +1054,7 @@ function LLMPickerDropdown({
   }, [onClose]);
 
   useEffect(() => {
-    function handler(e: KeyboardEvent) { if (e.key === "Escape") onClose(); }
+    function handler(e: KeyboardEvent) { if (e.key === "Escape" && !isImeKey(e)) onClose(); }
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
   }, [onClose]);

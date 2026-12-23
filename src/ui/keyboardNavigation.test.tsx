@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useRef, useState } from "react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Combobox, Dialog, Select } from "./index";
+import { Combobox, Dialog, InlineEdit, Popover, Select } from "./index";
 
 afterEach(cleanup);
 
@@ -26,6 +26,25 @@ describe("keyboard navigation in a popup", () => {
     expect(active()).toHaveTextContent("Record");
     await user.keyboard("{Home}{Enter}");
     expect(pick).toHaveBeenCalledWith("two");
+  });
+
+  it("keeps the search open and its selection unchanged during candidate navigation", async () => {
+    const user = userEvent.setup();
+    const pick = vi.fn();
+    render(<Combobox label="Mode" value={null} onChange={pick} options={options} />);
+    await user.click(screen.getByRole("combobox"));
+    const box = screen.getByRole("searchbox");
+    const active = box.getAttribute("aria-activedescendant");
+    expect(active).toBeTruthy();
+    for (const key of ["ArrowDown", "Enter", "Escape"]) {
+      expect(fireEvent.keyDown(box, { key, keyCode: 229 })).toBe(true);
+      expect(box).toHaveFocus();
+      expect(box.getAttribute("aria-activedescendant")).toBe(active);
+      expect(pick).not.toHaveBeenCalled();
+    }
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByRole("combobox")).toHaveFocus();
   });
 
   it("orders names before descriptions and never chooses the disabled first match", async () => {
@@ -63,6 +82,65 @@ describe("keyboard navigation in a popup", () => {
     await user.keyboard("{Enter}");
     expect(pick).toHaveBeenCalledWith("three");
     expect(opener).toHaveFocus();
+  });
+
+  it("does not end a rename or dismiss its dialog while an IME owns Enter, Escape or Tab", async () => {
+    const commit = vi.fn();
+    const close = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Dialog open title="Workspace" onClose={close}>
+        <InlineEdit label="Team" value="Team" onCommit={commit} />
+      </Dialog>,
+    );
+    await user.click(screen.getByRole("button", { name: /Team/ }));
+    const box = screen.getByRole("textbox");
+    fireEvent.change(box, { target: { value: "營運ㄅ" } });
+    for (const key of ["Escape", "Enter", "Tab"]) {
+      expect(fireEvent.keyDown(box, { key, isComposing: true })).toBe(true);
+      expect(fireEvent.keyDown(box, { key, keyCode: 229 })).toBe(true);
+      expect(box).toHaveValue("營運ㄅ");
+      expect(box).toHaveFocus();
+    }
+    expect(close).not.toHaveBeenCalled();
+    expect(commit).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "營運部" } });
+    await user.keyboard("{Enter}");
+    expect(commit).toHaveBeenCalledExactlyOnceWith("營運部");
+    await waitFor(() => expect(screen.getByRole("button", { name: /Team/ })).toHaveFocus());
+    await user.keyboard("{Escape}");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Escape to the IME at both the dialog and document capture boundary", () => {
+    const dismiss = vi.fn();
+    const close = vi.fn();
+    function Layers() {
+      const anchor = useRef<HTMLButtonElement>(null);
+      const [open, setOpen] = useState(false);
+      return (
+        <Dialog open title="Options" onClose={close}>
+          <button ref={anchor} onClick={() => setOpen(true)}>Search</button>
+          <Popover open={open} anchorRef={anchor} onClose={() => { setOpen(false); dismiss(); }} label="Choose">
+            <input aria-label="Filter" />
+          </Popover>
+        </Dialog>
+      );
+    }
+    render(<Layers />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const box = screen.getByRole("textbox", { name: "Filter" });
+    box.focus();
+    fireEvent.keyDown(box, { key: "Escape", isComposing: true });
+    fireEvent.keyDown(box, { key: "Escape", keyCode: 229 });
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+    expect(box).toHaveFocus();
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(box).not.toBeInTheDocument();
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
   });
 
   it("cycles through real tab stops, even with an inactive tab and a hidden section at the ends", async () => {

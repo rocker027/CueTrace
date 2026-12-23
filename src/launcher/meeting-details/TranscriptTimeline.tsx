@@ -1,4 +1,5 @@
 import { memo, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { isImeKey } from "../../lib/ime";
 import { useT } from "../../i18n";
 import { speakerSideDisplayLabel } from "../../lib/displayNames";
 import { effectiveText } from "../../lib/transcriptText";
@@ -68,7 +69,7 @@ export const TranscriptTimeline = memo(function TranscriptTimeline({ segments, b
   };
 
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isImeKey(e.nativeEvent) || e.metaKey || e.ctrlKey || e.altKey) return;
     const max = entries.length - 1;
     const step: Record<string, number> = {
       ArrowRight: current + 1, ArrowUp: current + 1, ArrowLeft: current - 1, ArrowDown: current - 1,

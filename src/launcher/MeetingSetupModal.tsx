@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { isImeKey } from "../lib/ime";
 import { useConfigStore } from "../stores/configStore";
 import { setRecordingEnabled } from "../lib/ipc";
 import { useMeetingScenarios, useScenarioStore } from "../stores/scenarioStore";
@@ -118,7 +119,7 @@ export function MeetingSetupModal({ open, onStart, onCancel, workspaceId }: Meet
   useEffect(() => {
     if (!open) return;
     const handle = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
+      if (e.key === "Escape" && !isImeKey(e)) onCancel();
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);

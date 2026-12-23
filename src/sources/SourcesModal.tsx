@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { useT } from "../i18n";
 import { Tooltip } from "../ui";
 
@@ -39,6 +40,7 @@ export function SourcesModal({ title, onClose, children, wide, hideClose }: Sour
     (focusables().find((el) => !el.hasAttribute("data-modal-close") && !el.hasAttribute("data-helptip")) ?? dialog)?.focus();
 
     const onKey = (e: KeyboardEvent) => {
+      if (isImeKey(e)) return;
       if (e.key === "Escape") {
         // Only this dialog closes: Settings behind it listens for Escape too.
         e.stopPropagation();

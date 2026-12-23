@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { isImeKey } from "../lib/ime";
 
 const FOCUSABLE = 'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex],[contenteditable="true"]';
 const traps: HTMLElement[] = [];
@@ -31,7 +32,7 @@ export function useFocusTrap(
     first.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || e.defaultPrevented || traps[traps.length - 1] !== box) return;
+      if (e.key !== "Tab" || e.defaultPrevented || traps[traps.length - 1] !== box || isImeKey(e)) return;
       const items = focusables(box);
       if (items.length === 0) {
         e.preventDefault();

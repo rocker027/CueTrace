@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
+import { isImeKey } from "../lib/ime";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "../ui/portal";
 import { cn } from "../lib/utils";
 import { useT } from "../i18n";
@@ -93,7 +94,7 @@ export function ModelPicker({ value, onPick, label, valueLabel, children, button
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.nativeEvent.isComposing) return;
+    if (isImeKey(e.nativeEvent)) return;
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();

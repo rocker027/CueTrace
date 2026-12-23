@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { isImeKey } from "../lib/ime";
 import { cn } from "../lib/utils";
 import { Portal, anchorOf, placeBox, popOrigin, useDismiss, useMeasured } from "./portal";
 
@@ -26,7 +27,7 @@ export function Popover({ open, onClose, anchorRef, label, align = "start", pref
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+      if (e.key !== "Escape" || isImeKey(e) || e.defaultPrevented) return;
       e.stopPropagation();
       onClose();
       (anchorRef.current as HTMLElement | null)?.focus?.();
