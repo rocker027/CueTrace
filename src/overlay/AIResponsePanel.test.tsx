@@ -6,6 +6,7 @@ vi.mock("@tauri-apps/plugin-store", () => ({
   load: async () => ({ get: async () => undefined, set: async () => {}, onKeyChange: async () => () => {} }),
 }));
 
+import i18n, { getLanguage, LANGUAGES, setLanguage } from "../i18n";
 import { AIResponsePanel } from "./AIResponsePanel";
 import { useStreamStore } from "../stores/streamStore";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -169,6 +170,30 @@ describe("AIResponsePanel", () => {
     answer("Shorten", "second");
     expect(tabs()).toEqual(["Current", "Assist"]);
     expect(screen.getByText("second")).toBeInTheDocument();
+  });
+
+  it.each(LANGUAGES.map(({ code }) => code))("keeps the visible History label and count together in the %s button name", async (code) => {
+    const language = getLanguage();
+    try {
+      await act(() => setLanguage(code));
+      answer("Assist", "First");
+      answer("Recap", "Second");
+      const view = render(<AIResponsePanel />);
+      const label = i18n.t("overlay:aiResponse.history");
+      const history = screen.getByRole("button", { name: i18n.t("overlay:aiResponse.historyLabel", { count: 2 }) });
+      expect(history).toHaveTextContent(label + " 2");
+      // Punctuation and spacing may differ when read aloud. The words and number stay in order.
+      const normalize = (s: string) => s.replace(/[\p{P}\s]/gu, "");
+      const visible = normalize(history.textContent!);
+      expect(visible.length).toBeGreaterThan(1);
+      expect(screen.getByRole("button", { name: (name) => normalize(name).includes(visible) })).toBe(history);
+      view.rerender(<AIResponsePanel short />);
+      expect(history).toHaveTextContent(/^2$/);
+      expect(history).toHaveAccessibleName(i18n.t("overlay:aiResponse.historyLabel", { count: 2 }));
+      view.unmount();
+    } finally {
+      await act(() => setLanguage(language));
+    }
   });
 
   it("shows Current + the 4 previous answers; History lists them all and opens any", () => {

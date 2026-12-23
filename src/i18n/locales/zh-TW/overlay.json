@@ -3,7 +3,7 @@
     "tabsLabel": "AI 回答分頁",
     "current": "目前",
     "contentLabel": "AI 回答內容",
-    "historyLabel_other": "歷史紀錄，共 {{count}} 則回答",
+    "historyLabel_other": "歷史紀錄，{{count}} 則回答",
     "history": "歷史紀錄 ·",
     "emptyHint": "按 <k>{{key}}</k> 取得 AI 協助",
     "typeset": {
