@@ -11,6 +11,7 @@
 //   &you=mic2                 You on the USB microphone instead of the default one
 //   window.__nexqEmit(event, payload)   deliver a Tauri event to the page's listeners
 
+import type { ActionItem, MeetingBookmark } from "../lib/types";
 import { stubForgetEveryone, stubForgetPerson, stubListPeople, stubMergePeople, stubPersonMeetings, stubRenamePerson } from "./sweepPeople";
 import { NOT_HANDLED, recognizeStoreDefaults, recognizeStub } from "./recognizeStub";
 
@@ -65,9 +66,15 @@ export function sweepMeeting(id: string): Json {
     summary: base.has_summary ? "The team agreed to finish the authentication migration first.\n\n- Security review this week\n- Pricing experiment after the break\n- Contract renewal needs a decision" : null,
     config_snapshot: null,
     speakers: SPEAKERS,
-    bookmarks: [{ id: "b1", timestamp: t0 + 40_000, label: "Pricing experiment question", segment_id: "seg3" }],
+    bookmarks: [{
+      id: "b1", timestamp_ms: t0 + 60_000, note: "Pricing experiment question", segment_id: "seg3",
+      created_at: new Date(t0 + 60_000).toISOString(),
+    }] satisfies MeetingBookmark[],
     topic_sections: [],
-    action_items: [{ id: "a1", text: "Send the architecture document and the threat model to the reviewer", assignee: "Alexandria Montgomery-Fitzgerald", done: false, created_at: t0 }],
+    action_items: [{
+      id: "a1", text: "Send the architecture document and the threat model to the reviewer",
+      assignee_speaker_id: "s1", completed: false, timestamp_ms: t0 + 40_000,
+    }] satisfies ActionItem[],
   };
 }
 
@@ -209,6 +216,11 @@ function handler(cmd: string, args: Json, state: { store: Record<string, unknown
       return (args.key as string) in state.store;
     case "plugin:store|keys":
       return Object.keys(state.store);
+    // The browser fixture has no native monitors or selected export folder.
+    case "plugin:window|available_monitors":
+      return [];
+    case "get_export_folder":
+      return { folder: null };
     // These commands return objects, even though their names end in "s".
     // The generic list fallback otherwise leaves switches without a value.
     case "get_notetaker_settings":
