@@ -343,11 +343,101 @@ describe("the action bar", () => {
     expect(ids()).toEqual([]);
   });
 
+  function sendQuestion(text: string) {
+    fireEvent.click(circle(1));
+    fireEvent.click(within(bar()).getByRole("button", { name: /question about the selected lines/ }));
+    const input = screen.getByRole("textbox", { name: "Ask about the selected lines" });
+    fireEvent.change(input, { target: { value: text } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(ids()).toEqual([]);
+    expect(screen.queryByRole("group", { name: /selected lines/i })).toBeNull();
+  }
+
+  it("recovers a refused question after the bar unmounted and lets the user retry once", async () => {
+    let refuse!: (error: Error) => void;
+    run.mockImplementationOnce(() => new Promise<void>((_, reject) => { refuse = reject; }));
+    render(<TranscriptPanel />);
+    sendQuestion("  What did we agree?  ");
+    act(() => useTranscriptStore.getState().updateInterimSegment(segment("c", "Unrelated edit", 20000)));
+    await act(async () => refuse(new Error("Busy")));
+    expect(ids()).toEqual(["b"]);
+    const retry = screen.getByRole("textbox", { name: "Ask about the selected lines" });
+    expect(retry).toHaveValue("  What did we agree?  ");
+    expect(retry).toHaveFocus();
+    expect(run).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(retry, { key: "Enter" });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenLastCalledWith("AskQuestion", "What did we agree?", undefined, { segmentIds: ["b"], count: 1 });
+    expect(ids()).toEqual([]);
+    fireEvent.click(circle(2));
+    expect(screen.queryByRole("textbox", { name: "Ask about the selected lines" })).toBeNull();
+  });
+
+  it("leaves a reader's new focus alone when a rejected draft comes back", async () => {
+    run.mockRejectedValueOnce("Busy");
+    render(<TranscriptPanel />);
+    sendQuestion("Try again");
+    const search = screen.getByRole("textbox");
+    search.focus();
+    await act(async () => {});
+    expect(search).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Ask about the selected lines" })).toHaveValue("Try again");
+  });
+
+  it.each(["meeting", "reworded", "reselected"] as const)("ignores a late refusal after the context changed (%s)", async (change) => {
+    run.mockRejectedValueOnce("Previous request");
+    render(<TranscriptPanel />);
+    sendQuestion("Private draft");
+    if (change === "meeting") act(() => useMeetingStore.setState({ activeMeeting: { id: "another" } as Meeting }));
+    if (change === "reworded") act(() => useTranscriptStore.getState().updateInterimSegment(segment("b", "New words", 10000)));
+    if (change === "reselected") {
+      fireEvent.click(circle(2));
+      fireEvent.click(circle(2));
+    }
+    await act(async () => {});
+    expect(ids()).toEqual([]);
+    expect(screen.queryByDisplayValue("Private draft")).toBeNull();
+    if (change === "meeting") expect(useToastStore.getState().toasts).toHaveLength(0);
+  });
+
   it("the Ask key opens the bar's box, not a second one", () => {
     render(<TranscriptPanel />);
     fireEvent.click(circle(0));
     act(() => { window.dispatchEvent(new Event("nexq:toggle-ask-input")); });
     expect(screen.getByRole("textbox", { name: "Ask about the selected lines" })).toBeTruthy();
+  });
+
+  it("lets the input method finish before Enter can send or Escape can dismiss", () => {
+    render(<TranscriptPanel />);
+    fireEvent.click(circle(1));
+    const ask = within(bar()).getByRole("button", { name: /question about the selected lines/ });
+    fireEvent.click(ask);
+    const input = screen.getByRole("textbox", { name: "Ask about the selected lines" });
+    fireEvent.change(input, { target: { value: "下一步" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(run).not.toHaveBeenCalled();
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("下一步");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(ask).toHaveFocus();
+    fireEvent.keyDown(ask, { key: "Escape" });
+    expect(ids()).toEqual([]);
+    expect(circle(1)).toHaveFocus();
+  });
+
+  it("returns focus to the merged line when clearing restores its earlier boundary", () => {
+    useTranscriptStore.setState({ segments: [segment("b", "Second", 2000)] });
+    render(<TranscriptPanel />);
+    fireEvent.click(circle());
+    act(() => useTranscriptStore.setState((s) => ({ segments: [segment("a", "First", 1000), ...s.segments] })));
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    const clear = within(bar()).getByRole("button", { name: "Clear selection" });
+    act(() => clear.focus());
+    fireEvent.click(clear);
+    expect(bubble("First Second")).toBeVisible();
+    expect(circle()).toHaveFocus();
   });
 
   it("names the actions with their keys, like the assistant's buttons", () => {

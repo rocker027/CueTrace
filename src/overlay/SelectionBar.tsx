@@ -3,7 +3,7 @@
 // question about them, and Clear. The same actions as the assistant's buttons,
 // with the same names and keys.
 
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Check, HelpCircle, Radar, Send, X } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
 import { TruncatedText } from "../ui/TruncatedText";
@@ -27,7 +27,24 @@ const ACTION_BASE =
 const ACTION = `${ACTION_BASE} text-muted-foreground hover:bg-accent/50 hover:text-foreground`;
 const ACTION_ON = `${ACTION_BASE} bg-info/10 text-info`;
 
-export function SelectionBar({ count }: { count: number }) {
+type SelectionProps = { count: number; onClear?: (keyboard: boolean) => void };
+const EMPTY_DRAFT = { text: "", open: false, focus: true };
+
+// Sending unmounts the controls. Keep only the local draft owner alive, so a refusal
+// can restore the question without leaving hotkeys or stream listeners subscribed.
+export const SelectionBar = memo(function SelectionBar(props: SelectionProps) {
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  useLayoutEffect(() => {
+    if (!props.count) setDraft(EMPTY_DRAFT);
+  }, [props.count]);
+  if (!props.count) return null;
+  return <SelectionControls {...props} draft={draft} setDraft={setDraft} />;
+});
+
+function SelectionControls({ count, onClear, draft, setDraft }: SelectionProps & {
+  draft: typeof EMPTY_DRAFT;
+  setDraft: Dispatch<SetStateAction<typeof EMPTY_DRAFT>>;
+}) {
   const t = useT("overlay");
   const actions = useAIActionsStore((s) => s.configs.actions);
   const hotkeys = useConfigStore((s) => s.hotkeys);
@@ -35,15 +52,17 @@ export function SelectionBar({ count }: { count: number }) {
   const autoRunning = useAutoAnswerRunning();
   // An automatic answer gives way to what you ask for; an answer you asked for does not.
   const locked = streaming && !autoRunning;
-  const [askOpen, setAskOpen] = useState(false);
-  const [typed, setTyped] = useState("");
+  const { open: askOpen, text: typed } = draft;
+  const toggle = useCallback(() => {
+    setDraft((current) => ({ ...current, open: !current.open, focus: true }));
+  }, [setDraft]);
+  const askButton = useRef<HTMLButtonElement>(null);
 
   // The Ask key (Settings > Hotkeys) opens this box while lines are picked.
   useEffect(() => {
-    const toggle = () => setAskOpen((open) => !open);
     window.addEventListener("nexq:toggle-ask-input", toggle);
     return () => window.removeEventListener("nexq:toggle-ask-input", toggle);
-  }, []);
+  }, [toggle]);
 
   const modes = useMemo(
     () =>
@@ -55,15 +74,14 @@ export function SelectionBar({ count }: { count: number }) {
     [actions, hotkeys, t],
   );
 
-  const clear = () => useTranscriptStore.getState().clearSelection();
+  const clear = onClear ?? useTranscriptStore.getState().clearSelection;
 
   const send = () => {
     if (locked || !typed.trim()) return;
-    const text = typed;
-    if (askAboutSelection("AskQuestion", { typed: text, onFailed: (back) => setTyped((now) => now || back) })) {
-      setTyped("");
-      setAskOpen(false);
-    }
+    askAboutSelection("AskQuestion", {
+      typed,
+      onFailed: () => setDraft({ text: typed, open: true, focus: document.activeElement === document.body }),
+    });
   };
 
   const askCfg = actions.AskQuestion;
@@ -85,11 +103,13 @@ export function SelectionBar({ count }: { count: number }) {
             if (askOpen) e.stopPropagation();
             return;
           }
+          e.stopPropagation();
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
           if (askOpen) {
-            e.preventDefault();
-            e.stopPropagation();
-            setAskOpen(false);
-          }
+            toggle();
+            askButton.current?.focus();
+          } else clear(true);
         }}
       >
         {askOpen && !locked && (
@@ -97,9 +117,9 @@ export function SelectionBar({ count }: { count: number }) {
             <input
               type="text"
               value={typed}
-              onChange={(e) => setTyped(e.target.value)}
+              onChange={(e) => setDraft({ ...draft, text: e.target.value })}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                   e.preventDefault();
                   send();
                 }
@@ -107,7 +127,7 @@ export function SelectionBar({ count }: { count: number }) {
               placeholder={t("selectionBar.placeholder")}
               aria-label={t("selectionBar.inputLabel")}
               maxLength={2000}
-              autoFocus
+              autoFocus={draft.focus}
               className="min-w-0 flex-1 bg-transparent text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/50"
             />
             <Tooltip content={<ActionTip name={t("selectionBar.send")} shortcut="Enter" help={t("selectionBar.help.send")} />}>
@@ -149,7 +169,8 @@ export function SelectionBar({ count }: { count: number }) {
             <Tooltip content={<ActionTip name={askName} shortcut={askKey} help={t("selectionBar.help.ask")} />}>
               <button
                 type="button"
-                onClick={() => setAskOpen((open) => !open)}
+                ref={askButton}
+                onClick={toggle}
                 disabled={locked}
                 aria-pressed={askOpen}
                 aria-label={t("selectionBar.askAria", { name: askName })}
@@ -170,7 +191,7 @@ export function SelectionBar({ count }: { count: number }) {
             </Tooltip>
           )}
           <Tooltip content={<ActionTip name={t("selectionBar.clear")} shortcut="Esc" help={t("selectionBar.help.clear")} />}>
-            <button type="button" onClick={clear} aria-label={t("selectionBar.clear")} className={`${ACTION} selection-clear shrink-0 px-1.5`}>
+            <button type="button" onClick={(event) => clear(event.detail === 0)} aria-label={t("selectionBar.clear")} className={`${ACTION} selection-clear shrink-0 px-1.5`}>
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
           </Tooltip>

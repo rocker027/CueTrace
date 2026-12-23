@@ -7,6 +7,7 @@
 import { mergeConsecutiveSegments, type MergedSegment } from "./mergeSegments";
 import type { SelectionAbout, TranscriptSegment } from "./types";
 import { runYourAction } from "./autoAnswer";
+import { useMeetingStore } from "../stores/meetingStore";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { showToast, useToastStore } from "../stores/toastStore";
 import i18n from "../i18n";
@@ -154,12 +155,21 @@ export function askAboutSelection(mode: string, opts: { typed?: string; onFailed
   }
   const about: SelectionAbout = { segmentIds: ids, count: selectedBubbleCount(transcript.segments, ids) };
   const typed = opts.typed?.trim() || undefined;
+  const meetingId = useMeetingStore.getState().activeMeeting?.id;
+  const sent = new Set(ids);
+  const original = new Map(transcript.segments.filter((s) => sent.has(s.id)).map((s) => [s.id, s.text]));
   transcript.clearSelection();
+  // Even picking another line and then clearing it supersedes this request.
+  const cleared = useTranscriptStore.getState().selectedSegmentIds;
   runYourAction(mode, typed, undefined, about).catch((err) => {
+    if (useMeetingStore.getState().activeMeeting?.id !== meetingId) return;
     showToast(typeof err === "string" && err ? err : err instanceof Error ? err.message : i18n.t("app:selection.generateFailed"), "error");
-    // Nothing was asked: the lines (and the typed words) come back.
     const now = useTranscriptStore.getState();
-    if (now.selectedSegmentIds.length === 0) now.setSelectedSegmentIds(ids);
+    if (now.selectedSegmentIds !== cleared) return;
+    // Never attach the draft to a corrected, missing or still growing sentence.
+    const unchanged = now.segments.filter((s) => original.get(s.id) === s.text && isPickable(s));
+    if (unchanged.length !== ids.length) return;
+    now.setSelectedSegmentIds(ids);
     if (typed) opts.onFailed?.(typed);
   });
   return true;

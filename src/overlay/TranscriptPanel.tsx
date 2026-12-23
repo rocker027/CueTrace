@@ -100,7 +100,15 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   const { scrollRef, contentRef, handleScroll, cancelScrollAnimation, autoScroll, setAutoScroll } =
     useTranscriptFollow(segments, query, selectedIds.length > 0);
   const searchRef = useRef<HTMLInputElement>(null);
+  const returnToLines = useRef<readonly string[]>([]);
   const focusedPick = useRef<{ button: HTMLElement; id: string; meetingId?: string } | null>(null);
+  useLayoutEffect(() => {
+    if (selectedIds.length || !returnToLines.current.length) return;
+    // Clearing can merge a picked sentence back into its predecessor.
+    const [line] = linesOnScreen(returnToLines.current);
+    returnToLines.current = [];
+    (line?.querySelector<HTMLElement>('[role="checkbox"]') ?? searchRef.current)?.focus();
+  }, [selectedIds]);
 
   // Merge consecutive same-speaker finals (never across the edge of the picked lines),
   // keep interims separate at the end
@@ -144,6 +152,11 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
     if (ask) askAboutSelection("Assist");
     else if (picked.ids.length > 0) setAutoScroll(false);
   }, [setSelectedIds, setAutoScroll]);
+
+  const clearPicked = useCallback((keyboard: boolean) => {
+    if (keyboard) returnToLines.current = useTranscriptStore.getState().selectedSegmentIds;
+    clearSelection();
+  }, [clearSelection]);
 
   const clearSearch = () => {
     setSearchQuery("");
@@ -280,7 +293,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           </TranscriptSearch.Provider>
         </div>
       </div>
-      {selectedIds.length > 0 && <SelectionBar count={selectedCount} />}
+      <SelectionBar key={meetingId} count={selectedCount} onClear={clearPicked} />
       </div>
 
       {/* Live audio activity indicators — mode-aware */}
