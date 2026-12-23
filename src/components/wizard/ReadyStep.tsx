@@ -105,7 +105,7 @@ export function ReadyStep({ onStartMeeting, onGoToLauncher, onOpenContext, onFix
             <Keyboard className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-semibold text-foreground">{t("ready.shortcuts")}</p>
           </div>
-          <div className="max-h-52 overflow-y-auto p-1.5">
+          <div className="ui-focus ui-focus-inset max-h-52 overflow-y-auto p-1.5" role="region" aria-label={t("ready.shortcuts")} tabIndex={0}>
             <table className="w-full">
               <tbody>
                 {SHORTCUTS.filter((s) => s.keys).map((s) => (

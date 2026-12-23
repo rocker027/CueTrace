@@ -206,6 +206,11 @@ describe("the first run, from empty app data", () => {
     expect(controlsWithoutHelp(container), "step 4").toEqual([]);
     await goTo(5);
     expect(controlsWithoutHelp(container), "step 5").toEqual([]);
+    const shortcuts = screen.getByRole("region", { name: "Keyboard shortcuts" });
+    expect(shortcuts.tabIndex).toBe(0);
+    expect(within(shortcuts).getByRole("table")).toBeInTheDocument();
+    shortcuts.focus();
+    expect(shortcuts).toHaveFocus();
     expectHelpOnEveryControl(container);
     await expectNoAxeViolations(container);
   }, 30000);

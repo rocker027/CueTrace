@@ -540,7 +540,7 @@ export function LLMSetupStep({
                 type="button"
                 aria-label={showApiKey ? t("llm.hideKey") : t("llm.showKey")}
                 aria-pressed={showApiKey}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+                className="ui-focus absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {showApiKey ? (
                   <EyeOff className="h-3.5 w-3.5" />

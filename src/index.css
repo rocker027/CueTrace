@@ -814,6 +814,8 @@ select option {
   outline-offset: 2px;
   border-radius: var(--ui-r, 8px);
 }
+/* Scroll ports clip an outer ring on the first or last control. */
+.ui-focus-inset:focus-visible { outline-offset: -2px; }
 .ui-focus-pill { --ui-r: 9999px; }
 .ui-focus-sm { --ui-r: 4px; }
 
