@@ -110,7 +110,7 @@ describe("VocabularySettings", () => {
     backend({ "": ["CueTrace"] });
     render(<VocabularySettings />);
     await screen.findByText("CueTrace");
-    await user.type(addBox(), "nexq{Enter}");
+    await user.type(addBox(), "cuetrace{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("1 duplicate skipped");
     expect(ipc.set).not.toHaveBeenCalled();
   });

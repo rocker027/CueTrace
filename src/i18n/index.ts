@@ -76,6 +76,9 @@ void i18n.use(initReactI18next).init({
   },
 });
 
+// A lazy screen and a language change can ask for the same translation in the same turn.
+const pendingTranslations = new Map<string, Promise<void>>();
+
 /** Add the catalog of one namespace in `lang`, if it is not there yet (English must be loaded first). */
 async function ensureCatalog(lang: string, ns: Namespace): Promise<void> {
   if (lang === SOURCE_LANGUAGE || i18n.hasResourceBundle(lang, ns)) return;
@@ -84,9 +87,20 @@ async function ensureCatalog(lang: string, ns: Namespace): Promise<void> {
     return;
   }
   // Only the catalog files the build found; a saved language name is a Map key, never a property name.
-  const load = otherLoaders.get(`./locales/${lang}/${ns}.json`);
+  const path = `./locales/${lang}/${ns}.json`;
+  const existing = pendingTranslations.get(path);
+  if (existing) return existing;
+  const load = otherLoaders.get(path);
   // A language with no catalog for this namespace yet still counts as loaded, so its text falls back to English.
-  i18n.addResourceBundle(lang, ns, typeof load === "function" ? await load() : {}, true, true);
+  if (!load) {
+    i18n.addResourceBundle(lang, ns, {}, true, true);
+    return;
+  }
+  const job = load().then((catalog) => {
+    i18n.addResourceBundle(lang, ns, catalog, true, true);
+  }).finally(() => pendingTranslations.delete(path));
+  pendingTranslations.set(path, job);
+  return job;
 }
 
 const pending = new Map<Namespace, Promise<void>>();
@@ -136,7 +150,10 @@ export async function setLanguage(lang: string | null | undefined): Promise<void
   targetLanguage = next;
   // The namespaces this window has loaded so far. Ones that load later follow `targetLanguage`.
   await Promise.all(loadedNamespaces().map((ns) => ensureCatalog(next, ns)));
-  await i18n.changeLanguage(next);
+  // Earlier requests can finish after a return to an already cached language.
+  if (targetLanguage !== next) return;
+  if (i18n.language !== next) await i18n.changeLanguage(next);
+  if (targetLanguage !== next) return;
   if (typeof document !== "undefined") {
     document.documentElement.lang = next === PSEUDO_LOCALE ? "en" : next;
     // Only the direction of the text flows: the layout is not mirrored yet (docs/contributing-translations.md).

@@ -178,7 +178,6 @@
   },
   "switcher": {
     "newChat": "Nouveau chat",
-    "chatName": "nom du chat",
     "chats": "Chats",
     "chatsWithCount": "Chats ({{total}})",
     "search": "Rechercher dans les chats",
@@ -201,7 +200,6 @@
     "copyFailed": "Impossible de copier. Sélectionnez le texte et copiez-le à la place.",
     "copy": "Copier",
     "copied": "Copié",
-    "askAgain": "Redemander avec un autre modèle",
     "askAnother": "Demander à un autre modèle",
     "saveToLibrary": "Enregistrer dans la bibliothèque",
     "addToInstructions": "Ajouter aux instructions"

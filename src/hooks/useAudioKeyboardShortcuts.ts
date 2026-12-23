@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAudioPlayerStore } from "@/stores/audioPlayerStore";
 
-const INTERACTIVE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+const CONTROL = 'input, textarea, select, button, a[href], [contenteditable="true"], [role="slider"], [role="tab"], [role="dialog"], [role="menu"]';
 
 export function useAudioKeyboardShortcuts() {
   const audioElement = useAudioPlayerStore((s) => s.audioElement);
@@ -10,9 +10,8 @@ export function useAudioKeyboardShortcuts() {
     if (!audioElement) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't fire when typing in inputs or focused on buttons
-      const tag = (document.activeElement?.tagName || "").toUpperCase();
-      if (INTERACTIVE_TAGS.has(tag)) return;
+      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.activeElement?.closest(CONTROL)) return;
 
       const store = useAudioPlayerStore.getState();
 

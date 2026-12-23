@@ -3,7 +3,6 @@
   "nothingYet": "nothing yet",
   "strip": {
     "label": "{{heading}}: {{numbers}}. Show details.",
-    "tokens": "{{used}} / {{budget}}",
     "help": "How much of the token budget the next answer would use. Click to see the details in the Context section of the library panel.",
     "helpEstimate": "An estimate of how much of the token budget the next answer would use. The real count can be higher. Click to see the details in the Context section of the library panel."
   },

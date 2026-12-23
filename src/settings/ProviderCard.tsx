@@ -31,8 +31,6 @@ interface ProviderCardProps {
   inUse: boolean;
   viewing: boolean;
   onClick: () => void;
-  /** Accessible name; defaults to "<name>, <status>, in use | not in use". */
-  ariaLabel?: string;
   /** Hover help: what picking this card does. */
   help?: ReactNode;
   dotTestId?: string;
@@ -56,7 +54,6 @@ export function ProviderCard({
   inUse,
   viewing,
   onClick,
-  ariaLabel,
   help,
   dotTestId,
   dotState,
@@ -67,14 +64,6 @@ export function ProviderCard({
       type="button"
       onClick={onClick}
       aria-pressed={viewing}
-      aria-label={
-        ariaLabel ??
-        t("providerCard.aria", {
-          name,
-          status: status.label.toLowerCase(),
-          use: inUse ? t("providerCard.ariaInUse") : t("providerCard.ariaNotInUse"),
-        })
-      }
       className={`relative flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         inUse
           ? "border-primary bg-primary/10"
@@ -83,12 +72,13 @@ export function ProviderCard({
     >
       <div className="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
         {icon}
-        <TruncatedText text={name} className="min-w-0 text-xs font-medium" />
+        <TruncatedText text={name} className="min-w-0 text-xs font-medium" />{" "}
         {inUse && <InUsePill />}
       </div>
       {detail && (
         <TruncatedText text={detail} lines={2} className="mt-0.5 text-meta text-muted-foreground" />
       )}
+      {" "}
       <span className="mt-1.5 flex w-full items-center gap-1.5 text-meta text-muted-foreground">
         <span
           data-testid={dotTestId}
@@ -98,6 +88,9 @@ export function ProviderCard({
         />
         <span className="min-w-0 break-words">{status.label}</span>
       </span>
+      {/* Keep the full visible label in reading order. A missing pill also conveys information. */}
+      {" "}
+      {!inUse && <span className="sr-only">{t("providerCard.ariaNotInUse")}</span>}
     </button>
   );
   return help ? <Tooltip content={help}>{card}</Tooltip> : card;

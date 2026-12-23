@@ -1,5 +1,5 @@
 // SP5 Enhancement 4: Consolidated keyboard shortcuts for live meeting overlay.
-// Single-key shortcuts (B, S, K, M, N by default; Settings > Hotkeys) work outside inputs; Escape always works;
+// Single-key shortcuts (B, S, K, M, N by default; Settings > Hotkeys) work outside inputs; Escape closes panels unless the focused control handled it;
 // The dev log chord (Ctrl+Shift+L by default) is carried over from its previous individual handler.
 
 import { useEffect } from "react";
@@ -36,12 +36,12 @@ export function useMeetingShortcuts(actions: ShortcutActions) {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (!isRecording) return;
+      if (!isRecording || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
 
       // Text boxes (inputs, contenteditable, role=textbox) keep every key.
       const isInput = isTypingTarget(e.target as Element | null);
 
-      // Escape always works (even in inputs) — close all panels
+      // Inputs can keep Escape for a draft, menu, or composition.
       if (e.key === CLOSE_PANELS_KEY) {
         const transcript = useTranscriptStore.getState();
         if (!isInput && transcript.selectedSegmentIds.length > 0) {

@@ -1,8 +1,8 @@
 {
-  "intro": "選擇 CueTrace 在會議兩方各聽什麼，以及用哪個引擎把它記錄下來。",
+  "intro": "分別設定你和對方的音訊來源、轉錄語言與語音辨識引擎。",
   "presets": {
     "label": "預設",
-    "applied": "已應用預設“{{name}}”",
+    "applied": "已套用預設“{{name}}”",
     "free": {
       "name": "免費",
       "description": "你用 Web Speech（無需金鑰，但你的麥克風音訊會發送到雲服務），對方用本機的 Parakeet TDT（需一次性下載模型）"
@@ -21,18 +21,18 @@
       "description": "兩方都用 Deepgram"
     },
     "localOnly": {
-      "name": "僅本地（Parakeet）",
+      "name": "僅本機（Parakeet）",
       "description": "兩方都用 Parakeet TDT，離線且免費（需一次性下載模型）",
       "badge": "推薦"
     },
     "inPerson": {
-      "name": "線下",
+      "name": "實體會議",
       "description": "兩方都使用麥克風輸入：你用 Web Speech，第二個麥克風用 Parakeet TDT（需一次性下載模型）"
     }
   },
   "language": {
     "label": "轉錄語言",
-    "help": "兩方所用的書寫語言，除非某一方自行選擇語言。自動偵測只適用於少數引擎。",
+    "help": "預設套用到雙方，也可以在下方分別選擇語言。只有部分引擎支援自動偵測。",
     "and": "和",
     "defaultOption": "預設：{{language}}",
     "autoWontWorkOne": "自動偵測不適用於：{{sides}}。請檢視下方對應的卡片，或選擇一種語言。",

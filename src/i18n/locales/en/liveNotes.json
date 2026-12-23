@@ -192,10 +192,6 @@
     "showEarlier_one": "Show {{count}} earlier line ({{hidden}} folded)",
     "showEarlier_other": "Show {{count}} earlier lines ({{hidden}} folded)"
   },
-  "clipboard": {
-    "copied": "Copied",
-    "failed": "Could not copy. Select the text and copy it instead."
-  },
   "store": {
     "noMeeting": "No meeting is running, so there is nothing to change.",
     "unreadable": "Live notes couldn't be read. Try again.",

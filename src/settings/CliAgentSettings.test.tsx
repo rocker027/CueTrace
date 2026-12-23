@@ -795,7 +795,7 @@ describe("CliAgentSettings: Antigravity and Codex", () => {
     expect(screen.getByText(/choose Sign in with ChatGPT/)).toBeInTheDocument();
     expect(screen.getByTestId("codex-status-dot")).toHaveAttribute("data-state", "logged_out");
     expect(screen.getByRole("button", { name: /open terminal to log in/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Codex, logged out, not in use" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Codex Logged out not in use" })).toBeInTheDocument();
   });
 
   it("the agent in use shows a usage limit with its message and reset time", async () => {
@@ -915,7 +915,7 @@ describe("CliAgentSettings: Antigravity and Codex", () => {
     await waitFor(() => expect(ipc.openCliLoginTerminal).toHaveBeenCalledWith("opencode_cli"));
     expect(screen.getAllByText(/opencode auth login/).length).toBeGreaterThan(0);
     expect(screen.getByTestId("opencode-status-dot")).toHaveAttribute("data-state", "logged_out");
-    expect(screen.getByRole("button", { name: "OpenCode, logged out, not in use" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "OpenCode Logged out not in use" })).toBeInTheDocument();
     // No free cloud model is offered or mentioned, and no other vendor's subscription is claimed.
     expect(screen.queryByText(/free cloud model/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/ChatGPT subscription|Claude subscription|Google subscription/i)).not.toBeInTheDocument();

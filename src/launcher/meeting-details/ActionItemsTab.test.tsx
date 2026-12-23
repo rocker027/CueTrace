@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ActionItem, Meeting } from "../../lib/types";
@@ -10,6 +10,7 @@ vi.mock("@tauri-apps/plugin-store", () => ({
   load: async () => ({ set: async () => {}, get: async () => undefined, onKeyChange: async () => () => {} }),
 }));
 
+import { useToastStore } from "../../stores/toastStore";
 import { ActionItemsTab } from "./ActionItemsTab";
 
 const items: ActionItem[] = [
@@ -36,7 +37,33 @@ const extraction = (): ActionItemsExtractionState => ({
 
 afterEach(() => {
   cleanup();
+  useToastStore.setState({ toasts: [] });
   vi.restoreAllMocks();
+});
+
+describe("copying the action list", () => {
+  it("waits for the clipboard before reporting success", async () => {
+    const user = userEvent.setup();
+    let done!: () => void;
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockImplementation(() => new Promise<void>((resolve) => { done = resolve; }));
+    render(<ActionItemsTab meeting={meeting(items)} extraction={extraction()} onItemsUpdated={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(write).toHaveBeenCalledWith(expect.stringContaining("[ ] 1. Email the client\n[x] 2. Book the room"));
+    const pending = useToastStore.getState().toasts;
+    await act(async () => done());
+    expect(pending).toEqual([]);
+    expect(useToastStore.getState().toasts.map((toast) => toast.type)).toEqual(["success"]);
+  });
+
+  it("reports denied access and leaves all the items available for retry", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(<ActionItemsTab meeting={meeting(items)} extraction={extraction()} onItemsUpdated={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(useToastStore.getState().toasts.map((toast) => toast.type)).toEqual(["error"]);
+    expect(screen.getByText("Email the client")).toBeVisible();
+    expect(screen.getByText("Book the room")).toBeVisible();
+  });
 });
 
 describe("ActionItemsTab re-extract", () => {

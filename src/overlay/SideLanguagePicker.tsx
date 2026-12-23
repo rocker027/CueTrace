@@ -7,6 +7,7 @@ import { languageLabel, languageShortLabel } from "../lib/sideLanguage";
 import { useSideLanguages, type LanguageSide } from "../hooks/useSideLanguages";
 import { useT } from "../i18n";
 import { TruncatedText } from "../ui/TruncatedText";
+import { Tooltip } from "../ui/Tooltip";
 
 const POPOVER_WIDTH = 248;
 const MAX_LIST_HEIGHT = 224;
@@ -111,7 +112,7 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
     }
   };
 
-  const shown = languageShortLabel(info.effective);
+  const shown = info.restarting ? t("sideLanguage.restartingShort") : languageShortLabel(info.effective);
   const full = languageLabel(info.effective);
   const warning = info.notice?.tone === "warning";
   const name = t("sideLanguage.name", { label: info.label });
@@ -121,8 +122,13 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
     ? t(info.restarting ? "sideLanguage.summaryNoticeRestarting" : "sideLanguage.summaryNotice", summaryArgs)
     : t(info.restarting ? "sideLanguage.summaryRestarting" : "sideLanguage.summary", summaryArgs);
 
+  const chipLabel = info.value === SAME_AS_SHARED_LANGUAGE && !info.restarting
+    ? `${summary} · ${t("sideLanguage.default", { language: shown })}`
+    : summary.includes(shown) ? summary : `${shown} · ${summary}`;
+
   return (
     <>
+      <Tooltip content={summary} disabled={open}>
       <button
         ref={chipRef}
         type="button"
@@ -137,11 +143,11 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={summary}
-        className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-meta font-medium tabular-nums transition-colors duration-150 ${
+        aria-label={chipLabel}
+        className={`ui-focus flex min-h-6 min-w-6 shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums transition-colors duration-150 ${
           open
             ? "bg-accent/50 text-foreground"
-            : "text-muted-foreground/60 hover:bg-accent/40 hover:text-foreground/70"
+            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
         }`}
       >
         {warning ? (
@@ -150,9 +156,10 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
           <Languages className="h-3 w-3" aria-hidden="true" />
         )}
         <span className={info.restarting ? "animate-pulse" : undefined}>
-          {info.restarting ? t("sideLanguage.restartingShort") : shown}
+          {shown}
         </span>
       </button>
+      </Tooltip>
 
       {open &&
         createPortal(

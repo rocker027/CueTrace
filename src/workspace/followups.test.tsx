@@ -31,7 +31,7 @@ describe("meeting rows are one quiet line", () => {
 
   it("says when and how long, and leaves out what is usual", () => {
     card(meeting({ audio_mode: "online", ai_scenario: "team_meeting", speaker_count: 2, start_time: "2020-11-15T10:00:00Z" }));
-    const row = screen.getByRole("button", { name: /^Meeting:/ });
+    const row = screen.getByRole("button", { name: /^Meeting:/ }).closest("[data-rove-row]");
     expect(row).toHaveTextContent("15 Nov 2020");
     expect(row).not.toHaveTextContent(/Online/);
     expect(row).not.toHaveTextContent(/speakers/);
@@ -40,7 +40,7 @@ describe("meeting rows are one quiet line", () => {
 
   it("names only what is not the default, and the star appears when set", () => {
     card(meeting({ audio_mode: "in_person", ai_scenario: "interview", has_summary: true }), { isFavorite: true });
-    const row = screen.getByRole("button", { name: /^Meeting:/ });
+    const row = screen.getByRole("button", { name: /^Meeting:/ }).closest("[data-rove-row]");
     expect(row).toHaveTextContent("In person");
     expect(row).toHaveTextContent("Interview");
     expect(row).toHaveTextContent("Summary");

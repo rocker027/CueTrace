@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, useId } from "react";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useConfigStore } from "../stores/configStore";
 import { GeneralSettings } from "./GeneralSettings";
@@ -40,7 +40,9 @@ import { OtherAppsSettings } from "./OtherAppsSettings";
 import { CalendarSettings } from "./CalendarSettings";
 import { SpeakersPeopleSettings } from "./SpeakersPeopleSettings";
 import { useT } from "../i18n";
-import { Tooltip } from "../ui";
+import { Tooltip, useFocusTrap } from "../ui";
+import { resetTabStop, tabKeys } from "../ui/tabKeys";
+import { SettingsFinder } from "./SettingsFinder";
 import { onOpenSettingsTab } from "./settingsNav";
 import { PEOPLE_SETTINGS_FALLBACK_TAB, PEOPLE_SETTINGS_TAB } from "./peopleSettings";
 import { TruncatedText } from "../ui/TruncatedText";
@@ -171,19 +173,46 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
     const timer = window.setTimeout(() => target.classList.remove("ui-anchor-flash"), ANCHOR_FLASH_MS);
     return () => window.clearTimeout(timer);
   }, [activeTab, anchorRequest]);
-  const [isVisible, setIsVisible] = useState(false);
+  const panelId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const selectedTab = useRef<HTMLButtonElement>(null);
+  useFocusTrap(modalRef, isModal, selectedTab);
+
+  // A linked page can be outside the visible part of a long sidebar or the horizontal strip.
+  useLayoutEffect(() => {
+    const tab = selectedTab.current;
+    const strip = tab?.closest<HTMLElement>('[role="tablist"]');
+    if (!tab || !strip) return;
+    if (strip.scrollHeight > strip.clientHeight || strip.scrollWidth > strip.clientWidth) {
+      tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    }
+  }, [activeTab, isModal]);
+
+  function selectTab(id: SettingsTab) {
+    setAnchorRequest(null);
+    setActiveTab(id);
+  }
+
+  const finder = (
+    <SettingsFinder
+      options={TAB_GROUPS.flatMap((group) => group.items.map((tab) => {
+        const description = t(`nav.intros.${tab.id}`);
+        return {
+          value: tab.id, icon: tab.icon, label: tabLabel(tab.id), description,
+          searchText: `${t(`nav.groups.${group.id}`)} ${description}`,
+        };
+      }))}
+      onSelect={(id) => {
+        const page = tabOrFallback(id);
+        if (!page) return;
+        selectTab(page);
+        requestAnimationFrame(() => selectedTab.current?.focus());
+      }}
+    />
+  );
   const backdropRef = useRef<HTMLDivElement>(null);
 
-  // Animate in on mount
-  useEffect(() => {
-    requestAnimationFrame(() => setIsVisible(true));
-  }, []);
-
-  // Close with animation (modal mode)
-  const handleCloseModal = useCallback(() => {
-    setIsVisible(false);
-    setTimeout(() => setSettingsOpen(false), 150);
-  }, [setSettingsOpen]);
+  const handleCloseModal = useCallback(() => setSettingsOpen(false), [setSettingsOpen]);
 
   // Navigate back to the view settings was opened from
   const handleBack = useCallback(() => {
@@ -193,7 +222,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   // Close on Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing) {
         if (isModal) {
           handleCloseModal();
         } else {
@@ -218,7 +247,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   const renderTabContent = () => {
     switch (activeTab) {
       case "meeting_audio":
-        return <MeetingAudioSettings />;
+        return <MeetingAudioSettings showIntro={isModal} />;
       case "vocabulary":
         return <VocabularySettings />;
       case "calendar":
@@ -259,9 +288,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   const handleRunWizard = useCallback(() => {
     if (isModal) {
       handleCloseModal();
-      setTimeout(() => {
-        useConfigStore.getState().setFirstRunCompleted(false);
-      }, 200);
+      useConfigStore.getState().setFirstRunCompleted(false);
     } else {
       useConfigStore.getState().setFirstRunCompleted(false);
       setCurrentView("wizard");
@@ -278,26 +305,19 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
       <div
         ref={backdropRef}
         onClick={handleBackdropClick}
-        className={`fixed inset-0 z-50 flex items-center justify-center transition-all duration-150 ${
-          isVisible
-            ? "bg-background/70"
-            : "bg-background/0"
-        }`}
+        className="ui-fade-in fixed inset-0 z-50 flex items-center justify-center bg-background/70"
       >
         <div
+          ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-label={t("nav.title")}
-          className={`w-[640px] max-w-[calc(100%-1rem)] max-h-[min(520px,calc(100%-1rem))] flex flex-col rounded-xl border border-border/40 bg-card shadow-2xl shadow-black/20 transition-all duration-200 ${
-            isVisible
-              ? "opacity-100 scale-100 translate-y-0"
-              : "opacity-0 scale-[0.97] translate-y-3"
-          }`}
-          style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
+          className="ui-pop-in w-[640px] max-w-[calc(100%-1rem)] max-h-[min(520px,calc(100%-1rem))] flex flex-col rounded-xl border border-border/40 bg-card shadow-2xl shadow-black/20"
         >
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-border/30 px-5 py-3.5">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/30 px-4 py-2.5">
             <h2 className="text-base font-semibold text-foreground">{t("nav.title")}</h2>
+            {finder}
             <div className="flex items-center gap-1">
               <Tooltip content={t("nav.wizardHelp")}>
                 <button
@@ -321,13 +341,17 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           </div>
 
           {/* Tab Navigation (horizontal, uses flat list) */}
-          <div className="flex shrink-0 border-b border-border/30 px-2 overflow-x-auto" role="tablist" aria-label={t("nav.navLabel")}>
+          <div className="flex shrink-0 border-b border-border/30 px-2 overflow-x-auto" role="tablist" data-activation="manual" onKeyDown={tabKeys} onBlur={resetTabStop} aria-label={t("nav.navLabel")}>
             {ALL_TABS.map((tab) => (
-              <Tooltip key={tab.id} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
+              <Tooltip key={tab.id} showOnFocus={activeTab !== tab.id} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
                 <button
                   role="tab"
+                  ref={activeTab === tab.id ? selectedTab : undefined}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  aria-controls={panelId}
+                  id={`${panelId}-${tab.id}`}
                   aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => selectTab(tab.id)}
                   className={`ui-focus relative flex items-center gap-1.5 px-3 py-2.5 text-sm whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     activeTab === tab.id
                       ? "text-foreground"
@@ -346,7 +370,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           </div>
 
           {/* Tab Content */}
-          <div ref={scrollRef as React.RefObject<HTMLDivElement>} className="flex-1 overflow-y-auto p-5" role="tabpanel">
+          <div ref={scrollRef as React.RefObject<HTMLDivElement>} className="ui-focus min-h-0 flex-1 overflow-y-auto p-4" role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${activeTab}`} tabIndex={0}>
             <div key={activeTab} className="settings-content-enter">{renderTabContent()}</div>
           </div>
         </div>
@@ -358,9 +382,9 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   return (
     <div className="flex h-full w-full bg-background">
       {/* Sidebar */}
-      <aside className="flex w-64 shrink-0 flex-col border-r border-border/30 bg-card/50">
+      <aside className="flex w-[clamp(12rem,25vw,16rem)] shrink-0 flex-col border-r border-border/30 bg-card/50">
         {/* Back Button */}
-        <div className="flex items-center gap-3 border-b border-border/20 px-4 py-4">
+        <div className="flex shrink-0 flex-col items-stretch gap-1.5 border-b border-border/30 px-3 py-2.5">
           <Tooltip content={t("nav.backHelp")}>
             <button
               onClick={handleBack}
@@ -371,12 +395,13 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
               <span>{t("nav.back")}</span>
             </button>
           </Tooltip>
+          {finder}
         </div>
 
         {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-1" role="tablist" aria-label={t("nav.navLabel")}>
+        <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-2 pb-1" role="tablist" aria-orientation="vertical" data-activation="manual" onKeyDown={tabKeys} onBlur={resetTabStop} aria-label={t("nav.navLabel")}>
           {TAB_GROUPS.map((group, gi) => (
-            <div key={group.id} className={gi > 0 ? "mt-4" : ""}>
+            <div key={group.id} className={gi > 0 ? "mt-3" : ""}>
               {/* Group label */}
               <div className="mb-1 px-3 flex items-center gap-2">
                 <TruncatedText text={t(`nav.groups.${group.id}`)} className="min-w-0 text-meta font-semibold uppercase tracking-wider text-muted-foreground/70" />
@@ -388,12 +413,16 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
                 {group.items.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
-                    <Tooltip key={tab.id} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
+                    <Tooltip key={tab.id} showOnFocus={!isActive} content={<><strong className="block">{tabLabel(tab.id)}</strong>{t(`nav.intros.${tab.id}`)}</>}>
                     <button
                       role="tab"
+                      ref={activeTab === tab.id ? selectedTab : undefined}
+                      tabIndex={activeTab === tab.id ? 0 : -1}
+                      aria-controls={panelId}
+                      id={`${panelId}-${tab.id}`}
                       aria-selected={isActive}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`ui-focus group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer ${
+                      onClick={() => selectTab(tab.id)}
+                      className={`ui-focus group relative flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150 cursor-pointer ${
                         isActive
                           ? "bg-primary/10 text-primary"
                           : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
@@ -434,12 +463,12 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
       </aside>
 
       {/* Content Area */}
-      <main ref={scrollRef as React.RefObject<HTMLElement>} className="flex-1 overflow-y-auto" role="tabpanel">
+      <main ref={scrollRef as React.RefObject<HTMLElement>} className="ui-focus min-w-0 flex-1 overflow-y-auto" role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${activeTab}`} tabIndex={0}>
         {/* The content grows with the window (to 88rem) and its side padding with it; the pages measure
             this box, not the window (container "settings"), so a page can use a second column when it is wide. */}
-        <div className="settings-cq mx-auto w-full max-w-[88rem] px-[clamp(1.25rem,3.5vw,4rem)] py-8">
+        <div className="settings-cq mx-auto w-full max-w-[88rem] px-[clamp(1rem,2.5vw,3rem)] py-5">
           {/* Section Heading */}
-          <div className="mb-8">
+          <div className="mb-5">
             <h1 className="text-xl font-semibold text-foreground">{currentTabLabel}</h1>
             <p className="ui-body mt-1 max-w-[70ch] text-muted-foreground">{currentTabIntro}</p>
             <div className="mt-2.5 flex items-center gap-2">

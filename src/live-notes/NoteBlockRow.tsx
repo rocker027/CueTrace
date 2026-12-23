@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 import type { NoteBlock, NoteBlockType } from "../lib/types";
 import { parseInline, plainText, retag } from "./entities";
 import { blockToMarkdown, formatClock, typeLabel, typeLabelLower } from "./page";
-import { copyText } from "./clipboard";
+import { copyText } from "../lib/clipboard";
 
 /** Text with its entities set apart. Always text nodes: nothing here can inject markup. */
 export function NoteText({ text }: { text: string }) {

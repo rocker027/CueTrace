@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "Zurück",
+    "rename": "Meeting umbenennen",
+    "statistics": "Meeting-Statistik",
+    "renameFailed": "Das Meeting konnte nicht umbenannt werden. Versuche es erneut.",
     "saveTitle": "Titel speichern",
     "cancelEditing": "Bearbeiten abbrechen",
     "segments_one": "{{count}} Segment",

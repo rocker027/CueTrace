@@ -77,6 +77,22 @@ describe("ModeButtons Ask box with a pasted image", () => {
     vi.unstubAllGlobals();
   });
 
+  it("leaves composition intact and restores focus to Ask after Escape", () => {
+    render(<ModeButtons />);
+    openAsk();
+    fireEvent.change(input(), { target: { value: "討論期限" } });
+    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
+    expect(input().value).toBe("討論期限");
+    fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
+    expect(input().value).toBe("討論期限");
+    expect(runUserAction).not.toHaveBeenCalled();
+    fireEvent.keyDown(input(), { key: "Escape" });
+    expect(screen.queryByLabelText("Ask a question")).toBeNull();
+    expect(document.activeElement).toBe(button(/^Ask/));
+    openAsk();
+    expect(input().value).toBe("討論期限");
+  });
+
   it("a captured screenshot opens the Ask box with the image attached, and sends nothing", async () => {
     const { deliverScreenshot } = await import("../lib/screenCapture");
     render(<ModeButtons />);

@@ -301,14 +301,14 @@ export function VocabularySettings() {
         </SettingRow>
 
         <div className="flex flex-col gap-2" data-help-row="">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center">
               <div className="ui-section" aria-live="polite">
                 {loaded ? t("terms", { count: terms.length }) : t("loading")}
               </div>
               <HelpTip label={t("list.label")} body={t("list.help")} className="ml-0.5" />
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <input
                 ref={fileInput}
                 type="file"

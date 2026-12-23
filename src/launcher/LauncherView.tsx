@@ -42,7 +42,7 @@ interface PendingSetup extends MeetingSetupChoice {
  * past meeting's details, and the footer. Meetings started here are filed in
  * the workspace that is open.
  */
-export function LauncherView() {
+export function LauncherView({ onSettingsIntent }: { onSettingsIntent?: () => void }) {
   const t = useT("launcher");
   const setCurrentView = useMeetingStore((s) => s.setCurrentView);
   const startMeetingFlow = useMeetingStore((s) => s.startMeetingFlow);
@@ -178,6 +178,8 @@ export function LauncherView() {
               <LauncherKeepOnTopButton />
               <Tooltip content={<KeyActionTip name={t("view.settingsName")} shortcut={settingsKeys} effect={t("help.settings")} />}>
                 <button
+                  onPointerEnter={onSettingsIntent}
+                  onFocus={onSettingsIntent}
                   onClick={() => setCurrentView("settings")}
                   className="cursor-pointer rounded-lg p-2 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground ui-focus ui-r-lg"
                   aria-label={settingsKeys ? t("view.settings", { shortcut: settingsKeys }) : t("view.settingsName")}
@@ -212,9 +214,9 @@ export function LauncherView() {
 
         <footer id="region-footer" data-region tabIndex={-1} aria-label={t("view.status")} className="flex items-center justify-between border-t border-border outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60">
           <ServiceStatusBar />
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pr-5 ui-meta text-muted-foreground">
-            <span className="hidden min-[900px]:inline">&copy; {new Date().getFullYear()} {NEXQ_DEVELOPER}</span>
-            <span className="hidden text-muted-foreground/60 min-[900px]:inline">|</span>
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pr-4 ui-meta text-muted-foreground">
+            <span className="hidden min-[1100px]:inline">&copy; {new Date().getFullYear()} {NEXQ_DEVELOPER}</span>
+            <span className="hidden text-muted-foreground/60 min-[1100px]:inline">|</span>
             <span className="font-medium">CueTrace v{NEXQ_VERSION}</span>
           </div>
         </footer>

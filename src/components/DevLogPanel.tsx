@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useDevLogStore } from "../stores/devLogStore";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCopyFeedback } from "../hooks/useCopyFeedback";
+import { useDevLogStore, type DevLogEntry } from "../stores/devLogStore";
 import { Copy, ExternalLink, Trash2, X } from "lucide-react";
 import i18n, { useFormat, useT } from "../i18n";
 import { Tooltip } from "../ui";
@@ -135,20 +136,24 @@ function DevLogContent({
   escapeCloses?: boolean;
 } = {}) {
   const t = useT("app");
-  const fmt = useFormat();
-  const timeOf = (when: Date) => fmt.date(when, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const format = useFormat();
   const entries = useDevLogStore((s) => s.entries);
   const clear = useDevLogStore((s) => s.clear);
   const scrollRef = useRef<HTMLDivElement>(null);
   const autoScrollRef = useRef(true);
   const [filterCategory, setFilterCategory] = useState<FilterCategory>("all");
 
+  const filteredEntries = useMemo(() => filterCategory === "all"
+    ? entries
+    : entries.filter((e) => e.source === filterCategory), [entries, filterCategory]);
+  const { copy, copiedId, failed } = useCopyFeedback(entries.length ? filterCategory : null);
+
   // Auto-scroll when new entries arrive
   useEffect(() => {
     if (autoScrollRef.current && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [entries]);
+  }, [filteredEntries]);
 
   const handleScroll = useCallback(() => {
     if (!scrollRef.current) return;
@@ -160,15 +165,11 @@ function DevLogContent({
   useEffect(() => {
     if (!onClose || !escapeCloses) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && e.keyCode !== 229) onClose();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onClose, escapeCloses]);
-
-  const filteredEntries = filterCategory === "all"
-    ? entries
-    : entries.filter((e) => e.source === filterCategory);
 
   const handleCopyAll = useCallback(() => {
     const text = filteredEntries
@@ -177,38 +178,40 @@ function DevLogContent({
           `[${e.timestamp.toLocaleTimeString()}] [${e.level.toUpperCase()}] [${e.source}] ${e.message}`
       )
       .join("\n");
-    navigator.clipboard.writeText(text);
-  }, [filteredEntries]);
+    void copy(text);
+  }, [copy, filteredEntries]);
 
   return (
     <>
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-border/20 px-3 py-1.5">
-        <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
+      <div className="flex max-h-[50%] shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 overflow-y-auto border-b border-border/30 px-2 py-1.5">
+        <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground">
           {t("devLog.title")}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           {/* Category filter buttons */}
           {FILTER_CATEGORIES.map((cat) => (
             <button
               key={cat}
+              aria-pressed={filterCategory === cat}
               onClick={() => setFilterCategory(cat)}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
+              className={`ui-focus min-h-6 rounded px-1.5 py-0.5 text-meta font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
                 filterCategory === cat
-                  ? "bg-primary/20 text-primary"
-                  : "text-muted-foreground/50 hover:text-foreground"
+                  ? "bg-accent text-foreground ring-1 ring-inset ring-primary/50"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {cat === "all" ? t("devLog.filterAll") : cat}
             </button>
           ))}
-          <span className="text-meta tabular-nums text-muted-foreground/60">
+          <span className="text-meta tabular-nums text-muted-foreground">
             {filteredEntries.length}/{entries.length}
           </span>
           <Tooltip content={t("devLog.copyAll")}>
             <button
               onClick={handleCopyAll}
-              className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
+              disabled={!filteredEntries.length}
+              className="ui-focus grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
               aria-label={t("devLog.copyAll")}
             >
               <Copy className="h-3 w-3" />
@@ -217,7 +220,8 @@ function DevLogContent({
           <Tooltip content={t("devLog.clear")}>
             <button
               onClick={clear}
-              className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
+              disabled={!entries.length}
+              className="ui-focus grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
               aria-label={t("devLog.clear")}
             >
               <Trash2 className="h-3 w-3" />
@@ -227,7 +231,7 @@ function DevLogContent({
             <Tooltip content={t("devLog.openSeparate")}>
               <button
                 onClick={onDetach}
-                className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
+                className="ui-focus grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
                 aria-label={t("devLog.openSeparate")}
               >
                 <ExternalLink className="h-3 w-3" />
@@ -238,7 +242,7 @@ function DevLogContent({
             <Tooltip content={escapeCloses ? t("devLog.closeEsc") : t("devLog.closeLabel")}>
               <button
                 onClick={onClose}
-                className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
+                className="ui-focus grid h-7 w-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
                 aria-label={escapeCloses ? t("devLog.closeEsc") : t("devLog.closeLabel")}
               >
                 <X className="h-3 w-3" />
@@ -248,46 +252,58 @@ function DevLogContent({
         </div>
       </div>
 
+      {(copiedId || failed) && (
+        <div role={failed ? "alert" : "status"} className="px-3 py-1 text-xs text-foreground">
+          {t(failed ? "common:clipboard.failed" : "common:clipboard.copied")}
+        </div>
+      )}
+
       {/* Log entries */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-1.5 font-mono text-meta leading-relaxed"
+        tabIndex={0}
+        role="region"
+        aria-label={t("devLog.title")}
+        className="ui-focus min-h-0 flex-1 overflow-y-auto p-1.5 font-mono text-meta leading-relaxed"
       >
         {filteredEntries.length === 0 ? (
-          <div className="flex h-full min-h-[60px] items-center justify-center text-muted-foreground/60">
+          <div className="flex h-full min-h-[60px] items-center justify-center text-muted-foreground">
             {entries.length === 0 ? t("devLog.waiting") : t("devLog.noEntries", { category: filterCategory })}
           </div>
         ) : (
           filteredEntries.map((entry) => (
-            <div
-              key={entry.id}
-              className="flex gap-1.5 rounded px-1 py-0.5 hover:bg-accent/20"
-            >
-              <span className="shrink-0 tabular-nums text-muted-foreground/60">
-                {timeOf(entry.timestamp)}
-              </span>
-              <span
-                className={`shrink-0 font-semibold uppercase ${
-                  entry.level === "error"
-                    ? "text-destructive"
-                    : entry.level === "warn"
-                      ? "text-warning"
-                      : "text-info"
-                }`}
-              >
-                {entry.level}
-              </span>
-              <span className="shrink-0 text-muted-foreground/60">
-                [{entry.source}]
-              </span>
-              <span className="break-all text-foreground/80">
-                {entry.message}
-              </span>
-            </div>
+            <LogRow key={entry.id} entry={entry} format={format} />
           ))
         )}
       </div>
     </>
   );
 }
+
+const LogRow = memo(function LogRow({ entry, format }: { entry: DevLogEntry; format: ReturnType<typeof useFormat> }) {
+  return (
+    <div className="flex flex-wrap gap-x-1.5 rounded px-1 py-0.5 hover:bg-accent/20">
+      <span className="shrink-0 tabular-nums text-muted-foreground">
+        {format.date(entry.timestamp, { hour: "numeric", minute: "2-digit", second: "2-digit" })}
+      </span>
+      <span
+        className={`shrink-0 font-semibold uppercase ${
+          entry.level === "error"
+            ? "text-destructive"
+            : entry.level === "warn"
+              ? "text-warning"
+              : "text-info"
+        }`}
+      >
+        {entry.level}
+      </span>
+      <span className="max-w-full break-all text-muted-foreground">
+        [{entry.source}]
+      </span>
+      <span className="min-w-0 flex-[1_1_9rem] whitespace-pre-wrap break-words text-foreground">
+        {entry.message}
+      </span>
+    </div>
+  );
+});

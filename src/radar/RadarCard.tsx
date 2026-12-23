@@ -57,15 +57,20 @@ export function RadarCardRow({ card, selected, unread, onSelect }: { card: Card;
     <li>
       <button
         type="button"
+        data-rove-row=""
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
-        aria-label={t("radar.rowAria", { question: card.question, state: t(`radar.state.${card.state}`), time: saidAt })}
-        className={`flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors ui-focus ${selected ? "bg-primary/10" : "hover:bg-accent/50"}`}
+        className={`ui-focus flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-1.5 text-left transition-colors ${selected ? "bg-primary/10 text-foreground" : "hover:bg-accent/50"}`}
       >
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${unread ? "bg-primary" : "bg-transparent"}`} aria-hidden="true" />
-        <span className="ui-meta shrink-0 tabular-nums text-muted-foreground/70">{saidAt}</span>
-        <TruncatedText text={card.question} className="min-w-0 flex-1 text-foreground/90" />
-        <StatePill state={card.state} />
+        <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${unread ? "bg-primary" : "bg-transparent"}`} aria-hidden="true" />
+          <TruncatedText text={card.question} className={`min-w-0 text-foreground ${unread || selected ? "font-medium" : ""}`} />
+        </span>
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-3">
+          <span className="ui-meta tabular-nums text-muted-foreground">{saidAt}</span>
+          <StatePill state={card.state} />
+        </span>
+        {unread && <span className="sr-only">{t("radar.unread")}</span>}
       </button>
     </li>
   );
@@ -90,7 +95,7 @@ function EvidenceItem({ item, n }: { item: RadarEvidence; n: number }) {
         aria-expanded={open}
         className="flex w-full flex-col gap-0.5 text-left ui-focus"
       >
-        <span className="ui-meta flex flex-wrap items-center gap-x-1.5 text-muted-foreground/80">
+        <span className="ui-meta flex w-full min-w-0 flex-wrap items-center gap-x-1.5 text-muted-foreground">
           <span className="font-semibold text-foreground/80">{t("radar.sourceN", { n })}</span>
           <TruncatedText text={item.heading ? `${item.docName} › ${item.heading}` : item.docName} className="min-w-0" />
           <span className="tabular-nums">{t("radar.version", { version: item.docVersion.slice(0, SHORT_VERSION) })}</span>
@@ -99,7 +104,7 @@ function EvidenceItem({ item, n }: { item: RadarEvidence; n: number }) {
         {open ? (
           <span className="whitespace-pre-wrap text-foreground/85">{item.text}</span>
         ) : (
-          <TruncatedText text={item.text} lines={3} className="text-foreground/85" />
+          <TruncatedText text={item.text} lines={3} className="max-w-full text-foreground/85" />
         )}
       </button>
       {item.otherVersions.length > 0 && (
@@ -145,8 +150,8 @@ function Outcome({ outcome }: { outcome: RadarResult }) {
   const t = useT("overlay");
   return (
     <>
-      <p className="whitespace-pre-line text-foreground/90" aria-live="polite">{outcome.answer ?? t("radar.noAnswer")}</p>
-      <p className="ui-meta text-muted-foreground/60">{t(`radar.source.${outcome.source}`)}</p>
+      <p className="whitespace-pre-line text-[13px] leading-relaxed text-foreground" aria-live="polite">{outcome.answer ?? t("radar.noAnswer")}</p>
+      <p className="ui-meta text-muted-foreground">{t(`radar.source.${outcome.source}`)}</p>
       {outcome.notes.length > 0 && (
         <ul className="ui-meta list-disc space-y-0.5 pl-4 text-muted-foreground/80">
           {outcome.notes.map((note, i) => <li key={i}>{noteText(t, note)}</li>)}
@@ -170,12 +175,12 @@ export function RadarCardDetail({ card }: { card: Card }) {
     card.elapsedMs !== null ? t("radar.elapsed", { seconds: (card.elapsedMs / 1000).toFixed(1) }) : null,
   ].filter(Boolean);
   return (
-    <section aria-label={t("radar.detailAria")} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-lg border border-border/30 p-2">
-      <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 font-medium text-foreground">{card.question}</p>
+    <section aria-label={t("radar.detailAria")} tabIndex={0} className="ui-focus flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-lg border border-border/30 p-2">
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+        <p className="min-w-0 flex-[1_1_11rem] text-[13px] font-medium leading-snug text-foreground">{card.question}</p>
         <StatePill state={card.state} />
       </div>
-      <p className="ui-meta text-muted-foreground/70">{meta.join(" · ")}</p>
+      <p className="ui-meta text-muted-foreground">{meta.join(" · ")}</p>
       {card.result ? <Outcome outcome={card.result} /> : <Pending card={card} />}
       <Actions card={card} />
     </section>

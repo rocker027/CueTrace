@@ -162,7 +162,7 @@
 }
 .nq-dock-extra {
   /* the tabs keep their room: the extras (meters) shrink first, down to nothing */
-  flex: 0 100 8.5rem;
+  flex: 0 100 10.5rem;
   min-width: 0;
   overflow: hidden;
   container-type: inline-size;
@@ -343,8 +343,25 @@
   min-height: 24px;
 }
 
-/* ...and an extra that no longer fits whole is hidden, never shown clipped */
-@container (max-width: 8.4rem) {
+/* Keep both channels available in short windows, using icons when labels no longer fit. */
+.nq-level-icon {
+  display: none;
+}
+.nq-level-label {
+  max-width: 3rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@container (max-width: 9.25rem) {
+  .nq-dock-extra .nq-level-label {
+    display: none;
+  }
+  .nq-dock-extra .nq-level-icon {
+    display: block;
+  }
+}
+@container (max-width: 5.75rem) {
   .nq-dock-extra > * {
     visibility: hidden;
   }

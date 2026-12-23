@@ -12,6 +12,7 @@ export function NoticeStack({ children }: { children: ReactNode }) {
   return (
     <div
       className="pointer-events-none fixed bottom-14 left-4 z-50 flex max-h-[calc(100vh-7rem)] w-[clamp(15rem,calc(100vw-28.5rem),21.25rem)] flex-col-reverse gap-2 overflow-y-auto [&>*]:pointer-events-auto"
+      role="group"
       aria-label={t("noticeStack.label")}
     >
       {children}

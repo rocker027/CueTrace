@@ -3,7 +3,6 @@
   "nothingYet": "rien pour le moment",
   "strip": {
     "label": "{{heading}} : {{numbers}}. Afficher les détails.",
-    "tokens": "{{used}} / {{budget}}",
     "help": "La part du budget de jetons que la prochaine réponse utiliserait. Cliquez pour voir les détails dans la section Contexte de la bibliothèque.",
     "helpEstimate": "Une estimation de la part du budget de jetons que la prochaine réponse utiliserait. Le chiffre réel peut être plus élevé. Cliquez pour voir les détails dans la section Contexte de la bibliothèque."
   },

@@ -265,10 +265,14 @@ export function ContextStrategySettings() {
   useRagEvents();
 
   useEffect(() => {
-    loadRagConfig();
-    refreshIndexStatus();
-    checkOllamaStatus();
-  }, [loadRagConfig, refreshIndexStatus, checkOllamaStatus]);
+    void loadRagConfig();
+  }, [loadRagConfig]);
+
+  useEffect(() => {
+    if (contextStrategy !== "local_rag") return;
+    void refreshIndexStatus();
+    void checkOllamaStatus("background");
+  }, [contextStrategy, refreshIndexStatus, checkOllamaStatus]);
 
   useEffect(() => {
     if (ragConfig) {
@@ -539,7 +543,7 @@ export function ContextStrategySettings() {
               description={t("connection.test.description")}
               help={{ body: t("connection.test.help") }}
             >
-              <Button onClick={checkOllamaStatus} disabled={isCheckingConnection}>
+              <Button onClick={() => void checkOllamaStatus()} disabled={isCheckingConnection}>
                 {isCheckingConnection ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wifi className="h-3.5 w-3.5" />}
                 {t("connection.test.button")}
               </Button>

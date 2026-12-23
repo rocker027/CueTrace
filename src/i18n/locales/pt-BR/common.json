@@ -82,6 +82,10 @@
   "llm": {
     "custom": "Personalizado"
   },
+  "clipboard": {
+    "copied": "Copiado",
+    "failed": "Não foi possível copiar. Selecione o texto e copie."
+  },
   "contextMenu": {
     "label": "Menu",
     "cut": "Recortar",

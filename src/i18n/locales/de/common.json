@@ -78,6 +78,10 @@
   "llm": {
     "custom": "Benutzerdefiniert"
   },
+  "clipboard": {
+    "copied": "Kopiert",
+    "failed": "Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn stattdessen."
+  },
   "contextMenu": {
     "label": "Menü",
     "cut": "Ausschneiden",

@@ -12,17 +12,17 @@ import {
   getSpeakerColor,
 } from "../../lib/utils";
 import type { MergedSegment } from "../../lib/mergeSegments";
-import { FileText, Search, ChevronUp, ChevronDown, X, Globe, RefreshCw, Eye, EyeOff } from "lucide-react";
-import { TranscriptContextMenu } from "../../overlay/TranscriptContextMenu";
+import { FileText, Globe, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { Button, Dialog } from "../../ui";
+import { TranscriptContextMenu, transcriptMenuPosition, type TranscriptMenuPosition } from "../../overlay/TranscriptContextMenu";
 import { addMeetingBookmark, deleteMeetingBookmark, updateMeetingBookmark } from "../../lib/ipc";
 import { showToast } from "../../stores/toastStore";
 import { useConfigStore } from "../../stores/configStore";
-import { ColorPickerButton } from "../../components/ColorPickerButton";
+import { TranscriptTimeline } from "./TranscriptTimeline";
 import { TranscriptRow, type RowEditing } from "./TranscriptRow";
 import { remoteKeyOf, remoteSpeakerColor } from "../../lib/speakerLabels";
 import { remoteSpeakerDisplayName, speakerDisplayName, speakerSideDisplayLabel } from "../../lib/displayNames";
 import i18n, { useT } from "../../i18n";
-import { Tooltip, TooltipBubble, type Anchor } from "../../ui";
 import { ActionTip } from "./ActionTip";
 
 interface TranscriptViewProps {
@@ -37,7 +37,6 @@ interface TranscriptViewProps {
   recordingOffsetMs?: number;
   /** Saved speakers from meeting — used for post-meeting label/color resolution */
   speakers?: SpeakerIdentity[];
-  searchInputRef?: React.RefObject<HTMLInputElement | null>;
   /** Bookmarks for this meeting — read from meeting data */
   bookmarks?: MeetingBookmark[];
   /** Meeting ID for IPC bookmark mutations */
@@ -77,31 +76,18 @@ interface TranscriptViewProps {
   editing?: RowEditing;
 }
 
-// Speaker colors for timeline blocks
-const TIMELINE_COLORS: Record<string, string> = {
-  User: "hsl(var(--info))",
-  Interviewer: "hsl(var(--primary))",
-  Them: "hsl(var(--success))",
-  Unknown: "hsl(var(--muted-foreground))",
-};
-
 // Virtualized list tuning. Rows are measured once mounted; the estimate only
 // sizes rows that have not been rendered yet (a one-line row is ~44 px).
 const ESTIMATED_ROW_HEIGHT = 48;
 const LIST_PADDING_Y = 8; // matches the former `py-2` wrapper
 const OVERSCAN_ROWS = 8;
 
-export function TranscriptView({ segments, mergedSegments, isVisible = true, search, meetingStartTime, recordingOffsetMs = 0, speakers, searchInputRef, bookmarks, meetingId, onBookmarksChanged, initialScrollToIndex, onScrollHandled, translations, translatingSegments, translationDisplayMode, currentTargetLang, showTranslations = true, onTranslateSegment, onRetranslateSegment, showToolbar, translatedCount = 0, totalSegments = 0, mismatchedCount = 0, onDisplayModeChange, onRetranslateAll, onToggleTranslationVisibility, retranslating, onRenameSpeaker, editing }: TranscriptViewProps) {
+export function TranscriptView({ segments, mergedSegments, isVisible = true, search, meetingStartTime, recordingOffsetMs = 0, speakers, bookmarks, meetingId, onBookmarksChanged, initialScrollToIndex, onScrollHandled, translations, translatingSegments, translationDisplayMode, currentTargetLang, showTranslations = true, onTranslateSegment, onRetranslateSegment, showToolbar, translatedCount = 0, totalSegments = 0, mismatchedCount = 0, onDisplayModeChange, onRetranslateAll, onToggleTranslationVisibility, retranslating, onRenameSpeaker, editing }: TranscriptViewProps) {
   const t = useT("meetingTranscript");
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const localSearchInputRef = useRef<HTMLInputElement | null>(null);
-  const setInputRef = useCallback((el: HTMLInputElement | null) => {
-    localSearchInputRef.current = el;
-    if (searchInputRef) (searchInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
-  }, [searchInputRef]);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; segmentIndex: number } | null>(null);
-  const [noteEdit, setNoteEdit] = useState<{ bookmarkId: string; note: string } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<(TranscriptMenuPosition & { segmentId: string }) | null>(null);
+  const [noteEdit, setNoteEdit] = useState<{ bookmarkId: string; note: string; status?: "saving" | "failed" } | null>(null);
   const noteInputRef = useRef<HTMLTextAreaElement>(null);
 
   // Audio player store — for active segment highlighting. Play state and
@@ -114,17 +100,14 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   const transcriptTextColor = useConfigStore((s) => s.transcriptTextColor);
   const translationFontSize = useConfigStore((s) => s.translationFontSize);
   const translationTextColor = useConfigStore((s) => s.translationTextColor);
-  const setTranscriptFontSize = useConfigStore((s) => s.setTranscriptFontSize);
-  const setTranscriptTextColor = useConfigStore((s) => s.setTranscriptTextColor);
-  const setTranslationFontSize = useConfigStore((s) => s.setTranslationFontSize);
-  const setTranslationTextColor = useConfigStore((s) => s.setTranslationTextColor);
 
   // ── Virtualized rows ──
+  const getItemKey = useCallback((i: number) => mergedSegments[i]?.id || i, [mergedSegments]);
   const virtualizer = useVirtualizer({
     count: mergedSegments.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    getItemKey: (i) => mergedSegments[i]?.id || i,
+    getItemKey,
     overscan: OVERSCAN_ROWS,
     paddingStart: LIST_PADDING_Y,
     paddingEnd: LIST_PADDING_Y,
@@ -134,7 +117,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   // not mounted, so there is no element to scrollIntoView.
   const scrollToMergedIndex = useCallback((index: number) => {
     if (index < 0 || index >= virtualizer.options.count) return;
-    virtualizer.scrollToIndex(index, { align: "center", behavior: "smooth" });
+    virtualizer.scrollToIndex(index, { align: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [virtualizer]);
 
   // Raw segment id → merged index (every original id of a merged row maps to it)
@@ -205,19 +188,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     return map;
   }, [speakers]);
 
-  // Map raw segment indices → merged segment indices (for search compatibility)
-  const rawToMergedIndex = useMemo(() => {
-    const map = new Map<number, number>();
-    let rawIdx = 0;
-    for (let mi = 0; mi < mergedSegments.length; mi++) {
-      const ms = mergedSegments[mi];
-      for (let k = 0; k < ms.mergedCount; k++) {
-        map.set(rawIdx, mi);
-        rawIdx++;
-      }
-    }
-    return map;
-  }, [mergedSegments]);
+  const selectedIndex = selectedId == null ? undefined : mergedIndexById.get(selectedId);
 
   // A tagged line from the other side of an online call goes by its person
   // (named via the `them:<tag>` speaker, else "Speaker N").
@@ -258,12 +229,13 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   // Scroll to a specific segment (from speaker timeline / bookmark navigation)
   useEffect(() => {
     if (initialScrollToIndex == null) return;
-    const mergedIdx = rawToMergedIndex.get(initialScrollToIndex) ?? initialScrollToIndex;
+    const targetId = segments[initialScrollToIndex]?.id;
+    const mergedIdx = mergedIndexById.get(targetId) ?? initialScrollToIndex;
     // Defer to next frame so a just-shown tab has laid out
     const frame = requestAnimationFrame(() => {
       if (mergedIdx >= 0 && mergedIdx < mergedSegments.length) {
         scrollToMergedIndex(mergedIdx);
-        setSelectedIndex(mergedIdx);
+        setSelectedId(targetId ?? mergedSegments[mergedIdx].id);
         // Keyboard and screen reader users land on the line too, and it is marked for a moment.
         if (scrollRef.current) stopFocus = focusAndMarkRow(scrollRef.current, mergedIdx);
       }
@@ -274,20 +246,13 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
       cancelAnimationFrame(frame);
       stopFocus?.();
     };
-  }, [initialScrollToIndex, rawToMergedIndex, mergedSegments.length, scrollToMergedIndex, onScrollHandled]);
+  }, [initialScrollToIndex, segments, mergedIndexById, mergedSegments, scrollToMergedIndex, onScrollHandled]);
 
   // Search: scroll to match (remap raw index → merged index)
+  const activeMatch = search.matches[search.currentMatchIndex];
   useEffect(() => {
-    if (search.totalMatches === 0) return;
-    const match = search.matches[search.currentMatchIndex];
-    if (!match) return;
-    const mergedIdx = rawToMergedIndex.get(match.segmentIndex) ?? match.segmentIndex;
-    scrollToMergedIndex(mergedIdx);
-  }, [search.currentMatchIndex, search.matches, search.totalMatches, rawToMergedIndex, scrollToMergedIndex]);
-
-  const activeMatchSegment = search.totalMatches > 0
-    ? rawToMergedIndex.get(search.matches[search.currentMatchIndex]?.segmentIndex ?? -1) ?? -1
-    : -1;
+    if (isVisible && activeMatch) scrollToMergedIndex(activeMatch.segmentIndex);
+  }, [activeMatch, isVisible, scrollToMergedIndex]);
 
   const activeMergedIndex = activeSegmentId !== null
     ? mergedIndexById.get(activeSegmentId) ?? -1
@@ -296,13 +261,12 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   const segmentMatches = useMemo(() => {
     const map = new Map<number, number[]>();
     for (const m of search.matches) {
-      // Remap raw segment index to merged segment index
-      const mergedIdx = rawToMergedIndex.get(m.segmentIndex) ?? m.segmentIndex;
+      const mergedIdx = m.segmentIndex;
       if (!map.has(mergedIdx)) map.set(mergedIdx, []);
       map.get(mergedIdx)!.push(m.startOffset);
     }
     return map;
-  }, [search.matches, rawToMergedIndex]);
+  }, [search.matches]);
 
   // Bookmark handlers (IPC-based for past meetings)
   const handleToggleBookmark = useCallback(async (seg: TranscriptSegment) => {
@@ -356,34 +320,33 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
   }, [meetingId, bookmarks, bookmarkBySegment, onBookmarksChanged]);
 
   const handleSaveNote = useCallback(async () => {
-    if (!noteEdit || !onBookmarksChanged) return;
+    if (!noteEdit || noteEdit.status === "saving" || !onBookmarksChanged) return;
+    setNoteEdit({ ...noteEdit, status: "saving" });
     const trimmedNote = noteEdit.note.trim() || undefined;
     try {
       await updateMeetingBookmark(noteEdit.bookmarkId, trimmedNote ?? null);
       onBookmarksChanged(
         (bookmarks ?? []).map(b => b.id === noteEdit.bookmarkId ? { ...b, note: trimmedNote } : b)
       );
-    } catch (err) {
-      console.error("[TranscriptView] Update bookmark note failed:", err);
-      showToast(i18n.t("meetingTranscript:view.toast.saveNoteFailed"), "error");
+      setNoteEdit(null);
+    } catch {
+      setNoteEdit({ ...noteEdit, status: "failed" });
     }
-    setNoteEdit(null);
   }, [noteEdit, bookmarks, onBookmarksChanged]);
 
-  const handleCopyText = useCallback((text: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(i18n.t("meetingTranscript:view.toast.copied"), "success");
-  }, []);
+  const handleContextMenu = useCallback((e: React.MouseEvent, index: number) => {
+    const point = transcriptMenuPosition(e);
+    const segmentId = mergedSegments[index]?.id;
+    if (point && segmentId) setContextMenu({ ...point, segmentId });
+  }, [mergedSegments]);
+  const menuRow = contextMenu && mergedSegments[mergedIndexById.get(contextMenu.segmentId) ?? -1];
 
-  const handleContextMenu = useCallback((e: React.MouseEvent, segmentIndex: number) => {
-    e.preventDefault();
-    setContextMenu({ x: e.clientX, y: e.clientY, segmentIndex });
-  }, []);
-
-  const handleTimelineJump = (index: number) => {
-    setSelectedIndex(index);
+  const handleTimelineJump = useCallback((id: string) => {
+    const index = mergedIndexById.get(id);
+    if (index === undefined) return;
+    setSelectedId(id);
     scrollToMergedIndex(index);
-  };
+  }, [mergedIndexById, scrollToMergedIndex]);
 
   // Stable row callbacks: they read the latest values from a ref, so memoised
   // rows are not re-rendered when bookmarks or segments change elsewhere.
@@ -394,7 +357,7 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
     const { mergedSegments: merged, mergedIndexById: indexById } = latestRef.current;
     const index = indexById.get(id);
     if (index === undefined) return;
-    setSelectedIndex((prev) => (prev === index ? null : index));
+    setSelectedId((prev) => prev != null && indexById.get(prev) === index ? null : id);
     // Click-to-seek: only seeks when audio is already playing
     const { isPlaying, seekToTimestamp } = useAudioPlayerStore.getState();
     if (isPlaying) seekToTimestamp(merged[index].timestamp_ms);
@@ -408,9 +371,11 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
 
   if (segments.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/50">
-        <FileText className="mb-3 h-8 w-8" />
-        <p className="text-sm font-medium">{t("view.empty")}</p>
+      <div className="flex min-h-0 flex-1 flex-col text-muted-foreground">
+        <div className="flex flex-1 flex-col items-center justify-center">
+          <FileText className="mb-3 h-8 w-8" />
+          <p className="text-sm font-medium">{t("view.empty")}</p>
+        </div>
       </div>
     );
   }
@@ -420,74 +385,12 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
 
   return (
     <div className="relative flex flex-1 min-h-0 flex-col">
-      {/* Always-visible search bar */}
-      <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/20 mx-1 mt-1 mb-1.5 px-2.5 py-1.5">
-        <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-        <input
-          ref={setInputRef}
-          type="text"
-          value={search.query}
-          onChange={(e) => search.setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              if (e.shiftKey) search.prevMatch();
-              else search.nextMatch();
-            }
-          }}
-          placeholder={t("view.searchPlaceholder")}
-          maxLength={200}
-          aria-label={t("view.searchLabel")}
-          className="flex-1 bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground/50 outline-none"
-        />
-        {search.query && search.totalMatches > 0 && (
-          <span className="shrink-0 text-xs tabular-nums font-medium text-muted-foreground/60">
-            {t("view.matchPosition", { current: search.currentMatchIndex + 1, total: search.totalMatches })}
-          </span>
-        )}
-        {search.query && search.totalMatches === 0 && (
-          <span className="shrink-0 text-xs text-red-400/60">{t("view.noMatches")}</span>
-        )}
-        {search.query && (
-          <div className="flex items-center gap-0.5 border-l border-border/20 pl-2">
-            <ActionTip name={t("view.previousMatch")} shortcut="Shift+Enter" effect={t("help.previousMatch")}>
-              <button
-                onClick={search.prevMatch}
-                disabled={search.totalMatches === 0}
-                aria-label={t("view.previousMatch")}
-                className="rounded-md p-1 text-muted-foreground/50 hover:bg-secondary hover:text-foreground disabled:opacity-25 cursor-pointer"
-              >
-                <ChevronUp className="h-3.5 w-3.5" />
-              </button>
-            </ActionTip>
-            <ActionTip name={t("view.nextMatch")} shortcut="Enter" effect={t("help.nextMatch")}>
-              <button
-                onClick={search.nextMatch}
-                disabled={search.totalMatches === 0}
-                aria-label={t("view.nextMatch")}
-                className="rounded-md p-1 text-muted-foreground/50 hover:bg-secondary hover:text-foreground disabled:opacity-25 cursor-pointer"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-            </ActionTip>
-            <ActionTip name={t("view.clearSearch")} effect={t("help.clearSearch")}>
-              <button
-                onClick={() => search.setQuery("")}
-                aria-label={t("view.clearSearch")}
-                className="rounded-md p-1 text-muted-foreground/50 hover:bg-secondary hover:text-foreground cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </ActionTip>
-          </div>
-        )}
-      </div>
-
-      {/* Timeline */}
-      <TimelineScrubber
+      <TranscriptTimeline
         segments={segments}
-        selectedIndex={selectedIndex}
+        base={timeBase}
+        selectedId={selectedId}
         onJump={handleTimelineJump}
-        meetingStartTime={meetingStartTime}
+        showOriginal={!!editing?.showOriginal}
       />
 
       {/* Transcript rows (virtualized: only the visible window is mounted) */}
@@ -522,7 +425,8 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
                   currentTargetLang={currentTargetLang}
                   matchOffsets={matchOffsets}
                   searchQuery={matchOffsets ? search.query : ""}
-                  isSearchMatch={i === activeMatchSegment}
+                  isSearchMatch={i === activeMatch?.segmentIndex}
+                  activeMatchOffset={i === activeMatch?.segmentIndex ? activeMatch.startOffset : undefined}
                   timestampLabel={formatTimestamp(toElapsed(segment.timestamp_ms))}
                   speakerLabel={resolveSpeakerLabel(segment)}
                   speakerColorClass={resolveSpeakerColorClass(segment)}
@@ -548,346 +452,138 @@ export function TranscriptView({ segments, mergedSegments, isVisible = true, sea
       </div>
 
       {/* Right-click context menu for bookmarks */}
-      {contextMenu && mergedSegments[contextMenu.segmentIndex] && (
+      {contextMenu && menuRow && (
         <TranscriptContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
-          isBookmarked={!!(mergedSegments[contextMenu.segmentIndex].id && bookmarkBySegment.get(mergedSegments[contextMenu.segmentIndex].id!))}
-          onBookmark={() => handleToggleBookmark(mergedSegments[contextMenu.segmentIndex])}
-          onAddNote={() => handleAddNote(mergedSegments[contextMenu.segmentIndex])}
-          onCopy={() => handleCopyText(mergedSegments[contextMenu.segmentIndex].text)}
+          returnTo={contextMenu.returnTo}
+          isBookmarked={bookmarkBySegment.has(menuRow.id)}
+          onBookmark={() => handleToggleBookmark(menuRow)}
+          onAddNote={() => handleAddNote(menuRow)}
+          text={editing?.showOriginal ? menuRow.originalText : menuRow.text}
+          copiedMessage={t("view.toast.copied")}
           onClose={() => setContextMenu(null)}
         />
       )}
 
-      {/* Bottom bar — typeset controls (left) + translation toolbar (right) */}
-      <div className="flex items-center gap-3 mx-2 px-3 py-1.5 border-t border-border/10 text-[10px]">
-        {/* Left: Typeset controls */}
-        <div className="flex items-center gap-1">
-          <span className="font-semibold text-muted-foreground/60">{t("view.text")}</span>
-          <Tooltip content={t("view.smallerText")}>
-            <button
-              onClick={() => setTranscriptFontSize(Math.max(10, transcriptFontSize - 1))}
-              aria-label={t("view.smallerText")}
-              className="flex h-6 w-6 items-center justify-center rounded text-[9px] font-bold text-muted-foreground/60 hover:bg-secondary/30 cursor-pointer"
-            >A</button>
-          </Tooltip>
-          <span className="min-w-[18px] text-center tabular-nums font-semibold text-muted-foreground/50">{transcriptFontSize}</span>
-          <Tooltip content={t("view.largerText")}>
-            <button
-              onClick={() => setTranscriptFontSize(Math.min(20, transcriptFontSize + 1))}
-              aria-label={t("view.largerText")}
-              className="flex h-6 w-6 items-center justify-center rounded text-[13px] font-bold text-muted-foreground/60 hover:bg-secondary/30 cursor-pointer"
-            >A</button>
-          </Tooltip>
-          <ColorPickerButton value={transcriptTextColor} onChange={setTranscriptTextColor} label={t("view.textColor")} />
-        </div>
-        <div className="h-4 w-px bg-border/10" />
-        <div className="flex items-center gap-1">
-          <span className="font-semibold text-muted-foreground/60">{t("view.translation")}</span>
-          <Tooltip content={t("view.smallerTranslation")}>
-            <button
-              onClick={() => setTranslationFontSize(Math.max(9, translationFontSize - 1))}
-              aria-label={t("view.smallerTranslation")}
-              className="flex h-6 w-6 items-center justify-center rounded text-[9px] font-bold text-muted-foreground/60 hover:bg-secondary/30 cursor-pointer"
-            >A</button>
-          </Tooltip>
-          <span className="min-w-[18px] text-center tabular-nums font-semibold text-muted-foreground/50">{translationFontSize}</span>
-          <Tooltip content={t("view.largerTranslation")}>
-            <button
-              onClick={() => setTranslationFontSize(Math.min(18, translationFontSize + 1))}
-              aria-label={t("view.largerTranslation")}
-              className="flex h-6 w-6 items-center justify-center rounded text-[13px] font-bold text-muted-foreground/60 hover:bg-secondary/30 cursor-pointer"
-            >A</button>
-          </Tooltip>
-          <ColorPickerButton value={translationTextColor} onChange={setTranslationTextColor} label={t("view.translationColor")} />
-        </div>
-
-        {/* Right: Translation toolbar (coverage, display mode, retranslate, visibility) */}
-        {showToolbar && (
-          <div className="ml-auto flex items-center gap-2">
-            {/* Coverage badge */}
-            <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5">
-              <Globe className="h-3 w-3 text-primary/60" />
-              <span className="font-semibold tabular-nums text-primary/70">{translatedCount}/{totalSegments}</span>
-              <div className="h-[3px] w-8 rounded-full bg-primary/15 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary/70 transition-all duration-300"
-                  style={{ width: `${totalSegments > 0 ? (translatedCount / totalSegments) * 100 : 0}%` }}
-                />
-              </div>
+      {/* Translation controls are only needed when the meeting supports translation. */}
+      {showToolbar && (
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border/30 px-4 py-1 text-xs">
+          {/* Coverage badge */}
+          <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5">
+            <Globe className="h-3 w-3 text-primary/60" />
+            <span className="font-semibold tabular-nums text-primary/70">{translatedCount}/{totalSegments}</span>
+            <div className="h-[3px] w-8 rounded-full bg-primary/15 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-primary/70 origin-left transition-transform duration-300"
+                style={{ transform: `scaleX(${totalSegments > 0 ? Math.min(1, translatedCount / totalSegments) : 0})` }}
+              />
             </div>
+          </div>
 
-            <div className="h-4 w-px bg-border/10" />
+          <div className="h-4 w-px bg-border/10" />
 
-            {/* Inline / Hover toggle */}
-            {onDisplayModeChange && (
-              <div className="flex rounded-md border border-border/30 overflow-hidden">
-                <button
-                  onClick={() => onDisplayModeChange("inline")}
-                  className={`px-2 py-0.5 font-semibold transition-colors cursor-pointer ${
-                    translationDisplayMode === "inline"
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground hover:bg-secondary/30"
-                  }`}
-                >{t("view.inline")}</button>
-                <button
-                  onClick={() => onDisplayModeChange("hover")}
-                  className={`px-2 py-0.5 font-semibold transition-colors cursor-pointer ${
-                    translationDisplayMode === "hover"
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground hover:bg-secondary/30"
-                  }`}
-                >{t("view.hover")}</button>
-              </div>
-            )}
+          {/* Inline / Hover toggle */}
+          {onDisplayModeChange && (
+            <div className="flex rounded-md border border-border/30 overflow-hidden">
+              <button
+                aria-pressed={translationDisplayMode === "inline"}
+                onClick={() => onDisplayModeChange("inline")}
+                className={`min-h-6 px-2 py-0.5 font-semibold transition-colors cursor-pointer ${
+                  translationDisplayMode === "inline"
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-secondary/30"
+                }`}
+              >{t("view.inline")}</button>
+              <button
+                aria-pressed={translationDisplayMode === "hover"}
+                onClick={() => onDisplayModeChange("hover")}
+                className={`min-h-6 px-2 py-0.5 font-semibold transition-colors cursor-pointer ${
+                  translationDisplayMode === "hover"
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-secondary/30"
+                }`}
+              >{t("view.hover")}</button>
+            </div>
+          )}
 
-            {/* Retranslate mismatched */}
-            {mismatchedCount > 0 && onRetranslateAll && (
-              <ActionTip name={t("view.retranslateMismatched")} effect={t("help.retranslateAll")}>
-                <button
-                  onClick={onRetranslateAll}
-                  disabled={retranslating}
-                  aria-label={t("view.retranslateMismatchedLabel", { count: mismatchedCount })}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold bg-amber-500/[0.08] border border-amber-500/20 text-amber-400 hover:bg-amber-500/15 transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <RefreshCw className={`h-2.5 w-2.5 ${retranslating ? "animate-spin" : ""}`} />
-                  {mismatchedCount}
-                </button>
-              </ActionTip>
-            )}
-
-            {/* Visibility toggle */}
-            {onToggleTranslationVisibility && (
-              <ActionTip
-                name={showTranslations ? t("view.hideTranslations") : t("view.showTranslations")}
-                effect={t("help.toggleTranslations")}
+          {/* Retranslate mismatched */}
+          {mismatchedCount > 0 && onRetranslateAll && (
+            <ActionTip name={t("view.retranslateMismatched")} effect={t("help.retranslateAll")}>
+              <button
+                onClick={onRetranslateAll}
+                disabled={retranslating}
+                aria-label={t("view.retranslateMismatchedLabel", { count: mismatchedCount })}
+                className="flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold bg-amber-500/[0.08] border border-amber-500/20 text-amber-400 hover:bg-amber-500/15 transition-colors disabled:opacity-50 cursor-pointer"
               >
-                <button
-                  onClick={onToggleTranslationVisibility}
-                  className="rounded-md p-1 text-primary/50 hover:bg-primary/10 transition-colors cursor-pointer"
-                  aria-label={showTranslations ? t("view.hideTranslations") : t("view.showTranslations")}
-                >
-                  {showTranslations ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                </button>
-              </ActionTip>
-            )}
-          </div>
-        )}
-      </div>
+                <RefreshCw className={`h-2.5 w-2.5 ${retranslating ? "animate-spin" : ""}`} />
+                {mismatchedCount}
+              </button>
+            </ActionTip>
+          )}
 
-      {/* Note editor modal */}
+          {/* Visibility toggle */}
+          {onToggleTranslationVisibility && (
+            <ActionTip
+              name={showTranslations ? t("view.hideTranslations") : t("view.showTranslations")}
+              effect={t("help.toggleTranslations")}
+            >
+              <button
+                onClick={onToggleTranslationVisibility}
+                className="ui-focus grid h-6 w-6 place-items-center rounded-md text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                aria-label={showTranslations ? t("view.hideTranslations") : t("view.showTranslations")}
+              >
+                {showTranslations ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              </button>
+            </ActionTip>
+          )}
+        </div>
+      )}
+
       {noteEdit && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/70"
-          onClick={() => setNoteEdit(null)}
+        <Dialog
+          open
+          size="sm"
+          title={t("view.noteTitle")}
+          initialFocusRef={noteInputRef}
+          dismissible={noteEdit.status !== "saving"}
+          onClose={() => setNoteEdit(null)}
+          footer={
+            <>
+              <Button variant="ghost" disabled={noteEdit.status === "saving"} onClick={() => setNoteEdit(null)}>
+                {t("view.noteCancel")}
+              </Button>
+              <Button variant="primary" disabled={noteEdit.status === "saving"} onClick={handleSaveNote}>
+                {t("view.noteSave")}
+              </Button>
+            </>
+          }
         >
-          <div
-            className="w-full max-w-sm rounded-xl border border-border/30 bg-card p-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-sm font-semibold text-foreground mb-3">{t("view.noteTitle")}</h3>
-            <textarea
-              ref={noteInputRef}
-              value={noteEdit.note}
-              onChange={(e) => setNoteEdit({ ...noteEdit, note: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSaveNote();
-                if (e.key === "Escape") setNoteEdit(null);
-              }}
-              placeholder={t("view.notePlaceholder")}
-              rows={3}
-              autoFocus
-              className="w-full resize-none rounded-lg border border-border/30 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-ring focus:ring-1 focus:ring-primary/20"
-            />
-            <div className="mt-3 flex items-center justify-between">
-              <span className="text-[10px] text-muted-foreground/40">{t("view.noteSaveHint", { shortcut: formatShortcut("CmdOrCtrl+Enter") })}</span>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setNoteEdit(null)}
-                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary transition-colors cursor-pointer"
-                >
-                  {t("view.noteCancel")}
-                </button>
-                <button
-                  onClick={handleSaveNote}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
-                >
-                  {t("view.noteSave")}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+          <textarea
+            ref={noteInputRef}
+            aria-label={t("view.noteTitle")}
+            aria-invalid={noteEdit.status === "failed" || undefined}
+            readOnly={noteEdit.status === "saving"}
+            value={noteEdit.note}
+            onChange={(e) => setNoteEdit({ ...noteEdit, note: e.target.value, status: undefined })}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) {
+                e.stopPropagation();
+                return;
+              }
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                void handleSaveNote();
+              }
+            }}
+            placeholder={t("view.notePlaceholder")}
+            rows={4}
+            className="ui-focus w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+          />
+          {noteEdit.status === "failed" && <p role="alert" className="mt-1 text-xs text-destructive">{t("view.toast.saveNoteFailed")}</p>}
+          <p className="mt-1 text-xs text-muted-foreground">{t("view.noteSaveHint", { shortcut: formatShortcut("CmdOrCtrl+Enter") })}</p>
+        </Dialog>
       )}
-    </div>
-  );
-}
-
-// ── Timeline Scrubber ──
-
-function TimelineScrubber({
-  segments,
-  selectedIndex,
-  onJump,
-  meetingStartTime,
-}: {
-  segments: TranscriptSegment[];
-  selectedIndex: number | null;
-  onJump: (index: number) => void;
-  meetingStartTime?: number;
-}) {
-  const t = useT("meetingTranscript");
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hover, setHover] = useState<{
-    x: number;
-    anchor: Anchor;
-    segmentIndex: number;
-    timestamp: string;
-    speaker: string;
-    text: string;
-  } | null>(null);
-
-  if (segments.length < 2) return null;
-
-  const firstTs = segments[0].timestamp_ms;
-  const lastTs = segments[segments.length - 1].timestamp_ms;
-  const totalDuration = lastTs - firstTs;
-  if (totalDuration <= 0) return null;
-  const base = meetingBase(meetingStartTime, [firstTs, lastTs]);
-
-  // Build merged speaker blocks
-  const blocks: { speaker: string; startPct: number; widthPct: number }[] = [];
-  let bStart = 0;
-  let bSpeaker = segments[0].speaker;
-  for (let i = 1; i <= segments.length; i++) {
-    if (i === segments.length || segments[i].speaker !== bSpeaker) {
-      const endTs = i < segments.length ? segments[i].timestamp_ms : lastTs;
-      const startPct = ((segments[bStart].timestamp_ms - firstTs) / totalDuration) * 100;
-      const widthPct = ((endTs - segments[bStart].timestamp_ms) / totalDuration) * 100;
-      if (widthPct > 0.1) blocks.push({ speaker: bSpeaker, startPct, widthPct });
-      if (i < segments.length) { bStart = i; bSpeaker = segments[i].speaker; }
-    }
-  }
-
-  const findClosest = (clientX: number) => {
-    const el = containerRef.current;
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const ratio = Math.max(0, Math.min(1, x / rect.width));
-    const hoverTs = firstTs + ratio * totalDuration;
-    let best = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < segments.length; i++) {
-      const d = Math.abs(segments[i].timestamp_ms - hoverTs);
-      if (d < bestDist) { bestDist = d; best = i; }
-    }
-    return { x, idx: best };
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const r = findClosest(e.clientX);
-    if (!r) return;
-    const seg = segments[r.idx];
-    const elapsedMs = relMs(seg.timestamp_ms, base);
-    const box = containerRef.current!.getBoundingClientRect();
-    const at = box.left + r.x;
-    setHover({
-      x: r.x,
-      anchor: { left: at, right: at, width: 0, top: box.top, bottom: box.bottom, height: box.height },
-      segmentIndex: r.idx,
-      timestamp: formatTimestamp(elapsedMs),
-      speaker: speakerSideDisplayLabel(seg.speaker, t),
-      text: seg.text.length > 50 ? seg.text.slice(0, 50) + "..." : seg.text,
-    });
-  };
-
-  const handleClick = () => { if (hover) onJump(hover.segmentIndex); };
-
-  // Selected position
-  const selPct = selectedIndex !== null
-    ? ((segments[selectedIndex].timestamp_ms - firstTs) / totalDuration) * 100
-    : null;
-
-  // Format as m:ss
-  const fmtTime = (ms: number) => {
-    const s = Math.floor(ms / 1000);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  };
-
-  // Duration label for the track
-  const durationSec = Math.floor(totalDuration / 1000);
-  const durationLabel = durationSec >= 3600
-    ? i18n.t("meetingTranscript:view.durationHoursMinutes", { hours: Math.floor(durationSec / 3600), minutes: Math.floor((durationSec % 3600) / 60) })
-    : i18n.t("meetingTranscript:view.durationMinutesSeconds", { minutes: Math.floor(durationSec / 60), seconds: durationSec % 60 });
-
-  return (
-    <div className="mx-4 mt-2 mb-1">
-      {/* The shared hover bubble, above the point of the track under the pointer */}
-      {hover && (
-        <TooltipBubble anchor={hover.anchor}>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold tabular-nums text-foreground">{hover.timestamp}</span>
-            <span className="text-muted-foreground">{hover.speaker}</span>
-          </div>
-          <p className="mt-0.5 text-muted-foreground">{hover.text}</p>
-        </TooltipBubble>
-      )}
-
-      {/* Time labels + track */}
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 text-xs tabular-nums font-medium text-muted-foreground/40 w-8">
-          {fmtTime(relMs(firstTs, base))}
-        </span>
-
-        {/* Track */}
-        <div
-          ref={containerRef}
-          className="relative flex-1 h-4 cursor-pointer rounded-lg bg-secondary/20 overflow-hidden"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHover(null)}
-          onClick={handleClick}
-        >
-          {blocks.map((b, i) => (
-            <div
-              key={i}
-              className="absolute top-0 h-full rounded-sm"
-              style={{
-                left: `${b.startPct}%`,
-                width: `${b.widthPct}%`,
-                backgroundColor: TIMELINE_COLORS[b.speaker] || TIMELINE_COLORS.Unknown,
-                opacity: 0.55,
-              }}
-            />
-          ))}
-
-          {/* Selected marker */}
-          {selPct !== null && (
-            <div
-              className="absolute top-0 h-full w-0.5 bg-foreground shadow-[0_0_8px_hsl(var(--foreground)/0.4)]"
-              style={{ left: `${selPct}%` }}
-            />
-          )}
-
-          {/* Hover line */}
-          {hover && (
-            <div
-              className="pointer-events-none absolute top-0 h-full w-px bg-foreground/40"
-              style={{ left: hover.x }}
-            />
-          )}
-        </div>
-
-        <span className="shrink-0 text-xs tabular-nums font-medium text-muted-foreground/40 w-8 text-right">
-          {fmtTime(relMs(lastTs, base))}
-        </span>
-      </div>
-
-      {/* Duration badge */}
-      <div className="flex justify-center mt-0.5">
-        <span className="text-meta text-muted-foreground/30">{durationLabel}</span>
-      </div>
     </div>
   );
 }

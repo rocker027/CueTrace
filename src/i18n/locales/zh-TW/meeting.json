@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "返回",
+    "rename": "重新命名會議",
+    "statistics": "會議統計",
+    "renameFailed": "無法重新命名會議，請再試一次。",
     "saveTitle": "儲存標題",
     "cancelEditing": "取消編輯",
     "segments_other": "{{count}} 段",
@@ -67,7 +70,7 @@
     "aiPrivateLiveTip": "會議結束後，你可以讓它不被 AI 使用。"
   },
   "tabs": {
-    "sections": "會議分割槽",
+    "sections": "會議分頁",
     "transcript": "逐字稿",
     "summary": "摘要",
     "notes": "筆記",

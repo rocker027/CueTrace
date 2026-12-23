@@ -18,14 +18,14 @@ export function AskedBy({ speakerKey }: { speakerKey?: string | null }) {
   if (!asker) return null;
   const label = t("questions.askedBy", { name: askerDisplayName(asker, t) });
   return (
-    <div className="mb-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-testid="question-asker">
+    <span className="mb-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-testid="question-asker">
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dotColor(asker.color) }} aria-hidden="true" />
       <TruncatedText
         text={label}
         className="min-w-0 font-medium"
         tip={<ActionTip name={t("questions.askerTitle")} help={t("questions.help.asker")} />}
       />
-    </div>
+    </span>
   );
 }
 

@@ -45,11 +45,17 @@ describe("one vocabulary", () => {
   });
 });
 
+function modelButton(value: string) {
+  const button = screen.getByRole("button", { name: `Model · ${value}` });
+  expect(button.textContent).toBe(value);
+  return button;
+}
+
 describe("ModelField", () => {
   it("lists models by provider name without reading its key and skips embeddings", async () => {
     const onChange = vi.fn();
     render(<ModelField value={{ provider: null, model: null, effort: null }} onChange={onChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Model" }));
+    await userEvent.click(modelButton("Automatic"));
     expect(await screen.findByRole("option", { name: "GPT Mini" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Embedding" })).toBeNull();
     expect(JSON.parse(h.configs[0])).toEqual({ provider_type: "openai" });
@@ -60,7 +66,7 @@ describe("ModelField", () => {
   it("does not talk about chat capabilities and offers going back to automatic", async () => {
     const onChange = vi.fn();
     render(<ModelField value={{ provider: "openai", model: "gpt-mini", effort: null }} onChange={onChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Model" }));
+    await userEvent.click(modelButton("OpenAI gpt-mini"));
     await screen.findByRole("option", { name: "GPT Mini" });
     expect(screen.queryByText(/Uses found passages/)).toBeNull();
     await userEvent.keyboard("{Escape}");
@@ -78,7 +84,7 @@ describe("providers that cannot run a chat model", () => {
   it("never lists a speech-to-text provider with a stored key", async () => {
     useConfigStore.setState({ verifiedCloudProviders: ["deepgram", "openai", "assemblyai"] } as never);
     render(<ModelField value={{ provider: null, model: null, effort: null }} onChange={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Model" }));
+    await userEvent.click(modelButton("Automatic"));
     expect(await screen.findByRole("option", { name: "GPT Mini" })).toBeInTheDocument();
     expect(screen.queryByText(/Deepgram|AssemblyAI/i)).toBeNull();
     expect(screen.queryByText(/Couldn't list models/)).toBeNull();
@@ -87,7 +93,7 @@ describe("providers that cannot run a chat model", () => {
 
   it("does not offer a speech provider even when a chat holds it as its model", async () => {
     render(<ModelField value={{ provider: "deepgram", model: "nova", effort: null }} onChange={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Model" }));
+    await userEvent.click(modelButton("Deepgram nova"));
     await screen.findByRole("option", { name: "GPT Mini" });
     expect(screen.queryByRole("option", { name: "nova" })).toBeNull();
     expect(h.configs.map((c) => JSON.parse(c).provider_type)).toEqual(["openai"]);

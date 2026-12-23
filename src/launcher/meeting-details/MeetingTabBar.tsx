@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { Meeting } from "../../lib/types";
 import { FileText, NotebookText, Sparkles, MessageSquare, MessageCircleQuestion, Users, ListTodo, Bookmark } from "lucide-react";
+import { tabKeys } from "../../ui/tabKeys";
 import { useT } from "../../i18n";
 
 export type MeetingTab = "transcript" | "summary" | "notes" | "ask" | "ai" | "speakers" | "actions" | "bookmarks";
 
 interface MeetingTabBarProps {
+  panelId?: string;
   activeTab: MeetingTab;
   setActiveTab: (tab: MeetingTab) => void;
   meeting: Meeting;
@@ -15,7 +17,7 @@ interface MeetingTabBarProps {
   aiLogCount?: number;
 }
 
-export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLogCount }: MeetingTabBarProps) {
+export function MeetingTabBar({ panelId, activeTab, setActiveTab, meeting, showAsk, aiLogCount }: MeetingTabBarProps) {
   const t = useT("meeting");
   const actionCount = meeting.action_items?.length ?? 0;
   const bookmarkCount = meeting.bookmarks?.length ?? 0;
@@ -29,9 +31,10 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
   }, [activeTab]);
 
   return (
-    <div className="relative flex items-center border-b border-border/20 px-3 py-1.5" role="tablist" aria-label={t("tabs.sections")}>
-      <div ref={strip} className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="relative flex items-center border-b border-border/30 px-2 py-1 min-[760px]:px-3" role="tablist" onKeyDown={tabKeys} aria-label={t("tabs.sections")}>
+      <div ref={strip} className="flex min-w-0 items-center gap-0 min-[760px]:gap-0.5 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
         <TabButton
+          panelId={panelId}
           active={activeTab === "transcript"}
           onClick={() => setActiveTab("transcript")}
           icon={<FileText className="h-3.5 w-3.5" />}
@@ -39,6 +42,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           count={meeting.transcript.length}
         />
         <TabButton
+          panelId={panelId}
           active={activeTab === "summary"}
           onClick={() => setActiveTab("summary")}
           icon={<Sparkles className="h-3.5 w-3.5" />}
@@ -46,6 +50,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           indicator={!!meeting.summary}
         />
         <TabButton
+          panelId={panelId}
           active={activeTab === "notes"}
           onClick={() => setActiveTab("notes")}
           icon={<NotebookText className="h-3.5 w-3.5" />}
@@ -53,6 +58,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
         />
         {showAsk && (
           <TabButton
+            panelId={panelId}
             active={activeTab === "ask"}
             onClick={() => setActiveTab("ask")}
             icon={<MessageCircleQuestion className="h-3.5 w-3.5" />}
@@ -60,6 +66,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           />
         )}
         <TabButton
+          panelId={panelId}
           active={activeTab === "ai"}
           onClick={() => setActiveTab("ai")}
           icon={<MessageSquare className="h-3.5 w-3.5" />}
@@ -67,6 +74,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           count={aiLogCount ?? meeting.ai_interactions.length}
         />
         <TabButton
+          panelId={panelId}
           active={activeTab === "speakers"}
           onClick={() => setActiveTab("speakers")}
           icon={<Users className="h-3.5 w-3.5" />}
@@ -74,6 +82,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           count={speakerCount > 0 ? speakerCount : undefined}
         />
         <TabButton
+          panelId={panelId}
           active={activeTab === "actions"}
           onClick={() => setActiveTab("actions")}
           icon={<ListTodo className="h-3.5 w-3.5" />}
@@ -81,6 +90,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
           count={actionCount > 0 ? actionCount : undefined}
         />
         <TabButton
+          panelId={panelId}
           active={activeTab === "bookmarks"}
           onClick={() => setActiveTab("bookmarks")}
           icon={<Bookmark className="h-3.5 w-3.5" />}
@@ -93,6 +103,7 @@ export function MeetingTabBar({ activeTab, setActiveTab, meeting, showAsk, aiLog
 }
 
 function TabButton({
+  panelId,
   active,
   onClick,
   icon,
@@ -100,6 +111,7 @@ function TabButton({
   count,
   indicator,
 }: {
+  panelId?: string;
   active: boolean;
   onClick: () => void;
   icon: React.ReactNode;
@@ -109,10 +121,14 @@ function TabButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       role="tab"
+      tabIndex={active ? 0 : -1}
+      id={active && panelId ? `${panelId}-tab` : undefined}
+      aria-controls={panelId}
       aria-selected={active}
-      className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${
+      className={`ui-focus relative flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1 min-[760px]:px-1.5 min-[960px]:gap-1.5 min-[960px]:px-2.5 text-xs font-medium transition-colors duration-150 ${
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
@@ -122,11 +138,11 @@ function TabButton({
       <span className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-full transition-all duration-200 ${
         active ? "bg-primary scale-x-100" : "bg-transparent scale-x-0"
       }`} />
-      {icon}
+      <span className="hidden min-[960px]:inline-flex" aria-hidden="true">{icon}</span>
       {label}
       {count !== undefined && count > 0 && (
-        <span className={`rounded-md px-1.5 py-0.5 text-xs tabular-nums font-semibold ${
-          active ? "bg-primary/10 text-primary/80" : "bg-primary/5 text-muted-foreground/50"
+        <span className={`rounded-md px-1 py-0.5 text-xs tabular-nums font-semibold ${
+          active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
         }`}>
           {count}
         </span>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { cn } from "../lib/utils";
 import { SHORT_PANE, useElementSize } from "./layout";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -8,6 +8,7 @@ import type { WorkspaceSummary } from "../lib/types";
 import { ChatPane } from "./chat/ChatPane";
 import { handleOpenRequest } from "./openRequest";
 import { useWorkspaceMeetings } from "./useWorkspaceMeetings";
+import { useLanguage } from "../i18n";
 import { waveMeetings } from "./waveMeetings";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { useWorkspaceActions } from "./WorkspaceActions";
@@ -83,7 +84,8 @@ export function MiddlePane({
   });
   const header = collapsing ? mode : "full";
 
-  const wave = waveMeetings(meetings);
+  const language = useLanguage();
+  const wave = useMemo(() => waveMeetings(meetings), [meetings, language]);
 
   return (
     <div
@@ -125,6 +127,7 @@ export function MiddlePane({
       <div className={cn("min-h-0 flex-1 overflow-hidden", !collapsing && "border-t border-border")}>
         <ChatPane
           workspaceId={workspace.id}
+          recentMeetings={meetings}
           topInset={collapsing && hasMessages ? range : 0}
           onOpenMeeting={(id, atMs) => onOpenMeeting(id, atMs)}
           onOpenItem={(kind, refId, subRef) => void handleOpenRequest({ kind, ref_id: refId, sub_ref: subRef })}

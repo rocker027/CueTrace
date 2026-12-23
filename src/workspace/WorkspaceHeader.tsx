@@ -68,7 +68,7 @@ function AddRecordingButton({ small, iconOnly }: { small?: boolean; iconOnly?: b
           <FileAudio className="h-4 w-4" aria-hidden="true" />
         </IconButton>
       ) : (
-        <Button variant="quiet" size={small ? "md" : "lg"} onClick={() => show()} aria-label={t("meetings.addRecordingLabel")}>
+        <Button variant="quiet" size={small ? "md" : "lg"} onClick={() => show()}>
           <FileAudio className="h-4 w-4" aria-hidden="true" />
           {t("meetings.addRecording")}
         </Button>

@@ -223,13 +223,14 @@ export function Composer(p: ComposerProps) {
     <ModelPicker
       value={{ provider: selection.provider, model: selection.model }}
       label={t("composer.model")}
+      valueLabel={compact ? selectionText(selection) : `${selectionText(selection)} ${CAPABILITY_TEXT[cap]}`}
       onPick={p.onPickModel}
       onOpenSettings={p.onOpenSettings}
       disabled={p.writing}
       buttonClassName={cn(buttonClasses("ghost", "sm"), "ui-meta min-w-0 max-w-full px-2", !compact && "text-foreground/90")}
     >
       <TruncatedText text={selectionText(selection)} className="min-w-0" />
-      {!compact && <TruncatedText text={CAPABILITY_TEXT[cap]} className="hidden min-w-0 font-normal text-muted-foreground sm:inline" />}
+      {!compact && <>{" "}<TruncatedText text={CAPABILITY_TEXT[cap]} className="hidden min-w-0 font-normal text-muted-foreground sm:inline" /></>}
       <PickerCaret />
     </ModelPicker>
   );

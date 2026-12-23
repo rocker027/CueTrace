@@ -1,8 +1,8 @@
 import { lazy } from "react";
-import { loadScreen } from "./i18n/screens";
+import { loadNamespaces } from "./i18n";
+import { loadScreen, SHARED_NAMESPACES } from "./i18n/screens";
 
-// Each window loads only what it shows. The views are separate chunks, started
-// the moment the window starts (by its label), so nothing waits when it is needed.
+// Each window loads only what it shows. A first run skips the launcher entirely.
 // Each loader brings the screen's text catalogs with its code (src/i18n/screens.ts).
 
 const loaders = {
@@ -39,33 +39,19 @@ export function currentWindowLabel(): string {
   }
 }
 
-const swallow = () => {};
-const idle = (fn: () => void) => {
-  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-  if (ric) ric(fn);
-  else setTimeout(fn, 200);
-};
+const ignorePreloadError = () => {}; // The actual view reports any failure through its error boundary.
 
-/**
- * Start loading what this window will show, at once. The meeting window is made
- * hidden at launch, so its view is ready long before a meeting starts. The rest
- * (settings, dialogs) load when the window is idle, never ahead of the first paint.
- */
+/** Keep the hidden meeting surface warm. The launcher waits for config to distinguish setup from home. */
 export function preloadForWindow(label: string = currentWindowLabel()): void {
   if (label === "overlay") {
-    void loaders.overlay().catch(swallow);
-    void loaders.resizeHandles().catch(swallow);
-    idle(() => {
-      void loaders.settings().catch(swallow);
-      void loaders.updateDialog().catch(swallow);
-    });
-  } else if (label === "launcher") {
-    void loaders.launcher().catch(swallow);
-    idle(() => {
-      void loaders.settings().catch(swallow);
-      void loaders.updateDialog().catch(swallow);
-      void loaders.selectionToolbar().catch(swallow);
-      void loaders.starPrompt().catch(swallow);
-    });
+    void loaders.overlay().catch(ignorePreloadError);
+    void loaders.resizeHandles().catch(ignorePreloadError);
+  } else {
+    void loadNamespaces(SHARED_NAMESPACES).catch(ignorePreloadError);
   }
+}
+
+/** Mouse and keyboard intent both give the settings view a head start. */
+export function preloadSettings() {
+  void loaders.settings().catch(ignorePreloadError);
 }

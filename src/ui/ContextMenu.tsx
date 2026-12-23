@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Portal, placeBox, useDismiss, useMeasured } from "./portal";
-import { closeContextMenu, useContextMenuStore } from "./contextMenuStore";
+import { closeContextMenu, useContextMenuStore, type ContextMenuRequest } from "./contextMenuStore";
 import { MenuRows } from "./MenuRows";
 
 /**
@@ -11,25 +11,26 @@ import { MenuRows } from "./MenuRows";
 export function ContextMenuHost() {
   const request = useContextMenuStore((s) => s.open);
   if (!request) return null;
-  return <OpenMenu key={`${request.x}:${request.y}:${request.label}`} request={request} />;
+  return <ContextMenuAt onClose={closeContextMenu} key={`${request.x}:${request.y}:${request.label}`} request={request} />;
 }
 
-function OpenMenu({ request }: { request: NonNullable<ReturnType<typeof useContextMenuStore.getState>["open"]> }) {
+/** A row can also own the menu directly, keeping its callbacks current until that row unmounts. */
+export function ContextMenuAt({ request, onClose }: { request: ContextMenuRequest; onClose: () => void }) {
   const { items, label, x, y, returnTo } = request;
   const listRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
   const typed = useRef({ text: "", at: 0 });
   const menuId = useId();
-  const { setEl, size } = useMeasured<HTMLDivElement>(items);
+  const { setEl, size } = useMeasured<HTMLDivElement>(items, listRef);
   const enabled = useCallback(() => items.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0), [items]);
   const [active, setActive] = useState(() => enabled()[0] ?? 0);
 
   const close = useCallback(
     (restore: boolean) => {
-      closeContextMenu();
+      onClose();
       if (restore) returnTo?.focus?.({ preventScroll: true });
     },
-    [returnTo],
+    [returnTo, onClose],
   );
 
   useDismiss(true, [listRef], () => close(false));
@@ -40,7 +41,10 @@ function OpenMenu({ request }: { request: NonNullable<ReturnType<typeof useConte
 
   // A window that changes under an open menu (resize, scroll, another right-click) closes it.
   useEffect(() => {
-    const away = () => close(false);
+    const away = (e: Event) => {
+      if (e.type === "scroll" && e.target instanceof Node && listRef.current?.contains(e.target)) return;
+      close(false);
+    };
     window.addEventListener("resize", away);
     window.addEventListener("blur", away);
     document.addEventListener("scroll", away, true);
@@ -68,6 +72,7 @@ function OpenMenu({ request }: { request: NonNullable<ReturnType<typeof useConte
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -115,17 +120,15 @@ function OpenMenu({ request }: { request: NonNullable<ReturnType<typeof useConte
   return (
     <Portal>
       <div
-        ref={(el) => {
-          listRef.current = el;
-          setEl(el);
-        }}
+        ref={setEl}
         id={menuId}
         role="menu"
         aria-label={label}
         onKeyDown={onKey}
         // Keep the selection and focus of the field the menu was opened on until an item is chosen.
         onMouseDown={(e) => e.preventDefault()}
-        onContextMenu={(e) => e.preventDefault()}
+        onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => e.stopPropagation()}
         style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 80, ...("maxHeight" in pos ? { maxHeight: pos.maxHeight, maxWidth: pos.maxWidth, overflowY: "auto" as const } : {}) }}
         className="ui-pop-in min-w-[11rem] max-w-[20rem] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)]"
       >

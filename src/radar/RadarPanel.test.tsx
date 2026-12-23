@@ -77,6 +77,62 @@ describe("radar panel", () => {
     expect(screen.getByRole("button", { name: "Q&A radar" })).toBeTruthy();
   });
 
+  it("moves focus without opening unread questions and keeps one tab stop as questions arrive", async () => {
+    const store = useRadarStore.getState();
+    store.addCard(answered);
+    store.addCard(hint("c2"));
+    render(<RadarPanel />);
+    const list = within(screen.getByRole("list", { name: "Questions heard" }));
+    const [unread, selected] = list.getAllByRole("button");
+    expect(list.getByRole("button", { name: /第 c2 個問題怎麼看.*Unread/ })).toBe(unread);
+    expect(selected.getAttribute("aria-current")).toBe("true");
+    selected.focus();
+    fireEvent.keyDown(selected, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(unread);
+    expect(useRadarStore.getState().selectedId).toBe("c1");
+    await act(async () => store.addCard(hint("c3")));
+    expect(list.getAllByRole("button").filter((b) => b.tabIndex === 0)).toEqual([unread]);
+    fireEvent.click(unread);
+    expect(unread.getAttribute("aria-current")).toBe("true");
+    expect(useRadarStore.getState().unread).toEqual(["c3"]);
+    fireEvent.keyDown(unread, { key: "Home" });
+    expect(document.activeElement).toBe(list.getAllByRole("button")[0]);
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    expect(document.activeElement).toBe(selected);
+  });
+
+  it("keeps the name draft during composition and allows closing setup even with no names", () => {
+    useRadarStore.setState({ settings: DEFAULT_RADAR_SETTINGS });
+    render(<RadarPanel />);
+    const input = screen.getByRole("textbox", { name: "Your names" }) as HTMLInputElement;
+    expect(input.getAttribute("aria-describedby")).toBeTruthy();
+    fireEvent.change(input, { target: { value: " 林 " } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(input.value).toBe(" 林 ");
+    const button = screen.getByRole("button", { name: /Names and answers/ });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    fireEvent.click(button);
+    expect(screen.getByRole("textbox", { name: "Your names" })).toBeTruthy();
+  });
+
+  it("resets the evidence and reading position only when changing the selected question", () => {
+    const store = useRadarStore.getState();
+    store.addCard(answered);
+    render(<RadarPanel />);
+    const first = screen.getByRole("region", { name: "Selected question" });
+    first.scrollTop = 61;
+    fireEvent.click(within(first).getByRole("button", { name: /release-report/ }));
+    act(() => store.addCard({ ...answered, id: "c2", question: "Another question" }));
+    expect(first.scrollTop).toBe(61);
+    expect(within(first).getByRole("button", { name: /release-report/ }).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /Another question/ }));
+    const second = screen.getByRole("region", { name: "Selected question" });
+    expect(second.scrollTop).toBe(0);
+    expect(within(second).getByRole("button", { name: /release-report/ }).getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("Skip removes the card through the radar", () => {
     startRadarFeed({
       answer: () => new Promise(() => {}), cancel: () => {}, knownNames: () => [], now: () => 0,

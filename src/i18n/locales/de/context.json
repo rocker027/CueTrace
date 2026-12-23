@@ -115,6 +115,7 @@
         "ask": "Fragen. Durchsucht Ihre Dokumente nach den am besten passenden Teilen und lässt die KI daraus antworten. Von diesem Test wird nichts gespeichert."
       },
       "errorTitle": "Fehler",
+      "incomplete": "Die Antwort ist möglicherweise unvollständig. Stellen Sie die Frage erneut.",
       "emptyHint": "Stellen Sie eine Frage, um Ihre Dokumente zu durchsuchen und eine KI-Antwort zu erhalten",
       "searchingKnowledgeBase": "Wissensdatenbank wird durchsucht…",
       "aiAnswer": "KI-Antwort",

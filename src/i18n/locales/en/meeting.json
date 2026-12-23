@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "Go back",
+    "rename": "Rename meeting",
+    "statistics": "Meeting statistics",
+    "renameFailed": "Could not rename the meeting. Try again.",
     "saveTitle": "Save title",
     "cancelEditing": "Cancel editing",
     "segments_one": "{{count}} segment",

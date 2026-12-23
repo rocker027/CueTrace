@@ -2,7 +2,7 @@
 // viewed, and which are ready are three different things on screen.
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeCliStatus, ClaudeModelInfo } from "../lib/types";
 
@@ -95,7 +95,7 @@ describe("LLM provider cards: in use, viewing, status", () => {
     await screen.findByText("Not running");
     expect(screen.getAllByText("In use")).toHaveLength(1);
     expect(within(card(/^Groq\b/)).getByText("In use")).toBeInTheDocument();
-    expect(card(/^Groq\b/)).toHaveAttribute("aria-label", "Groq, ready, in use");
+    expect(card(/^Groq\b/)).toHaveAccessibleName("Groq In use Ultra-fast inference Ready");
     expect(screen.getByText(/In use: Groq · llama-3\.3-70b/)).toBeInTheDocument();
   });
 
@@ -105,7 +105,7 @@ describe("LLM provider cards: in use, viewing, status", () => {
     await screen.findByText("Not running");
     expect(screen.getAllByText("In use")).toHaveLength(1);
     expect(within(card(/^Claude\b/)).getByText("In use")).toBeInTheDocument();
-    expect(card(/^Groq\b/)).toHaveAttribute("aria-label", "Groq, ready, not in use");
+    expect(card(/^Groq\b/)).toHaveAccessibleName("Groq Ultra-fast inference Ready not in use");
     expect(screen.getByText(/In use: Claude \(subscription\) · Fast:/)).toBeInTheDocument();
   });
 
@@ -115,6 +115,20 @@ describe("LLM provider cards: in use, viewing, status", () => {
     fireEvent.click(card(/^Ollama\b/));
     expect(screen.queryByText(/\bActive\b/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /\bactive\b/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps the spoken status on the provider in use until the provider actually changes", async () => {
+    render(<LLMSettings />);
+    await screen.findByText("Not running");
+    fireEvent.click(card(/^LM Studio\b/));
+    expect(card(/^LM Studio\b/)).toHaveAttribute("aria-pressed", "true");
+    expect(card(/^LM Studio\b/)).toHaveAccessibleName("LM Studio Local models via LM Studio Not running not in use");
+    expect(card(/^Groq\b/)).toHaveAccessibleName("Groq In use Ultra-fast inference Ready");
+    expect(screen.getAllByText("In use")).toHaveLength(1);
+    act(() => useConfigStore.setState({ llmProvider: "lm_studio", llmModel: "" }));
+    expect(card(/^LM Studio\b/)).toHaveAccessibleName("LM Studio In use Local models via LM Studio Not running");
+    expect(card(/^Groq\b/)).toHaveAccessibleName("Groq Ultra-fast inference Ready not in use");
+    expect(screen.getAllByText("In use")).toHaveLength(1);
   });
 
   it("viewing a provider that isn't in use says what CueTrace is using, with the switch right there", async () => {
@@ -148,8 +162,8 @@ describe("LLM provider cards: in use, viewing, status", () => {
     expect(within(card(/^Groq\b/)).getByText("Ready")).toBeInTheDocument();
     expect(within(card(/^Ollama\b/)).getByText("Ready")).toBeInTheDocument();
     expect(within(card(/^Custom\b/)).getByText("Not set up")).toBeInTheDocument();
-    expect(card(/^OpenAI\b/)).toHaveAttribute("aria-label", "OpenAI, no key, not in use");
-    expect(card(/^LM Studio\b/)).toHaveAttribute("aria-label", "LM Studio, not running, not in use");
+    expect(card(/^OpenAI\b/)).toHaveAccessibleName("OpenAI GPT-4o, GPT-4, etc. No key not in use");
+    expect(card(/^LM Studio\b/)).toHaveAccessibleName("LM Studio Local models via LM Studio Not running not in use");
     // "Local" is not a status.
     expect(within(card(/^Ollama\b/)).queryByText(/^Local$/)).not.toBeInTheDocument();
   });
@@ -196,7 +210,7 @@ describe("LLM provider cards: in use, viewing, status", () => {
   it("Claude connected but not in use is Connected, not In use", async () => {
     render(<LLMSettings />);
     await waitFor(() => expect(within(card(/^Claude\b/)).getByText("Connected")).toBeInTheDocument());
-    expect(card(/^Claude\b/)).toHaveAttribute("aria-label", "Claude, connected, not in use");
+    expect(card(/^Claude\b/)).toHaveAccessibleName("Claude Connected not in use");
     expect(within(card(/^Claude\b/)).queryByText("In use")).not.toBeInTheDocument();
   });
 
@@ -204,7 +218,7 @@ describe("LLM provider cards: in use, viewing, status", () => {
     ipc.cliAgentStatus.mockResolvedValue(LOGGED_OUT);
     render(<LLMSettings />);
     await waitFor(() => expect(within(card(/^Claude\b/)).getByText("Logged out")).toBeInTheDocument());
-    expect(card(/^Claude\b/)).toHaveAttribute("aria-label", "Claude, logged out, not in use");
+    expect(card(/^Claude\b/)).toHaveAccessibleName("Claude Logged out not in use");
   });
 
   it("Antigravity and Codex are real tiles that read their own status, not Coming soon", async () => {

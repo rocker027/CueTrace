@@ -71,7 +71,7 @@ it("offers Azure MAI Streaming in each side's cloud provider picker when its key
   render(<MeetingAudioSettings />);
 
   for (const side of ["You", "Them"] as const) {
-    await user.click(screen.getByRole("button", { name: `${side} speech-to-text provider` }));
+    await user.click(screen.getByRole("button", { name: `${side} speech-to-text provider · Deepgram` }));
     const maiChoice = await screen.findByRole("button", { name: "Azure MAI Streaming" });
     await user.click(maiChoice);
     expect(useConfigStore.getState().meetingAudioConfig?.[side.toLowerCase() as "you" | "them"].stt_provider)
@@ -157,8 +157,8 @@ describe("the controls wait for the saved settings to load", () => {
   const gatedControls = () => [
     ...within(screen.getByRole("group", { name: "Presets" })).getAllByRole("button"),
     screen.getByRole("combobox", { name: "You source" }),
-    screen.getByRole("button", { name: "You speech-to-text provider" }),
-    screen.getByRole("button", { name: "Them speech-to-text provider" }),
+    screen.getByRole("button", { name: "You speech-to-text provider · Deepgram" }),
+    screen.getByRole("button", { name: "Them speech-to-text provider · Deepgram" }),
     screen.getByRole("switch", { name: /record/i }),
   ];
 
@@ -391,4 +391,29 @@ it("stores the GigaAM interval independently for each source", async () => {
   await choose(user, "Them GigaAM processing interval", /^320/);
   expect(useConfigStore.getState().meetingAudioConfig?.you.gigaam_context_ms).toBe(640);
   expect(useConfigStore.getState().meetingAudioConfig?.them.gigaam_context_ms).toBe(320);
+});
+
+it("opens the side picker by keyboard, moves focus and dismisses without changing the engine", async () => {
+  const user = userEvent.setup();
+  render(<MeetingAudioSettings />);
+  const trigger = screen.getByRole("button", { name: "You speech-to-text provider · Deepgram" });
+  trigger.focus();
+  await user.keyboard("{ArrowDown}");
+  const dialog = screen.getByRole("dialog", { name: "You speech-to-text provider" });
+  const choices = within(dialog).getAllByRole("button");
+  expect(choices.length).toBeGreaterThan(1);
+  await user.keyboard("{End}");
+  expect(choices[choices.length - 1]).toHaveFocus();
+  await user.keyboard("{ArrowDown}");
+  expect(choices[0]).toHaveFocus();
+  expect(choices[0]).toHaveAccessibleName("About Speech to text");
+  expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(dialog).toBeInTheDocument();
+  expect(choices[0]).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog", { name: "You speech-to-text provider" })).toBeNull();
+  expect(trigger).toHaveFocus();
+  expect(useConfigStore.getState().meetingAudioConfig?.you.stt_provider).toBe("deepgram");
 });

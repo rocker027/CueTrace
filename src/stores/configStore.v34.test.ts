@@ -267,7 +267,7 @@ describe("speakers: migrated from the saved Deepgram diarize, and the source of 
 describe("one vocabulary: the Deepgram keyterms move into the top of the global list, once", () => {
   it("v3.1.0 and v3.3.0 configs: keyterms first, then the person's own terms, repeats dropped whatever their case", async () => {
     for (const make of [V310, V330]) {
-      const backend = vocabularyBackend(["Kubernetes", "nexq", "Zed"]);
+      const backend = vocabularyBackend(["Kubernetes", "cuetrace", "Zed"]);
       load(make());
       const store = await freshStore();
       await store.getState().loadConfig();
@@ -788,7 +788,7 @@ describe("two windows loading at once", () => {
 
   it("upgrade from v3.1.0 and v3.3.0: both migrate the same way, nothing is doubled, and the keyterms are moved once", async () => {
     for (const make of [V310, V330]) {
-      const backend = vocabularyBackend(["Kubernetes", "nexq"]);
+      const backend = vocabularyBackend(["Kubernetes", "cuetrace"]);
       load(make());
       const a = await freshStore();
       const b = await freshStore();

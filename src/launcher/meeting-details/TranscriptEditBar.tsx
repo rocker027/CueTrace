@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { History, PenLine, Undo2 } from "lucide-react";
-import { Button, ConfirmDialog, Kbd, Switch } from "../../ui";
+import { Button, ConfirmDialog, HelpTip, Kbd, Switch, TruncatedText } from "../../ui";
 import type { TranscriptEditing } from "../../hooks/useTranscriptEditing";
 import type { TranscriptVersion } from "../../lib/types";
 import { formatShortcut } from "../../lib/shortcutLabel";
@@ -16,6 +16,7 @@ export function editSummary(counts: { edited: number; removed: number }): string
 }
 
 interface Props {
+  compact?: boolean;
   editing: TranscriptEditing;
   versions: TranscriptVersion[];
   onOpenVersions: () => void;
@@ -26,13 +27,17 @@ interface Props {
  * meeting actions above the tabs): what has been edited, "Show original", "Restore all edits", Undo,
  * and the way to the transcript versions.
  */
-export function TranscriptEditBar({ editing, versions, onOpenVersions }: Props) {
+export function TranscriptEditBar({ editing, versions, onOpenVersions, compact = false }: Props) {
   const t = useT("meetingTranscript");
   const [asking, setAsking] = useState(false);
   const { counts } = editing;
   const total = counts.edited + counts.removed;
   const active = versions.find((v) => v.is_active);
+  const versionLabel = active
+    ? versions.length > 1 ? t("editBar.versionsBadgeMany", { label: active.label, count: versions.length }) : active.label
+    : String(versions.length);
   const canEdit = !!editing.rowEditing;
+  const inline = compact && total === 0;
 
   if (!canEdit && versions.length === 0) return null;
 
@@ -40,7 +45,9 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions }: Props) 
     <div
       role="group"
       aria-label={t("editBar.label")}
-      className="mx-1 mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border/40 bg-secondary/20 px-2.5 py-1"
+      className={inline
+        ? "flex min-w-0 flex-wrap items-center gap-1.5"
+        : "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border/40 bg-secondary/20 px-2 py-1"}
       data-testid="transcript-edit-bar"
     >
       <span className="ui-meta inline-flex items-center gap-1.5 font-semibold text-foreground/80">
@@ -52,9 +59,11 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions }: Props) 
           {editSummary(counts)}
         </p>
       ) : (
-        canEdit && <p className="ui-meta text-muted-foreground">{t("editBar.hint")}</p>
+        canEdit && (inline
+          ? <HelpTip label={t("editBar.label")} body={t("editBar.hint")} />
+          : <p className="ui-meta text-muted-foreground">{t("editBar.hint")}</p>)
       )}
-      <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1">
         {total > 0 && (
           <>
             <ActionTip name={t("editBar.showOriginal")} effect={t("help.showOriginal")}>
@@ -79,13 +88,11 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions }: Props) 
           </ActionTip>
         )}
         {versions.length > 0 && (
-          <ActionTip name={t("editBar.versions")} effect={t("help.versions")}>
+          <ActionTip name={`${t("editBar.versions")} · ${versionLabel}`} effect={t("help.versions")}>
             <Button size="sm" onClick={onOpenVersions}>
               <History className="h-3 w-3" aria-hidden="true" />
               {t("editBar.versions")}
-              <span className="ui-meta text-muted-foreground">
-                {active ? (versions.length > 1 ? t("editBar.versionsBadgeMany", { label: active.label, count: versions.length }) : active.label) : versions.length}
-              </span>
+              <TruncatedText bare text={versionLabel} className="ui-meta max-w-32 text-muted-foreground" />
             </Button>
           </ActionTip>
         )}

@@ -3,7 +3,6 @@
   "nothingYet": "暂无",
   "strip": {
     "label": "{{heading}}：{{numbers}}。显示详情。",
-    "tokens": "{{used}} / {{budget}}",
     "help": "下一条回答会占用多少 Token 预算。点击可在资料库的“上下文”部分查看详情。",
     "helpEstimate": "对下一条回答会占用多少 Token 预算的估算，实际数量可能更高。点击可在资料库的“上下文”部分查看详情。"
   },

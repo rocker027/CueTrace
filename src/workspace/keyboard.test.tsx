@@ -53,9 +53,13 @@ describe("keyboard navigation", () => {
     await screen.findByRole("button", { name: /Meeting: Meeting 1/ });
     const meetingStops = tabStops(container).filter((el) => /^Meeting:/.test(el.getAttribute("aria-label") ?? ""));
     expect(meetingStops).toHaveLength(1);
-    // The actions inside a meeting are not tab stops.
-    const rename = within(screen.getByRole("button", { name: /Meeting: Meeting 1/ })).getAllByRole("button")[0];
+    const open = screen.getByRole("button", { name: /Meeting: Meeting 1/ });
+    const row = open.closest<HTMLElement>("[data-rove-row]")!;
+    const rename = within(row).getByRole("button", { name: "Rename" });
+    expect(open.tagName).toBe("BUTTON");
+    expect(open.querySelector("button, input, [role=button], [tabindex]")).toBeNull();
     expect(rename.tabIndex).toBe(-1);
+    expect(tabStops(row)).toEqual([open]);
   });
 
   it("moves between meetings with the arrow keys and opens actions with Right", async () => {
@@ -71,9 +75,29 @@ describe("keyboard navigation", () => {
     expect(first).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement).not.toBe(first);
-    expect(first.contains(document.activeElement)).toBe(true);
+    const row = first.closest<HTMLElement>("[data-rove-row]")!;
+    expect(within(row).getByRole("button", { name: "Rename" })).toHaveFocus();
+    expect(first.contains(document.activeElement)).toBe(false);
     await user.keyboard("{Escape}");
     expect(first).toHaveFocus();
+  });
+
+  it("can reach rename, save and cancel in a roving list without losing focus or committing an IME key", async () => {
+    const user = userEvent.setup();
+    render(<Shell />);
+    const first = await screen.findByRole("button", { name: /Meeting: Meeting 1/ });
+    first.focus();
+    await user.keyboard("{ArrowRight}{Enter}");
+    const input = screen.getByRole("textbox", { name: "Meeting title" });
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(input).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: /Save title/ })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: /Cancel rename/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: /Meeting: Meeting 1/ })).toHaveFocus();
   });
 
   it("makes the workspace rail one stop, with Not filed in the same list", async () => {

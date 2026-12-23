@@ -23,7 +23,7 @@ vi.mock("../../lib/events", () => ({
 vi.mock("../../lib/export", () => ({
   saveExportFile: async (o: unknown) => void h.exported.push(o),
 }));
-vi.mock("../../live-notes/clipboard", () => ({
+vi.mock("../../lib/clipboard", () => ({
   copyText: async (t: string) => void h.copied.push(t),
 }));
 

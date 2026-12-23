@@ -122,6 +122,7 @@
         "ask": "Demander. Recherche dans vos documents les parties qui correspondent le mieux, puis demande à l'IA de répondre à partir d'elles. Rien n'est enregistré à partir de ce test."
       },
       "errorTitle": "Erreur",
+      "incomplete": "La réponse est peut-être incomplète. Posez à nouveau la question.",
       "emptyHint": "Posez une question pour rechercher dans vos documents et obtenir une réponse de l'IA",
       "searchingKnowledgeBase": "Recherche dans la base de connaissances…",
       "aiAnswer": "Réponse de l'IA",

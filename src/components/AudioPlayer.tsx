@@ -357,7 +357,7 @@ function AudioPlayerImpl({
   const effectiveDuration = durationMs > 0 ? durationMs : 1;
 
   return (
-    <div className="border-t border-border/10 bg-card/95 backdrop-blur-xl px-5 py-2.5 flex items-center gap-3 select-none">
+    <div className="flex select-none items-center gap-2 border-t border-border/30 bg-card/95 px-4 py-1.5">
       {/* Hidden audio element */}
       <audio ref={audioRef} preload="metadata" className="hidden" />
 
@@ -375,12 +375,12 @@ function AudioPlayerImpl({
       </Tooltip>
 
       {/* Current time */}
-      <span className="flex-shrink-0 text-[10px] font-semibold tabular-nums text-muted-foreground w-[36px] text-right">
+      <span className="min-w-[3rem] shrink-0 text-right text-xs font-medium tabular-nums text-foreground">
         {formatTime(currentTimeMs)}
       </span>
 
       {/* Waveform — takes up all remaining space */}
-      <div className="flex-1 h-[36px] min-w-0">
+      <div className="h-8 min-w-0 flex-1">
         {loadError ? (
           <div role="alert" className="w-full h-full flex items-center text-[11px] leading-tight text-destructive">
             {loadError.kind === "tooLarge"
@@ -410,7 +410,7 @@ function AudioPlayerImpl({
       </div>
 
       {/* Total duration */}
-      <span className="flex-shrink-0 text-[10px] font-semibold tabular-nums text-muted-foreground w-[36px]">
+      <span className="min-w-[3rem] shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
         {formatTime(durationMs)}
       </span>
 
@@ -428,11 +428,12 @@ function AudioPlayerImpl({
             max="200"
             value={Math.round(volume * 100)}
             onChange={(e) => setVolume(Number(e.target.value) / 100)}
-            className="w-16 h-1 accent-primary cursor-pointer opacity-60 hover:opacity-100 transition-opacity"
+            className="ui-focus h-6 w-16 cursor-pointer accent-primary"
+            aria-valuetext={t("audioPlayer.volumeValue", { percent: Math.round(volume * 100) })}
             aria-label={t("audioPlayer.volume")}
           />
         </Tooltip>
-        <span className="text-[8px] text-muted-foreground/40 tabular-nums w-[26px]">
+        <span className="min-w-9 text-right text-meta tabular-nums text-muted-foreground">
           {Math.round(volume * 100)}%
         </span>
       </div>
@@ -441,12 +442,10 @@ function AudioPlayerImpl({
       <Tooltip content={t("audioPlayer.help.speed")}>
         <button
           onClick={() => cycleSpeed("up")}
-          className="flex-shrink-0 text-[10px] font-semibold
+          className="ui-focus h-7 min-w-8 shrink-0 text-xs font-semibold
             bg-foreground/10 hover:bg-foreground/15 active:bg-foreground/20
-            px-1.5 py-0.5 rounded transition-colors duration-150
-            text-muted-foreground hover:text-foreground
-            focus:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-          aria-label={t("audioPlayer.cycleSpeed")}
+            rounded-md px-1.5 text-foreground transition-colors duration-150"
+          aria-label={`${t("audioPlayer.cycleSpeed")} · ${playbackSpeed}x`}
         >
           {playbackSpeed}x
         </button>
@@ -456,11 +455,10 @@ function AudioPlayerImpl({
       <Tooltip content={t("audioPlayer.help.download")}>
         <button
           onClick={handleDownload}
-          className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded
+          className="ui-focus flex shrink-0 items-center justify-center w-7 h-7 rounded-md
             text-muted-foreground hover:text-foreground
             hover:bg-foreground/10 active:bg-foreground/15
-            transition-colors duration-150
-            focus:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+            transition-colors duration-150"
           aria-label={t("audioPlayer.download")}
         >
           <DownloadIcon />
@@ -468,7 +466,7 @@ function AudioPlayerImpl({
       </Tooltip>
 
       {/* File size */}
-      <span className="flex-shrink-0 text-[9px] text-muted-foreground/30 tabular-nums">
+      <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
         {formatFileSize(recordingSize)}
       </span>
     </div>

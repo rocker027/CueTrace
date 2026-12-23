@@ -115,6 +115,7 @@
         "ask": "Ask. Searches your documents for the best matching pieces, then has the AI answer from them. Nothing is saved from this test."
       },
       "errorTitle": "Error",
+      "incomplete": "The answer may be incomplete. Try asking again.",
       "emptyHint": "Ask a question to search your documents and get an AI answer",
       "searchingKnowledgeBase": "Searching knowledge base…",
       "aiAnswer": "AI Answer",

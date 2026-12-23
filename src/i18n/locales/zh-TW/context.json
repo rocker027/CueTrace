@@ -108,6 +108,7 @@
         "ask": "提問。在你的文件中搜尋最匹配的片段，再讓 AI 據此作答。此測試不會儲存任何內容。"
       },
       "errorTitle": "錯誤",
+      "incomplete": "回答可能不完整。請再提問一次。",
       "emptyHint": "提出一個問題，即可搜尋你的文件並獲得 AI 回答",
       "searchingKnowledgeBase": "正在搜尋知識庫…",
       "aiAnswer": "AI 回答",

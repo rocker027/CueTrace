@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "戻る",
+    "rename": "会議名を変更",
+    "statistics": "会議の統計",
+    "renameFailed": "会議名を変更できませんでした。もう一度お試しください。",
     "saveTitle": "タイトルを保存",
     "cancelEditing": "編集をキャンセル",
     "segments_other": "{{count}}個のセグメント",

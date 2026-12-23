@@ -143,7 +143,7 @@
     "lead": "{{lead}}: ",
     "joinIn": "{{title}} in {{app}} beitreten",
     "join": "{{title}} beitreten",
-    "joinButton": "Teilnehmen"
+    "joinButton": "Beitreten"
   },
   "recent": {
     "empty": "Noch keine Meetings",

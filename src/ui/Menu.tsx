@@ -67,7 +67,7 @@ export function Menu({ items, label, renderTrigger, align = "start", className }
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
   const typed = useRef({ text: "", at: 0 });
   const menuId = useId();
-  const { setEl, size } = useMeasured<HTMLDivElement>(open);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open, listRef);
 
   const enabled = useCallback(() => items.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0), [items]);
 
@@ -177,10 +177,7 @@ export function Menu({ items, label, renderTrigger, align = "start", className }
       {open && (
         <Portal>
           <div
-            ref={(el) => {
-              listRef.current = el;
-              setEl(el);
-            }}
+            ref={setEl}
             id={menuId}
             role="menu"
             aria-label={label}

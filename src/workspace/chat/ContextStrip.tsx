@@ -40,14 +40,16 @@ export function ContextStrip({
 }) {
   const t = useT("chatContext");
   const heading = t(`heading.${subject}`);
+  const counts = report && { used: formatTokens(report.used), budget: formatTokens(report.budget) };
   const numbers = report
-    ? t(report.estimate ? "numbersEstimate" : "numbers", { used: formatTokens(report.used), budget: formatTokens(report.budget) })
+    ? t(report.estimate ? "numbersEstimate" : "numbers", counts ?? {})
     : estimating
       ? t("estimating")
       : failed
         ? t("noEstimate")
         : t("nothingYet");
   const percent = report ? fillPercent(report.used, report.budget) : 0;
+  const short = counts && t("numbers", counts);
   const help = t(report?.estimate ? "strip.helpEstimate" : "strip.help");
   return (
     <section aria-label={t("section")} className="pb-1.5" data-context-strip>
@@ -67,12 +69,12 @@ export function ContextStrip({
             {report ? (
               <>
                 <span className="tabular-nums" data-strip-tokens>
-                  {t("strip.tokens", { used: formatTokens(report.used), budget: formatTokens(report.budget) })}
+                  {short && numbers.includes(short) ? short : numbers}
                 </span>
                 <span aria-hidden="true" className="relative h-1 w-14 overflow-hidden rounded-full bg-border" data-strip-bar>
                   <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-foreground/60 transition-[width] duration-[250ms] ease-out motion-reduce:transition-none"
-                    style={{ width: `${percent}%` }}
+                    className="absolute inset-0 origin-left rounded-full bg-foreground/60 transition-transform duration-200 ease-out motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${percent / 100})` }}
                     data-strip-fill={percent}
                   />
                 </span>

@@ -87,14 +87,22 @@ describe("PersonalSourcesEditor", () => {
     expect(SOURCES_GATING_LINE).toBe("Personal sources work with the subscription providers (Claude, Antigravity, Codex). Switch to one in LLM Providers to use them.");
     expect(screen.getByRole("button", { name: /add folder/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /add server/i })).toBeEnabled();
-    const dimmed = container.querySelector(".opacity-60");
-    expect(dimmed).not.toBeNull();
-    expect(dimmed!.getAttribute("aria-describedby")).toBe(screen.getByText(SOURCES_GATING_LINE).id);
+    const group = screen.getByRole("group", { description: SOURCES_GATING_LINE });
+    const hint = screen.getByText(SOURCES_GATING_LINE);
+    expect(hint.id).not.toBe("");
+    expect(group.getAttribute("aria-describedby")).toBe(hint.id);
+    expect(document.getElementById(hint.id)).toBe(hint);
+    expect(group).toContainElement(screen.getByRole("button", { name: /add folder/i }));
+    expect(group).toContainElement(screen.getByRole("button", { name: /add server/i }));
+    expect(container.querySelector(".opacity-60")).toBeNull();
   });
 
   it("shows no gating line on the Claude subscription", () => {
     const { container } = render(<PersonalSourcesEditor variant="compact" />);
     expect(screen.queryByText(SOURCES_GATING_LINE)).toBeNull();
+    const group = screen.getByRole("button", { name: /add folder/i }).closest('[role="group"]');
+    expect(group).toBeInTheDocument();
+    expect(group).not.toHaveAttribute("aria-describedby");
     expect(container.querySelector(".opacity-60")).toBeNull();
   });
 

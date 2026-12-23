@@ -190,10 +190,6 @@
     "newLines_other": "{{count}} 行新内容",
     "showEarlier_other": "显示更早的 {{count}} 行（已折叠 {{hidden}} 行）"
   },
-  "clipboard": {
-    "copied": "已复制",
-    "failed": "无法复制。请改为选中文本后再复制。"
-  },
   "store": {
     "noMeeting": "没有正在进行的会议，所以没有可更改的内容。",
     "unreadable": "无法读取实时笔记，请重试。",

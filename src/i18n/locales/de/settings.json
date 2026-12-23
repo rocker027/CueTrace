@@ -12,7 +12,7 @@
     },
     "reset": {
       "all": "Alle zurücksetzen",
-      "allAria": "Alle Tastenkombinationen auf die Standardwerte zurücksetzen",
+      "allAria": "Alle zurücksetzen · Standardwerte für alle Tastenkombinationen",
       "allHelp": "Setzt jede Tastenkombination auf ihre ursprüngliche Taste zurück. Die Schalter, mit denen Sie eine Taste an andere Apps zurückgeben, bleiben unverändert.",
       "row": "{{action}} auf {{keys}} zurücksetzen"
     },
@@ -720,6 +720,7 @@
     }
   },
   "nav": {
+    "find": "Einstellung suchen",
     "title": "Einstellungen",
     "navLabel": "Navigation der Einstellungen",
     "back": "Zurück",

@@ -12,7 +12,8 @@
       "smaller": "Smaller AI text",
       "larger": "Larger AI text",
       "color": "AI text color",
-      "lineHeightShort": "LH",
+      "lineHeightShort": "Line height",
+      "margin": "Side margins",
       "lineHeightLess": "Decrease line height",
       "lineHeightMore": "Increase line height",
       "marginLess": "Decrease margin",
@@ -377,7 +378,7 @@
     "alreadyAnswered": "Already answered",
     "getAssistance": "Get AI assistance for this question",
     "answered": "Answered",
-    "assist": "Assist",
+    "assist": "AI assistance",
     "dismiss": "Dismiss question",
     "askedBy": "{{name}} asked",
     "askerTitle": "Who asked",
@@ -530,7 +531,8 @@
   "radar": {
     "list": "Questions heard",
     "pickOne": "Pick a question to read its answer.",
-    "rowAria": "{{question}}, {{state}}, said at {{time}}",
+    "unread": "Unread",
+    "configure": "Documents and names",
     "detailAria": "Selected question",
     "empty": {
       "noNames": "Add your name below. When someone asks you something by name, the radar looks it up in your documents.",

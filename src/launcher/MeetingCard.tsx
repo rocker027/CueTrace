@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { memo, useState, useCallback, useRef, useEffect } from "react";
 import type { MeetingSummary, WorkspaceSummary } from "../lib/types";
 import { formatRelativeTime, formatDurationLong, cn } from "../lib/utils";
 import { formatMeetingWhen } from "../workspace/meetingGroups";
@@ -60,7 +60,7 @@ const iconAction =
  * One meeting in the rail: a title and a quiet line of facts. Rename, move and
  * delete appear on hover and on focus. The live meeting says so and returns to it.
  */
-export function MeetingCard({
+export const MeetingCard = memo(function MeetingCard({
   meeting,
   onSelect,
   onDelete,
@@ -87,6 +87,9 @@ export function MeetingCard({
   const [editTitle, setEditTitle] = useState(meeting.title);
   const [isSaving, setIsSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const saveBtnRef = useRef<HTMLButtonElement>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
@@ -101,8 +104,13 @@ export function MeetingCard({
       // select() leaves the caret at the end and scrolls long titles to their tail
       input.setSelectionRange(0, input.value.length);
       input.scrollLeft = 0;
+    } else if (showDeleteConfirm) {
+      keepRef.current?.focus();
+    } else if (restoreFocus.current) {
+      if (document.activeElement === document.body) openRef.current?.focus();
+      restoreFocus.current = false;
     }
-  }, [isEditing]);
+  }, [isEditing, showDeleteConfirm]);
 
   const handleStartEdit = useCallback(
     (e: React.MouseEvent) => {
@@ -117,6 +125,7 @@ export function MeetingCard({
   const handleSaveEdit = useCallback(async () => {
     if (!editSessionRef.current || isSaving) return;
     editSessionRef.current = false;
+    restoreFocus.current = true;
     setIsSaving(true);
     try {
       const trimmed = editTitle.trim();
@@ -131,12 +140,16 @@ export function MeetingCard({
 
   const handleCancelEdit = useCallback(() => {
     editSessionRef.current = false;
+    restoreFocus.current = true;
     setEditTitle(meeting.title);
     setIsEditing(false);
   }, [meeting.title]);
 
   const handleEditKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+      e.preventDefault();
+      e.stopPropagation();
       if (e.key === "Enter") handleSaveEdit();
       else if (e.key === "Escape") handleCancelEdit();
     },
@@ -158,18 +171,6 @@ export function MeetingCard({
       ? t("card.inProgress")
       : null;
   const defaultScenario = !meeting.ai_scenario || meeting.ai_scenario === "team_meeting";
-
-  const handleCardKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      // Only the card's own Enter/Space: a key pressed on one of its buttons belongs to that button.
-      if (e.target !== e.currentTarget) return;
-      if ((e.key === "Enter" || e.key === " ") && !isEditing) {
-        e.preventDefault();
-        onSelect(meeting.id);
-      }
-    },
-    [isEditing, onSelect, meeting.id]
-  );
 
   const isPrivate = !!meeting.ai_private;
   const inPerson = meeting.audio_mode === "in_person";
@@ -294,25 +295,29 @@ export function MeetingCard({
       ...pointOf(e),
       label: t("card.menuLabel", { title: meeting.title }),
       items,
-      returnTo: e.currentTarget as HTMLElement,
+      returnTo: openRef.current ?? e.currentTarget as HTMLElement,
     });
   };
 
   return (
     <div
-      onClick={() => !isEditing && onSelect(meeting.id)}
-      onKeyDown={handleCardKeyDown}
+      onClick={(e) => {
+        if (isEditing || showDeleteConfirm || (e.target as Element).closest("button, input, a, [role=button]")) return;
+        onSelect(meeting.id);
+      }}
+      onKeyDownCapture={(e) => {
+        if (!showDeleteConfirm || e.key !== "Escape" || e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        restoreFocus.current = true;
+        setShowDeleteConfirm(false);
+      }}
       onContextMenu={openMenu}
-      role="button"
-      data-rove-row
+      data-rove-row={isEditing ? undefined : ""}
       data-context-menu
-      tabIndex={0}
-      aria-current={selected ? "true" : undefined}
-      aria-label={
-        t("card.label", { title: meeting.title, when: formatRelativeTime(meeting.start_time) }) + (statusWords.length > 0 ? `. ${statusWords.join(", ")}` : "")
-      }
       className={cn(
-        "group relative cursor-pointer rounded-lg py-2 pl-3.5 pr-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
+        "group relative scroll-mt-7 rounded-lg py-2 pl-3.5 pr-2 transition-colors focus-within:bg-accent/60",
+        !isEditing && !showDeleteConfirm && "cursor-pointer",
         "before:absolute before:bottom-2 before:left-1 before:top-2 before:w-[3px] before:rounded-full before:transition-colors before:content-['']",
         ACCENTS[tone],
         selected ? "bg-accent" : "hover:bg-accent/60",
@@ -370,7 +375,22 @@ export function MeetingCard({
           </Tooltip>
         </div>
       ) : (
-        <TruncatedText as="h3" text={meeting.title} className={cn("ui-body font-medium text-foreground", isFavorite &&"pr-6")} />
+        <h4 className={cn(
+          !showDeleteConfirm && (canMove ? "group-hover:pr-28 group-focus-within:pr-28" : "group-hover:pr-20 group-focus-within:pr-20"),
+          isFavorite && "pr-6",
+        )}>
+          <TruncatedText
+            as="button"
+            type="button"
+            innerRef={openRef}
+            text={meeting.title}
+            aria-current={selected ? "true" : undefined}
+            aria-label={t("card.label", { title: meeting.title, when: formatRelativeTime(meeting.start_time) }) +
+              (statusWords.length > 0 ? `. ${statusWords.join(", ")}` : "")}
+            onClick={() => onSelect(meeting.id)}
+            className="ui-body ui-focus block min-h-6 w-full rounded text-left font-medium text-foreground"
+          />
+        </h4>
       )}
 
       <p className="ui-meta mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-foreground">
@@ -428,10 +448,10 @@ export function MeetingCard({
       )}
 
       {!isEditing && (
-        <div className={cn("absolute right-1 top-1 flex items-center gap-0.5 rounded-md", "group-hover:bg-accent group-focus-within:bg-accent")}>
+        <div className={cn("flex items-center gap-0.5 rounded-md", showDeleteConfirm ? "mt-1.5" : "absolute right-1 top-2")}>
           {showDeleteConfirm ? (
-            <div className="flex items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5">
-              <span className="ui-meta text-destructive">{t("card.deleteQuestion")}</span>
+            <div className="flex w-full items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5">
+              <span className="ui-meta min-w-0 flex-1 text-destructive">{t("card.deleteQuestion")}</span>
               <Tooltip content={t("card.confirmDelete")}>
                 <button onClick={handleConfirmDelete} className={cn(iconAction, "text-destructive hover:text-destructive")} aria-label={t("card.confirmDelete")}>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -439,8 +459,10 @@ export function MeetingCard({
               </Tooltip>
               <Tooltip content={t("card.cancelDelete")}>
                 <button
+                  ref={keepRef}
                   onClick={(e) => {
                     e.stopPropagation();
+                    restoreFocus.current = true;
                     setShowDeleteConfirm(false);
                   }}
                   className={iconAction}
@@ -452,7 +474,7 @@ export function MeetingCard({
             </div>
           ) : (
             <>
-              <span className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+              <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                 <Tooltip content={t("card.rename")}>
                   <button onClick={handleStartEdit} className={iconAction} aria-label={t("card.rename")}>
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -479,7 +501,7 @@ export function MeetingCard({
                     e.stopPropagation();
                     onToggleFavorite?.(meeting.id);
                   }}
-                  className={cn(iconAction, isFavorite ? "text-warning hover:text-warning" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100")}
+                  className={cn(iconAction, isFavorite ? "text-warning hover:text-warning" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100")}
                   aria-label={isFavorite ? t("card.removeFavorite") : t("card.addFavorite")}
                   aria-pressed={isFavorite}
                 >
@@ -492,4 +514,4 @@ export function MeetingCard({
       )}
     </div>
   );
-}
+});

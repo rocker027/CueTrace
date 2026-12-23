@@ -1,4 +1,6 @@
 import i18n from "../i18n";
+import { copyText } from "../lib/clipboard";
+import { showToast } from "../stores/toastStore";
 import { formatShortcut } from "../lib/shortcutLabel";
 import type { MenuItemSpec } from "./Menu";
 import { openContextMenu, pointOf } from "./contextMenuStore";
@@ -47,22 +49,37 @@ function insertText(el: HTMLElement, text: string): void {
   }
 }
 
-async function copyText(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    document.execCommand?.("copy");
-  }
-}
-
 /** Cut, Copy, Paste and Select all for one field, with the shortcut shown and what cannot apply greyed out. */
 export function editMenuItems(el: HTMLElement): MenuItemSpec[] {
   const t = (k: string) => i18n.t(`common:contextMenu.${k}`);
   const secret = el instanceof HTMLInputElement && el.type === "password";
   const readOnly = isTextField(el) ? el.readOnly || el.disabled : !el.isContentEditable;
-  const selected = selectedTextIn(el);
-  const hasText = isTextField(el) ? el.value.length > 0 : (el.textContent ?? "").length > 0;
-  const range = !isTextField(el) && window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).cloneRange() : null;
+  const value = isTextField(el) ? el.value : el.textContent ?? "";
+  const start = isTextField(el) ? el.selectionStart : null;
+  const end = isTextField(el) ? el.selectionEnd : null;
+  const type = el instanceof HTMLInputElement ? el.type : null;
+  const hasText = value.length > 0;
+  const selection = window.getSelection();
+  const range = !isTextField(el) && selection?.rangeCount === 1 && el.contains(selection.getRangeAt(0).commonAncestorContainer)
+    ? selection.getRangeAt(0).cloneRange()
+    : null;
+  const selected = isTextField(el) || range ? selectedTextIn(el) : "";
+  // Clipboard permission can take time. Never refocus or edit a new selection after awaiting it.
+  const unchanged = () => {
+    if (!el.isConnected || !el.contains(document.activeElement)) return false;
+    if (el instanceof HTMLInputElement && el.type !== type) return false;
+    if (isTextField(el)) {
+      return el.value === value && el.selectionStart === start && el.selectionEnd === end;
+    }
+    const live = window.getSelection();
+    if (!range || live?.rangeCount !== 1 || el.textContent !== value) return false;
+    const current = live.getRangeAt(0);
+    return el.contains(current.commonAncestorContainer) && current.toString() === selected &&
+      current.startContainer === range.startContainer && current.startOffset === range.startOffset &&
+      current.endContainer === range.endContainer && current.endOffset === range.endOffset;
+  };
+  const canEdit = () => unchanged() && (isTextField(el) ? !el.readOnly && !el.disabled : el.isContentEditable);
+  const nativeCopy = () => unchanged() && document.execCommand?.("copy") === true;
   const back = () => {
     el.focus();
     if (range) {
@@ -79,8 +96,9 @@ export function editMenuItems(el: HTMLElement): MenuItemSpec[] {
       disabled: readOnly || secret || selected === "",
       onSelect: () => {
         back();
-        void copyText(selected).then(() => {
-          back();
+        if (!canEdit()) return;
+        void copyText(selected, null, nativeCopy).then((copied) => {
+          if (!copied || !canEdit()) return;
           if (!document.execCommand?.("delete") && isTextField(el)) {
             el.setRangeText("", el.selectionStart ?? 0, el.selectionEnd ?? 0, "end");
             el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -93,7 +111,7 @@ export function editMenuItems(el: HTMLElement): MenuItemSpec[] {
       label: t("copy"),
       hint: formatShortcut("CmdOrCtrl+C"),
       disabled: secret || selected === "",
-      onSelect: () => void copyText(selected),
+      onSelect: () => void copyText(selected, null, nativeCopy),
     },
     {
       id: "paste",
@@ -102,10 +120,14 @@ export function editMenuItems(el: HTMLElement): MenuItemSpec[] {
       disabled: readOnly,
       onSelect: () => {
         back();
-        navigator.clipboard
-          ?.readText()
-          .then((text) => text && insertText(el, text))
-          .catch(() => undefined);
+        void (async () => {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text && canEdit()) insertText(el, text);
+          } catch {
+            showToast(i18n.t("common:genericError"), "error");
+          }
+        })();
       },
     },
     {
@@ -130,7 +152,8 @@ export function selectionMenuItems(text: string): MenuItemSpec[] {
       id: "copy",
       label: i18n.t("common:contextMenu.copy"),
       hint: formatShortcut("CmdOrCtrl+C"),
-      onSelect: () => void copyText(text),
+      onSelect: () => void copyText(text, null, () =>
+        window.getSelection()?.toString() === text && document.execCommand?.("copy") === true),
     },
   ];
 }

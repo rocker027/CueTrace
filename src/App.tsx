@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useCallback, useState, useRef } from "react";
+import { Suspense, useEffect, useState, useRef } from "react";
 import { ROOM_MIC_EVENT, useMeetingStore } from "./stores/meetingStore";
 import { useConfigStore } from "./stores/configStore";
 import { useAIActionsStore, watchSavedActionConfigs } from "./stores/aiActionsStore";
@@ -18,7 +18,8 @@ import {
   SettingsOverlay,
   StarPrompt,
   UpdateDialog,
-  preloadForWindow,
+  currentWindowLabel,
+  preloadSettings,
 } from "./lazyViews";
 import { showToast } from "./stores/toastStore";
 import i18n, { useT } from "./i18n";
@@ -34,6 +35,7 @@ import { useTranslation } from "./hooks/useTranslation";
 import { useTraySync } from "./hooks/useTraySync";
 import { useStealthCursor } from "./hooks/useStealthCursor";
 import { useUpdater } from "./hooks/useUpdater";
+import { useUpdaterStore } from "./stores/updaterStore";
 import { useAgentFallbackToast } from "./hooks/useAgentFallbackToast";
 import { refreshCliModelsOnStart } from "./stores/agentStore";
 import { useTranslationStore } from "./stores/translationStore";
@@ -62,9 +64,6 @@ import { useDetectedMeetings } from "./hooks/useDetectedMeetings";
 import { useMeetingAiCheckNotice } from "./hooks/useMeetingAiCheckNotice";
 import { createCaptureStatusHandler } from "./lib/captureStatus";
 
-// This window's views start loading as the script runs, before React has rendered anything.
-preloadForWindow();
-
 /** No spinner: while a view loads the window shows its own background, then the view. */
 const Quiet = ({ children }: { children: React.ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
 
@@ -74,8 +73,7 @@ function App() {
   const isDemoActive = useDemoStore((s) => s.isDemoActive);
   const pickerOpen = useDemoStore((s) => s.pickerOpen);
   const settingsOpen = useMeetingStore((s) => s.settingsOpen);
-  const setSettingsOpen = useMeetingStore((s) => s.setSettingsOpen);
-  const setCurrentView = useMeetingStore((s) => s.setCurrentView);
+  const updateOpen = useUpdaterStore((s) => s.dialogOpen);
   const startMeetingFlow = useMeetingStore((s) => s.startMeetingFlow);
   const loadRecentMeetings = useMeetingStore((s) => s.loadRecentMeetings);
   // Changes on every new meeting → used as a React key to remount overlay UI
@@ -149,7 +147,9 @@ function App() {
   }, [loadRecentMeetings]);
 
   // Detect which Tauri window we're in ("launcher" or "overlay")
-  const [windowLabel, setWindowLabel] = useState<string>("");
+  // The bridge knows the label before its asynchronous JS wrapper loads. An overlay
+  // must never briefly mount the launcher or its effects while that import resolves.
+  const [windowLabel, setWindowLabel] = useState(currentWindowLabel);
   // Size and place of each window come back as the user left them (never from demo mode).
   useWindowPlacement(windowLabel, { enabled: configLoaded, paused: isDemoActive });
   // Chat answers keep arriving while another page is open (launcher window only).
@@ -382,28 +382,6 @@ function App() {
     if (configLoaded && windowLabel === "launcher") refreshCliModelsOnStart();
   }, [configLoaded, windowLabel]);
 
-  const previousView = useMeetingStore((s) => s.previousView);
-
-  // Listen for Escape key to close settings
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (currentView === "settings") {
-          // Return to the view settings was opened from
-          setCurrentView(previousView || "launcher");
-        } else if (settingsOpen) {
-          setSettingsOpen(false);
-        }
-      }
-    },
-    [currentView, settingsOpen, setCurrentView, setSettingsOpen, previousView]
-  );
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
-
   // Listen for tray menu events from Rust backend
   useEffect(() => {
     const unlisteners: Array<() => void> = [];
@@ -541,9 +519,9 @@ function App() {
         <ActiveMeetingProvider isLauncherWindow={false} />
         <ToastContainer />
         {/* Settings -> About can open here too */}
+        {updateOpen && <Quiet><UpdateDialog /></Quiet>}
+        {/* Resize stays available while the update dialog is being loaded. */}
         <Quiet>
-          <UpdateDialog />
-          {/* macOS + stealth only: resize the overlay without macOS's resize cursors */}
           <OverlayResizeHandles />
         </Quiet>
       </div>
@@ -569,7 +547,7 @@ function App() {
         {(resolvedView === "launcher" || (resolvedView === "overlay" && !isDemoActive)) && (
           <ErrorBoundary fallbackMessage={t("app.errorLauncher")}>
             <Quiet>
-              <LauncherView />
+              <LauncherView onSettingsIntent={preloadSettings} />
             </Quiet>
           </ErrorBoundary>
         )}
@@ -610,20 +588,11 @@ function App() {
           <DatabaseDamageNotice />
         </NoticeStack>
       )}
-      <Quiet>
-        <UpdateDialog />
-
-        {/* One-time "star CueTrace" card after the fifth finished meeting (launcher only) */}
-        {windowLabel === "launcher" && <StarPrompt />}
-
-        {/* Demo mode: scenario picker modal + floating exit badge (loaded when asked for) */}
-        {(pickerOpen || isDemoActive) && (
-          <>
-            <DemoPicker />
-            <DemoBadge />
-          </>
-        )}
-      </Quiet>
+      {updateOpen && <Quiet><UpdateDialog /></Quiet>}
+      {/* A one-time card after the fifth finished meeting. */}
+      {windowLabel === "launcher" && firstRunCompleted && <Quiet><StarPrompt /></Quiet>}
+      {pickerOpen && <Quiet><DemoPicker /></Quiet>}
+      {isDemoActive && <Quiet><DemoBadge /></Quiet>}
     </div>
   );
 }
@@ -635,7 +604,7 @@ function App() {
 function OverlayLayout() {
   return (
     <div className="h-full min-w-0 overflow-hidden">
-      <OverlayView />
+      <OverlayView onSettingsIntent={preloadSettings} />
     </div>
   );
 }

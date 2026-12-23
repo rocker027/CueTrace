@@ -10,7 +10,7 @@
    ],
    "global": [
     "Kubernetes",
-    "nexq",
+    "cuetrace",
     "Zed"
    ],
    "terms": [
@@ -33,7 +33,7 @@
    "name": "a repeat inside the keyterms keeps its first spelling",
    "keyterms": [
     "CueTrace",
-    "nexq",
+    "cuetrace",
     "Acme",
     "ACME"
    ],

@@ -117,4 +117,38 @@ describe("loading catalogs on demand", () => {
     await loadNamespaces(["common", "help"]);
     expect(loadedNamespaces()).toEqual(expect.arrayContaining(["common", "help"]));
   });
+
+  it("keeps the last language picked when the earlier choice still needs its catalog", async () => {
+    i18n.removeResourceBundle("fr", "common");
+    const changed = vi.fn();
+    i18n.on("languageChanged", changed);
+    try {
+      const first = setLanguage("fr");
+      const last = setLanguage("en");
+      await Promise.all([first, last]);
+      expect(i18n.language).toBe("en");
+      expect(document.documentElement.lang).toBe("en");
+      expect(changed).not.toHaveBeenCalledWith("fr");
+      expect(i18n.t("common:cancel")).toBe("Cancel");
+      await setLanguage("fr");
+      expect(i18n.t("common:cancel")).toBe("Annuler");
+    } finally {
+      i18n.off("languageChanged", changed);
+    }
+  });
+
+  it("loads and publishes one change for duplicate window and settings notifications", async () => {
+    i18n.removeResourceBundle("ja", "common");
+    const added = vi.spyOn(i18n, "addResourceBundle");
+    const changed = vi.fn();
+    i18n.on("languageChanged", changed);
+    try {
+      await Promise.all([setLanguage("ja"), loadNamespaces(["common"]), setLanguage("ja")]);
+      expect(added.mock.calls.filter(([lang, ns]) => lang === "ja" && ns === "common")).toHaveLength(1);
+      expect(changed.mock.calls).toEqual([["ja"]]);
+      expect(document.documentElement.lang).toBe("ja");
+    } finally {
+      i18n.off("languageChanged", changed);
+    }
+  });
 });

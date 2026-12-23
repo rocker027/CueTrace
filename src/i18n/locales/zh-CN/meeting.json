@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "返回",
+    "rename": "重命名会议",
+    "statistics": "会议统计",
+    "renameFailed": "无法重命名会议，请重试。",
     "saveTitle": "保存标题",
     "cancelEditing": "取消编辑",
     "segments_other": "{{count}} 段",

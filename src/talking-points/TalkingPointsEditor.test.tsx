@@ -21,6 +21,7 @@ const ipc = vi.hoisted(() => ({
 vi.mock("../lib/ipc", () => ipc);
 vi.mock("../lib/export", () => ({ saveExportFile: vi.fn(async () => true) }));
 
+import { useToastStore } from "../stores/toastStore";
 import { TalkingPointsEditor } from "./TalkingPointsEditor";
 import { TalkingPointsDialog } from "./TalkingPointsDialog";
 import { __resetTalkingPointsForTests, loadPrefs, useTalkingPointsStore } from "../stores/talkingPointsStore";
@@ -109,6 +110,27 @@ describe("reorder helpers", () => {
 });
 
 describe("the notes list", () => {
+  it("keeps Markdown available for retry when the clipboard refuses the note", async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied"));
+    useToastStore.setState({ toasts: [] });
+    try {
+      render(<TalkingPointsEditor workspaceId="w1" />);
+      const open = await screen.findByRole("button", { name: "More for this note" });
+      await user.click(open);
+      await user.click(screen.getByRole("menuitem", { name: "Copy Markdown" }));
+      expect(write).toHaveBeenCalledWith(expect.stringContaining("Welcome to the show"));
+      expect(useToastStore.getState().toasts.map((toast) => toast.type)).toEqual(["error"]);
+      await user.click(open);
+      await user.click(screen.getByRole("menuitem", { name: "Copy Markdown" }));
+      expect(write).toHaveBeenCalledTimes(2);
+      expect(saveCalls()).toBe(0);
+    } finally {
+      write.mockRestore();
+      useToastStore.setState({ toasts: [] });
+    }
+  });
+
   it("lists the notes with word counts and opens the first one", async () => {
     render(<TalkingPointsEditor workspaceId="w1" />);
     const list = await screen.findByRole("list", { name: "Notes" });

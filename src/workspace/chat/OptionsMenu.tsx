@@ -42,7 +42,7 @@ export function OptionsMenu({
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
-  const { setEl, size } = useMeasured<HTMLDivElement>(open ? excluded.length : null);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open ? excluded.length : null, box);
   const depth = chat?.depth ?? "balanced";
   const depths = depthOptions();
   const info = depths.find((d) => d.value === depth) ?? depths[1];
@@ -79,10 +79,7 @@ export function OptionsMenu({
       {open && pos && (
         <Portal>
           <div
-            ref={(el) => {
-              box.current = el;
-              setEl(el);
-            }}
+            ref={setEl}
             role="dialog"
             aria-label={t("options.name")}
             onKeyDown={(e) => {

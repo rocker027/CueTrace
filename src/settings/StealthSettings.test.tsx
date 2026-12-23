@@ -15,6 +15,12 @@ const NOTE = /can't read images/i;
 const WINDOWS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 const LINUX_UA = "Mozilla/5.0 (X11; Linux x86_64)";
 
+function shortcutLink(action: string, keys: string) {
+  const link = screen.getByRole("button", { name: `Change in Hotkeys · ${action}, currently ${keys}` });
+  expect(link.textContent).toBe("Change in Hotkeys");
+  return link;
+}
+
 beforeEach(() => {
   useConfigStore.setState({
     llmProvider: "claude_cli",
@@ -40,7 +46,7 @@ describe("StealthSettings shortcut link rows", () => {
     render(<StealthSettings />);
     expect(screen.queryByRole("button", { name: /^Change shortcut/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Change hotkey for/ })).toBeNull();
-    expect(screen.getAllByRole("button", { name: /in Hotkeys, currently/ })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: /^Change in Hotkeys · .+, currently .+$/ })).toHaveLength(3);
   });
 
   it("shows each key as it is now, and no note while the AI can read images", () => {
@@ -57,6 +63,7 @@ describe("StealthSettings shortcut link rows", () => {
     render(<StealthSettings />);
     act(() => useConfigStore.getState().setShortcut("capture", "CmdOrCtrl+Alt+K"));
     expect(screen.getByRole("img", { name: "Ctrl+Alt+K" })).toBeTruthy();
+    expect(shortcutLink("Capture screen into Ask", "Ctrl+Alt+K")).toBeEnabled();
     expect(screen.queryByRole("img", { name: "Ctrl+Shift+S" })).toBeNull();
   });
 
@@ -64,7 +71,7 @@ describe("StealthSettings shortcut link rows", () => {
     useConfigStore.setState({ assistShortcut: "" });
     render(<StealthSettings />);
     expect(screen.getByRole("img", { name: "Not set" }).textContent).toBe("Not set");
-    expect(screen.getByRole("button", { name: "Change Assist from any app in Hotkeys, currently Not set" })).toBeTruthy();
+    expect(shortcutLink("Assist from any app", "Not set")).toBeEnabled();
     expect(screen.getByRole("img", { name: "Ctrl+Shift+H" })).toBeTruthy();
   });
 
@@ -78,9 +85,9 @@ describe("StealthSettings shortcut link rows", () => {
     const requests: Array<[string, string | undefined]> = [];
     const stop = onOpenSettingsTab((tab, anchor) => requests.push([tab, anchor]));
     render(<StealthSettings />);
-    fireEvent.click(screen.getByRole("button", { name: /Change Hide from screen share in Hotkeys/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Change Assist from any app in Hotkeys/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Change Capture screen into Ask in Hotkeys/ }));
+    fireEvent.click(shortcutLink("Hide from screen share", "Ctrl+Shift+H"));
+    fireEvent.click(shortcutLink("Assist from any app", "Ctrl+Shift+Space"));
+    fireEvent.click(shortcutLink("Capture screen into Ask", "Ctrl+Shift+S"));
     stop();
     expect(requests).toEqual([
       ["hotkeys", hotkeyRowId("stealth")],

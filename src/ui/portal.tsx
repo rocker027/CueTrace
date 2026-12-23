@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -88,16 +88,30 @@ export function popOrigin(anchor: Anchor, pos: Pick<Placement, "left" | "placeme
 }
 
 /** Measure a floating element after it mounts, so it can be placed with its real size. */
-export function useMeasured<T extends HTMLElement>(dep: unknown) {
-  const [el, setEl] = useState<T | null>(null);
+export function useMeasured<T extends HTMLElement>(dep: unknown, ref?: React.MutableRefObject<T | null>) {
+  const [el, setElement] = useState<T | null>(null);
+  // A new callback on each render would detach and reattach the node during
+  // measurement, scheduling another update while the popup is being placed.
+  const setEl = useCallback((node: T | null) => {
+    if (ref) ref.current = node;
+    setElement(node);
+  }, [ref]);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     if (!el) return;
     // scrollHeight, not the drawn height: once placed with a max-height the box is drawn clipped,
     // and measuring that would keep it on a side that is too short for it.
-    const r = el.getBoundingClientRect();
-    const height = Math.max(r.height, el.scrollHeight);
-    setSize((s) => (s.width === r.width && s.height === height ? s : { width: r.width, height }));
+    const measure = () => {
+      // offset dimensions ignore the temporary scale during the entrance animation.
+      const width = el.offsetWidth;
+      const height = Math.max(el.offsetHeight, el.scrollHeight);
+      setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [el, dep]);
   return { setEl, size };
 }

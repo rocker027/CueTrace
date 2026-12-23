@@ -6,8 +6,7 @@ import i18n from "../i18n";
 export const WAVE_SINGLES = 60;
 export const AGG_PREFIX = "agg:";
 
-const monthKey = (iso: string) => {
-  const d = new Date(iso);
+const monthKey = (d: Date) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
@@ -17,19 +16,31 @@ const monthKey = (iso: string) => {
  * how many). Nothing is dropped, so a long history is still all there.
  */
 export function waveMeetings(meetings: MeetingSummary[], max = WAVE_SINGLES): WaveMeeting[] {
-  const byNew = [...meetings].sort((a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime());
-  const singles = byNew.slice(0, max);
-  const older = byNew.slice(max);
-  const out: WaveMeeting[] = singles.map((m) => ({ id: m.id, title: m.title, date: m.start_time, duration_seconds: m.duration_seconds }));
-  const groups = new Map<string, MeetingSummary[]>();
-  for (const m of older) groups.set(monthKey(m.start_time), [...(groups.get(monthKey(m.start_time)) ?? []), m]);
-  for (const [key, list] of groups) {
-    const oldest = list.reduce((a, b) => (new Date(a.start_time) < new Date(b.start_time) ? a : b));
-    const total = list.reduce((n, m) => n + (m.duration_seconds ?? 0), 0);
+  // Decode each timestamp once. The comparator may run many times per row.
+  const byNew = meetings.map((meeting) => {
+    const iso = meeting.start_time;
+    return { meeting, iso, date: new Date(iso) };
+  }).sort((a, b) => b.date.getTime() - a.date.getTime());
+  const out: WaveMeeting[] = byNew.slice(0, max).map(({ meeting: m, iso }) => ({
+    id: m.id, title: m.title, date: iso, duration_seconds: m.duration_seconds,
+  }));
+  const groups = new Map<string, { count: number; total: number; oldest: string }>();
+  for (const { meeting, iso, date } of byNew.slice(max)) {
+    const key = monthKey(date);
+    const group = groups.get(key);
+    if (group) {
+      group.count++;
+      group.total += meeting.duration_seconds ?? 0;
+      group.oldest = iso; // Newest first, so the last entry is the oldest.
+    } else {
+      groups.set(key, { count: 1, total: meeting.duration_seconds ?? 0, oldest: iso });
+    }
+  }
+  for (const [key, { count, total, oldest }] of groups) {
     out.push({
       id: `${AGG_PREFIX}${key}`,
-      title: i18n.t("workspace:wave.earlier", { count: list.length }),
-      date: oldest.start_time,
+      title: i18n.t("workspace:wave.earlier", { count }),
+      date: oldest,
       duration_seconds: total || null,
     });
   }

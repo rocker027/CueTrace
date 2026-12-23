@@ -209,6 +209,28 @@ function handler(cmd: string, args: Json, state: { store: Record<string, unknown
       return (args.key as string) in state.store;
     case "plugin:store|keys":
       return Object.keys(state.store);
+    // These commands return objects, even though their names end in "s".
+    // The generic list fallback otherwise leaves switches without a value.
+    case "get_notetaker_settings":
+      return {
+        enabled: false, scope: "meeting", provider: null, model: null, effort: null, update_mode: "automatic",
+        detail: "standard", language: "meeting", cap: 0, colors: true,
+      };
+    case "get_brief_settings":
+      return { provider: null, model: null, effort: null, cap: 0 };
+    case "cli_agent_status":
+      return { kind: args.kind, installed: false, binary_path: null, version: null, auth: null, npm_only: false, required_version: null };
+    case "get_rag_config":
+      return JSON.stringify({
+        enabled: false, embedding_model: "nomic-embed-text", ollama_url: "http://localhost:11434",
+        batch_size: 32, chunk_size: 512, chunk_overlap: 64, splitting_strategy: "recursive",
+        top_k: 5, search_mode: "hybrid", similarity_threshold: 0.3, semantic_weight: 0.7,
+        include_transcript: false, embedding_dimensions: 768,
+      });
+    case "get_rag_status":
+      return JSON.stringify({ total_files: 0, indexed_files: 0, total_chunks: 0, total_tokens: 0, last_indexed_at: null });
+    case "test_ollama_embedding_connection":
+      return JSON.stringify({ connected: false, models: [] });
     case "list_meetings":
       // &star=1: a fifth meeting that ended a moment ago, which is what makes the star card appear.
       return JSON.stringify(state.star ? [{ ...SWEEP_MEETINGS[3], id: "m5", title: "Standup", start_time: iso(10 * MIN), end_time: iso(30_000), duration_seconds: 570 }, ...SWEEP_MEETINGS] : SWEEP_MEETINGS);

@@ -12,6 +12,8 @@ export interface ModelPickerProps {
   onPick: (choice: ModelChoice) => void;
   /** Accessible name of the button and the list. */
   label: string;
+  /** Selection text when the trigger displays a value as well as naming its purpose. */
+  valueLabel?: string;
   /** The button's content; the composer shows the model, "retry" shows an action. */
   children: ReactNode;
   buttonClassName?: string;
@@ -25,7 +27,7 @@ export interface ModelPickerProps {
  * Any configured provider: subscriptions (Claude, Codex, Antigravity), cloud keys and local
  * servers, grouped, filterable, each saying what it can use. Our own listbox (no native select).
  */
-export function ModelPicker({ value, onPick, label, children, buttonClassName, onOpenSettings, disabled, showCapabilities = true }: ModelPickerProps) {
+export function ModelPicker({ value, onPick, label, valueLabel, children, buttonClassName, onOpenSettings, disabled, showCapabilities = true }: ModelPickerProps) {
   const t = useT("app");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -36,7 +38,7 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
   const filter = useRef<HTMLInputElement | null>(null);
   const uid = useId();
   const sections = useModelCatalog(open, value);
-  const { setEl, size } = useMeasured<HTMLDivElement>(open ? `${query}:${sections.length}` : null);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open ? `${query}:${sections.length}` : null, box);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -83,7 +85,7 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
   }, [rows.length, active]);
   useEffect(() => {
     if (open && activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
-  }, [open, activeId]);
+  }, [open, activeId, query]);
 
   const choose = (m: ModelChoice) => {
     onPick(m);
@@ -91,13 +93,14 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
   };
 
   const onKey = (e: KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
       close(true);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, rows.length - 1));
+      if (rows.length) setActive((a) => Math.min(a + 1, rows.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
@@ -111,7 +114,7 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
       e.preventDefault();
       if (rows[active]) choose(rows[active]);
     } else if (e.key === "Tab") {
-      close(false);
+      close(!e.defaultPrevented);
     }
   };
 
@@ -125,7 +128,8 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label}
+        aria-label={valueLabel ? `${label} · ${valueLabel}` : label}
+        aria-controls={open ? `${uid}-list` : undefined}
         onClick={() => (open ? close(false) : openList())}
         className={buttonClassName}
       >
@@ -134,10 +138,7 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
       {open && pos && (
         <Portal>
           <div
-            ref={(el) => {
-              box.current = el;
-              setEl(el);
-            }}
+            ref={setEl}
             style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 60, width: "min(22rem, calc(100vw - 16px))" }}
             className="ui-pop-in flex max-h-[min(26rem,70vh)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)]"
           >

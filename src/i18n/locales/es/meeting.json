@@ -44,6 +44,9 @@
   },
   "header": {
     "back": "Volver",
+    "rename": "Cambiar el nombre de la reunión",
+    "statistics": "Estadísticas de la reunión",
+    "renameFailed": "No se pudo cambiar el nombre de la reunión. Vuelve a intentarlo.",
     "saveTitle": "Guardar título",
     "cancelEditing": "Cancelar edición",
     "segments_one": "{{count}} segmento",

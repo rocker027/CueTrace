@@ -3,7 +3,7 @@ import { Copy, Download, Undo2 } from "lucide-react";
 import { EMPTY_ENTRY, useLiveNotesStore } from "../../stores/liveNotesStore";
 import { NotePage } from "../../live-notes/NotePage";
 import { docToMarkdown } from "../../live-notes/page";
-import { copyText } from "../../live-notes/clipboard";
+import { copyText } from "../../lib/clipboard";
 import { saveExportFile } from "../../lib/export";
 import { codedField } from "../../lib/codedText";
 import { aiSend, type PrivateSend } from "../../lib/privateSend";

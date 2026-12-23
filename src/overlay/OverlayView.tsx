@@ -97,7 +97,7 @@ let lastDockMeeting: string | null = null;
 let returnFocusToSettings = false;
 
 // ════════════════════════════════════════════════════════════════
-export function OverlayView() {
+export function OverlayView({ onSettingsIntent }: { onSettingsIntent?: () => void }) {
   const t = useT("overlay");
   const activeMeeting = useMeetingStore((s) => s.activeMeeting);
   const recordingEnabled = useConfigStore((s) => s.recordingEnabled);
@@ -348,6 +348,20 @@ export function OverlayView() {
   // (every one still reachable, with its key and state).
   const [headerRef, headerSize] = useElementSize<HTMLDivElement>();
   const compactHeader = headerSize.w > 0 && headerSize.w < COMPACT_HEADER_PX;
+  const narrowHeader = headerSize.w > 0 && headerSize.w < 550;
+  const tightTitle = headerSize.w > 0 && headerSize.w < (recordingEnabled ? 550 : 465);
+  const endControl = (
+    <Tooltip content={<ActionTip name={t("header.endMeeting")} help={t("header.help.end")} />}>
+    <button
+      onClick={handleEndMeeting}
+      className="ui-focus ml-1 flex min-h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-destructive/30 bg-background px-2.5 py-1 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 hover:border-destructive/60"
+      aria-label={t("header.endMeeting")}
+    >
+      <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+      {t("header.end")}
+    </button>
+    </Tooltip>
+  );
   const opacityPercent = Math.round(overlayOpacity * 100);
   const statsKey = useShortcutLabel("stats");
   const bookmarksKey = useShortcutLabel("bookmarks");
@@ -413,10 +427,11 @@ export function OverlayView() {
       reading: true,
       minH: 124,
       node: (
-        <div ref={assistantRef} className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
-          <QuestionPanel />
-          <div className="flex shrink-0 items-center gap-1 border-b border-border/20 pb-1.5">
-            <ModeButtons />
+        <div ref={assistantRef} className={`flex min-h-0 flex-1 flex-col ${shortAssistant ? "gap-1 p-1.5" : "gap-2 p-2.5"}`}>
+          {/* A long question or wrapped actions must never push the answer out of the dock. */}
+          <div className={`flex shrink-0 flex-col overflow-y-auto border-b border-border/20 ${shortAssistant ? "max-h-[46%] gap-1" : "max-h-[52%] gap-2 pb-1.5"}`}>
+            <QuestionPanel short={shortAssistant} />
+            <ModeButtons short={shortAssistant} />
           </div>
           <div className="flex min-h-0 flex-1 flex-col">
             <AIResponsePanel short={shortAssistant} />
@@ -427,7 +442,7 @@ export function OverlayView() {
     notes: { title: t("panels.notes"), reading: true, node: <NotesPanel /> },
     brief: { title: t("panels.brief"), reading: true, node: <BriefPanel /> },
     points: { title: t("panels.points"), reading: true, node: <PointsPanel /> },
-    radar: { title: t("panels.radar"), reading: true, node: <RadarPanel /> },
+    radar: { title: t("panels.radar"), reading: true, minH: 240, node: <RadarPanel /> },
     bookmarks: {
       title: t("panels.bookmarks"),
       node: (
@@ -460,13 +475,13 @@ export function OverlayView() {
       {/* ═══ HEADER ═══ */}
       <div
         ref={headerRef}
-        className="no-select flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 cursor-move"
+        className="no-select flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 cursor-move"
         data-tauri-drag-region
         style={{ borderBottom: "1px solid hsl(var(--border) / 0.12)" }}
       >
-        <div className="flex min-w-0 items-center gap-2.5" data-tauri-drag-region>
-          <GripHorizontal className="h-3 w-3 text-muted-foreground/40" />
-          <TruncatedText text={meetingTitle} className="text-xs font-semibold text-foreground/90 max-w-[160px]" />
+        <div className={`flex min-w-0 items-center gap-2 ${narrowHeader ? "w-full" : ""}`} data-tauri-drag-region>
+          <GripHorizontal className="h-3 w-3 shrink-0 text-muted-foreground" />
+          <TruncatedText text={meetingTitle} tip={tightTitle ? scenarioName : undefined} className={`min-w-0 text-xs font-semibold text-foreground ${narrowHeader ? "flex-1" : "max-w-[180px]"}`} />
           {recordingEnabled && (
             <div className="flex items-center gap-1.5 rounded-full bg-destructive/20 px-2.5 py-0.5 ring-1 ring-destructive/10" role="status" aria-label={t("header.recording")}>
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
@@ -478,28 +493,27 @@ export function OverlayView() {
           )}
           {/* Mode badge */}
           <span
-            className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded"
+            className="shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-meta font-semibold"
             style={{ color: audioMode === "online" ? "hsl(var(--primary-text))" : "hsl(var(--violet-text))", backgroundColor: MODE_COLORS[audioMode].bg }}
           >
             {audioMode === "online" ? t("header.online") : t("header.inPerson")}
           </span>
           {/* Scenario chip */}
-          <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded bg-white/5">
-            {scenarioName}
-          </span>
+          {!tightTitle && <TruncatedText text={scenarioName} className="min-w-0 max-w-[20vw] rounded bg-muted/50 px-1.5 py-0.5 text-meta text-muted-foreground" />}
           {meetingId && <MeetingWorkspaceChip meetingId={meetingId} />}
           <ElapsedClock />
+          {narrowHeader && endControl}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-1">
+        <div className={`flex flex-wrap items-center ${narrowHeader ? "w-full justify-between gap-0.5" : "justify-end gap-1"}`}>
           {/* Mute controls */}
           <Tooltip content={<ActionTip name={muteYouLabel} shortcut={muteKey} help={mutedYou ? t("header.help.unmuteYou") : t("header.help.muteYou")} />}>
           <button
             onClick={toggleMuteYou}
-            className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ${
+            className={`ui-focus rounded-lg p-2 transition-colors duration-150 cursor-pointer ${
               mutedYou
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
-                : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
+                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
             }`}
             aria-label={muteYouLabel}
             aria-pressed={mutedYou}
@@ -510,10 +524,10 @@ export function OverlayView() {
           <Tooltip content={<ActionTip name={muteThemLabel} help={mutedThem ? t("header.help.unmuteThem") : t("header.help.muteThem")} />}>
           <button
             onClick={toggleMuteThem}
-            className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ${
+            className={`ui-focus rounded-lg p-2 transition-colors duration-150 cursor-pointer ${
               mutedThem
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
-                : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
+                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
             }`}
             aria-label={muteThemLabel}
             aria-pressed={mutedThem}
@@ -541,7 +555,7 @@ export function OverlayView() {
                     {...props}
                     type="button"
                     aria-label={t("header.more")}
-                    className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ui-focus ${open ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"}`}
+                    className={`ui-focus rounded-lg p-2 transition-colors duration-150 cursor-pointer ${open ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}
                   >
                     <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -570,14 +584,14 @@ export function OverlayView() {
             tip={<ActionTip name={keepOnTop ? t("header.keepOnTop.onName") : t("header.keepOnTop.offName")} help={keepOnTop ? t("header.help.keepOnTopOn") : t("header.help.keepOnTopOff")} />}
           />
           {!compactHeader && <HeaderBtn icon={<Eye className="h-3.5 w-3.5" />} onClick={cycleOpacity} label={t("header.transparency.aria", { percent: opacityPercent })} tip={<ActionTip name={t("header.transparency.name", { percent: opacityPercent })} help={t("header.help.transparency")} />} />}
-          <HeaderBtn id="settings" icon={<Settings className="h-3.5 w-3.5" />} onClick={() => { returnFocusToSettings = true; setCurrentView("settings"); }} label={t("header.settings")} tip={<ActionTip name={t("header.settings")} help={t("header.help.settings")} />} />
+          <HeaderBtn id="settings" onIntent={onSettingsIntent} icon={<Settings className="h-3.5 w-3.5" />} onClick={() => { returnFocusToSettings = true; setCurrentView("settings"); }} label={t("header.settings")} tip={<ActionTip name={t("header.settings")} help={t("header.help.settings")} />} />
           <HeaderBtn icon={<Minus className="h-3.5 w-3.5" />} onClick={handleMinimizeToDashboard} label={minimizeLabel} tip={<ActionTip name={minimizeName} shortcut={backKeys} help={stealthHide ? t("header.help.minimizeStealth") : t("header.help.minimize")} />} />
 
           {/* Translation controls */}
           <Tooltip content={<ActionTip name={t("header.translate")} help={t("header.help.translate")} />}>
           <button
             onClick={() => setAutoTranslateActive(!autoTranslateActive)}
-            className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-all ${
+            className={`ui-focus flex min-h-7 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
               autoTranslateActive
                 ? "bg-primary/10 text-primary ring-1 ring-primary/20"
                 : "text-muted-foreground hover:bg-accent"
@@ -631,16 +645,7 @@ export function OverlayView() {
             </>
           )}
 
-          <Tooltip content={<ActionTip name={t("header.endMeeting")} help={t("header.help.end")} />}>
-          <button
-            onClick={handleEndMeeting}
-            className="ml-1.5 flex items-center gap-1.5 rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-1.5 text-xs font-semibold text-destructive transition-all duration-150 hover:bg-destructive/20 hover:border-destructive/30 hover:shadow-sm hover:shadow-destructive/10 cursor-pointer"
-            aria-label={t("header.endMeeting")}
-          >
-            <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-            {t("header.end")}
-          </button>
-          </Tooltip>
+          {!narrowHeader && endControl}
         </div>
       </div>
 
@@ -663,7 +668,7 @@ export function OverlayView() {
       <BookmarkToast />
 
       {/* ═══ FOOTER: Service Status ═══ */}
-      <div className="border-t border-border/20">
+      <div className="rounded-b-xl border-t border-border/30 bg-background/40">
         <ServiceStatusBar compact />
       </div>
     </div>
@@ -685,17 +690,19 @@ function ElapsedClock() {
 
 // ── Header Button ──
 // `label` is the accessible name; `tip` is the hover help (name, key, what it does).
-function HeaderBtn({ icon, active, onClick, label, tip, id }: { icon: React.ReactNode; active?: boolean; onClick: () => void; label: string; tip: React.ReactNode; id?: string }) {
+function HeaderBtn({ icon, active, onClick, label, tip, id, onIntent }: { icon: React.ReactNode; active?: boolean; onClick: () => void; label: string; tip: React.ReactNode; id?: string; onIntent?: () => void }) {
   return (
     <Tooltip content={tip}>
       <button
         onClick={onClick}
-        className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ui-focus ${
-          active ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
+        className={`ui-focus rounded-lg p-2 transition-colors duration-150 cursor-pointer ${
+          active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
         }`}
         aria-label={label}
         aria-pressed={active}
         data-header-btn={id}
+        onPointerEnter={onIntent}
+        onFocus={onIntent}
       >
         {icon}
       </button>

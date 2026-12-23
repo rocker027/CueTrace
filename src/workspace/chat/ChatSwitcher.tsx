@@ -49,7 +49,7 @@ export function ChatSwitcher({
   const search = useRef<HTMLInputElement | null>(null);
   const uid = useId();
   const shown = useMemo(() => filterChats(chats, query), [chats, query]);
-  const { setEl, size } = useMeasured<HTMLDivElement>(open ? shown.length : null);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open ? shown.length : null, box);
 
   const close = useCallback((restore: boolean) => {
     setOpen(false);
@@ -106,7 +106,7 @@ export function ChatSwitcher({
           {chat ? (
             <InlineEdit
               value={chat.title || t("switcher.newChat")}
-              label={t("switcher.chatName")}
+              label={chat.title || t("switcher.newChat")}
               onCommit={(text) => void store.getState().renameChat(chat.id, text)}
               className="ui-section"
             />
@@ -141,10 +141,7 @@ export function ChatSwitcher({
       {open && pos && (
         <Portal>
           <div
-            ref={(el) => {
-              box.current = el;
-              setEl(el);
-            }}
+            ref={setEl}
             role="dialog"
             aria-label={t("switcher.chats")}
             onKeyDown={(e) => {

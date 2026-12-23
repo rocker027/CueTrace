@@ -31,6 +31,7 @@ export function ModelField({ value, onChange, label }: { value: ModelValue; onCh
   const current = value.provider ? { provider: value.provider, model: value.model ?? "" } : null;
   const sections = useModelCatalog(true, current);
   const automatic = useAutomaticModel(value.provider).model;
+  const valueLabel = describeModel(value, automatic);
   const efforts = useMemo(() => {
     const m = sections.flatMap((s) => s.models).find((x) => current && x.provider === current.provider && x.model === current.model);
     return m?.efforts ?? [];
@@ -41,11 +42,12 @@ export function ModelField({ value, onChange, label }: { value: ModelValue; onCh
       <ModelPicker
         value={current}
         label={fieldLabel}
+        valueLabel={valueLabel}
         showCapabilities={false}
         onPick={(c) => onChange({ provider: c.provider, model: c.model || null, effort: null })}
         buttonClassName="ui-field ui-body inline-flex h-8 w-full items-center justify-between gap-2 rounded-lg px-3 text-left outline-none ui-focus"
       >
-        <TruncatedText text={describeModel(value, automatic)} className="min-w-0" />
+        <TruncatedText text={valueLabel} className="min-w-0" />
         <PickerCaret />
       </ModelPicker>
       {value.provider && (

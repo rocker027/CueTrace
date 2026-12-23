@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { MeetingSummary, WorkspaceSummary } from "../lib/types";
 import { groupMeetingsByDate } from "../workspace/meetingGroups";
 import { MeetingCard } from "./MeetingCard";
@@ -43,6 +44,7 @@ export function RecentMeetings({
   onRecognizePeople,
 }: RecentMeetingsProps) {
   const t = useT("launcher");
+  const byId = useMemo(() => workspaces && new Map(workspaces.map((w) => [w.id, w])), [workspaces]);
   if (meetings.length === 0) {
     return (
       <div className="px-3 py-8 text-center">
@@ -84,7 +86,7 @@ export function RecentMeetings({
                 onSummarize={onSummarize}
                 onSuggestMemory={onSuggestMemory}
                 onRecognizePeople={onRecognizePeople}
-                workspace={workspaces ? (isUnfiledHome(meeting.workspace_id) ? NOT_FILED : workspaces.find((w) => w.id === (meeting.workspace_id ?? "general"))) : undefined}
+                workspace={byId ? (isUnfiledHome(meeting.workspace_id) ? NOT_FILED : byId.get(meeting.workspace_id ?? "general")) : undefined}
               />
             ))}
           </div>

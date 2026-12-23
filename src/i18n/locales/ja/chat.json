@@ -158,7 +158,6 @@
   },
   "switcher": {
     "newChat": "新しいチャット",
-    "chatName": "チャット名",
     "chats": "チャット",
     "chatsWithCount": "チャット（{{total}}）",
     "search": "チャットを検索",
@@ -181,7 +180,6 @@
     "copyFailed": "コピーできませんでした。テキストを選択して、手動でコピーしてください。",
     "copy": "コピー",
     "copied": "コピーしました",
-    "askAgain": "別のモデルでもう一度質問",
     "askAnother": "別のモデルに質問",
     "saveToLibrary": "ライブラリに保存",
     "addToInstructions": "指示に追加"

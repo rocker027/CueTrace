@@ -122,6 +122,7 @@
         "ask": "Perguntar. Pesquisa nos seus documentos os trechos que mais combinam e depois faz a IA responder com base neles. Nada deste teste é salvo."
       },
       "errorTitle": "Erro",
+      "incomplete": "A resposta pode estar incompleta. Pergunte novamente.",
       "emptyHint": "Faça uma pergunta para pesquisar seus documentos e receber uma resposta da IA",
       "searchingKnowledgeBase": "Pesquisando na base de conhecimento…",
       "aiAnswer": "Resposta da IA",

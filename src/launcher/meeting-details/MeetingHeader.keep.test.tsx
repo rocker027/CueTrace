@@ -19,6 +19,7 @@ vi.mock("../../memory/SuggestFromMeeting", () => ({
 }));
 
 import { MeetingHeader } from "./MeetingHeader";
+import { renameMeeting } from "../../lib/ipc";
 import { useToastStore } from "../../stores/toastStore";
 import { keepTooltip } from "../../lib/retentionConfig";
 import type { Meeting } from "../../lib/types";
@@ -43,6 +44,53 @@ beforeEach(() => {
   setMeetingKeep.mockReset();
 });
 afterEach(cleanup);
+
+describe("meeting title and details", () => {
+  it("opens statistics on demand, then restores focus without starting a rename", async () => {
+    const user = userEvent.setup();
+    render(<MeetingHeader meeting={meeting} stats={stats} onBack={() => {}} onTitleChanged={() => {}} />);
+    const info = screen.getByRole("button", { name: /Meeting statistics/ });
+    await user.click(info);
+    expect(screen.getByRole("dialog", { name: "Meeting statistics" })).toHaveTextContent("30m");
+    await user.keyboard("{Escape}");
+    expect(info).toHaveFocus();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("never saves on an IME confirmation or when Cancel takes focus from the title", async () => {
+    const user = userEvent.setup();
+    vi.mocked(renameMeeting).mockClear();
+    const changed = vi.fn();
+    render(<MeetingHeader meeting={meeting} stats={stats} onBack={() => {}} onTitleChanged={changed} />);
+    const title = () => screen.getByRole("button", { name: /Standup.*Rename/ });
+    title().focus();
+    await user.keyboard("{Enter}");
+    const field = screen.getByRole("textbox", { name: "Rename meeting" });
+    await user.type(field, " second draft");
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    expect(field).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
+    expect(title()).toHaveFocus();
+    expect(renameMeeting).not.toHaveBeenCalled();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it("keeps the draft and explains a failed save", async () => {
+    const user = userEvent.setup();
+    vi.mocked(renameMeeting).mockRejectedValueOnce(new Error("busy"));
+    const changed = vi.fn();
+    render(<MeetingHeader meeting={meeting} stats={stats} onBack={() => {}} onTitleChanged={changed} />);
+    await user.click(screen.getByRole("button", { name: /Standup.*Rename/ }));
+    const field = screen.getByRole("textbox");
+    await user.clear(field);
+    await user.type(field, "Draft{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/rename/i);
+    expect(screen.getByRole("textbox")).toHaveValue("Draft");
+    expect(changed).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
 
 describe("the Keep pin", () => {
   it("says what it does in the app's tooltip, reachable by keyboard, not a native title", async () => {

@@ -12,7 +12,7 @@
     },
     "reset": {
       "all": "全部重置",
-      "allAria": "把所有快速鍵重置為預設值",
+      "allAria": "全部重置，將所有快速鍵還原為預設值",
       "allHelp": "把每個快速鍵恢復為原來的按鍵。把按鍵還給其他應用的開關保持不變。",
       "row": "把{{action}}重置為 {{keys}}"
     },
@@ -64,7 +64,7 @@
     "lockedAria": "{{action}}：{{keys}}，固定",
     "link": {
       "change": "在快速鍵中更改",
-      "aria": "在快速鍵中更改{{action}}，當前為 {{keys}}",
+      "aria": "在快速鍵中更改「{{action}}」，目前為 {{keys}}",
       "stealthLabel": "共用螢幕時隱藏的快速鍵"
     },
     "capture": {
@@ -718,6 +718,7 @@
     }
   },
   "nav": {
+    "find": "搜尋設定",
     "title": "設定",
     "navLabel": "設定導覽",
     "back": "返回",
@@ -755,7 +756,7 @@
       "about": "關於"
     },
     "intros": {
-      "meeting_audio": "選擇 CueTrace 在通話兩方各聽什麼。",
+      "meeting_audio": "分別設定你和對方的音訊來源、轉錄語言與語音辨識引擎。",
       "vocabulary": "讓 CueTrace 學會你的會議中使用的名稱和術語。",
       "calendar": "新增日曆連結，顯示你即將進行的會議。",
       "speakers": "區分不同的聲音，並管理 CueTrace 記住的人員。",

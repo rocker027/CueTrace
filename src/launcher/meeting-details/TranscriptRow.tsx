@@ -40,6 +40,7 @@ export interface TranscriptRowProps {
   matchOffsets?: number[];
   searchQuery: string;
   isSearchMatch: boolean;
+  activeMatchOffset?: number;
   timestampLabel: string;
   speakerLabel: string;
   speakerColorClass: string;
@@ -78,6 +79,7 @@ function TranscriptRowImpl({
   matchOffsets,
   searchQuery,
   isSearchMatch,
+  activeMatchOffset,
   timestampLabel,
   speakerLabel,
   speakerColorClass,
@@ -110,7 +112,10 @@ function TranscriptRowImpl({
 
   const isMismatched = !!(translation && currentTargetLang && translation.target_lang !== currentTargetLang);
 
+  // Leave enough contrast for the selected and playing row backgrounds.
+  const textContrast = isSelected || isActive || isSearchMatch ? 5.6 : 4.9;
   const showingOriginal = !!editing?.showOriginal;
+  const canTranslate = !isTranslating && !translation && onTranslate && segment.id && currentTargetLang;
   // Lines taken out of the transcript fold into one quiet line that brings them back.
   if (editing && segment.removed && !showingOriginal) {
     const n = segment.mergedCount;
@@ -148,9 +153,10 @@ function TranscriptRowImpl({
       data-segment-id={segment.id}
       tabIndex={-1}
       data-active={isActive || undefined}
+      data-selected={isSelected || undefined}
       onClick={() => onSeek(segment.id)}
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, index) : undefined}
-      className={`group relative flex items-start gap-3 rounded-lg px-3 py-2 cursor-pointer transition-all duration-100 border-l-2 ${
+      className={`group relative flex items-start gap-2.5 rounded-lg px-2 py-1.5 cursor-pointer transition-colors duration-100 border-l-2 ${
         isActive
           ? "border-l-indigo-400 bg-indigo-500/[0.08]"
           : segment.speaker === "User" ? "border-l-speaker-user/20" : "border-l-speaker-interviewer/20"
@@ -183,12 +189,13 @@ function TranscriptRowImpl({
           label={speakerLabel}
           colorClass={speakerColorClass}
           colorHex={speakerColorHex}
+          contrast={textContrast}
           onRename={onRenameSpeaker}
         />
       ) : (
         <span
-          className={`shrink-0 pt-0.5 text-xs font-bold ${speakerColorClass}`}
-          style={speakerColorHex ? { color: readableOn(speakerColorHex, mode) } : undefined}
+          className={`max-w-[22%] shrink-0 break-words pt-0.5 text-xs font-bold [overflow-wrap:anywhere] ${speakerColorClass}`}
+          style={speakerColorHex ? { color: readableOn(speakerColorHex, mode, textContrast) } : undefined}
         >
           {speakerLabel}
         </span>
@@ -210,14 +217,14 @@ function TranscriptRowImpl({
         ) : (
           <>
             <span
-              className="leading-relaxed"
+              className="leading-relaxed [overflow-wrap:anywhere]"
               style={{
                 fontSize: `${transcriptFontSize}px`,
                 color: isSelected ? undefined : readingTextColor(transcriptTextColor),
               }}
             >
               {matchOffsets ? (
-                highlightText(shownText, searchQuery, matchOffsets, isSearchMatch)
+                highlightText(shownText, searchQuery, matchOffsets, activeMatchOffset)
               ) : segment.edited && !showingOriginal ? (
                 <EditedWords original={segment.originalText} text={segment.text} />
               ) : (
@@ -240,8 +247,8 @@ function TranscriptRowImpl({
             <span className="text-muted-foreground/40 animate-pulse">{t("row.translating")}</span>
           </div>
         ) : translation && translationDisplayMode === "inline" ? (
-          <div className="mt-1 flex items-baseline gap-1.5 leading-[1.5]">
-            <span style={{ fontSize: `${translationFontSize}px`, color: readableOn(translationTextColor, mode) }}>
+          <div className="mt-1 flex items-baseline gap-1.5 leading-[1.5] [overflow-wrap:anywhere]">
+            <span style={{ fontSize: `${translationFontSize}px`, color: readableOn(translationTextColor, mode, textContrast) }}>
               {translation.translated_text}
             </span>
             <span className={`shrink-0 rounded px-1 py-px text-[9px] font-bold tracking-wide ${
@@ -264,14 +271,6 @@ function TranscriptRowImpl({
               </ActionTip>
             )}
           </div>
-        ) : !translation && onTranslate && segment.id && currentTargetLang ? (
-          <button
-            onClick={(e) => { e.stopPropagation(); onTranslate(segment.id, segment.text); }}
-            className="mt-1 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-muted-foreground/50 border border-dashed border-border/20 hover:text-primary/70 hover:border-primary/20 hover:bg-primary/[0.03] opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
-          >
-            <Globe className="h-2.5 w-2.5" />
-            {t("row.translateTo", { lang: currentTargetLang.toUpperCase() })}
-          </button>
         ) : null}
 
         {/* Bookmark note — quote-style, proportional to transcript text */}
@@ -288,8 +287,17 @@ function TranscriptRowImpl({
       </div>
 
       {/* Hover actions: edit, hide, restore, bookmark: at the right edge on hover or keyboard focus */}
-      {(canBookmark || (editing && !editingText)) && (
-        <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+      {(canTranslate || canBookmark || (editing && !editingText)) && (
+        <div className="flex shrink-0 items-center gap-0.5 rounded-lg opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+          {canTranslate && (
+            <RowAction
+              label={t("row.translateTo", { lang: currentTargetLang.toUpperCase() })}
+              help={t("help.translate")}
+              onClick={() => onTranslate(segment.id, segment.text)}
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+            </RowAction>
+          )}
           {editing && !editingText && !showingOriginal && (
             <>
               {startEditing && (
@@ -314,7 +322,7 @@ function TranscriptRowImpl({
             >
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleBookmark(segment.id); }}
-                className="rounded p-0.5 hover:bg-accent/50 transition-colors cursor-pointer"
+                className="ui-focus grid h-6 w-6 place-items-center rounded hover:bg-accent/50 transition-colors cursor-pointer"
                 aria-label={isBookmarked ? t("row.bookmarkRemove") : t("row.bookmarkAdd")}
               >
                 <BookmarkIcon className={`h-3 w-3 ${isBookmarked ? "fill-primary text-primary" : "text-muted-foreground/40"}`} />
@@ -351,7 +359,7 @@ function RowAction({ label, help, onClick, children }: { label: string; help: st
           e.stopPropagation();
           onClick();
         }}
-        className="ui-focus ui-r-md rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="ui-focus ui-r-md grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         {children}
       </button>
@@ -460,6 +468,7 @@ function LineEditor({
         onBlur={() => finish(true)}
         onKeyDown={(e) => {
           e.stopPropagation();
+          if (e.nativeEvent.isComposing) return;
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             finish(true);
@@ -485,12 +494,14 @@ function SpeakerNameEditor({
   label,
   colorClass,
   colorHex,
+  contrast,
   onRename,
 }: {
   speakerKey: string;
   label: string;
   colorClass: string;
   colorHex?: string;
+  contrast: number;
   onRename: (speakerKey: string, name: string) => void;
 }) {
   const t = useT("meetingTranscript");
@@ -499,9 +510,15 @@ function SpeakerNameEditor({
   const [value, setValue] = useState(label);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const cancelledRef = useRef(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
 
   useEffect(() => {
     if (editing) inputRef.current?.select();
+    else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      opener.current?.focus();
+    }
   }, [editing]);
 
   const commit = () => {
@@ -522,6 +539,10 @@ function SpeakerNameEditor({
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+          e.preventDefault();
+          e.stopPropagation();
+          restoreFocus.current = true;
           if (e.key === "Enter") commit();
           if (e.key === "Escape") {
             cancelledRef.current = true;
@@ -529,7 +550,7 @@ function SpeakerNameEditor({
           }
         }}
         className="shrink-0 w-24 rounded bg-foreground/5 border border-input px-1 py-0 text-xs font-bold outline-none focus:border-ring"
-        style={colorHex ? { color: readableOn(colorHex, mode) } : undefined}
+        style={colorHex ? { color: readableOn(colorHex, mode, contrast) } : undefined}
       />
     );
   }
@@ -537,6 +558,7 @@ function SpeakerNameEditor({
   return (
     <ActionTip name={t("row.renameSpeaker")} effect={t("help.renameSpeaker")}>
       <button
+        ref={opener}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
@@ -544,8 +566,8 @@ function SpeakerNameEditor({
           setValue(label);
           setEditing(true);
         }}
-        className={`shrink-0 pt-0.5 text-xs font-bold cursor-text decoration-dotted underline-offset-2 hover:underline ${colorClass}`}
-        style={colorHex ? { color: readableOn(colorHex, mode) } : undefined}
+        className={`ui-focus max-w-[22%] shrink-0 rounded pt-0.5 text-left text-xs font-bold [overflow-wrap:anywhere] cursor-text decoration-dotted underline-offset-2 hover:underline ${colorClass}`}
+        style={colorHex ? { color: readableOn(colorHex, mode, contrast) } : undefined}
       >
         {label}
       </button>
@@ -627,20 +649,19 @@ function HoverTranslationTooltip({
 
 // ── Text highlighting ──
 
-function highlightText(text: string, query: string, offsets: number[], isActive: boolean): React.ReactNode {
+function highlightText(text: string, query: string, offsets: number[], activeOffset?: number): React.ReactNode {
   if (!query || offsets.length === 0) return text;
-  const needle = query.toLowerCase();
   const parts: React.ReactNode[] = [];
   let lastEnd = 0;
-  const sorted = [...offsets].sort((a, b) => a - b);
-  for (const offset of sorted) {
+  for (const offset of offsets) {
+    const current = activeOffset === offset;
     if (offset > lastEnd) parts.push(text.slice(lastEnd, offset));
     parts.push(
-      <mark key={offset} className={`rounded px-0.5 ${isActive ? "bg-highlight/40 text-highlight" : "bg-highlight/20 text-highlight/70"}`}>
-        {text.slice(offset, offset + needle.length)}
+      <mark key={offset} aria-current={current || undefined} className={`rounded-sm text-foreground ${current ? "bg-highlight/40 underline decoration-2 underline-offset-2" : "bg-highlight/20"}`}>
+        {text.slice(offset, offset + query.length)}
       </mark>
     );
-    lastEnd = offset + needle.length;
+    lastEnd = offset + query.length;
   }
   if (lastEnd < text.length) parts.push(text.slice(lastEnd));
   return <>{parts}</>;

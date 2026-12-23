@@ -12,7 +12,7 @@
     },
     "reset": {
       "all": "Tout réinitialiser",
-      "allAria": "Réinitialiser tous les raccourcis à leurs valeurs par défaut",
+      "allAria": "Tout réinitialiser · Raccourcis clavier par défaut",
       "allHelp": "Remet chaque raccourci sur sa touche d'origine. Les interrupteurs qui rendent une touche aux autres applications ne changent pas.",
       "row": "Réinitialiser {{action}} sur {{keys}}"
     },
@@ -66,7 +66,7 @@
     "lockedAria": "{{action}} : {{keys}}, fixe",
     "link": {
       "change": "Modifier dans Raccourcis clavier",
-      "aria": "Modifier {{action}} dans Raccourcis clavier, actuellement {{keys}}",
+      "aria": "Modifier dans Raccourcis clavier · {{action}}, actuellement {{keys}}",
       "stealthLabel": "Raccourci pour masquer lors du partage d'écran"
     },
     "capture": {
@@ -720,6 +720,7 @@
     }
   },
   "nav": {
+    "find": "Rechercher un réglage",
     "title": "Paramètres",
     "navLabel": "Navigation des paramètres",
     "back": "Retour",

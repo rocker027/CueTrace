@@ -68,7 +68,7 @@ interface RagState {
   saveRagConfig: (config: RagConfig) => Promise<void>;
   saveRagConfigWithStaleCheck: (config: RagConfig, prevConfig: RagConfig) => Promise<void>;
   refreshIndexStatus: () => Promise<void>;
-  checkOllamaStatus: () => Promise<void>;
+  checkOllamaStatus: (source?: "manual" | "background") => Promise<void>;
   rebuildIndex: () => Promise<void>;
   clearIndex: () => Promise<void>;
   pullModel: (model: string) => Promise<void>;
@@ -83,7 +83,10 @@ interface RagState {
   autoRemoveFileIndex: (resourceId: string) => Promise<void>;
 }
 
-export const useRagStore = create<RagState>((set) => ({
+// Closing and reopening Test Search must invalidate any delayed results from the previous view.
+let testSearchRevision = 0;
+
+export const useRagStore = create<RagState>((set, get) => ({
   ragConfig: null,
   indexStatus: null,
   ollamaStatus: null,
@@ -156,11 +159,13 @@ export const useRagStore = create<RagState>((set) => ({
     }
   },
 
-  checkOllamaStatus: async () => {
+  checkOllamaStatus: async (source = "manual") => {
+    if (source === "background" && get().isCheckingConnection) return;
     set({ isCheckingConnection: true });
     try {
       const status = await testOllamaEmbeddingConnection();
       set({ ollamaStatus: status, error: null, isCheckingConnection: false });
+      if (source === "background") return;
       if (status.connected) {
         showToast(i18n.t("app:rag.ollamaConnected", { count: status.models.length }), "success");
       } else {
@@ -172,7 +177,7 @@ export const useRagStore = create<RagState>((set) => ({
         error: e instanceof Error ? e.message : String(e),
         isCheckingConnection: false,
       });
-      showToast(i18n.t("app:rag.ollamaConnectFailed"), "error");
+      if (source === "manual") showToast(i18n.t("app:rag.ollamaConnectFailed"), "error");
     }
   },
 
@@ -232,13 +237,16 @@ export const useRagStore = create<RagState>((set) => ({
   },
 
   testSearch: async (query: string) => {
+    const revision = ++testSearchRevision;
     try {
       const start = performance.now();
       set({ isSearching: true, error: null, testSearchResults: [], searchLatencyMs: null });
       const results = await ipcTestRagSearch(query);
+      if (revision !== testSearchRevision) return;
       const latency = Math.round(performance.now() - start);
       set({ testSearchResults: results, isSearching: false, searchLatencyMs: latency });
     } catch (e) {
+      if (revision !== testSearchRevision) return;
       console.error("[ragStore] Failed to test search:", e);
       set({
         isSearching: false,
@@ -259,12 +267,10 @@ export const useRagStore = create<RagState>((set) => ({
     }
   },
 
-  resetTestSearch: () => set({
-    testSearchResults: [],
-    error: null,
-    isSearching: false,
-    searchLatencyMs: null,
-  }),
+  resetTestSearch: () => {
+    testSearchRevision++;
+    set({ testSearchResults: [], error: null, isSearching: false, searchLatencyMs: null });
+  },
 
   // Auto-index a single newly-added file in the background (non-blocking for the user)
   autoIndexFile: async (resourceId: string) => {

@@ -4,6 +4,7 @@ import type { ActionItemsExtractionState } from "../../hooks/useActionItemsExtra
 import { updateActionItem, deleteActionItem, saveMeetingActionItems } from "../../lib/ipc";
 import { useStreamStore } from "../../stores/streamStore";
 import { useConfigStore } from "../../stores/configStore";
+import { copyText } from "../../lib/clipboard";
 import { showToast } from "../../stores/toastStore";
 import { useAudioPlayerStore } from "../../stores/audioPlayerStore";
 import { formatTimestamp } from "../../lib/utils";
@@ -344,8 +345,7 @@ export function ActionItemsTab({
       (item, i) => `${item.completed ? "[x]" : "[ ]"} ${i + 1}. ${item.text}`
     );
     const text = `${i18n.t("meeting:actions.exportHeading", { title: meeting.title })}\n\n${lines.join("\n")}`;
-    navigator.clipboard.writeText(text);
-    showToast(i18n.t("meeting:actions.copiedToast"), "success");
+    void copyText(text, i18n.t("meeting:actions.copiedToast"));
   }, [items, meeting.title]);
 
   // Re-extract

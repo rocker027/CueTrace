@@ -177,7 +177,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
         </p>
       )}
 
-      <div className={`space-y-5 transition-opacity duration-200 ${gated ? "opacity-60" : ""}`} aria-describedby={gated ? gatingId : undefined}>
+      <div role="group" className="space-y-5" aria-describedby={gated ? gatingId : undefined}>
         {!compact && (
           <p className="text-xs leading-relaxed text-muted-foreground">
             {t("intro")}
@@ -206,7 +206,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
             </p>
           )}
           {config.notes_folders.length === 0 ? (
-            <p className="text-xs text-muted-foreground/80">{t("notes.empty")}</p>
+            <p className="text-xs text-muted-foreground">{t("notes.empty")}</p>
           ) : (
             <div className="space-y-2">
               {config.notes_folders.map((f) => (
@@ -234,7 +234,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
             </Tooltip>
           </GroupHeader>
           {config.mcp_servers.length === 0 ? (
-            <p className="text-xs text-muted-foreground/80">{t("tools.empty")}</p>
+            <p className="text-xs text-muted-foreground">{t("tools.empty")}</p>
           ) : (
             <div className="space-y-2">
               {config.mcp_servers.map((s) => (

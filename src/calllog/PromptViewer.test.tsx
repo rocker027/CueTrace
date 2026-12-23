@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LogEntry } from "../lib/types";
+import { useToastStore } from "../stores/toastStore";
 import { PromptViewer } from "./PromptViewer";
 
 function entry(over: Partial<LogEntry> = {}): LogEntry {
@@ -43,7 +45,43 @@ function entry(over: Partial<LogEntry> = {}): LogEntry {
   };
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  useToastStore.setState({ toasts: [] });
+});
+
+describe("prompt section controls", () => {
+  it("keeps copy and expansion independent for both prompts and retrieved chunks", async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, "writeText");
+    const { container } = render(<PromptViewer entry={entry({
+      includeRag: true,
+      ragChunks: [{ source: "budget", chunk_index: 1, text: "A new plan", normalized_score: 0.95, raw_score: 1 }],
+    })} />);
+    expect(container.querySelector("button button, button [role=button]")).toBeNull();
+    const toggle = screen.getByRole("button", { name: /RAG CHUNKS/i, expanded: false });
+    const copy = screen.getByRole("button", { name: /Copy section.*RAG CHUNKS/i });
+    expect(copy.tagName).toBe("BUTTON");
+    expect(toggle.parentElement).toContainElement(copy);
+    toggle.focus();
+    await user.tab();
+    expect(copy).toHaveFocus();
+    await user.keyboard(" ");
+    expect(write).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("A new plan"));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Structured" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Raw" }));
+    const raw = screen.getByRole("button", { name: /Copy section.*System Message/ });
+    write.mockRejectedValueOnce(new Error("denied"));
+    await user.click(raw);
+    expect(useToastStore.getState().toasts.map((toast) => toast.type)).toEqual(["error"]);
+    expect(write).toHaveBeenLastCalledWith("s".repeat(4000));
+  });
+});
 
 describe("PromptViewer token row", () => {
   it("separates a session's one-time prompt from this request and shows the actual usage", () => {

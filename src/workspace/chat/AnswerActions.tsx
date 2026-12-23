@@ -77,7 +77,7 @@ export function AnswerActions({
           <span className="inline-flex">
             <ModelPicker
               value={current}
-              label={t("answer.askAgain")}
+              label={t("answer.askAnother")}
               onPick={onRetryWith}
               onOpenSettings={onOpenSettings}
               disabled={busy}

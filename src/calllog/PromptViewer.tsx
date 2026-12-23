@@ -1,5 +1,5 @@
-import { useState, useCallback, useMemo } from "react";
-import { showToast } from "../stores/toastStore";
+import { useState, useMemo } from "react";
+import { useCopyFeedback } from "../hooks/useCopyFeedback";
 import i18n, { useFormat, useLanguage, useT } from "../i18n";
 import { Tooltip } from "../ui";
 import { formatActualUsage } from "./stats";
@@ -46,20 +46,22 @@ export function PromptViewer({ entry }: PromptViewerProps) {
       <div className="flex items-center gap-1 px-3 py-2 border-b border-border/20">
         <button
           onClick={() => setViewMode("structured")}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+          aria-pressed={viewMode === "structured"}
+          className={`ui-focus min-h-7 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
             viewMode === "structured"
               ? "bg-primary/10 text-primary"
-              : "text-muted-foreground/50 hover:bg-accent/50 hover:text-foreground"
+              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
           }`}
         >
           {t("prompt.view.structured")}
         </button>
         <button
           onClick={() => setViewMode("raw")}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+          aria-pressed={viewMode === "raw"}
+          className={`ui-focus min-h-7 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
             viewMode === "raw"
               ? "bg-primary/10 text-primary"
-              : "text-muted-foreground/50 hover:bg-accent/50 hover:text-foreground"
+              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
           }`}
         >
           {t("prompt.view.raw")}
@@ -67,7 +69,7 @@ export function PromptViewer({ entry }: PromptViewerProps) {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {viewMode === "structured" ? (
           <StructuredView entry={entry} />
         ) : (
@@ -103,7 +105,7 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
   if (entry.sessionKey) {
     return (
       <div
-        className="space-y-0.5 px-3 py-1.5 border-b border-border/20 text-meta text-muted-foreground/60"
+        className="space-y-0.5 px-3 py-1.5 border-b border-border/20 text-meta text-muted-foreground"
         data-testid="token-budget"
       >
         <div>
@@ -132,7 +134,7 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
   ].filter((i) => i.tokens > 0);
 
   return (
-    <div className="space-y-0.5 px-3 py-1.5 border-b border-border/20 text-meta text-muted-foreground/60" data-testid="token-budget">
+    <div className="space-y-0.5 px-3 py-1.5 border-b border-border/20 text-meta text-muted-foreground" data-testid="token-budget">
       <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
         <span className="font-medium">{t("prompt.budget.tokens")}</span>
         {items.map((item, i) => (
@@ -181,31 +183,34 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
 
   return (
     <div className="border-b border-border/20">
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/20 transition-colors"
-      >
-        {expanded ? (
-          <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-        ) : (
-          <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-        )}
-        <span className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-meta font-medium bg-info/10 text-info border-info/20">
-          <Database className="h-2.5 w-2.5" />
-          {hasChunks ? t("prompt.rag.chunkCount", { count: chunks.length }) : t("prompt.rag.noneRelevant")}
-        </span>
-        <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-          {t("prompt.rag.title")}
-        </span>
-        <SectionCopyButton text={allText} />
-      </button>
+      <div className="flex items-center gap-1 pr-2">
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="ui-focus flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-2 text-left [overflow-wrap:anywhere] hover:bg-accent/20 transition-colors"
+        >
+          {expanded ? (
+            <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+          )}
+          <span className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-meta font-medium bg-info/10 text-info border-info/20">
+            <Database className="h-2.5 w-2.5" />
+            {hasChunks ? t("prompt.rag.chunkCount", { count: chunks.length }) : t("prompt.rag.noneRelevant")}
+          </span>
+          <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t("prompt.rag.title")}
+          </span>
+        </button>
+        <SectionCopyButton text={allText} label={t("prompt.rag.title")} />
+      </div>
 
       {expanded && (
         <div className="px-3 pb-3 space-y-1">
           {query && (
             <div className="flex items-start gap-1.5 rounded-md bg-secondary/20 px-2.5 py-1.5 mb-2">
-              <Search className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground/50" />
-              <p className="text-meta text-muted-foreground/60 break-words">
+              <Search className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground" />
+              <p className="text-meta text-muted-foreground break-words">
                 <span className="font-medium">{t("prompt.rag.query")}</span> {query.length > 200 ? query.slice(0, 200) + "..." : query}
               </p>
             </div>
@@ -217,12 +222,13 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
                 <button
                   key={idx}
                   onClick={() => toggleChunk(idx)}
-                  className="flex w-full items-start gap-2 rounded-md bg-secondary/20 px-2.5 py-1.5 text-left hover:bg-secondary/30 transition-colors"
+                  aria-expanded={expandedChunks.has(idx)}
+                  className="ui-focus flex w-full items-start gap-2 rounded-md bg-secondary/20 px-2.5 py-1.5 text-left hover:bg-secondary/30 transition-colors"
                 >
                   {expandedChunks.has(idx) ? (
-                    <ChevronDown className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground/60" />
+                    <ChevronDown className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground" />
                   ) : (
-                    <ChevronRight className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground/60" />
+                    <ChevronRight className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground" />
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -235,19 +241,19 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
                         {chunk.text}
                       </p>
                     ) : (
-                      <TruncatedText as="p" text={`${chunk.text.slice(0, 80)}...`} className="text-meta text-muted-foreground/50" />
+                      <TruncatedText as="p" text={`${chunk.text.slice(0, 80)}...`} className="text-meta text-muted-foreground" />
                     )}
                   </div>
                 </button>
               ))}
               {filtered > 0 && (
-                <p className="text-meta text-muted-foreground/50 px-2.5 py-1">
+                <p className="text-meta text-muted-foreground px-2.5 py-1">
                   {t("prompt.rag.filtered", { count: filtered })}
                 </p>
               )}
             </>
           ) : (
-            <div className="rounded-md bg-secondary/20 px-2.5 py-2 text-meta text-muted-foreground/50">
+            <div className="rounded-md bg-secondary/20 px-2.5 py-2 text-meta text-muted-foreground">
               {t("prompt.rag.noneFound")}
               {filtered > 0 && <span> {t("prompt.rag.belowThreshold", { count: filtered })}</span>}
             </div>
@@ -340,7 +346,7 @@ function CollapsibleSection({
     blue: "bg-info/10 text-info border-info/20",
     green: "bg-success/10 text-success border-success/20",
     rose: "bg-destructive/10 text-destructive border-destructive/20",
-    gray: "bg-secondary/60 text-muted-foreground/70 border-border/20",
+    gray: "bg-secondary/60 text-muted-foreground border-border/20",
     emerald: "bg-success/10 text-success border-success/20",
   };
 
@@ -350,45 +356,47 @@ function CollapsibleSection({
   return (
     <div className="border-b border-border/20">
       {/* Header */}
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/20 transition-colors"
-      >
-        {expanded ? (
-          <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-        ) : (
-          <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-        )}
+      <div className="flex items-center gap-1 pr-2">
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="ui-focus flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-2 text-left [overflow-wrap:anywhere] hover:bg-accent/20 transition-colors"
+        >
+          {expanded ? (
+            <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+          )}
 
-        {badge && (
-          <span
-            className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-meta font-medium ${badgeClass}`}
-          >
-            <Icon className="h-2.5 w-2.5" />
-            {badge.label}
+          {badge && (
+            <span
+              className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-meta font-medium ${badgeClass}`}
+            >
+              <Icon className="h-2.5 w-2.5" />
+              {badge.label}
+            </span>
+          )}
+
+          <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {title}
           </span>
-        )}
-
-        <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-          {title}
-        </span>
-
-        <SectionCopyButton text={content} />
-      </button>
+        </button>
+        <SectionCopyButton text={content} label={title} />
+      </div>
 
       {/* Content */}
       {expanded ? (
         <div className="px-3 pb-3">
           <div
-            className={`max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 ${
+            tabIndex={0}
+            className={`ui-focus max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 ${
               isResponse
                 ? "text-sm leading-relaxed text-foreground/90"
                 : "font-mono text-xs leading-relaxed text-foreground/80"
             } whitespace-pre-wrap break-words`}
           >
             {content || (
-              <span className="italic text-muted-foreground/60">
+              <span className="italic text-muted-foreground">
                 {t("prompt.empty")}
               </span>
             )}
@@ -397,7 +405,7 @@ function CollapsibleSection({
       ) : content ? (
         /* Collapsed preview: 3-line fade */
         <div className="relative px-3 pb-2">
-          <TruncatedText as="p" text={content} lines={3} className=" font-mono text-xs text-muted-foreground/50 break-words" />
+          <TruncatedText as="p" text={content} lines={3} className=" font-mono text-xs text-muted-foreground break-words" />
           <div className="absolute bottom-0 left-3 right-3 h-6 bg-gradient-to-t from-card to-transparent pointer-events-none" />
         </div>
       ) : null}
@@ -414,12 +422,12 @@ function RawView({ entry }: { entry: LogEntry }) {
       {/* System message */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("prompt.raw.system")}
           </span>
-          <SectionCopyButton text={entry.actualSystemPrompt} />
+          <SectionCopyButton text={entry.actualSystemPrompt} label={t("prompt.raw.system")} />
         </div>
-        <pre className="max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-xs leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">
+        <pre tabIndex={0} className="ui-focus max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-xs leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">
           {entry.actualSystemPrompt || t("prompt.empty")}
         </pre>
       </div>
@@ -427,12 +435,12 @@ function RawView({ entry }: { entry: LogEntry }) {
       {/* User message */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("prompt.raw.user")}
           </span>
-          <SectionCopyButton text={entry.actualUserPrompt} />
+          <SectionCopyButton text={entry.actualUserPrompt} label={t("prompt.raw.user")} />
         </div>
-        <pre className="max-h-80 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-xs leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">
+        <pre tabIndex={0} className="ui-focus max-h-80 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-xs leading-relaxed text-foreground/80 whitespace-pre-wrap break-words">
           {entry.actualUserPrompt || t("prompt.empty")}
         </pre>
       </div>
@@ -441,7 +449,7 @@ function RawView({ entry }: { entry: LogEntry }) {
       {entry.responseContentClean && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("prompt.raw.response")}
               {entry.status === "streaming" && (
                 <span className="ml-1.5 animate-pulse text-primary/60">
@@ -449,9 +457,9 @@ function RawView({ entry }: { entry: LogEntry }) {
                 </span>
               )}
             </span>
-            <SectionCopyButton text={entry.responseContentClean} />
+            <SectionCopyButton text={entry.responseContentClean} label={t("prompt.raw.response")} />
           </div>
-          <pre className="max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
+          <pre tabIndex={0} className="ui-focus max-h-60 overflow-y-auto rounded-md bg-secondary/20 p-2.5 font-mono text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
             {entry.responseContentClean}
           </pre>
         </div>
@@ -623,39 +631,21 @@ function buildSection(title: string, content: string): PromptSection {
 
 // -- Copy button -------------------------------------------------------------
 
-function SectionCopyButton({ text }: { text: string }) {
+function SectionCopyButton({ text, label }: { text: string; label: string }) {
   const t = useT("calllog");
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      }).catch(() => showToast(t("prompt.copyFailed"), "error"));
-    },
-    [text, t]
-  );
-
+  const { copy, copiedId } = useCopyFeedback(text, t("prompt.copyFailed"));
   if (!text) return null;
 
   return (
-    <Tooltip content={t("prompt.copySection")}>
-      <span
-        role="button"
-        tabIndex={0}
-        onClick={handleCopy}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") handleCopy(e as unknown as React.MouseEvent); }}
-        className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-foreground cursor-pointer"
-        aria-label={t("prompt.copySection")}
+    <Tooltip content={copiedId ? t("common:clipboard.copied") : t("prompt.copySection")}>
+      <button
+        type="button"
+        onClick={() => void copy(text)}
+        className="ui-focus grid h-7 w-7 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        aria-label={`${t("prompt.copySection")} · ${label}`}
       >
-        {copied ? (
-          <Check className="h-3 w-3 text-success" />
-        ) : (
-          <Copy className="h-3 w-3" />
-        )}
-      </span>
+        {copiedId ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+      </button>
     </Tooltip>
   );
 }

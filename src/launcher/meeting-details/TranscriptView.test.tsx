@@ -1,9 +1,12 @@
 import { Profiler } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TranscriptView } from "./TranscriptView";
 import { mergeConsecutiveSegments } from "../../lib/mergeSegments";
 import { useAudioPlayerStore } from "../../stores/audioPlayerStore";
+import { useToastStore } from "../../stores/toastStore";
+import * as ipc from "../../lib/ipc";
 import type { TranscriptSegment } from "../../lib/types";
 import type { TranscriptSearchState } from "../../hooks/useTranscriptSearch";
 
@@ -110,6 +113,112 @@ const search: TranscriptSearchState = {
 
 const segments = makeSegments(SEGMENT_COUNT);
 const mergedSegments = mergeConsecutiveSegments(segments);
+
+describe("navigation along the saved transcript", () => {
+  it("clicks without a prior hover, maps merged ids, and moves across individual timestamps", () => {
+    const list = makeSegments(4);
+    list[1] = { ...list[1], speaker: "User", timestamp_ms: MEETING_START + 1500 };
+    const rows = mergeConsecutiveSegments(list);
+    expect(rows).toHaveLength(3);
+    render(<TranscriptView segments={list} mergedSegments={rows} search={search} meetingStartTime={MEETING_START} />);
+    const timeline = screen.getByRole("slider", { name: /Transcript timeline/ });
+    vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 10, 150, 24));
+    fireEvent.click(timeline, { clientX: 25 });
+    expect(timeline).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getAllByTestId("transcript-row")[0]).toHaveAttribute("data-selected", "true");
+    fireEvent.keyDown(timeline, { key: "ArrowRight" });
+    expect(screen.getAllByTestId("transcript-row")[1]).toHaveAttribute("data-selected", "true");
+    expect(timeline.getAttribute("aria-valuetext")).toContain("0:10");
+    fireEvent.keyDown(timeline, { key: "End" });
+    expect(timeline).toHaveAttribute("aria-valuenow", "3");
+    expect(screen.getAllByTestId("transcript-row")[2]).toHaveAttribute("data-selected", "true");
+    fireEvent.keyDown(timeline, { key: "Home" });
+    expect(timeline).toHaveAttribute("aria-valuenow", "0");
+  });
+
+  it("does not reveal hidden or replaced words in the timeline preview", () => {
+    const list = makeSegments(3);
+    list[0].hidden = true;
+    list[1].edited_text = "Corrected phrase";
+    render(<TranscriptView segments={list} mergedSegments={mergeConsecutiveSegments(list)} search={search} />);
+    const timeline = screen.getByRole("slider");
+    vi.spyOn(timeline, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 24));
+    fireEvent.mouseMove(timeline, { clientX: 0 });
+    expect(screen.getByRole("tooltip")).not.toHaveTextContent(list[0].text);
+    fireEvent.mouseMove(timeline, { clientX: 100 });
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Corrected phrase");
+    expect(screen.getByRole("tooltip")).not.toHaveTextContent(list[1].text);
+  });
+});
+
+describe("the transcript context menu", () => {
+  function openRowMenu() {
+    const list = makeSegments(1);
+    const changed = vi.fn();
+    render(<TranscriptView
+      segments={list}
+      mergedSegments={mergeConsecutiveSegments(list)}
+      search={search}
+      meetingId="sample"
+      bookmarks={[{ id: "mark", segment_id: list[0].id, timestamp_ms: 0, created_at: "2020-01-01T00:00:00Z", note: "Initial" }]}
+      onBookmarksChanged={changed}
+    />);
+    const row = screen.getByTestId("transcript-row");
+    fireEvent.contextMenu(row, { clientX: 10, clientY: 100 });
+    return { row, changed };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useToastStore.setState({ toasts: [] });
+  });
+
+  it("offers all three actions to the keyboard and returns to the row on dismissal", async () => {
+    const user = userEvent.setup();
+    const { row } = openRowMenu();
+    const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Remove Bookmark", "Add Note", "Copy Text"]);
+    expect(items[0]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(items[2]).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(row).toHaveFocus();
+  });
+
+  it("reports a clipboard error instead of claiming success", async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    openRowMenu();
+    await user.keyboard("{End}{Enter}");
+    expect(write).toHaveBeenCalledWith("Segment number 0 with some words in it.");
+    await waitFor(() => expect(useToastStore.getState().toasts.map((toast) => toast.type)).toEqual(["error"]));
+  });
+
+  it("keeps a note when saving fails, skips composing shortcuts, and saves it on retry", async () => {
+    const user = userEvent.setup();
+    const update = vi.spyOn(ipc, "updateMeetingBookmark").mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+    const { row, changed } = openRowMenu();
+    await user.keyboard("{ArrowDown}{Enter}");
+    const dialog = screen.getByRole("dialog", { name: "Bookmark Note" });
+    const field = within(dialog).getByRole("textbox", { name: "Bookmark Note" });
+    expect(field).toHaveFocus();
+    await user.clear(field);
+    await user.type(field, "Draft");
+    fireEvent.keyDown(field, { key: "Enter", ctrlKey: true, isComposing: true });
+    expect(update).not.toHaveBeenCalled();
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent("Failed to save note"));
+    expect(field).toHaveValue("Draft");
+    expect(changed).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenLastCalledWith("mark", "Draft");
+    expect(changed).toHaveBeenCalledWith([expect.objectContaining({ id: "mark", note: "Draft" })]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(row).toHaveFocus();
+  });
+});
 
 function renderTranscript(onRender: React.ProfilerOnRenderCallback = () => {}) {
   return render(

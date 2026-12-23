@@ -168,7 +168,6 @@
   },
   "switcher": {
     "newChat": "New chat",
-    "chatName": "chat name",
     "chats": "Chats",
     "chatsWithCount": "Chats ({{total}})",
     "search": "Search chats",
@@ -191,7 +190,6 @@
     "copyFailed": "Couldn't copy. Select the text and copy it instead.",
     "copy": "Copy",
     "copied": "Copied",
-    "askAgain": "Ask again with another model",
     "askAnother": "Ask another model",
     "saveToLibrary": "Save to library",
     "addToInstructions": "Add to instructions"

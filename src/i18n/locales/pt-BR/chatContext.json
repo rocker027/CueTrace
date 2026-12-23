@@ -3,7 +3,6 @@
   "nothingYet": "nada ainda",
   "strip": {
     "label": "{{heading}}: {{numbers}}. Mostrar detalhes.",
-    "tokens": "{{used}} / {{budget}}",
     "help": "Quanto do orçamento de tokens a próxima resposta usaria. Clique para ver os detalhes na seção Contexto da biblioteca.",
     "helpEstimate": "Uma estimativa de quanto do orçamento de tokens a próxima resposta usaria. O número real pode ser maior. Clique para ver os detalhes na seção Contexto da biblioteca."
   },

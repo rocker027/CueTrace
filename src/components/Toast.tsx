@@ -183,6 +183,7 @@ export function ToastContainer() {
   return (
     <div
       className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2.5"
+      role="group"
       aria-label={t("toast.notifications")}
       data-toast-stack=""
     >

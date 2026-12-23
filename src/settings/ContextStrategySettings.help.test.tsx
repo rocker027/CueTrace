@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ipc = vi.hoisted(() => ({
+  testOllamaEmbeddingConnection: vi.fn(async () => ({ connected: false, models: [] as string[] })),
   getGeminiCacheStatus: vi.fn(async (): Promise<unknown> => null),
   createGeminiContextCache: vi.fn(async () => ({})),
   deleteGeminiContextCache: vi.fn(async () => {}),
@@ -11,6 +12,7 @@ vi.mock("../hooks/useRagEvents", () => ({ useRagEvents: () => {} }));
 
 import { ContextStrategySettings } from "./ContextStrategySettings";
 import { useConfigStore } from "../stores/configStore";
+import { useToastStore } from "../stores/toastStore";
 import { useRagStore } from "../stores/ragStore";
 import { expectHelpOnEveryControl } from "../test/helpCoverage";
 import type { RagConfig } from "../lib/types";
@@ -57,6 +59,41 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+describe("Local index connection feedback", () => {
+  beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
+    ipc.testOllamaEmbeddingConnection.mockClear();
+    useRagStore.setState({ checkOllamaStatus: useRagStore.getInitialState().checkOllamaStatus });
+  });
+
+  it("doesn't contact a local model just to show other strategies", async () => {
+    const refreshIndexStatus = vi.fn(async () => {});
+    useRagStore.setState({ refreshIndexStatus });
+    useConfigStore.setState({ contextStrategy: "stuffing" });
+    render(<ContextStrategySettings />);
+    expect(ipc.testOllamaEmbeddingConnection).not.toHaveBeenCalled();
+    expect(refreshIndexStatus).not.toHaveBeenCalled();
+    await act(async () => useConfigStore.setState({ contextStrategy: "local_rag" }));
+    expect(ipc.testOllamaEmbeddingConnection).toHaveBeenCalledTimes(1);
+    expect(refreshIndexStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["unreachable", "connected", "failed"])("keeps the automatic check inline (%s) and reports a manual test", async (outcome) => {
+    useConfigStore.setState({ contextStrategy: "local_rag" });
+    const connected = outcome === "connected";
+    if (outcome === "failed") ipc.testOllamaEmbeddingConnection.mockRejectedValueOnce(new Error("Offline"));
+    else ipc.testOllamaEmbeddingConnection.mockResolvedValueOnce({ connected, models: [] });
+    render(<ContextStrategySettings />);
+    await waitFor(() => expect(useRagStore.getState().isCheckingConnection).toBe(false));
+    expect(useRagStore.getState().ollamaStatus?.connected).toBe(connected);
+    expect(useToastStore.getState().toasts).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Test Connection" }));
+    await waitFor(() => expect(useToastStore.getState().toasts).toHaveLength(1));
+    expect(useToastStore.getState().toasts[0].type).toBe("error");
+    expect(ipc.testOllamaEmbeddingConnection).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("ContextStrategySettings help coverage", () => {
   it("strategy choice only (nothing chosen yet)", () => {

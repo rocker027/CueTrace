@@ -31,7 +31,7 @@ import { useSttSetupIssues } from "../hooks/useSttSetupIssues";
 import { sttSetupBlockMessage, sttSetupShort, type SttSetupIssue } from "../lib/sttSetup";
 import { whisperLiveNote } from "../lib/whisperLive";
 import i18n, { useT } from "../i18n";
-import { HelpTip, Select, SettingRow, Switch, Tooltip, type SelectOption } from "../ui";
+import { HelpTip, Popover, Select, SettingRow, Switch, Tooltip, useFocusTrap, type SelectOption } from "../ui";
 import {
   Mic,
   Volume2,
@@ -206,7 +206,7 @@ const PARTY_CONFIG = {
 
 const DEFAULT_DEVICE = "default";
 
-export function MeetingAudioSettings() {
+export function MeetingAudioSettings({ showIntro = true }: { showIntro?: boolean }) {
   const t = useT("audio");
   const {
     meetingAudioConfig,
@@ -397,7 +397,7 @@ export function MeetingAudioSettings() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="ui-meta text-muted-foreground">{t("intro")}</p>
+      {showIntro && <p className="ui-meta text-muted-foreground">{t("intro")}</p>}
 
       {/* ── Quick Presets ── */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/20 bg-card/40 px-4 py-2.5">
@@ -428,17 +428,19 @@ export function MeetingAudioSettings() {
             </Tooltip>
           ))}
         </div>
-        <div data-help-row className="flex shrink-0 items-center gap-1">
-          <span className="ui-meta font-semibold uppercase tracking-wider text-muted-foreground/60">{t("language.label")}</span>
-          <Select
-            label={t("language.label")}
-            value={sttLanguage}
-            onChange={(value) => setSTTLanguage(value)}
-            options={sttLanguageOptions()}
-            describedBy={sttLanguage === AUTO_STT_LANGUAGE ? "audio-stt-auto-description" : undefined}
-            className="min-w-[10rem]"
-          />
-          <HelpTip label={t("language.label")} body={t("language.help")} defaultValue={sttLanguageName("en-US")} />
+        <div data-help-row className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
+          <span className="ui-meta font-semibold uppercase tracking-wider text-muted-foreground">{t("language.label")}</span>
+          <div className="flex min-w-0 max-w-full items-center gap-1">
+            <Select
+              label={t("language.label")}
+              value={sttLanguage}
+              onChange={(value) => setSTTLanguage(value)}
+              options={sttLanguageOptions()}
+              describedBy={sttLanguage === AUTO_STT_LANGUAGE ? "audio-stt-auto-description" : undefined}
+              className="min-w-[10rem] max-w-full"
+            />
+            <HelpTip label={t("language.label")} body={t("language.help")} defaultValue={sttLanguageName("en-US")} />
+          </div>
         </div>
       </div>
 
@@ -723,8 +725,8 @@ function PartyPanel({
       <Cell row={meterRow} className="pt-1">
         <div className="relative h-3 overflow-hidden rounded-full bg-muted/20" aria-hidden="true">
           <div
-            className="absolute inset-y-0 left-0 rounded-full audio-level-gradient audio-bar-spring"
-            style={{ width: `${scaledLv * 100}%` }}
+            className="absolute inset-0 rounded-full audio-level-gradient audio-bar-spring"
+            style={{ transform: `scaleX(${scaledLv})` }}
           />
           {isSound(peak) && (
             <div
@@ -875,18 +877,26 @@ function ProviderSelect({
   const t = useT("audio");
   const [open, setOpen] = useState(false);
   const [stealTarget, setStealTarget] = useState<STTProviderType | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const selection = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const lastChoice = useRef<HTMLButtonElement | null>(null);
+  useFocusTrap(panel, open, selection);
 
+  const close = useCallback(() => {
+    setOpen(false);
+    setStealTarget(null);
+  }, []);
   useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-        setStealTarget(null);
-      }
+    if (!open) {
+      lastChoice.current = null;
+      return;
     }
-    if (open) document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [open]);
+    if (stealTarget) cancel.current?.focus();
+    else if (lastChoice.current?.isConnected) lastChoice.current.focus();
+    else selection.current?.scrollIntoView?.({ block: "nearest" });
+  }, [open, stealTarget]);
 
   function isLocalEngineReady(engineId: string): boolean {
     if (localEngines.length === 0) return true; // Still loading — don't trigger fallback
@@ -984,15 +994,21 @@ function ProviderSelect({
   const current = STT_OPTIONS.find((o) => o.value === value);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative">
       <button
+        ref={trigger}
         type="button"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
+        aria-label={`${ariaLabel} · ${current?.label ?? value}`}
+        aria-haspopup="dialog"
         aria-expanded={open}
         disabled={disabled}
-        onClick={() => setOpen(!open)}
-        className={`flex w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors disabled:cursor-default disabled:opacity-50 ${
+        onClick={() => open ? close() : setOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          setOpen(true);
+        }}
+        className={`ui-focus flex w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors disabled:cursor-default disabled:opacity-50 ${
           open
             ? "border-primary bg-background ring-1 ring-primary/20"
             : "border-border/50 bg-background hover:border-border"
@@ -1003,8 +1019,28 @@ function ProviderSelect({
         <ChevronDown className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
 
-      {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-border/50 bg-popover shadow-xl">
+      <Popover open={open} onClose={close} anchorRef={trigger} label={ariaLabel}>
+        <div
+          ref={panel}
+          data-help-row=""
+          tabIndex={-1}
+          className="w-[min(20rem,calc(100vw-1rem))] outline-none"
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+            const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
+            if (!buttons.length) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const index = buttons.indexOf(event.target as HTMLButtonElement);
+            const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+              : (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+            buttons[next].focus();
+          }}
+        >
+          <div className="ui-body flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 font-medium">
+            {ariaLabel}
+            <HelpTip term="stt" label={t("party.stt")} />
+          </div>
           {groups.map((group, i) => (
             <div key={group.id} className={i > 0 ? "border-t border-border/20" : ""}>
               <div className="flex items-center gap-1.5 border-b border-border/20 bg-muted/30 px-3 py-1.5">
@@ -1019,16 +1055,19 @@ function ProviderSelect({
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => {
+                    ref={value === opt.value ? selection : undefined}
+                    aria-pressed={value === opt.value}
+                    onClick={(event) => {
                       if (locked) {
+                        lastChoice.current = event.currentTarget;
                         setStealTarget(opt.value);
                       } else {
                         onChange(opt.value);
-                        setOpen(false);
+                        close();
                       }
                     }}
-                    className={`flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-xs transition-colors hover:bg-accent ${
-                      locked ? "opacity-50 hover:opacity-70" : ""
+                    className={`ui-focus flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-xs transition-colors hover:bg-accent focus-visible:bg-accent ${
+                      locked ? "text-muted-foreground" : ""
                     } ${
                       value === opt.value ? "bg-primary/5 text-primary" : "text-foreground"
                     }`}
@@ -1078,6 +1117,7 @@ function ProviderSelect({
                 </button>
                 <button
                   type="button"
+                  ref={cancel}
                   onClick={() => setStealTarget(null)}
                   className="rounded-lg bg-muted/30 px-3 py-1 text-meta font-medium text-muted-foreground hover:bg-muted/50 cursor-pointer"
                 >
@@ -1087,7 +1127,7 @@ function ProviderSelect({
             </div>
           )}
         </div>
-      )}
+      </Popover>
     </div>
   );
 }

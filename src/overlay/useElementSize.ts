@@ -27,7 +27,7 @@ export function useElementSize<T extends HTMLElement>() {
 
 /** Below this height a transcript drops its text toolbar and meters; the lines win. */
 export const SHORT_TRANSCRIPT_PX = 320;
-/** Below this height the assistant hides its text-size rows. */
-export const SHORT_ASSISTANT_PX = 260;
+/** Below this height the assistant fits actions and reading settings on compact rows. */
+export const SHORT_ASSISTANT_PX = 320;
 /** A question card narrower than this puts its Assist button on its own line. */
 export const NARROW_CARD_PX = 300;

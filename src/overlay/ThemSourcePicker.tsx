@@ -166,6 +166,7 @@ export function ThemSourcePicker() {
   const label = chipLabel(status, saved, onMic);
   const description = chipDescription(status, saved, onMic);
 
+  const summary = t("listen.chipLabel", { description });
   return (
     <>
       <Tooltip content={t("listen.chipHelp")}>
@@ -183,13 +184,13 @@ export function ThemSourcePicker() {
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t("listen.chipLabel", { description })}
-        className={`flex max-w-[8.5rem] shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-meta font-medium transition-colors duration-150 ${
+        aria-label={summary.includes(label) ? summary : `${label} · ${summary}`}
+        className={`ui-focus flex min-h-6 min-w-6 max-w-[8.5rem] max-[460px]:max-w-[5rem] shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium transition-colors duration-150 ${
           open
             ? "bg-accent/50 text-foreground"
             : quiet
               ? "text-amber-400 hover:bg-accent/40"
-              : "text-muted-foreground/60 hover:bg-accent/40 hover:text-foreground/70"
+              : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
         }`}
       >
         {quiet ? (

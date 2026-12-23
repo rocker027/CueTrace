@@ -31,7 +31,8 @@ describe("the strip over the question box", () => {
     const region = screen.getByRole("region", { name: "Context" });
     expect(within(region).getByText("Claude Sonnet")).toBeInTheDocument();
     expect(within(region).getByText("All meetings")).toBeInTheDocument();
-    expect(container.querySelector("[data-strip-tokens]")).toHaveTextContent("613 / 60k");
+    expect(container.querySelector("[data-strip-tokens]")).toHaveTextContent("613 of 60k");
+    expect(within(region).getByRole("button")).toHaveAccessibleName(/613 of 60k/);
     expect(container.querySelector("[data-strip-fill]")).toHaveAttribute("data-strip-fill", "1");
     // no graph, legend or explanation here: that is the card in the library panel
     expect(container.querySelector("[data-wave-legend]")).toBeNull();

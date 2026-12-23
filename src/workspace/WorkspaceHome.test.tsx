@@ -97,17 +97,17 @@ describe("the home, wide", () => {
     const b = backend();
     mount();
     await screen.findByRole("button", { name: /Meeting: acme planning/ });
-    await userEvent.click(screen.getByRole("button", { name: "Filter meetings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter meetings · All" }));
     await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Starred" }));
     expect(screen.getByText("No meetings match this filter.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Filter meetings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter meetings · Starred" }));
     await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "All meetings" }));
 
     await userEvent.click(screen.getByRole("button", { name: "Delete meeting" }));
     await userEvent.click(screen.getByRole("button", { name: "Confirm delete" }));
     await waitFor(() => expect(b.called("delete_meeting")).toHaveLength(1));
 
-    await userEvent.click(screen.getByRole("button", { name: "Filter meetings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter meetings · All" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Delete all meetings" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText(/permanently deletes 3 meetings/)).toBeInTheDocument();
@@ -189,7 +189,8 @@ describe("the home, wide", () => {
     useMeetingStore.setState({ activeMeeting: { id: "live", title: "On air" } as never });
     const { onOpenMeeting } = mount();
     const row = await screen.findByRole("button", { name: /Meeting: On air/ });
-    expect(within(row).getByText("Live")).toBeInTheDocument();
+    expect(within(row.closest<HTMLElement>("[data-rove-row]")!).getByText("Live")).toBeInTheDocument();
+    expect(row).toHaveAccessibleName(/Meeting: On air, .+\. Live/);
     await userEvent.click(row);
     expect(onOpenMeeting).toHaveBeenCalledWith("live");
   });

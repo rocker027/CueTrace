@@ -75,13 +75,13 @@ describe("LLM API key field", () => {
   it("removes the stored key when Clear is pressed", async () => {
     render(<LLMSettings />);
     await screen.findByRole("button", { name: "Clear" });
-    await waitFor(() => expect(groqCard()).toHaveAttribute("aria-label", expect.stringContaining("ready")));
+    await waitFor(() => expect(groqCard()).toHaveAccessibleName("Groq In use Ultra-fast inference Ready"));
 
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     await waitFor(() => expect(ipc.deleteApiKey).toHaveBeenCalledWith("groq"));
     expect(ipc.storeApiKey).not.toHaveBeenCalled();
-    await waitFor(() => expect(groqCard()).not.toHaveAttribute("aria-label", expect.stringContaining("ready")));
+    await waitFor(() => expect(groqCard()).toHaveAccessibleName("Groq In use Ultra-fast inference No key"));
     expect(useConfigStore.getState().verifiedCloudProviders).not.toContain("groq");
   });
 

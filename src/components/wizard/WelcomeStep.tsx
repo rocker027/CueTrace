@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
+import { CheckCircle, Info, Loader2, Mic, Server } from "lucide-react";
 import { listAudioDevices } from "../../lib/ipc";
 import type { AudioDeviceList } from "../../lib/types";
 import { useT } from "../../i18n";
-import {
-  Mic,
-  Server,
-  CheckCircle,
-  XCircle,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
 
-interface DetectionResult {
+export interface DetectionResult {
   audioDevices: AudioDeviceList | null;
   ollamaRunning: boolean;
   ollamaModels: string[];
@@ -19,282 +12,127 @@ interface DetectionResult {
   lmStudioModels: string[];
 }
 
-interface WelcomeStepProps {
-  onDetectionComplete: (result: DetectionResult) => void;
+async function localModels(service: "ollama" | "studio", signal: AbortSignal): Promise<string[] | null> {
+  const ollama = service === "ollama";
+  const url = ollama ? "http://localhost:11434/api/tags" : "http://localhost:1234/v1/models";
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const models = ollama ? data.models : data.data;
+    const key = ollama ? "name" : "id";
+    return Array.isArray(models) ? models.map((model) => model[key]) : [];
+  } catch {
+    // Local models are optional. The setup can continue without either service.
+    return null;
+  }
 }
 
-type DetectionPhase =
-  | "starting"
-  | "audio"
-  | "ollama"
-  | "lmstudio"
-  | "complete";
-
-export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
+export function WelcomeStep({ onDetectionComplete }: { onDetectionComplete: (result: DetectionResult) => void }) {
   const t = useT("wizard");
-  const [phase, setPhase] = useState<DetectionPhase>("starting");
-  const [result, setResult] = useState<DetectionResult>({
-    audioDevices: null,
-    ollamaRunning: false,
-    ollamaModels: [],
-    lmStudioRunning: false,
-    lmStudioModels: [],
-  });
+  // undefined: still checking. null: no answer. An empty array is a running server with no models.
+  const [audio, setAudio] = useState<AudioDeviceList | null>();
+  const [ollama, setOllama] = useState<string[] | null>();
+  const [studio, setStudio] = useState<string[] | null>();
 
   useEffect(() => {
-    let cancelled = false;
+    let closed = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    // Native device enumeration cannot be aborted. Bound its wait as well as the two local requests.
+    const deadline = new Promise<null>((resolve) => {
+      signal.addEventListener("abort", () => resolve(null), { once: true });
+    });
+    const timer = setTimeout(() => controller.abort(), 3000);
 
-    async function runDetection() {
-      const detection: DetectionResult = {
-        audioDevices: null,
-        ollamaRunning: false,
-        ollamaModels: [],
-        lmStudioRunning: false,
-        lmStudioModels: [],
-      };
-
-      // Brief pause for the animation
-      await sleep(400);
-      if (cancelled) return;
-
-      // Phase 1: Audio devices
-      setPhase("audio");
-      try {
-        const devices = await listAudioDevices();
-        detection.audioDevices = devices;
-      } catch (err) {
-        console.warn("[WelcomeStep] Failed to detect audio devices:", err);
-      }
-      if (cancelled) return;
-      setResult({ ...detection });
-
-      await sleep(300);
-      if (cancelled) return;
-
-      // Phase 2: Check Ollama
-      setPhase("ollama");
-      try {
-        const resp = await fetch("http://localhost:11434/api/tags", {
-          signal: AbortSignal.timeout(3000),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          detection.ollamaRunning = true;
-          if (data.models && Array.isArray(data.models)) {
-            detection.ollamaModels = data.models.map(
-              (m: { name: string }) => m.name
-            );
-          }
-        }
-      } catch {
-        // Ollama not running — that's fine
-      }
-      if (cancelled) return;
-      setResult({ ...detection });
-
-      await sleep(300);
-      if (cancelled) return;
-
-      // Phase 3: Check LM Studio
-      setPhase("lmstudio");
-      try {
-        const resp = await fetch("http://localhost:1234/v1/models", {
-          signal: AbortSignal.timeout(3000),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          detection.lmStudioRunning = true;
-          if (data.data && Array.isArray(data.data)) {
-            detection.lmStudioModels = data.data.map(
-              (m: { id: string }) => m.id
-            );
-          }
-        }
-      } catch {
-        // LM Studio not running — that's fine
-      }
-      if (cancelled) return;
-      setResult({ ...detection });
-
-      await sleep(400);
-      if (cancelled) return;
-
-      // Done
-      setPhase("complete");
-      onDetectionComplete(detection);
+    async function check<T>(task: Promise<T | null>, show: (value: T | null) => void) {
+      const value = await Promise.race([task, deadline]);
+      if (!closed) show(value);
+      return value;
     }
 
-    runDetection();
+    async function detect() {
+      if (closed) return;
+      const [audioDevices, ollamaModels, lmStudioModels] = await Promise.all([
+        check(listAudioDevices().catch(() => null), setAudio),
+        check(localModels("ollama", signal), setOllama),
+        check(localModels("studio", signal), setStudio),
+      ]);
+      clearTimeout(timer);
+      if (!closed) onDetectionComplete({
+        audioDevices,
+        ollamaRunning: ollamaModels !== null,
+        ollamaModels: ollamaModels ?? [],
+        lmStudioRunning: lmStudioModels !== null,
+        lmStudioModels: lmStudioModels ?? [],
+      });
+    }
 
+    queueMicrotask(detect);
     return () => {
-      cancelled = true;
+      closed = true;
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onDetectionComplete]);
 
-  const inputCount = result.audioDevices?.inputs.length ?? 0;
-  const outputCount = result.audioDevices?.outputs.length ?? 0;
-
-  const phaseIndex = (
-    { starting: 0, audio: 1, ollama: 2, lmstudio: 3, complete: 4 } as Record<
-      DetectionPhase,
-      number
-    >
-  )[phase];
-
+  const pending = audio === undefined || ollama === undefined || studio === undefined;
+  const modelsLabel = (models: string[] | null | undefined) => models
+    ? t("welcome.running", { count: models.length })
+    : t("welcome.notDetected");
+  const local = !!ollama || !!studio;
   return (
-    <div className="flex flex-col items-center text-center">
-      {/* Welcome header */}
-      <div className="mb-10">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-          <Sparkles className="h-8 w-8 text-primary" />
+    <div className="mx-auto w-full max-w-xl">
+      <div className="mb-5 flex items-center gap-4">
+        <img src="/cuetrace-icon.png" alt="" className="h-12 w-12 shrink-0 rounded-xl" />
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">{t("welcome.title")}</h2>
+          <p className="mt-1 text-sm leading-5 text-muted-foreground">{t("welcome.intro")}</p>
         </div>
-        <h2 className="text-2xl font-semibold text-foreground">
-          {t("welcome.title")}
-        </h2>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          {t("welcome.intro")}
-        </p>
       </div>
-
-      {/* Detection progress */}
-      <div className="w-full max-w-md space-y-3">
-        {/* Audio detection */}
+      <ul className="divide-y divide-border/40 rounded-xl border border-border/60 bg-card/60" aria-busy={pending}>
         <DetectionRow
-          icon={<Mic className="h-4 w-4" />}
+          icon={Mic}
           label={t("welcome.audioDevices")}
-          status={
-            phaseIndex < 1
-              ? "pending"
-              : phaseIndex === 1
-                ? "detecting"
-                : "done"
-          }
-          detail={
-            phaseIndex > 1
-              ? t("welcome.audioSummary", {
-                  microphones: t("welcome.microphones", { count: inputCount }),
-                  speakers: t("welcome.speakers", { count: outputCount }),
-                })
-              : undefined
-          }
-          found={phaseIndex > 1 && (inputCount > 0 || outputCount > 0)}
+          loading={audio === undefined}
+          detail={audio ? t("welcome.audioSummary", {
+            microphones: t("welcome.microphones", { count: audio.inputs.length }),
+            speakers: t("welcome.speakers", { count: audio.outputs.length }),
+          }) : t("welcome.notDetected")}
+          found={!!audio && (audio.inputs.length > 0 || audio.outputs.length > 0)}
         />
-
-        {/* Ollama detection */}
-        <DetectionRow
-          icon={<Server className="h-4 w-4" />}
-          label={t("welcome.ollama")}
-          status={
-            phaseIndex < 2
-              ? "pending"
-              : phaseIndex === 2
-                ? "detecting"
-                : "done"
-          }
-          detail={
-            phaseIndex > 2
-              ? result.ollamaRunning
-                ? t("welcome.running", { count: result.ollamaModels.length })
-                : t("welcome.notDetected")
-              : undefined
-          }
-          found={phaseIndex > 2 && result.ollamaRunning}
-        />
-
-        {/* LM Studio detection */}
-        <DetectionRow
-          icon={<Server className="h-4 w-4" />}
-          label={t("welcome.lmStudio")}
-          status={
-            phaseIndex < 3
-              ? "pending"
-              : phaseIndex === 3
-                ? "detecting"
-                : "done"
-          }
-          detail={
-            phaseIndex > 3
-              ? result.lmStudioRunning
-                ? t("welcome.running", { count: result.lmStudioModels.length })
-                : t("welcome.notDetected")
-              : undefined
-          }
-          found={phaseIndex > 3 && result.lmStudioRunning}
-        />
+        <DetectionRow icon={Server} label={t("welcome.ollama")} loading={ollama === undefined} detail={modelsLabel(ollama)} found={!!ollama} />
+        <DetectionRow icon={Server} label={t("welcome.lmStudio")} loading={studio === undefined} detail={modelsLabel(studio)} found={!!studio} />
+      </ul>
+      <div role="status" className="mt-4 flex items-start gap-2 text-sm leading-5 text-muted-foreground">
+        {!pending && <>
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <p>{local ? t("welcome.localFound") : t("welcome.noLocal")}</p>
+        </>}
       </div>
-
-      {/* Summary */}
-      {phase === "complete" && (
-        <div className="mt-8 w-full max-w-md animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="rounded-xl border border-border/40 bg-secondary/20 px-5 py-4">
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {result.ollamaRunning || result.lmStudioRunning ? (
-                <span className="text-success">
-                  {t("welcome.localFound")}
-                </span>
-              ) : (
-                <span>
-                  {t("welcome.noLocal")}
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-function DetectionRow({
-  icon,
-  label,
-  status,
-  detail,
-  found,
-}: {
-  icon: React.ReactNode;
+function DetectionRow({ icon: Icon, label, loading, detail, found }: {
+  icon: typeof Mic;
   label: string;
-  status: "pending" | "detecting" | "done";
-  detail?: string;
-  found?: boolean;
+  loading: boolean;
+  detail: string;
+  found: boolean;
 }) {
+  const t = useT("wizard");
   return (
-    <div
-      className={`flex items-center gap-4 rounded-xl border px-5 py-4 transition-all duration-300 ${
-        status === "detecting"
-          ? "border-primary/40 bg-primary/5 shadow-sm shadow-primary/5"
-          : status === "done"
-            ? "border-border/40 bg-secondary/20"
-            : "border-border/20 bg-secondary/5 opacity-50"
-      }`}
-    >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/50 text-muted-foreground">
-        {icon}
+    <li className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
+      <div className="flex flex-1 items-center gap-2.5 text-sm font-medium text-foreground [min-width:min(100%,13rem)]">
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        {label}
       </div>
-      <div className="flex-1 text-left">
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        {detail && (
-          <p className="text-xs text-muted-foreground">{detail}</p>
-        )}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {loading ? t("audio:device.loading") : detail}
+        {loading ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+          : found && <CheckCircle className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />}
       </div>
-      <div className="shrink-0">
-        {status === "pending" && (
-          <div className="h-4 w-4 rounded-full border-2 border-border/30" />
-        )}
-        {status === "detecting" && (
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-        )}
-        {status === "done" &&
-          (found ? (
-            <CheckCircle className="h-4 w-4 text-success" />
-          ) : (
-            <XCircle className="h-4 w-4 text-muted-foreground/50" />
-          ))}
-      </div>
-    </div>
+    </li>
   );
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

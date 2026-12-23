@@ -194,10 +194,6 @@
     "showEarlier_many": "Mostrar {{count}} de líneas anteriores ({{hidden}} plegadas)",
     "showEarlier_other": "Mostrar {{count}} líneas anteriores ({{hidden}} plegadas)"
   },
-  "clipboard": {
-    "copied": "Copiado",
-    "failed": "No se pudo copiar. Selecciona el texto y cópialo."
-  },
   "store": {
     "noMeeting": "No hay ninguna reunión en curso, así que no hay nada que cambiar.",
     "unreadable": "No se pudieron leer las notas en vivo. Inténtalo de nuevo.",

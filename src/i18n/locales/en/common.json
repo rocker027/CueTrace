@@ -78,6 +78,10 @@
   "llm": {
     "custom": "Custom"
   },
+  "clipboard": {
+    "copied": "Copied",
+    "failed": "Could not copy. Select the text and copy it instead."
+  },
   "contextMenu": {
     "label": "Menu",
     "cut": "Cut",

@@ -61,7 +61,10 @@ export function useNoTranscriptWarning(): { parties: Party[]; dismiss: (party: P
 
   const transcribed = useMemo(() => {
     const out = { ...NONE };
-    for (const segment of segments) out[partyOfSpeaker(segment.speaker)] = true;
+    for (const segment of segments) {
+      out[partyOfSpeaker(segment.speaker)] = true;
+      if (out.you && out.them) break;
+    }
     return out;
   }, [segments]);
 

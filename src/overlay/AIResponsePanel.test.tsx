@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { Profiler } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/plugin-store", () => ({
@@ -37,6 +38,94 @@ describe("AIResponsePanel", () => {
     useMeetingStore.setState({ meetingStartTime: T0 });
   });
   afterEach(() => vi.useRealTimers());
+
+  it("leaves a history answer and its reading position alone while tokens arrive", () => {
+    answer("Assist", "Earlier answer");
+    const commits = vi.fn();
+    render(<Profiler id="answer" onRender={commits}><AIResponsePanel /></Profiler>);
+    act(() => {
+      s().startStream("Assist", "model", "local", { requestId: "next" });
+      s().appendToken("Start");
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "Assist" }));
+    const panel = screen.getByRole("tabpanel");
+    Object.defineProperties(panel, { scrollHeight: { value: 1000 }, clientHeight: { value: 300 } });
+    panel.scrollTop = 123;
+    fireEvent.scroll(panel);
+    commits.mockClear();
+    for (let i = 0; i < 20; i++) act(() => s().appendToken(" more"));
+    expect(panel.scrollTop).toBe(123);
+    expect(commits).not.toHaveBeenCalled();
+    act(() => s().endStream(42));
+    expect(panel.scrollTop).toBe(123);
+    expect(panel).toHaveTextContent("Earlier answer");
+    fireEvent.click(screen.getByRole("tab", { name: "Current" }));
+    expect(panel).toHaveTextContent("Start" + " more".repeat(20));
+  });
+
+  it("follows new words until the reader scrolls up, then resumes on request", () => {
+    vi.useFakeTimers();
+    render(<AIResponsePanel />);
+    const panel = screen.getByRole("tabpanel");
+    Object.defineProperties(panel, { scrollHeight: { value: 1000, configurable: true }, clientHeight: { value: 300 } });
+    act(() => {
+      s().startStream("Assist", "model", "local", { requestId: "read" });
+      s().appendToken("First words");
+    });
+    expect(panel).toHaveTextContent("First words");
+    expect(panel.scrollTop).toBeGreaterThanOrEqual(700);
+    panel.scrollTop = 110;
+    fireEvent.scroll(panel);
+    act(() => s().appendToken(" and more"));
+    act(() => vi.advanceTimersByTime(100));
+    expect(panel.scrollTop).toBe(110);
+    expect(panel).toHaveTextContent("First words and more");
+    fireEvent.click(screen.getByRole("button", { name: "Scroll to latest" }));
+    expect(panel.scrollTop).toBeGreaterThanOrEqual(700);
+    expect(panel).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Scroll to latest" })).toBeNull();
+    Object.defineProperty(panel, "scrollHeight", { value: 1300 });
+    act(() => s().appendToken(" words"));
+    act(() => vi.advanceTimersByTime(100));
+    expect(panel.scrollTop).toBeGreaterThanOrEqual(1000);
+    act(() => s().endStream(210));
+  });
+
+  it("shows the first words immediately, groups bursts and flushes the full answer on completion", () => {
+    vi.useFakeTimers();
+    const commits = vi.fn();
+    render(<Profiler id="answer" onRender={commits}><AIResponsePanel /></Profiler>);
+    act(() => {
+      s().startStream("Assist", "model", "local", { requestId: "burst" });
+      s().appendToken("First");
+    });
+    expect(screen.getByText("First")).toBeVisible();
+    commits.mockClear();
+    for (let i = 0; i < 50; i++) act(() => s().appendToken(" part"));
+    expect(commits.mock.calls.length).toBeLessThan(5);
+    act(() => vi.advanceTimersByTime(100));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("First" + " part".repeat(50));
+    act(() => s().appendToken(" **complete**"));
+    act(() => s().endStream(123));
+    expect(screen.getByText("complete").tagName).toBe("STRONG");
+    act(() => s().resetForMeeting());
+    act(() => vi.advanceTimersByTime(250));
+    expect(screen.queryByText("complete")).toBeNull();
+  });
+
+  it("keeps previous answers reachable after a failed request", () => {
+    answer("Assist", "Earlier answer");
+    render(<AIResponsePanel />);
+    act(() => {
+      s().setPending("Assist", "failed");
+      s().setError("Service unavailable");
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("Service unavailable");
+    fireEvent.click(screen.getByRole("tab", { name: "Assist" }));
+    expect(screen.getByText("Earlier answer")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Current" }));
+    expect(screen.getByRole("alert")).toBeVisible();
+  });
 
   it("says what an answer was about, and the chip takes you back to those lines", () => {
     const reveal = vi.spyOn(selection, "revealSelection").mockReturnValue(true);
@@ -102,6 +191,26 @@ describe("AIResponsePanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pin response" }));
     expect(s().pinnedResponses.map((r) => r.content)).toEqual(["answer 0"]);
     expect(tabs()).toHaveLength(6);
+  });
+
+  it("keeps history usable outside a short dock, with a single list stop and focus return", () => {
+    render(<div data-dock-panel="assistant"><AIResponsePanel short /></div>);
+    for (let i = 0; i < 12; i++) answer("Assist", `Short answer ${i}`);
+    const open = screen.getByRole("button", { name: /History, 12/ });
+    open.focus();
+    fireEvent.click(open);
+    const history = screen.getByRole("dialog", { name: "All answers" });
+    expect(history.closest("[data-dock-panel]")).toBeNull();
+    const rows = within(within(history).getByRole("list")).getAllByRole("button");
+    expect(rows.filter((row) => row.tabIndex === 0)).toHaveLength(1);
+    fireEvent.keyDown(rows[0], { key: "End" });
+    expect(document.activeElement).toBe(rows[11]);
+    expect(rows[11].tabIndex).toBe(0);
+    fireEvent.keyDown(rows[11], { key: "Tab" });
+    expect(document.activeElement).toBe(within(history).getByRole("button", { name: "Close answer history" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(document.activeElement).toBe(open);
+    expect(screen.getByRole("button", { name: /Reading settings/ })).toBeTruthy();
   });
 
   it("history list: arrows move, Escape closes", () => {

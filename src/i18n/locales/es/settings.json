@@ -12,7 +12,7 @@
     },
     "reset": {
       "all": "Restablecer todo",
-      "allAria": "Restablecer todos los atajos a sus valores predeterminados",
+      "allAria": "Restablecer todo · Atajos predeterminados",
       "allHelp": "Devuelve cada atajo a su tecla original. Los interruptores que devuelven una tecla a otras aplicaciones no cambian.",
       "row": "Restablecer {{action}} a {{keys}}"
     },
@@ -66,7 +66,7 @@
     "lockedAria": "{{action}}: {{keys}}, fija",
     "link": {
       "change": "Cambiar en Atajos",
-      "aria": "Cambiar {{action}} en Atajos, ahora {{keys}}",
+      "aria": "Cambiar en Atajos · {{action}}, ahora {{keys}}",
       "stealthLabel": "Atajo para ocultar al compartir pantalla"
     },
     "capture": {
@@ -720,9 +720,10 @@
     }
   },
   "nav": {
+    "find": "Buscar un ajuste",
     "title": "Configuración",
     "navLabel": "Navegación de la configuración",
-    "back": "Atrás",
+    "back": "Volver",
     "backAria": "Volver al lanzador",
     "backHelp": "Sal de Configuración y vuelve a donde estabas.",
     "wizard": "Ejecutar el asistente de configuración",

@@ -246,6 +246,27 @@ describe("the AI menu of a past meeting", () => {
 });
 
 describe("the tab bar", () => {
+  it("visits only visible tabs with arrow keys and wraps at both ends", async () => {
+    const change = vi.fn();
+    const user = userEvent.setup();
+    render(<MeetingTabBar activeTab="transcript" setActiveTab={change} meeting={meeting} panelId="detail" />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([tabs[0]]);
+    expect(tabs.every((tab) => tab.getAttribute("aria-controls") === "detail")).toBe(true);
+    tabs[0].focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(tabs[tabs.length - 1]).toHaveFocus();
+    expect(change).toHaveBeenCalledWith("bookmarks");
+    await user.keyboard("{ArrowRight}");
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+    expect(change).toHaveBeenLastCalledWith("ai");
+    await user.keyboard("{Home}");
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(tabs[tabs.length - 1]).toHaveFocus();
+  });
+
   it("keeps the tabs only: the AI menu and Export moved to the action row", () => {
     render(<MeetingTabBar activeTab="transcript" setActiveTab={() => {}} meeting={meeting} showAsk />);
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Transcript1", "Summary", "Notes", "Ask", "AI Log", "Speakers", "Actions", "Bookmarks"]);

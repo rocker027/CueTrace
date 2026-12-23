@@ -10,6 +10,8 @@ export interface SelectOption {
   label: string;
   /** A second, quieter line. */
   description?: string;
+  /** Additional localized terms for filtering, when the short label is not enough. */
+  searchText?: string;
   disabled?: boolean;
   /** A small picture before the label (an app's icon). Decorative: the label names the option. */
   icon?: ReactNode;
@@ -22,6 +24,7 @@ export interface SelectProps {
   /** Accessible name. */
   label: string;
   placeholder?: string;
+  placeholderIcon?: ReactNode;
   /** Show a filter box in the list. */
   filterable?: boolean;
   disabled?: boolean;
@@ -43,6 +46,7 @@ export function Select({
   options,
   label,
   placeholder,
+  placeholderIcon,
   filterable = false,
   disabled,
   className,
@@ -52,7 +56,7 @@ export function Select({
   const t = useT("app");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
+  const [cursor, setActive] = useState(0);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -60,14 +64,18 @@ export function Select({
   const typed = useRef({ text: "", at: 0 });
   const uid = useId();
   const listId = `${uid}-list`;
-  const { setEl, size } = useMeasured<HTMLDivElement>(open ? query : null);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open ? query : null, boxRef);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+    if (!q) return options;
+    const direct = options.filter((o) => o.label.toLowerCase().includes(q));
+    const related = options.filter((o) => o.searchText?.toLowerCase().includes(q) && !o.label.toLowerCase().includes(q));
+    return direct.concat(related);
   }, [options, query]);
 
   const selected = options.find((o) => o.value === value) ?? null;
+  const active = shown[cursor] && !shown[cursor].disabled ? cursor : shown.findIndex((o) => !o.disabled);
 
   const close = useCallback((restore: boolean) => {
     setOpen(false);
@@ -79,7 +87,7 @@ export function Select({
     if (disabled) return;
     if (triggerRef.current) setAnchor(anchorOf(triggerRef.current));
     const at = options.findIndex((o) => o.value === value && !o.disabled);
-    setActive(Math.max(at, 0));
+    setActive(at);
     setOpen(true);
   };
 
@@ -91,10 +99,10 @@ export function Select({
 
   useEffect(() => {
     if (open) document.getElementById(`${uid}-o${active}`)?.scrollIntoView?.({ block: "nearest" });
-  }, [open, active, uid]);
+  }, [open, active, uid, query]);
 
   const step = (delta: number) => {
-    if (shown.length === 0) return;
+    if (active < 0) return;
     let i = active;
     for (let n = 0; n < shown.length; n++) {
       i = (i + delta + shown.length) % shown.length;
@@ -111,6 +119,7 @@ export function Select({
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -123,12 +132,17 @@ export function Select({
       case "Home":
         if (filterable) return;
         e.preventDefault();
-        setActive(0);
+        setActive(shown.findIndex((o) => !o.disabled));
         return;
       case "End":
         if (filterable) return;
         e.preventDefault();
-        setActive(Math.max(shown.length - 1, 0));
+        for (let i = shown.length - 1; i >= 0; i--) {
+          if (!shown[i].disabled) {
+            setActive(i);
+            break;
+          }
+        }
         return;
       case "Enter":
         e.preventDefault();
@@ -145,7 +159,7 @@ export function Select({
         close(true);
         return;
       case "Tab":
-        close(false);
+        close(!e.defaultPrevented);
         return;
     }
     if (!filterable && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -160,7 +174,7 @@ export function Select({
 
   const pos = anchor ? placeBox(anchor, size, { align: "start" }) : { left: 0, top: 0 };
   const optionId = (i: number) => `${uid}-o${i}`;
-  const activeId = shown.length > 0 ? optionId(Math.min(active, shown.length - 1)) : undefined;
+  const activeId = active >= 0 ? optionId(active) : undefined;
 
   return (
     <>
@@ -187,7 +201,7 @@ export function Select({
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
-          {selected?.icon}
+          {selected ? selected.icon : placeholderIcon}
           <TruncatedText text={selected?.label ?? placeholder ?? t("select.choose")} className={cn("", !selected &&"text-muted-foreground")} />
         </span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -195,12 +209,9 @@ export function Select({
       {open && (
         <Portal>
           <div
-            ref={(el) => {
-              boxRef.current = el;
-              setEl(el);
-            }}
-            style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 60, minWidth: anchor?.width, ...("maxHeight" in pos ? { maxHeight: pos.maxHeight, maxWidth: pos.maxWidth } : {}) }}
-            className="ui-pop-in w-max max-w-[22rem] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)]"
+            ref={setEl}
+            style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 60, minWidth: anchor?.width, ...("maxHeight" in pos ? { maxHeight: pos.maxHeight, maxWidth: `min(22rem, ${pos.maxWidth}px)` } : {}) }}
+            className="ui-pop-in flex w-max max-w-[22rem] flex-col overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)]"
           >
             {filterable && (
               <input
@@ -214,13 +225,14 @@ export function Select({
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  setActive(0);
+                  setActive(-1);
                 }}
                 onKeyDown={onKey}
                 placeholder={t("select.filter")}
-                className="ui-body mb-1 h-8 w-full rounded-lg border border-border bg-transparent px-2.5 outline-none ui-focus placeholder:text-muted-foreground"
+                className="ui-body mb-1 h-8 w-full shrink-0 rounded-lg border border-border bg-transparent px-2.5 outline-none ui-focus placeholder:text-muted-foreground"
               />
             )}
+            {shown.length === 0 && <div role="status" className="ui-meta px-2.5 py-2 text-muted-foreground">{emptyText ?? t("select.nothingMatches")}</div>}
             <div
               ref={(el) => {
                 if (!filterable) focusRef.current = el;
@@ -231,9 +243,8 @@ export function Select({
               tabIndex={filterable ? -1 : 0}
               aria-activedescendant={filterable ? undefined : activeId}
               onKeyDown={filterable ? undefined : onKey}
-              className="max-h-64 overflow-y-auto outline-none ui-focus"
+              className="min-h-0 max-h-64 overflow-y-auto outline-none ui-focus"
             >
-              {shown.length === 0 && <div className="ui-meta px-2.5 py-2 text-muted-foreground">{emptyText ?? t("select.nothingMatches")}</div>}
               {shown.map((o, i) => (
                 <div
                   key={o.value}

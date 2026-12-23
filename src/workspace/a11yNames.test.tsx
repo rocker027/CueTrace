@@ -68,7 +68,7 @@ describe("every workspace screen names what a person can reach", () => {
     );
     await screen.findByRole("button", { name: /Meeting: Weekly sync/ });
     expectNamed("home");
-    await userEvent.click(screen.getByRole("button", { name: "Filter meetings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter meetings · All" }));
     expectNamed("filter menu");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Actions for Acme" }));

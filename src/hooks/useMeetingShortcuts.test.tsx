@@ -44,6 +44,19 @@ describe("useMeetingShortcuts", () => {
     expect(a.closeAllPanels).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves composition and already handled shortcuts alone", () => {
+    press("Escape", { isComposing: true });
+    press("m", { isComposing: true });
+    press("b", { keyCode: 229 });
+    const handled = new KeyboardEvent("keydown", { key: "s", cancelable: true });
+    handled.preventDefault();
+    window.dispatchEvent(handled);
+    expect(a.closeAllPanels).not.toHaveBeenCalled();
+    expect(a.toggleMute).not.toHaveBeenCalled();
+    expect(a.addBookmark).not.toHaveBeenCalled();
+    expect(a.toggleStats).not.toHaveBeenCalled();
+  });
+
   it("Escape clears transcript selection before closing panels", () => {
     useTranscriptStore.setState({ selectedSegmentIds: ["selected"] });
     press("Escape");

@@ -92,6 +92,8 @@ export interface TooltipProps {
   delay?: number;
   /** Never show (touch devices, where a hover tip has no meaning). */
   disabled?: boolean;
+  /** Leave hover help available when the focused item already shows its description on the page. */
+  showOnFocus?: boolean;
 }
 
 /** How long the bubble waits after the pointer leaves, so the pointer can cross the gap onto it. */
@@ -101,7 +103,7 @@ export const TOOLTIP_GRACE_MS = 120;
  * Hover and keyboard-focus tooltip. Escape hides it. The pointer can move onto the bubble
  * without it closing (WCAG 1.4.13); it closes when the pointer leaves both.
  */
-export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled = false }: TooltipProps) {
+export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled = false, showOnFocus = true }: TooltipProps) {
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const id = useId();
@@ -126,6 +128,10 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
   const keep = useCallback(() => window.clearTimeout(timer.current), []);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // A control can stop needing its hint without losing focus (for example a tab just selected).
+  useEffect(() => {
+    if (disabled || !showOnFocus) hide();
+  }, [disabled, showOnFocus, hide]);
   // Esc hides the bubble. Inside a dialog it is taken in the capture phase, so the dialog stays open;
   // elsewhere it also reaches the page (one Esc still returns focus to a list row, for example).
   useEffect(() => {
@@ -135,8 +141,15 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
       if (trigger.current?.closest('[aria-modal="true"]')) e.stopPropagation();
       hide();
     };
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && e.target.contains(trigger.current)) hide();
+    };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("scroll", onScroll, true);
+    };
   }, [anchor, hide]);
 
   if (disabled) return children;
@@ -168,7 +181,7 @@ export function Tooltip({ content, children, delay = TOOLTIP_DELAY_MS, disabled 
         onFocus: (e: FocusEvent) => {
           own.onFocus?.(e);
           // Focus that comes from a press is not a request for help; keyboard focus is.
-          if (e.currentTarget.matches?.(":focus-visible") !== false) show(e.currentTarget, 0);
+          if (showOnFocus && e.currentTarget.matches?.(":focus-visible") !== false) show(e.currentTarget, 0);
         },
         onBlur: (e: FocusEvent) => {
           own.onBlur?.(e);

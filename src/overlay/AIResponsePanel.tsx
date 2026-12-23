@@ -1,9 +1,11 @@
 import { readingTextColor } from "../lib/themeText";
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { memo, useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo, useId } from "react";
+import { showToast } from "../stores/toastStore";
 import { useStreamStore } from "../stores/streamStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import {
   Sparkles,
+  ArrowDown,
   Pin,
   PinOff,
   Copy,
@@ -18,13 +20,15 @@ import { pastActionName } from "../lib/actionNames";
 import { useAIActionsStore } from "../stores/aiActionsStore";
 import type { AIResponse, StreamSource } from "../lib/types";
 import { useConfigStore } from "../stores/configStore";
-import { ColorPickerButton } from "../components/ColorPickerButton";
+import { ReadingSettings } from "./ReadingSettings";
 import { ResponseProgress } from "./ResponseProgress";
 import { ResponseHistoryList } from "./ResponseHistoryList";
 import { formatDuration } from "./responseFormat";
 import { SourceChips } from "../sources/SourceChips";
 import { CHIP_BASE, CHIP_OFF } from "./chipStyles";
 import { Tooltip } from "../ui/Tooltip";
+import { Popover } from "../ui/Popover";
+import { tabKeys } from "../ui/tabKeys";
 import { Trans } from "react-i18next";
 import { useT } from "../i18n";
 import { revealSelection, selectedLinesLabel } from "../lib/transcriptSelection";
@@ -34,22 +38,18 @@ import { TruncatedText } from "../ui/TruncatedText";
 /** "current", "resp-<id>" (a history answer) or "pinned-<id>". */
 type TabId = "current" | `resp-${string}` | `pinned-${string}`;
 
-const ALIGN_KEYS = {
-  left: { name: "aiResponse.typeset.alignLeft", short: "aiResponse.typeset.alignLeftShort" },
-  center: { name: "aiResponse.typeset.alignCenter", short: "aiResponse.typeset.alignCenterShort" },
-  right: { name: "aiResponse.typeset.alignRight", short: "aiResponse.typeset.alignRightShort" },
-} as const;
-
 /** Answers shown as tabs next to "Current"; the rest are in History. */
 const PREVIOUS_TABS = 4;
 
 // Sub-PRD 6: Streaming markdown, response history tabs, pin/copy
 export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
   const t = useT("overlay");
+  const panelId = useId();
   const actions = useAIActionsStore((s) => s.configs.actions);
   const isStreaming = useStreamStore((s) => s.isStreaming);
   const phase = useStreamStore((s) => s.phase);
-  const currentContent = useStreamStore((s) => s.currentContent);
+  // Only the visible streaming body needs the incremental text.
+  const currentContent = useStreamStore((s) => s.phase === "idle" && !s.isStreaming ? s.currentContent : "");
   const currentMode = useStreamStore((s) => s.currentMode);
   const currentId = useStreamStore((s) => s.currentId);
   const error = useStreamStore((s) => s.error);
@@ -68,12 +68,6 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
   const aiResponseLineHeight = useConfigStore((s) => s.aiResponseLineHeight ?? 1.6);
   const aiResponseHPad = useConfigStore((s) => s.aiResponseHPad ?? 0);
   const aiResponseAlign = useConfigStore((s) => s.aiResponseAlign ?? "left");
-  const setAiResponseFontSize = useConfigStore((s) => s.setAiResponseFontSize);
-  const setAiResponseTextColor = useConfigStore((s) => s.setAiResponseTextColor);
-  const setAiResponseLineHeight = useConfigStore((s) => s.setAiResponseLineHeight);
-  const setAiResponseHPad = useConfigStore((s) => s.setAiResponseHPad);
-  const setAiResponseAlign = useConfigStore((s) => s.setAiResponseAlign);
-
   const proseStyle = {
     fontSize: `${aiResponseFontSize}px`,
     color: readingTextColor(aiResponseTextColor),
@@ -92,32 +86,59 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
   // A request in flight: clicked (sending) or streaming.
   const inFlight = isStreaming || phase !== "idle";
 
-  // Auto-scroll during streaming
-  useEffect(() => {
-    if (isStreaming && scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [currentContent, isStreaming]);
+  const [paused, setPaused] = useState(false);
+  const follow = useRef(true);
+  const scrollToEnd = useCallback(() => {
+    const el = scrollRef.current;
+    if (el && follow.current) el.scrollTop = el.scrollHeight;
+  }, []);
 
-  // Switch to "current" tab when a new request starts
-  useEffect(() => {
+  const trackReading = () => {
+    const el = scrollRef.current;
+    if (!el || activeTab !== "current" || !inFlight) return;
+    const nearEnd = el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
+    if (nearEnd === follow.current) return;
+    follow.current = nearEnd;
+    setPaused(!nearEnd);
+  };
+
+  // Start each request on Current. Switching to a previous answer while it
+  // streams gives that answer its own reading position until the reader leaves.
+  useLayoutEffect(() => {
     if (inFlight) {
       setActiveTab("current");
       setHistoryOpen(false);
+      follow.current = true;
+      setPaused(false);
+      scrollToEnd();
     }
-  }, [inFlight]);
+  }, [inFlight, scrollToEnd]);
 
+  useLayoutEffect(() => {
+    follow.current = true;
+    setPaused(false);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [activeTab]);
+
+  useLayoutEffect(() => {
+    if (activeTab === "current" && inFlight) scrollToEnd();
+  }, [activeTab, inFlight, currentActivity, currentNotices, scrollToEnd]);
+
+  const copyTimer = useRef<number | undefined>(undefined);
+  const chat = useT("chat");
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
   const handleCopy = useCallback(
     async (content: string, id: string) => {
       try {
         await navigator.clipboard.writeText(content);
+        window.clearTimeout(copyTimer.current);
         setCopiedId(id);
-        setTimeout(() => setCopiedId(null), 2000);
+        copyTimer.current = window.setTimeout(() => setCopiedId(null), 2000);
       } catch {
-        // Clipboard access may fail in some contexts
+        showToast(chat("answer.copyFailed"), "error");
       }
     },
-    []
+    [chat]
   );
 
   const pinnedIds = useMemo(() => new Set(pinnedResponses.map((r) => r.id)), [pinnedResponses]);
@@ -146,15 +167,6 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
     historyButtonRef.current?.focus();
   }, []);
 
-  // Error state
-  if (error) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-2">
-        <p className="text-xs text-destructive/70">{error}</p>
-      </div>
-    );
-  }
-
   // The answer a history / pinned tab shows (by id, so new answers never shift it)
   let displayResponse: AIResponse | null = null;
   if (activeTab !== "current") {
@@ -162,6 +174,13 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
     displayResponse =
       responseHistory.find((r) => r.id === id) ?? pinnedResponses.find((r) => r.id === id) ?? null;
   }
+  useLayoutEffect(() => {
+    if (activeTab === "current") return;
+    if (!displayResponse) setActiveTab("current");
+    else if (activeTab.startsWith("pinned-") && !pinnedIds.has(displayResponse.id)) {
+      setActiveTab(displayResponse.id === currentId ? "current" : `resp-${displayResponse.id}`);
+    }
+  }, [activeTab, displayResponse, currentId, pinnedIds]);
   const displayContent = displayResponse?.content || null;
   const selectedId = activeTab === "current" ? currentId : displayResponse?.id ?? null;
   // An answer opened from History that has no tab of its own.
@@ -172,16 +191,19 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
     <div className="flex flex-1 min-h-0 flex-col">
       {/* Tabs row */}
       {hasTabs && (
-        <div className="mb-2 flex shrink-0 items-center gap-1.5 pb-1.5">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto" role="tablist" aria-label={t("aiResponse.tabsLabel")}>
+        <div className={`flex shrink-0 items-center gap-1.5 ${short ? "mb-1" : "mb-2 pb-1.5"}`}>
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto" role="tablist" onKeyDown={tabKeys} aria-label={t("aiResponse.tabsLabel")}>
             <TabButton
+              panelId={panelId}
+              fallback={openedFromHistory}
               label={t("aiResponse.current")}
               active={activeTab === "current"}
               onClick={() => setActiveTab("current")}
             />
             {previousResponses.map((resp) => (
               <TabButton
-                key={resp.id}
+                panelId={panelId}
+                key={`resp-${resp.id}`}
                 label={pastActionName(actions, resp.mode, t)}
                 active={activeTab === `resp-${resp.id}`}
                 onClick={() => setActiveTab(`resp-${resp.id}`)}
@@ -190,7 +212,8 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
             ))}
             {pinnedResponses.map((resp) => (
               <TabButton
-                key={resp.id}
+                panelId={panelId}
+                key={`pinned-${resp.id}`}
                 label={pastActionName(actions, resp.mode, t)}
                 active={activeTab === `pinned-${resp.id}`}
                 onClick={() => setActiveTab(`pinned-${resp.id}`)}
@@ -206,22 +229,30 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
               aria-expanded={historyOpen}
               aria-haspopup="dialog"
               aria-label={t("aiResponse.historyLabel", { count: responseHistory.length })}
-              className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-meta font-medium transition-colors duration-150 ${
+              className={`ui-focus flex min-h-6 shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-150 ${
                 historyOpen || openedFromHistory
                   ? "bg-primary/15 text-primary"
                   : "text-muted-foreground/60 hover:bg-muted/30 hover:text-muted-foreground"
               }`}
             >
               <History className="h-2.5 w-2.5" aria-hidden="true" />
-              {t("aiResponse.history")} <span className="tabular-nums">{responseHistory.length}</span>
+              {!short && t("aiResponse.history")} <span className="tabular-nums">{responseHistory.length}</span>
             </button>
           )}
+          {short && <ReadingSettings panel="assistant" compact />}
         </div>
       )}
 
       {/* Content area */}
       <div className="relative flex-1 min-h-0">
-      {historyOpen && (
+      <Popover
+        open={historyOpen && hasTabs}
+        onClose={closeHistory}
+        anchorRef={historyButtonRef}
+        label={t("responseHistory.label")}
+        align="end"
+        className="w-[22rem]"
+      >
         <ResponseHistoryList
           responses={responseHistory}
           pinnedIds={pinnedIds}
@@ -233,27 +264,23 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
           }}
           onClose={closeHistory}
         />
-      )}
-      <div ref={scrollRef} className="absolute inset-0 overflow-y-auto" role="tabpanel" aria-label={t("aiResponse.contentLabel")}>
+      </Popover>
+      <div ref={scrollRef} onScroll={trackReading} className="ui-focus absolute inset-0 overflow-y-auto [overflow-wrap:anywhere]" role="tabpanel" id={panelId} tabIndex={0} aria-label={t("aiResponse.contentLabel")}>
+        {activeTab === "current" && error && (
+          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">{error}</p>
+        )}
         {/* Request in flight: progress, then the words as they arrive */}
         {activeTab === "current" && inFlight && (
           <div className="space-y-2.5" aria-atomic="false">
             <ResponseProgress />
             <SourceActivityLines lines={currentActivity.map((a) => a.label)} />
             <SourceNotices notices={currentNotices} />
-            {currentContent && (
-              <div className="prose prose-sm prose-invert max-w-none leading-relaxed" style={proseStyle}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={noRemoteImages}>
-                  {currentContent}
-                </ReactMarkdown>
-                <span className="inline-block h-3 w-0.5 animate-pulse bg-primary/60 ml-0.5" />
-              </div>
-            )}
+            <StreamingMarkdown style={proseStyle} onContent={scrollToEnd} />
           </div>
         )}
 
         {/* Finished current content (not streaming) */}
-        {activeTab === "current" && !inFlight && currentContent && (
+        {activeTab === "current" && !inFlight && !error && currentContent && (
           <div className="space-y-2.5">
             {currentMode && (
               <AnswerHeader
@@ -267,9 +294,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
             )}
             <SourceNotices notices={currentResponse?.source_notices ?? []} />
             <div className="prose prose-sm prose-invert max-w-none leading-relaxed" style={proseStyle}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={noRemoteImages}>
-                {currentContent}
-              </ReactMarkdown>
+              <AnswerMarkdown text={currentContent} />
             </div>
             <SourcesList sources={currentSources} />
             <SourceChips chips={currentResponse?.source_chips ?? []} />
@@ -289,9 +314,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
             />
             <SourceNotices notices={displayResponse.source_notices ?? []} />
             <div className="prose prose-sm prose-invert max-w-none leading-relaxed" style={proseStyle}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={noRemoteImages}>
-                {displayContent}
-              </ReactMarkdown>
+              <AnswerMarkdown text={displayContent} />
             </div>
             <SourcesList sources={displayResponse.sources} />
             <SourceChips chips={displayResponse.source_chips ?? []} />
@@ -299,7 +322,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
         )}
 
         {/* Empty state */}
-        {activeTab === "current" && !inFlight && !currentContent && (
+        {activeTab === "current" && !inFlight && !error && !currentContent && (
           <div className="flex h-full flex-col items-center justify-center gap-2">
             <Sparkles className="h-5 w-5 text-primary/30" />
             {assistKey && (
@@ -315,64 +338,69 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
           </div>
         )}
       </div>
+      {paused && inFlight && activeTab === "current" && (
+        <button
+          type="button"
+          onClick={() => {
+            follow.current = true;
+            setPaused(false);
+            scrollRef.current?.focus({ preventScroll: true });
+            scrollToEnd();
+          }}
+          className="ui-focus absolute bottom-2 right-3 flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-xs font-medium text-foreground shadow-md hover:bg-accent"
+        >
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("transcriptPanel.scrollLatest")}
+        </button>
+      )}
       </div>
 
-      {/* Typeset controls */}
-      <div className={`flex shrink-0 flex-col gap-1 border-t border-border/10 px-1 pt-1.5 ${short ? "hidden" : ""}`}>
-        {/* Row 1: font size + color */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{t("aiResponse.typeset.title")}</span>
-          <div className="flex items-center gap-1">
-            <Tooltip content={t("aiResponse.typeset.smaller")}>
-              <button onClick={() => setAiResponseFontSize(Math.max(8, aiResponseFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.smaller")}>A</button>
-            </Tooltip>
-            <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseFontSize}</span>
-            <Tooltip content={t("aiResponse.typeset.larger")}>
-              <button onClick={() => setAiResponseFontSize(Math.min(32, aiResponseFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.larger")}>A</button>
-            </Tooltip>
-          </div>
-          <ColorPickerButton value={aiResponseTextColor} onChange={setAiResponseTextColor} label={t("aiResponse.typeset.color")} />
+      {!short && (
+        <div className="flex shrink-0 justify-end border-t border-border/30 pt-1">
+          <ReadingSettings panel="assistant" />
         </div>
-        {/* Row 2: line height + horizontal padding + text align */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {/* Line height */}
-          <div className="flex items-center gap-1">
-            <span className="text-[0.6rem] text-muted-foreground/40">{t("aiResponse.typeset.lineHeightShort")}</span>
-            <Tooltip content={t("aiResponse.typeset.lineHeightLess")}>
-              <button onClick={() => setAiResponseLineHeight(Math.max(1.0, parseFloat((aiResponseLineHeight - 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.lineHeightLess")}>−</button>
-            </Tooltip>
-            <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseLineHeight.toFixed(1)}</span>
-            <Tooltip content={t("aiResponse.typeset.lineHeightMore")}>
-              <button onClick={() => setAiResponseLineHeight(Math.min(3.0, parseFloat((aiResponseLineHeight + 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.lineHeightMore")}>+</button>
-            </Tooltip>
-          </div>
-          {/* Horizontal padding */}
-          <div className="flex items-center gap-1">
-            <span className="text-[0.6rem] text-muted-foreground/40">↔</span>
-            <Tooltip content={t("aiResponse.typeset.marginLess")}>
-              <button onClick={() => setAiResponseHPad(Math.max(0, aiResponseHPad - 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.marginLess")}>−</button>
-            </Tooltip>
-            <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseHPad}</span>
-            <Tooltip content={t("aiResponse.typeset.marginMore")}>
-              <button onClick={() => setAiResponseHPad(Math.min(80, aiResponseHPad + 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={t("aiResponse.typeset.marginMore")}>+</button>
-            </Tooltip>
-          </div>
-          {/* Text align */}
-          <div className="flex items-center gap-0.5 rounded border border-border/20 overflow-hidden">
-            {(["left", "center", "right"] as const).map((a) => (
-              <Tooltip key={a} content={t(ALIGN_KEYS[a].name)}>
-                <button
-                  onClick={() => setAiResponseAlign(a)}
-                  className={`flex h-6 min-w-6 items-center justify-center px-1.5 text-[0.6rem] font-medium transition-colors ui-focus ${aiResponseAlign === a ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-muted-foreground/70"}`}
-                  aria-label={t(ALIGN_KEYS[a].name)}
-                >
-                  {t(ALIGN_KEYS[a].short)}
-                </button>
-              </Tooltip>
-            ))}
-          </div>
-        </div>
-      </div>
+      )}
+    </div>
+  );
+}
+
+const AnswerMarkdown = memo(function AnswerMarkdown({ text }: { text: string }) {
+  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={noRemoteImages}>{text}</ReactMarkdown>;
+});
+
+// The first words and completed answer render immediately. During a burst,
+// parse at most one additional Markdown document per 50 ms. The store still
+// receives every token, and a hidden or unmounted preview owns no timer.
+function StreamingMarkdown({ style, onContent }: { style: React.CSSProperties; onContent: () => void }) {
+  const [text, setText] = useState(() => useStreamStore.getState().currentContent);
+  useLayoutEffect(() => {
+    let timer: number | undefined;
+    const publish = () => {
+      timer = undefined;
+      setText(useStreamStore.getState().currentContent);
+    };
+    const stop = useStreamStore.subscribe((next, prev) => {
+      if (next.currentContent === prev.currentContent) return;
+      if (!prev.currentContent || !next.currentContent || next.streamRequestId !== prev.streamRequestId) {
+        window.clearTimeout(timer);
+        publish();
+      } else if (timer === undefined) {
+        timer = window.setTimeout(publish, 50);
+      }
+    });
+    publish();
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
+  }, []);
+  useLayoutEffect(onContent, [text, onContent]);
+
+  if (!text) return null;
+  return (
+    <div className="prose prose-sm prose-invert max-w-none leading-relaxed" style={style}>
+      <AnswerMarkdown text={text} />
+      <span className="ml-0.5 inline-block h-3 w-0.5 animate-pulse bg-primary/60" />
     </div>
   );
 }
@@ -465,12 +493,16 @@ function AnswerHeader({
 }
 
 function TabButton({
+  panelId,
+  fallback,
   label,
   active,
   onClick,
   secondary,
   pinned,
 }: {
+  panelId: string;
+  fallback?: boolean;
   label: string;
   active: boolean;
   onClick: () => void;
@@ -480,9 +512,12 @@ function TabButton({
   return (
     <button
       onClick={onClick}
+      type="button"
       role="tab"
+      aria-controls={panelId}
+      tabIndex={active || fallback ? 0 : -1}
       aria-selected={active}
-      className={`shrink-0 rounded-full px-2.5 py-0.5 text-meta font-medium transition-colors duration-150 ${
+      className={`ui-focus min-h-6 shrink-0 rounded-full px-2.5 py-0.5 text-meta font-medium transition-colors duration-150 ${
         active
           ? "bg-primary/20 text-primary"
           : secondary

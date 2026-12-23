@@ -559,7 +559,7 @@ describe("room for the answer", () => {
     useConfigStore.setState({ llmProvider: "claude_cli", llmModel: "sonnet" });
     setup();
     expect(await screen.findByText("Effort:")).toBeInTheDocument();
-    const model = screen.getByRole("button", { name: "Model" });
+    const model = screen.getByRole("button", { name: /^Model · .+Sonnet/i });
     expect(model.className).not.toContain("max-w-[");
     expect(model.className).not.toContain("truncate");
     useConfigStore.setState({ llmProvider: "ollama", llmModel: "" });
@@ -571,7 +571,8 @@ describe("room for the answer", () => {
     const strip = document.querySelector("[data-context-strip]") as HTMLElement;
     expect(strip.contains(meter)).toBe(true);
     expect(within(strip).getByText("All meetings")).toBeInTheDocument();
-    expect(strip.querySelector("[data-strip-tokens]")).toHaveTextContent("1.2k / 24k");
+    expect(strip.querySelector("[data-strip-tokens]")).toHaveTextContent("1.2k of 24k");
+    expect(meter).toHaveAccessibleName(/1\.2k of 24k/);
     // the full card (graph, legend, explanation) is in the library panel only
     expect(document.querySelector("[data-wave-legend]")).toBeNull();
     expect(screen.queryByText("What the next answer will see")).toBeNull();
@@ -712,7 +713,9 @@ describe("composer structure", () => {
     expect(root.className).toContain("min-w-0");
     expect(root.firstElementChild?.className ?? "").not.toContain("overflow-x-scroll");
     // Labels truncate instead of growing.
-    expect(within(controls).getByRole("button", { name: "Model" }).className).toContain("max-w-full");
+    const model = within(controls).getByRole("button", { name: /^Model · .+/ });
+    expect(model).toHaveAccessibleName(`Model · ${model.textContent}`);
+    expect(model.className).toContain("max-w-full");
     expect(within(controls).getByRole("button", { name: /Answer options/ }).className).toContain("max-w-full");
   });
 

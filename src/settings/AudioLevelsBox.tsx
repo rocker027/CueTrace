@@ -204,7 +204,7 @@ function LevelMeter({ level, peak }: { level: number; peak: number }) {
   return (
     <div className="mt-1.5 flex items-center gap-2">
       <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted/20" aria-hidden="true">
-        <div className="absolute inset-y-0 left-0 rounded-full audio-level-gradient audio-bar-spring" style={{ width: `${fill * 100}%` }} />
+        <div className="absolute inset-0 rounded-full audio-level-gradient audio-bar-spring" style={{ transform: `scaleX(${fill})` }} />
         {isSound(peak) && (
           <div className="absolute inset-y-0 w-[2px] rounded-full bg-foreground/30 transition-all duration-150" style={{ left: `${meterFill(peak) * 100}%` }} />
         )}

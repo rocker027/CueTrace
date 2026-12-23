@@ -192,10 +192,6 @@
     "showEarlier_one": "{{count}} frühere Zeile anzeigen ({{hidden}} eingeklappt)",
     "showEarlier_other": "{{count}} frühere Zeilen anzeigen ({{hidden}} eingeklappt)"
   },
-  "clipboard": {
-    "copied": "Kopiert",
-    "failed": "Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn stattdessen."
-  },
   "store": {
     "noMeeting": "Es läuft kein Meeting, also gibt es nichts zu ändern.",
     "unreadable": "Die Live-Notizen konnten nicht gelesen werden. Versuchen Sie es erneut.",

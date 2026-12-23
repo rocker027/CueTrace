@@ -1,7 +1,7 @@
 // The radar's setup at the top of its panel: this meeting's documents, and the
 // names that decide which questions are the user's.
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ChevronDown, ChevronRight, FilePlus, X } from "lucide-react";
 import { Button, Switch, Tooltip, TruncatedText } from "../ui";
 import { ActionTip } from "../overlay/ActionTip";
@@ -29,14 +29,14 @@ function DocumentChips() {
   return (
     <ul className="flex flex-wrap gap-1" aria-label={t("radar.docs.listAria")}>
       {documents.map((d) => (
-        <li key={d.id} className="ui-meta flex items-center gap-1 rounded-md bg-accent/40 py-0.5 pl-2 pr-0.5">
-          <TruncatedText text={d.name} className="max-w-[14rem]" />
+        <li key={d.id} className="ui-meta flex min-w-0 max-w-full items-center gap-1 rounded-md bg-accent/40 py-0.5 pl-2 pr-0.5">
+          <TruncatedText text={d.name} className="min-w-0 max-w-[14rem]" />
           <Tooltip content={<ActionTip name={t("radar.docs.remove", { name: d.name })} help={t("radar.docs.removeHelp")} />}>
             <button
               type="button"
               onClick={() => removeDocument(d.id)}
               aria-label={t("radar.docs.remove", { name: d.name })}
-              className="rounded p-0.5 text-muted-foreground/70 hover:bg-accent hover:text-foreground ui-focus"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground ui-focus"
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -80,13 +80,14 @@ function Documents() {
       </div>
       <DocumentChips />
       <DocumentErrors />
-      <p className="ui-meta text-muted-foreground/60">{t("radar.docs.onlyThisMeeting")}</p>
+      <p className="ui-meta text-muted-foreground">{t("radar.docs.onlyThisMeeting")}</p>
     </div>
   );
 }
 
 function NamesField({ id, value, onCommit }: { id: "selfNames" | "otherNames"; value: string[]; onCommit: (names: string[]) => void }) {
   const t = useT("overlay");
+  const helpId = useId();
   const [text, setText] = useState(value.join(", "));
   useEffect(() => setText(value.join(", ")), [value]);
   const commit = () => {
@@ -99,19 +100,23 @@ function NamesField({ id, value, onCommit }: { id: "selfNames" | "otherNames"; v
       <span className="ui-meta font-semibold text-muted-foreground">{t(`radar.settings.${id}`)}</span>
       <input
         type="text"
+        aria-describedby={helpId}
+        aria-label={t(`radar.settings.${id}`)}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
           // Typing here is not a meeting shortcut.
           e.stopPropagation();
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Enter") commit();
+          if (e.key === "Escape") setText(value.join(", "));
         }}
         placeholder={t(`radar.settings.${id}Placeholder`)}
         maxLength={800}
-        className="rounded-md border border-border/40 bg-transparent px-2 py-1 text-xs outline-none focus:border-primary/50"
+        className="ui-focus min-h-8 min-w-0 rounded-md border border-border bg-transparent px-2 py-1 text-xs focus:border-primary"
       />
-      <span className="ui-meta text-muted-foreground/60">{t(`radar.settings.${id}Help`)}</span>
+      <span id={helpId} className="ui-meta text-muted-foreground">{t(`radar.settings.${id}Help`)}</span>
     </label>
   );
 }
@@ -133,28 +138,36 @@ function Settings() {
   );
 }
 
-export function RadarSetup() {
+export function RadarSetup({ hasCards }: { hasCards: boolean }) {
   const t = useT("overlay");
   const noNames = useRadarStore((s) => s.settings.selfNames.length === 0);
-  const [open, setOpen] = useState(false);
-  const shown = open || noNames;
+  const count = useRadarStore((s) => s.documents.length);
+  const [open, setOpen] = useState<boolean | null>(null);
+  const shown = open ?? (!hasCards && noNames);
   const Chevron = shown ? ChevronDown : ChevronRight;
+  const title = t(hasCards ? "radar.configure" : "radar.settings.title");
   return (
     <div className="flex shrink-0 flex-col gap-1.5">
-      <Documents />
-      <Tooltip content={<ActionTip name={t("radar.settings.title")} help={t("radar.settings.toggleHelp")} />}>
+      {!hasCards && <Documents />}
+      <Tooltip content={<ActionTip name={title} help={t("radar.settings.toggleHelp")} />}>
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(!shown)}
           aria-expanded={shown}
-          disabled={noNames}
-          className="ui-meta flex items-center gap-1 self-start rounded px-1 font-semibold text-muted-foreground hover:text-foreground ui-focus disabled:cursor-default"
+          className="ui-focus flex min-h-7 flex-wrap items-center gap-x-1 rounded px-1 text-left font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
         >
           <Chevron className="h-3 w-3" aria-hidden="true" />
-          {t("radar.settings.title")}
+          {title}
+          {hasCards && <span className="ui-meta ml-auto">{t("radar.docs.count", { count })}</span>}
         </button>
       </Tooltip>
-      {shown && <Settings />}
+      {shown && (
+        <div className="flex flex-col gap-2" onFocus={() => setOpen(true)}>
+          {hasCards && <Documents />}
+          {noNames && <p className="text-muted-foreground">{t("radar.empty.noNames")}</p>}
+          <Settings />
+        </div>
+      )}
     </div>
   );
 }

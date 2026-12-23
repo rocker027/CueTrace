@@ -3,7 +3,7 @@ import { IconButton } from "../ui";
 import { useT } from "../i18n";
 import { actionDisplayName } from "../lib/actionNames";
 import { ActionTip } from "./ActionTip";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStreamStore } from "../stores/streamStore";
 import { useAIActionsStore } from "../stores/aiActionsStore";
 import { useConfigStore } from "../stores/configStore";
@@ -55,7 +55,7 @@ export const MODE_ICONS: Record<string, typeof Sparkles> = {
 // Ordered built-in modes — AskQuestion now included
 const BUILT_IN_ORDER = ["Assist", "WhatToSay", "Shorten", "FollowUp", "Recap", "AskQuestion"];
 
-export function ModeButtons() {
+export function ModeButtons({ short = false }: { short?: boolean } = {}) {
   const t = useT("overlay");
   const currentMode = useStreamStore((s) => s.currentMode);
   const streaming = useStreamStore((s) => s.isStreaming);
@@ -163,6 +163,17 @@ export function ModeButtons() {
   // The capture shortcut: open the Ask box with the screenshot attached, the
   // same way a paste would, and put the cursor in it (also when it was already
   // open). Also takes one that arrived before this mounted.
+  const askButton = useRef<HTMLButtonElement>(null);
+  const closeAsk = () => {
+    setAskInputVisible(false);
+    askButton.current?.focus();
+  };
+  const composer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!askInputVisible || locked || !composer.current) return;
+    // Autofocus only scrolls the text field. Include the controls wrapped under it.
+    composer.current.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [askInputVisible, locked, askImages.length]);
   const askInputRef = useRef<HTMLTextAreaElement>(null);
   const [focusAsk, setFocusAsk] = useState(0);
   const wantsFocus = useRef(false);
@@ -261,8 +272,8 @@ export function ModeButtons() {
   }, [askInputText, askImages, askSending, locked, removeSentImages, setAskSending, t]);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-0.5">
+    <div className="flex min-w-0 shrink-0 flex-col gap-1">
+      <div className={`flex items-center gap-0.5 ${short ? "overflow-x-auto p-0.5" : "flex-wrap"}`}>
         {visibleModes.map(({ mode, label, shortcut, icon: Icon, isCustom }) => {
           const isActive = currentMode === mode && isStreaming;
           const isAskActive = mode === "AskQuestion" && askInputVisible && !isStreaming;
@@ -276,11 +287,12 @@ export function ModeButtons() {
           return (
             <Tooltip key={mode} content={<ActionTip name={name} shortcut={shortcut} help={help} />}>
             <button
+              ref={mode === "AskQuestion" ? askButton : undefined}
               onClick={() => handleClick(mode)}
               disabled={locked && !isActive}
               aria-label={shortcut ? `${name} (${shortcut})` : name}
               aria-pressed={isActive || isAskActive}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-meta font-medium transition-all duration-150 cursor-pointer ${
+              className={`ui-focus flex min-h-6 max-w-full shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-meta font-medium transition-colors [overflow-wrap:anywhere] ${
                 isActive
                   ? "bg-primary/20 text-primary ring-1 ring-primary/30 shadow-sm shadow-primary/10"
                   : isAskActive
@@ -303,20 +315,21 @@ export function ModeButtons() {
       {/* Inline Ask input */}
       {askInputVisible && !locked && (
         <div
-          className="flex flex-col gap-1 rounded-lg border border-info/20 bg-info/5 px-2 py-1 slide-down-enter"
+          className="flex flex-col gap-1 rounded-lg border border-info/25 bg-info/5 px-2 py-1.5 focus-within:border-info/75 slide-down-enter"
           // Keys pressed on the thumbnails' remove buttons (Space, digits) must not
           // reach the meeting shortcuts; Escape closes the box from anywhere in it.
           onKeyDown={(e) => {
             e.stopPropagation();
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.key === "Escape") {
               e.preventDefault();
-              setAskInputVisible(false);
+              closeAsk();
             }
           }}
         >
           <AskImageChips images={askSending ? [] : askImages} onRemove={removeAskImage} announcement={askAnnouncement} note={askImageNote} />
           {/* Wraps in a narrow panel: the buttons drop under the box instead of squeezing it to a few letters. */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div ref={composer} className="flex flex-wrap items-center gap-1.5">
           <textarea
             ref={askInputRef}
             value={askInputText}
@@ -324,17 +337,18 @@ export function ModeButtons() {
             onPaste={onAskPaste}
             onKeyDown={(e) => {
               e.stopPropagation();
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); handleAskSubmit(); }
-              if (e.key === "Escape") { e.preventDefault(); setAskInputVisible(false); }
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleAskSubmit(); }
+              if (e.key === "Escape") { e.preventDefault(); closeAsk(); }
             }}
             placeholder={askPlaceholder(canAttachImage)}
             aria-label={t("modeButtons.ask")}
             autoFocus
             rows={askInputText.includes("\n") ? 3 : 1}
             maxLength={MAX_ASK_LENGTH}
-            className="flex-1 min-w-[9rem] resize-none bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground/50 outline-none"
+            className="flex-1 min-w-[min(100%,9rem)] resize-none bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground/50 outline-none"
           />
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
           {meetingId && screenCaptureSupported() && (
             <Tooltip
               content={
@@ -373,7 +387,7 @@ export function ModeButtons() {
             <button
               onClick={handleAskSubmit}
               disabled={!askInputText.trim() && (askImages.length === 0 || askSending)}
-              className="rounded-md p-1 text-info/60 hover:bg-info/10 hover:text-info disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="ui-focus rounded-md p-1.5 text-info hover:bg-info/10 hover:text-info disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               aria-label={t("modeButtons.send")}
             >
               <Send className="h-3 w-3" aria-hidden="true" />
@@ -381,8 +395,8 @@ export function ModeButtons() {
           </Tooltip>
           <Tooltip content={<ActionTip name={t("modeButtons.close")} shortcut="Esc" help={t("modeButtons.help.close")} />}>
             <button
-              onClick={() => setAskInputVisible(false)}
-              className="rounded-md p-1 text-muted-foreground/60 hover:bg-accent hover:text-muted-foreground transition-colors"
+              onClick={closeAsk}
+              className="ui-focus rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-muted-foreground transition-colors"
               aria-label={t("modeButtons.close")}
             >
               <X className="h-3 w-3" aria-hidden="true" />

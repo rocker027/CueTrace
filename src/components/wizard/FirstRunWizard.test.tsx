@@ -97,7 +97,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Presses a footer button until the wanted step is the current one (a press during the slide is ignored). */
+/** Follows the footer action until the wanted step is current. */
 const goTo = async (step: number, button: string = "Next") => {
   const dot = () => screen.getByRole("button", { name: new RegExp("^Step " + step + ":") });
   await waitFor(
@@ -113,6 +113,25 @@ const goTo = async (step: number, button: string = "Next") => {
 };
 
 describe("the first run, from empty app data", () => {
+  it("keeps unavailable steps disabled and moves keyboard focus and scroll to the new content", async () => {
+    render(<FirstRunWizard />);
+    const step = (n: number) => screen.getByRole("button", { name: new RegExp("^Step " + n + ":") });
+    expect(step(2)).toBeDisabled();
+    expect(step(5)).toBeDisabled();
+    await waitFor(() => expect(step(2)).toBeEnabled());
+    const main = screen.getByRole("main");
+    main.scrollTop = 270;
+    fireEvent.click(step(2));
+    expect(main).toHaveFocus();
+    expect(main.scrollTop).toBe(0);
+    expect(step(2)).toHaveAttribute("aria-current", "step");
+    fireEvent.click(step(1));
+    expect(step(2)).toBeDisabled();
+    await waitFor(() => expect(step(2)).toBeEnabled());
+    expect(step(3)).toBeDisabled();
+    expect(fetched).toHaveLength(4);
+  });
+
   it("walks every step with no online engine reached, and Start waits for the model", async () => {
     const startMeeting = vi.fn(async () => {});
     useMeetingStore.setState({ startMeetingFlow: startMeeting });

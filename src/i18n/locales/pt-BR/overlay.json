@@ -13,7 +13,8 @@
       "smaller": "Texto da IA menor",
       "larger": "Texto da IA maior",
       "color": "Cor do texto da IA",
-      "lineHeightShort": "EL",
+      "lineHeightShort": "Altura da linha",
+      "margin": "Margens laterais",
       "lineHeightLess": "Diminuir a altura da linha",
       "lineHeightMore": "Aumentar a altura da linha",
       "marginLess": "Diminuir a margem",
@@ -381,7 +382,7 @@
     "alreadyAnswered": "Já respondida",
     "getAssistance": "Obter ajuda da IA para esta pergunta",
     "answered": "Respondida",
-    "assist": "Ajudar",
+    "assist": "Ajuda da IA",
     "dismiss": "Dispensar pergunta",
     "askedBy": "{{name}} perguntou",
     "askerTitle": "Quem perguntou",
@@ -538,7 +539,8 @@
   "radar": {
     "list": "Perguntas ouvidas",
     "pickOne": "Escolha uma pergunta para ler a resposta.",
-    "rowAria": "{{question}}, {{state}}, dita às {{time}}",
+    "unread": "Não lida",
+    "configure": "Documentos e nomes",
     "detailAria": "Pergunta selecionada",
     "empty": {
       "noNames": "Adicione seu nome abaixo. Quando alguém lhe perguntar algo pelo nome, o radar procura nos seus documentos.",

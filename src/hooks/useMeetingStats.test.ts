@@ -68,6 +68,33 @@ describe("useMeetingStats", () => {
     expect(result.current.wordsPerMinute).toBe(3);
   });
 
+  it("does not recount a transcript on every clock tick or metadata change", () => {
+    const meeting = meetingWithText("Hello 世界");
+    let reads = 0;
+    Object.defineProperty(meeting.transcript[0], "text", {
+      get() { reads++; return "Hello 世界"; },
+    });
+    useMeetingStore.setState({ activeMeeting: meeting, elapsedMs: 60_000 });
+    const { result, rerender } = renderHook((value) => useMeetingStats(value), { initialProps: meeting });
+    expect(result.current.wordCount).toBe(3);
+    const firstReads = reads;
+    act(() => useMeetingStore.setState({ elapsedMs: 180_000 }));
+    expect(result.current.wordsPerMinute).toBe(1);
+    rerender({ ...meeting, title: "Revised" });
+    expect(reads).toBe(firstReads);
+    rerender({ ...meeting, transcript: [{ ...meeting.transcript[0], edited_text: "Short" }] });
+    expect(result.current.wordCount).toBe(1);
+  });
+
+  it("keeps an inactive meeting stable while a different meeting is running", () => {
+    const saved = meetingWithText("one two");
+    useMeetingStore.setState({ activeMeeting: { ...saved, id: "other" }, elapsedMs: 1000 });
+    const { result } = renderHook(() => useMeetingStats(saved));
+    const previous = result.current;
+    act(() => useMeetingStore.setState({ elapsedMs: 2000 }));
+    expect(result.current).toBe(previous);
+  });
+
   describe("the header duration follows the UI language", () => {
     afterEach(async () => {
       await setLanguage("en");

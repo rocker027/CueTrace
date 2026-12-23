@@ -12,7 +12,7 @@ import { useLiveAudioConfig } from "../stores/liveAudioConfig";
 import { useStreamStore } from "../stores/streamStore";
 import { useMeetingStore } from "../stores/meetingStore";
 import { useSpeakerStore } from "../stores/speakerStore";
-import { useAudioLevel } from "../hooks/useAudioLevel";
+import { useAudioActivity } from "../hooks/useAudioLevel";
 import { hasApiKey, listLocalSTTEngines } from "../lib/ipc";
 import { hasSttCredential } from "../lib/whisperApi";
 import type { STTProviderType, LLMProviderType, LocalSTTEngineInfo } from "../lib/types";
@@ -150,7 +150,8 @@ function formatSttLabel(provider: string, localModelId?: string): { provider: st
   }
   const localProviders = ["gigaam", "whisper_cpp", "sherpa_onnx", "ort_streaming", "parakeet_tdt"];
   if (localProviders.includes(provider) && localModelId) {
-    return { provider: providerLabel, model: formatSttModel(localModelId) };
+    const model = formatSttModel(localModelId);
+    return { provider: providerLabel, model: provider === "parakeet_tdt" ? model.replace(/^Tdt /i, "") : model };
   }
   return { provider: providerLabel, model: "" };
 }
@@ -185,7 +186,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
   const isStreaming = useStreamStore((s) => s.isStreaming);
   const streamProvider = useStreamStore((s) => s.currentProvider);
   const streamModel = useStreamStore((s) => s.currentModel);
-  const { micLevel, systemLevel } = useAudioLevel();
+  const { micActive, systemActive, roomActive } = useAudioActivity(isRecording);
   const setupIssues = useSttSetupIssues();
 
   // Mute state (session-only, not persisted)
@@ -219,7 +220,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
     || DEFAULT_MODEL_PER_ENGINE[youSttProvider]
     || (youSttProvider === "whisper_cpp" ? activeWhisperModel : undefined);
   const youStt = formatSttLabel(youSttProvider, youLocalModel || undefined);
-  const youActive = isRecording && !mutedYou && micLevel > 0.02;
+  const youActive = isRecording && !mutedYou && micActive;
 
   const themSttProvider = meetingAudioConfig?.them.stt_provider ?? "—";
   const themLocalModel = meetingAudioConfig?.them.local_model_id
@@ -227,7 +228,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
     || DEFAULT_MODEL_PER_ENGINE[themSttProvider]
     || (themSttProvider === "whisper_cpp" ? activeWhisperModel : undefined);
   const themStt = formatSttLabel(themSttProvider, themLocalModel || undefined);
-  const themActive = isRecording && !mutedThem && systemLevel > 0.02;
+  const themActive = isRecording && !mutedThem && systemActive;
 
   // ── Provider change handler ──
   // Updates meetingAudioConfig; useAudioConfigSync automatically restarts capture.
@@ -281,7 +282,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
     const el = elRef.current;
     if (el && level < 4 && el.scrollWidth > el.clientWidth + 1) setLevel(level + 1);
   });
-  const hideModel = compact && level >= 1;
+  const hideModel = compact ? level >= 1 : bar.w > 0 && bar.w < 730;
   const hideLabel = compact && level >= 2;
   const iconOnly = compact && level >= 3;
   const llmShrinks = compact && level >= 4;
@@ -289,10 +290,10 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
   return (
     <div
       ref={setBar}
-      className={`flex items-center ${compact ? "flex-nowrap gap-1 overflow-hidden" : "flex-wrap gap-2.5"} ${narrow ? "px-2 py-2" : compact ? "px-3 py-2" : "px-5 py-2.5"}`}
+      className={`flex items-center ${compact ? "flex-nowrap gap-1 overflow-hidden" : "min-w-0 flex-1 flex-wrap gap-1.5"} ${narrow ? "px-2 py-2" : compact ? "px-3 py-2" : "px-3 py-2"}`}
     >
       {/* LLM — always interactive */}
-      <div className={`relative ${compact ? (llmShrinks ? "min-w-0 shrink" : "shrink-0") : ""}`}>
+      <div className={`relative ${compact ? "shrink-0" : ""}`}>
         {isCliAgent(llmProvider) ? (
           <AgentStatusChip
             kind={llmProvider}
@@ -314,6 +315,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
             onClick={() => setPickerOpen(pickerOpen === "llm" ? null : "llm")}
             tooltip={t("statusBar.llmTooltip", { provider: llmProviderLabel, model: llmModelLabel })}
             hideModel={hideModel}
+            iconOnly={llmShrinks}
           />
         )}
         {pickerOpen === "llm" && (
@@ -344,9 +346,9 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
               icon={<Mic className="h-3.5 w-3.5" />}
               provider={themStt.provider}
               model={themStt.model}
-              active={themActive || youActive}
+              active={isRecording && !mutedThem && (roomActive || micActive || systemActive)}
               color="purple"
-              label={t("audio:party.room")}
+              label={compact ? t("statusBar.roomTooltip", { engine: "" }).trim() : t("audio:party.room")}
               muted={mutedThem}
               interactive={isRecording}
               pickerOpen={pickerOpen === "them"}
@@ -384,7 +386,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 model={youStt.model}
                 active={youActive}
                 color="sky"
-                label={t("audio:party.you")}
+                label={compact ? t("statusBar.youTooltip", { engine: "" }).trim() : t("audio:party.you")}
                 muted={mutedYou}
                 interactive={isRecording}
                 pickerOpen={pickerOpen === "you"}
@@ -423,7 +425,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 model={themStt.model}
                 active={themActive}
                 color="amber"
-                label={t("audio:party.them")}
+                label={compact ? t("statusBar.themTooltip", { engine: "" }).trim() : t("audio:party.them")}
                 muted={mutedThem}
                 interactive={isRecording}
                 pickerOpen={pickerOpen === "them"}
@@ -567,9 +569,9 @@ function STTChip({
   const Root = interactive ? "button" : "div";
   const chip = (
     <Root
-      {...(interactive ? { type: "button" as const, "aria-haspopup": "dialog" as const, "aria-expanded": pickerOpen } : {})}
+      {...(interactive ? { type: "button" as const, "aria-haspopup": "dialog" as const, "aria-expanded": pickerOpen } : { role: "group" })}
       aria-label={setupText ? t("statusBar.needsSetupAria", setupText) : tooltip}
-      className={`flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-left transition-all duration-200 ui-focus ${hideModel || iconOnly ? "overflow-hidden" : ""} ${
+      className={`flex min-w-0 items-center rounded-full py-1 text-left transition-colors duration-150 ui-focus ${iconOnly ? "gap-1 px-1.5" : "gap-1.5 px-2"} ${hideModel || iconOnly ? "overflow-hidden" : ""} ${
         muted
           ? "bg-destructive/5 border border-destructive/10"
           : active
@@ -590,7 +592,7 @@ function STTChip({
 
       {/* Icon */}
       <span className={`shrink-0 transition-colors duration-200 ${
-        muted ? "text-destructive/60" : active ? c.active : "text-muted-foreground/60"
+        muted ? "text-destructive" : active ? c.active : "text-muted-foreground"
       }`}>
         {icon}
       </span>
@@ -598,22 +600,25 @@ function STTChip({
       {/* Text */}
       <span className={`flex items-center gap-1 min-w-0 ${iconOnly ? "hidden" : ""}`}>
         {label && !hideLabel && (
-          <span className={`shrink-0 text-meta font-semibold uppercase tracking-wide transition-colors duration-200 ${
-            muted ? "text-destructive/50" : active ? c.active : "text-muted-foreground/60"
+          <span className={`shrink-0 text-meta font-semibold transition-colors duration-200 ${
+            muted ? "text-destructive" : active ? c.active : "text-muted-foreground"
           }`}>
             {label}
           </span>
         )}
         <TruncatedText text={provider} className={`text-xs font-medium max-w-[100px] transition-colors duration-200 ${
- muted ?"text-destructive/50 line-through" : active ?"text-foreground/90" :"text-muted-foreground/70"
+ muted ?"text-destructive/50 line-through" : active ? "text-foreground" : "text-muted-foreground"
  }`} />
         {needsSetup && !muted && (
           <TruncatedText text={sttSetupShort()} className="text-meta font-semibold max-w-[90px] text-warning" />
         )}
         {model && !muted && !hideModel && !needsSetup && (
-          <TruncatedText text={model} className={`text-meta max-w-[70px] transition-colors duration-200 ${
- active ?"text-foreground/60" :"text-muted-foreground/60"
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="text-meta text-muted-foreground">/</span>
+            <TruncatedText text={model} className={`text-meta max-w-[70px] transition-colors duration-200 ${
+ active ? "text-foreground/90" : "text-muted-foreground"
  }`} />
+          </span>
         )}
       </span>
 
@@ -647,7 +652,7 @@ function MuteButton({
     <Tooltip content={name}>
     <button
       onClick={onToggle}
-      className={`shrink-0 rounded-full p-1 transition-all duration-150 cursor-pointer ui-focus ${
+      className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-150 cursor-pointer ui-focus ${
         muted
           ? "bg-red-500/10 text-red-400 hover:bg-red-500/20"
           : "text-muted-foreground/60 hover:text-foreground/70 hover:bg-accent/40"

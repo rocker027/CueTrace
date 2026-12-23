@@ -12,6 +12,7 @@
       "larger": "放大 AI 文本",
       "color": "AI 文本颜色",
       "lineHeightShort": "行高",
+      "margin": "左右边距",
       "lineHeightLess": "减小行高",
       "lineHeightMore": "增大行高",
       "marginLess": "减小边距",
@@ -522,7 +523,8 @@
   "radar": {
     "list": "听到的问题",
     "pickOne": "选择一个问题查看答案。",
-    "rowAria": "{{question}}，{{state}}，{{time}} 说的",
+    "unread": "未读",
+    "configure": "文档和姓名",
     "detailAria": "选中的问题",
     "empty": {
       "noNames": "请在下方填写你的名字。有人点名问你时，雷达会到文件里查找。",

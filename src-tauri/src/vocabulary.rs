@@ -536,7 +536,7 @@ mod tests {
 
     #[test]
     fn a_list_drops_duplicates_without_regard_to_case_and_counts_what_it_dropped() {
-        let c = clean_list(&["NexQ", "nexq", " NEXQ ", "Zoom", "", "x".repeat(101).as_str()], &[]);
+        let c = clean_list(&["CueTrace", "cuetrace", " CUETRACE ", "Zoom", "", "x".repeat(101).as_str()], &[]);
         assert_eq!(c.terms, v(&["CueTrace", "Zoom"]));
         assert_eq!(c.duplicates, 2);
         assert_eq!(c.invalid, 2);
@@ -828,7 +828,7 @@ mod tests {
     fn lists_are_stored_in_order_per_scope_and_replaced_whole() {
         let conn = db();
         assert!(list(&conn, None).is_empty());
-        let stored = replace(&conn, None, &v(&["NexQ", "nexq", "Zoom", " "])).unwrap();
+        let stored = replace(&conn, None, &v(&["CueTrace", "cuetrace", "Zoom", " "])).unwrap();
         assert_eq!(stored, v(&["CueTrace", "Zoom"]));
         replace(&conn, Some("ws1"), &v(&["Acme"])).unwrap();
         assert_eq!(list(&conn, None), v(&["CueTrace", "Zoom"]));

@@ -74,6 +74,10 @@
   "llm": {
     "custom": "自定义"
   },
+  "clipboard": {
+    "copied": "已复制",
+    "failed": "无法复制。请改为选中文本后再复制。"
+  },
   "contextMenu": {
     "label": "菜单",
     "cut": "剪切",

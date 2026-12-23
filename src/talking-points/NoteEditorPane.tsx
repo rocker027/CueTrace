@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useCopyFeedback } from "../hooks/useCopyFeedback";
 import { Check, MoreHorizontal } from "lucide-react";
 import type { TalkingPoint } from "../lib/types";
 import { useTalkingPointsStore, type SaveState } from "../stores/talkingPointsStore";
@@ -126,7 +127,7 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef({ title, note });
   latest.current = { title, note };
-  const [copied, setCopied] = useState(false);
+  const { copiedId, copy } = useCopyFeedback(note.id, t("common:clipboard.failed"));
   const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
   const [footerHost, setFooterHost] = useState<HTMLElement | null>(null);
   const editorRef = useRef<RichEditorHandle | null>(null);
@@ -213,13 +214,8 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
             },
             {
               id: "copy",
-              label: copied ? t("pane.copied") : t("pane.copyMarkdown"),
-              onSelect: () => {
-                void navigator.clipboard?.writeText(markdown()).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                });
-              },
+              label: copiedId ? t("pane.copied") : t("pane.copyMarkdown"),
+              onSelect: () => void copy(markdown()),
             },
           ]}
           renderTrigger={(props) => (

@@ -12,6 +12,23 @@ interface BookmarkState {
   clearBookmarks: () => void;
 }
 
+// Each transcript line checks the same immutable list. Build its index once, retaining the
+// first match (like Array.find) even when several notes point to the same segment.
+const segmentIndexes = new WeakMap<MeetingBookmark[], Map<string, MeetingBookmark>>();
+
+function bySegment(bookmarks: MeetingBookmark[]) {
+  let index = segmentIndexes.get(bookmarks);
+  if (!index) {
+    index = new Map();
+    for (const bookmark of bookmarks) {
+      const id = bookmark.segment_id;
+      if (id !== undefined && !index.has(id)) index.set(id, bookmark);
+    }
+    segmentIndexes.set(bookmarks, index);
+  }
+  return index;
+}
+
 export const useBookmarkStore = create<BookmarkState>((set, get) => ({
   bookmarks: [],
 
@@ -32,7 +49,7 @@ export const useBookmarkStore = create<BookmarkState>((set, get) => ({
   },
 
   toggleBookmark: (segmentId, timestampMs) => {
-    const existing = get().bookmarks.find((b) => b.segment_id === segmentId);
+    const existing = get().getBookmarkForSegment(segmentId);
     if (existing) {
       get().removeBookmark(existing.id);
       return null;
@@ -40,9 +57,7 @@ export const useBookmarkStore = create<BookmarkState>((set, get) => ({
     return get().addBookmark(timestampMs, undefined, segmentId);
   },
 
-  getBookmarkForSegment: (segmentId) => {
-    return get().bookmarks.find((b) => b.segment_id === segmentId);
-  },
+  getBookmarkForSegment: (segmentId) => bySegment(get().bookmarks).get(segmentId),
 
   updateBookmarkNote: (id, note) => {
     set((s) => ({

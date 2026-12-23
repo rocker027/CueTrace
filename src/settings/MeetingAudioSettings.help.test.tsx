@@ -5,7 +5,7 @@
 // and the settings never saving a placeholder before the saved config is read.
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 // @ts-ignore node typings are not part of the app's tsconfig
 import { readFileSync } from "node:fs";
@@ -172,8 +172,9 @@ describe("Audio & Devices: help on every control and axe (no allowlist)", () => 
     const { container } = render(<MeetingAudioSettings />);
     await settled();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "You speech-to-text provider" }));
+    await user.click(screen.getByRole("button", { name: "You speech-to-text provider · Deepgram" }));
     expect(await screen.findByRole("button", { name: "Parakeet TDT (Best Local)" })).toBeInTheDocument();
+    await check(screen.getByRole("dialog", { name: "You speech-to-text provider" }));
     await check(container);
   });
 
@@ -187,10 +188,12 @@ describe("Audio & Devices: help on every control and axe (no allowlist)", () => 
     const { container } = render(<MeetingAudioSettings />);
     await settled();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "You speech-to-text provider" }));
-    await user.click(await screen.findByRole("button", { name: /Windows Speech/ }));
+    await user.click(screen.getByRole("button", { name: "You speech-to-text provider · Web Speech" }));
+    const dialog = screen.getByRole("dialog", { name: "You speech-to-text provider" });
+    await user.click(await within(dialog).findByRole("button", { name: /Windows Speech/ }));
     expect(await screen.findByRole("button", { name: "Switch" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await check(dialog);
     await check(container);
   });
 
@@ -266,8 +269,8 @@ describe("Audio & Devices: the placeholder is never saved before the saved confi
     render(<MeetingAudioSettings />);
     await settled();
     expect(setSpy).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "You speech-to-text provider" })).toHaveTextContent("Parakeet");
-    expect(screen.getByRole("button", { name: "Them speech-to-text provider" })).toHaveTextContent("Parakeet");
+    expect(screen.getByRole("button", { name: "You speech-to-text provider · Parakeet TDT (Best Local)" })).toHaveTextContent("Parakeet");
+    expect(screen.getByRole("button", { name: "Them speech-to-text provider · Parakeet TDT (Best Local)" })).toHaveTextContent("Parakeet");
   });
 });
 

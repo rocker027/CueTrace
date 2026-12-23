@@ -87,7 +87,14 @@ export function pickBubble(args: {
   kind: PickKind;
 }): PickResult {
   const { segments, bubbles, target, selected, anchor, kind } = args;
-  const pickable = (id: string) => segments.some((s) => s.id === id && isPickable(s));
+  const pickableIds = new Set<string>();
+  const textOf = new Map<string, number>();
+  for (const segment of segments) {
+    const { id, text } = segment;
+    textOf.set(id, text.length);
+    if (isPickable(segment)) pickableIds.add(id);
+  }
+  const pickable = (id: string) => pickableIds.has(id);
   let next: string[];
   let nextAnchor = anchor;
 
@@ -107,7 +114,6 @@ export function pickBubble(args: {
   next = [...new Set(next)];
 
   if (next.length > MAX_SELECTED_LINES) return { ids: [...selected], anchor, refused: "lines" };
-  const textOf = new Map(segments.map((s) => [s.id, s.text.length]));
   const chars = next.reduce((sum, id) => sum + (textOf.get(id) ?? 0), 0);
   // One long line can never fit anyway: it is allowed alone, and cut on the way out.
   if (chars > MAX_SELECTED_CHARS && next.length > 1) return { ids: [...selected], anchor, refused: "chars" };

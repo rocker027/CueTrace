@@ -1,11 +1,10 @@
 // Sub-PRD 4: Rolling live transcript with auto-scroll and search
 // Displays transcript segments with auto-scroll behavior and search/filter.
 
-import { useEffect, useRef, useCallback, useMemo } from "react";
+import { memo, useLayoutEffect, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { useMeetingStore } from "../stores/meetingStore";
-import { useAudioLevel } from "../hooks/useAudioLevel";
-import { useConfigStore } from "../stores/configStore";
+import { TranscriptMeters } from "./TranscriptMeters";
 import { TranscriptLine } from "./TranscriptLine";
 import { TopicSectionDivider } from "./TopicSectionDivider";
 import { withChapters } from "./chapterDividers";
@@ -15,19 +14,69 @@ import { NoTranscriptBanner } from "./NoTranscriptBanner";
 import { ThemSourceNotice } from "./ThemSourceNotice";
 import { SelectionBar } from "./SelectionBar";
 import {
-  announceRefused, askAboutSelection, bubbleIds, isPickable, pickBubble, selectedBubbleCount, transcriptBubbles,
+  announceRefused, askAboutSelection, bubbleIds, isPickable, pickBubble,
   type PickKind,
 } from "../lib/transcriptSelection";
-import { Mic, MicOff, Volume2, VolumeX, Search, X, Radio } from "lucide-react";
-import { ColorPickerButton } from "../components/ColorPickerButton";
-import type { TranscriptSegment } from "../lib/types";
+import { Mic, Search, X } from "lucide-react";
+import { ReadingSettings } from "./ReadingSettings";
+import type { TopicSection, TranscriptSegment } from "../lib/types";
 import { useT } from "../i18n";
 import { Tooltip } from "../ui";
+import { transcriptRows, type TranscriptRows } from "./transcriptRows";
+
+export { TranscriptTabMeters } from "./TranscriptMeters";
+
+type SelectLine = (target: TranscriptSegment, kind: PickKind | "ask") => void;
+
+const LiveLine = memo(function LiveLine({ segment, query, selected, active, onSelect }: {
+  segment: TranscriptSegment;
+  query: string;
+  selected: boolean;
+  active: boolean;
+  onSelect: SelectLine;
+}) {
+  return <TranscriptLine
+    segment={segment}
+    searchQuery={query}
+    selection={isPickable(segment) ? {
+      selected,
+      active,
+      onPick: (kind) => onSelect(segment, kind),
+      onQuickAsk: () => onSelect(segment, "ask"),
+    } : undefined}
+  />;
+});
+
+// While the speaker is still talking, the whole confirmed portion can stay mounted as-is.
+const LiveRows = memo(function LiveRows({ segments, query, selectedSet, onSelect, chapters, meetingStart }: {
+  segments: TranscriptSegment[];
+  query: string;
+  selectedSet: Set<string>;
+  onSelect: SelectLine;
+  chapters: TopicSection[];
+  meetingStart?: string;
+}) {
+  return withChapters(segments, query ? [] : chapters, meetingStart ? new Date(meetingStart).getTime() : null).map((item) =>
+    item.kind === "chapter" ? (
+      <TopicSectionDivider key={`chapter-${item.section.id}`} section={item.section} />
+    ) : (
+      <LiveLine
+        key={item.segment.id}
+        segment={item.segment}
+        query={query}
+        selected={selectedSet.size > 0 && bubbleIds(item.segment).every((id) => selectedSet.has(id))}
+        active={selectedSet.size > 0}
+        onSelect={onSelect}
+      />
+    ),
+  );
+});
 
 export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?: () => void; short?: boolean } = {}) {
   const t = useT("overlay");
   const segments = useTranscriptStore((s) => s.segments);
   const searchQuery = useTranscriptStore((s) => s.searchQuery);
+  const query = searchQuery.trim().toLowerCase();
   const autoScroll = useTranscriptStore((s) => s.autoScroll);
   const setSearchQuery = useTranscriptStore((s) => s.setSearchQuery);
   const setAutoScroll = useTranscriptStore((s) => s.setAutoScroll);
@@ -50,27 +99,8 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
     if (selectedIds.length === 0) anchorId.current = null;
   }, [selectedIds]);
   const isRecording = useMeetingStore((s) => s.isRecording);
-  const audioMode = useMeetingStore((s) => s.audioMode);
-  const { micLevel, systemLevel } = useAudioLevel();
-  const mutedYou = useConfigStore((s) => s.mutedYou);
-  const mutedThem = useConfigStore((s) => s.mutedThem);
-  const toggleMuteYou = useConfigStore((s) => s.toggleMuteYou);
-  const toggleMuteThem = useConfigStore((s) => s.toggleMuteThem);
-  const transcriptFontSize = useConfigStore((s) => s.transcriptFontSize ?? 13);
-  const translationFontSize = useConfigStore((s) => s.translationFontSize ?? 12);
-  const setTranscriptFontSize = useConfigStore((s) => s.setTranscriptFontSize);
-  const setTranslationFontSize = useConfigStore((s) => s.setTranslationFontSize);
-  const transcriptTextColor = useConfigStore((s) => s.transcriptTextColor ?? "#e4e4e7");
-  const translationTextColor = useConfigStore((s) => s.translationTextColor ?? "#fbbf24");
-  const setTranscriptTextColor = useConfigStore((s) => s.setTranscriptTextColor);
-  const setTranslationTextColor = useConfigStore((s) => s.setTranslationTextColor);
-  const isInPerson = audioMode === "in_person";
-  // In in-person mode, room audio comes via the "them" config (system audio / AudienceMix),
-  // so use systemLevel for the Room bar. micLevel is for the user's mic (online mode).
-  const roomLevel = isInPerson ? Math.max(micLevel, systemLevel) : 0;
-
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const scrollAnimRef = useRef<number>(0);
   const isAnimatingRef = useRef(false);
 
@@ -83,6 +113,11 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
     const target = el.scrollHeight - el.clientHeight;
     const start = el.scrollTop;
     const distance = target - start;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      el.scrollTop = target;
+      isAnimatingRef.current = false;
+      return;
+    }
     if (Math.abs(distance) < 2) {
       isAnimatingRef.current = false;
       return;
@@ -117,10 +152,17 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
 
   // Auto-scroll to bottom when new segments arrive (if autoScroll is on)
   useEffect(() => {
-    if (autoScroll && segments.length > 0) {
+    if (query || !autoScroll) {
+      cancelAnimationFrame(scrollAnimRef.current);
+      isAnimatingRef.current = false;
+    } else if (segments.length > 0) {
       scrollToBottom();
     }
-  }, [segments, autoScroll, scrollToBottom]);
+  }, [segments, autoScroll, scrollToBottom, query]);
+
+  useLayoutEffect(() => {
+    if (query && scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [query]);
 
   // Cancel programmatic animation when user manually scrolls (wheel/touch)
   const cancelScrollAnimation = useCallback(() => {
@@ -134,7 +176,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
   // If they scroll back to the bottom, resume it.
   // Ignores scroll events during programmatic animation to prevent false triggers.
   const handleScroll = useCallback(() => {
-    if (isAnimatingRef.current) return;
+    if (isAnimatingRef.current || query || selectedIds.length) return;
     const el = scrollRef.current;
     if (!el) return;
 
@@ -146,50 +188,45 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
     } else if (!isAtBottom && autoScroll) {
       setAutoScroll(false);
     }
-  }, [autoScroll, setAutoScroll]);
+  }, [autoScroll, setAutoScroll, query, selectedIds]);
 
   // Merge consecutive same-speaker finals (never across the edge of the picked lines),
   // keep interims separate at the end
-  const mergedSegments = useMemo(() => transcriptBubbles(segments, selectedIds), [segments, selectedIds]);
+  const previous = useRef<TranscriptRows>();
+  const rows = useMemo(() => transcriptRows(segments, selectedIds, previous.current), [segments, selectedIds]);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-  const selectedCount = useMemo(() => selectedBubbleCount(segments, selectedIds), [segments, selectedIds]);
+  const selectedCount = useMemo(() => selectedSet.size === 0 ? 0 :
+    rows.confirmed.filter((row) => bubbleIds(row).some((id) => selectedSet.has(id))).length, [rows.confirmed, selectedSet]);
+  const splitDrafts = !query && chapters.length === 0;
+  const filteredSegments = useMemo(() => query
+    ? rows.all.filter((s) => s.text.toLowerCase().includes(query))
+    : rows.all, [query, rows.all]);
+  const visible = useRef(filteredSegments);
+  useLayoutEffect(() => {
+    previous.current = rows;
+    visible.current = filteredSegments;
+  }, [rows, filteredSegments]);
 
-  // Filter merged segments by search query
-  const filteredSegments = searchQuery.trim()
-    ? mergedSegments.filter((s) =>
-        s.text.toLowerCase().includes(searchQuery.trim().toLowerCase())
-      )
-    : mergedSegments;
-
-  // Count search matches
-  const matchCount = searchQuery.trim()
-    ? filteredSegments.length
-    : 0;
-
-  // The select circle, Ctrl/Cmd-click and Shift-click on a bubble.
-  const pick = (segment: TranscriptSegment, kind: PickKind) => {
-    const result = pickBubble({
-      segments, bubbles: filteredSegments, target: segment, selected: selectedIds, anchor: anchorId.current, kind,
+  const onSelect = useCallback<SelectLine>((target, kind) => {
+    const current = useTranscriptStore.getState();
+    const ask = kind === "ask";
+    const picked = pickBubble({
+      segments: current.segments, bubbles: visible.current, target, selected: ask ? [] : current.selectedSegmentIds,
+      anchor: ask ? null : anchorId.current, kind: ask ? "toggle" : kind,
     });
-    if (result.refused) {
-      announceRefused(result.refused);
+    if (picked.refused) {
+      announceRefused(picked.refused);
       return;
     }
-    anchorId.current = result.anchor;
-    setSelectedIds(result.ids);
-    // Reading older lines: the transcript stays where it is while you pick.
-    if (result.ids.length > 0) setAutoScroll(false);
-  };
+    if (!ask) anchorId.current = picked.anchor;
+    setSelectedIds(picked.ids);
+    if (ask) askAboutSelection("Assist");
+    else if (picked.ids.length > 0) setAutoScroll(false);
+  }, [setSelectedIds, setAutoScroll]);
 
-  // Double-click: this line alone, asked about at once.
-  const quickAsk = (segment: TranscriptSegment) => {
-    const result = pickBubble({ segments, bubbles: filteredSegments, target: segment, selected: [], anchor: null, kind: "toggle" });
-    if (result.refused) {
-      announceRefused(result.refused);
-      return;
-    }
-    setSelectedIds(result.ids);
-    askAboutSelection("Assist");
+  const clearSearch = () => {
+    setSearchQuery("");
+    searchRef.current?.focus();
   };
 
   // Empty state
@@ -208,7 +245,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
                 </span>
                 <span className="text-xs font-medium text-primary">{t("transcriptPanel.capturing")}</span>
               </div>
-              <p className="text-meta text-muted-foreground/50">{t("transcriptPanel.capturingHint")}</p>
+              <p className={short ? "hidden" : "text-meta text-muted-foreground"}>{t("transcriptPanel.capturingHint")}</p>
             </>
           ) : (
             <>
@@ -217,48 +254,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
             </>
           )}
         </div>
-        {isRecording && (
-          <div className={`mx-1 mb-1.5 space-y-1 ${short ? "hidden" : ""}`}>
-            {isInPerson ? (
-              <AudioActivityBar
-                icon={<Radio className="h-3.5 w-3.5" />}
-                mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                label={t("audio:party.room")}
-                level={roomLevel}
-                colorClass="bg-purple-500"
-                trackClass="bg-purple-500/10"
-                textClass="text-purple-400"
-                muted={mutedThem}
-                onToggleMute={toggleMuteThem}
-              />
-            ) : (
-              <>
-                <AudioActivityBar
-                  icon={<Mic className="h-3.5 w-3.5" />}
-                  mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                  label={t("audio:party.you")}
-                  level={micLevel}
-                  colorClass="bg-speaker-user"
-                  trackClass="bg-speaker-user/10"
-                  textClass="text-speaker-user"
-                  muted={mutedYou}
-                  onToggleMute={toggleMuteYou}
-                />
-                <AudioActivityBar
-                  icon={<Volume2 className="h-3.5 w-3.5" />}
-                  mutedIcon={<VolumeX className="h-3.5 w-3.5" />}
-                  label={t("audio:party.them")}
-                  level={systemLevel}
-                  colorClass="bg-speaker-interviewer"
-                  trackClass="bg-speaker-interviewer/10"
-                  textClass="text-speaker-interviewer"
-                  muted={mutedThem}
-                  onToggleMute={toggleMuteThem}
-                />
-              </>
-            )}
-          </div>
-        )}
+        {isRecording && !short && <TranscriptMeters />}
         <SpeakerNamingBanner />
       </div>
     );
@@ -269,33 +265,43 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
       <ThemSourceNotice />
       <NoTranscriptBanner onOpenDevLog={onOpenDevLog} />
       {/* Search bar (shown when there's a search query or toggled) */}
-      <div className={`flex shrink-0 items-center gap-2 rounded-lg border border-input bg-muted/20 mx-1 mt-1 mb-1.5 px-2.5 py-1.5 ${short && !searchQuery ? "hidden" : ""}`}>
-        <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t("transcriptPanel.searchPlaceholder")}
-          aria-label={t("transcriptPanel.search")}
-          maxLength={200}
-          className="flex-1 bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground/50 outline-none"
-        />
-        {searchQuery && (
-          <>
-            <span className="text-meta text-muted-foreground/60">
-              {t("transcriptPanel.matches", { count: matchCount })}
-            </span>
-            <Tooltip content={t("transcriptPanel.clearSearch")}>
-              <button
-                onClick={() => setSearchQuery("")}
-                className="rounded-full p-0.5 text-muted-foreground/60 hover:text-foreground/70 hover:bg-accent/50"
-                aria-label={t("transcriptPanel.clearSearch")}
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </Tooltip>
-          </>
-        )}
+      <div className={`mx-1 mb-1 mt-1 flex shrink-0 items-center gap-1 ${short && !searchQuery ? "hidden" : ""}`}>
+        <div className="flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-input bg-muted/20 pl-2 pr-1 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+          <input
+            ref={searchRef}
+            type="text"
+            onKeyDown={(event) => {
+              if (event.key !== "Escape" || !searchQuery || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              event.stopPropagation();
+              clearSearch();
+            }}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t("transcriptPanel.searchPlaceholder")}
+            aria-label={t("transcriptPanel.search")}
+            maxLength={200}
+            className="min-w-0 flex-1 bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground outline-none"
+          />
+          {searchQuery && (
+            <>
+              <span role="status" className="shrink-0 text-meta tabular-nums text-muted-foreground">
+                {t("transcriptPanel.matches", { count: query ? filteredSegments.length : 0 })}
+              </span>
+              <Tooltip content={t("transcriptPanel.clearSearch")}>
+                <button
+                  onClick={clearSearch}
+                  className="ui-focus grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground/60 hover:text-foreground/70 hover:bg-accent/50"
+                  aria-label={t("transcriptPanel.clearSearch")}
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </Tooltip>
+            </>
+          )}
+        </div>
+        {!short && !searchQuery && <ReadingSettings panel="transcript" />}
       </div>
 
       {/* Transcript lines — relative+absolute breaks out of flex min-height */}
@@ -306,98 +312,39 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
         onWheel={cancelScrollAnimation}
         onTouchMove={cancelScrollAnimation}
         data-scroll-container
-        className={`absolute inset-0 overflow-y-auto overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
+        className={`live-transcript absolute inset-0 overflow-y-auto overflow-x-hidden px-1 pt-1 ${selectedIds.length > 0 ? "pb-20" : "pb-8"}`}
       >
-        {withChapters(filteredSegments, searchQuery.trim() ? [] : chapters, meetingStart ? new Date(meetingStart).getTime() : null).map((item) =>
-          item.kind === "chapter" ? (
-            <TopicSectionDivider key={`chapter-${item.section.id}`} section={item.section} />
-          ) : (
-            <TranscriptLine
-              key={item.segment.id}
-              segment={item.segment}
-              searchQuery={searchQuery}
-              selection={isPickable(item.segment) ? {
-                selected: bubbleIds(item.segment).every((id) => selectedSet.has(id)),
-                active: selectedIds.length > 0,
-                onPick: (kind) => pick(item.segment, kind),
-                onQuickAsk: () => quickAsk(item.segment),
-              } : undefined}
-            />
-          ),
+        {query && filteredSegments.length === 0 && (
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
+            <p>{t("app:select.nothingMatches")}</p>
+            <button type="button" onClick={clearSearch} className="ui-focus min-h-7 rounded-md px-2 font-medium text-primary hover:bg-primary/10">
+              {t("transcriptPanel.clearSearch")}
+            </button>
+          </div>
         )}
-        <div ref={bottomRef} />
+        <LiveRows
+          segments={splitDrafts ? rows.confirmed : filteredSegments}
+          query={query}
+          selectedSet={selectedSet}
+          onSelect={onSelect}
+          chapters={chapters}
+          meetingStart={meetingStart}
+        />
+        {splitDrafts && rows.drafts.map((segment) => (
+          <LiveLine key={segment.id} segment={segment} query="" selected={false} active={false} onSelect={onSelect} />
+        ))}
       </div>
       {selectedIds.length > 0 && <SelectionBar count={selectedCount} />}
       </div>
 
-      {/* Typeset controls */}
-      <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 mx-1 mb-1 px-2.5 py-1 border-t border-border/10 ${short ? "hidden" : ""}`}>
-        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{t("transcriptPanel.text")}</span>
-        <div className="flex items-center gap-0.5">
-          <Tooltip content={t("transcriptPanel.smallerText")}><button aria-label={t("transcriptPanel.smallerText")} onClick={() => setTranscriptFontSize(Math.max(10, transcriptFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button></Tooltip>
-          <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-5 text-center">{transcriptFontSize}</span>
-          <Tooltip content={t("transcriptPanel.largerText")}><button aria-label={t("transcriptPanel.largerText")} onClick={() => setTranscriptFontSize(Math.min(20, transcriptFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button></Tooltip>
-        </div>
-        <ColorPickerButton value={transcriptTextColor} onChange={setTranscriptTextColor} label={t("transcriptPanel.textColor")} />
-        <div className="h-3 w-px bg-border/10" />
-        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{t("transcriptPanel.translation")}</span>
-        <div className="flex items-center gap-0.5">
-          <Tooltip content={t("transcriptPanel.smallerTranslation")}><button aria-label={t("transcriptPanel.smallerTranslation")} onClick={() => setTranslationFontSize(Math.max(9, translationFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button></Tooltip>
-          <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-5 text-center">{translationFontSize}</span>
-          <Tooltip content={t("transcriptPanel.largerTranslation")}><button aria-label={t("transcriptPanel.largerTranslation")} onClick={() => setTranslationFontSize(Math.min(18, translationFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button></Tooltip>
-        </div>
-        <ColorPickerButton value={translationTextColor} onChange={setTranslationTextColor} label={t("transcriptPanel.translationColor")} />
-      </div>
-
       {/* Live audio activity indicators — mode-aware */}
-      {isRecording && (
-        <div className={`mx-1 mb-1.5 space-y-1 ${short ? "hidden" : ""}`}>
-          {isInPerson ? (
-            <AudioActivityBar
-              icon={<Radio className="h-3.5 w-3.5" />}
-              mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-              label={t("audio:party.room")}
-              level={roomLevel}
-              colorClass="bg-purple-500"
-              trackClass="bg-purple-500/10"
-              textClass="text-purple-400"
-              muted={mutedThem}
-              onToggleMute={toggleMuteThem}
-            />
-          ) : (
-            <>
-              <AudioActivityBar
-                icon={<Mic className="h-3.5 w-3.5" />}
-                mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                label={t("audio:party.you")}
-                level={micLevel}
-                colorClass="bg-speaker-user"
-                trackClass="bg-speaker-user/10"
-                textClass="text-speaker-user"
-                muted={mutedYou}
-                onToggleMute={toggleMuteYou}
-              />
-              <AudioActivityBar
-                icon={<Volume2 className="h-3.5 w-3.5" />}
-                mutedIcon={<VolumeX className="h-3.5 w-3.5" />}
-                label={t("audio:party.them")}
-                level={systemLevel}
-                colorClass="bg-speaker-interviewer"
-                trackClass="bg-speaker-interviewer/10"
-                textClass="text-speaker-interviewer"
-                muted={mutedThem}
-                onToggleMute={toggleMuteThem}
-              />
-            </>
-          )}
-        </div>
-      )}
+      {isRecording && !short && <TranscriptMeters />}
 
       {/* Speaker naming prompt (in-person mode diarization) */}
       <SpeakerNamingBanner />
 
       {/* Auto-scroll paused indicator */}
-      {!autoScroll && segments.length > 0 && (
+      {!autoScroll && !query && segments.length > 0 && (
         <button
           onClick={() => {
             setAutoScroll(true);
@@ -408,142 +355,6 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           {t("transcriptPanel.scrollLatest")}
         </button>
       )}
-    </div>
-  );
-}
-
-// -- Live audio level bar per party (with mute toggle) ------------------------
-
-function AudioActivityBar({
-  icon,
-  mutedIcon,
-  label,
-  level,
-  colorClass,
-  trackClass,
-  textClass,
-  muted,
-  onToggleMute,
-}: {
-  icon: React.ReactNode;
-  mutedIcon: React.ReactNode;
-  label: string;
-  level: number;
-  colorClass: string;
-  trackClass: string;
-  textClass: string;
-  muted: boolean;
-  onToggleMute: () => void;
-}) {
-  const t = useT("overlay");
-  const isActive = !muted && level > 0.02;
-  const muteName = muted ? t("statusBar.unmute", { who: label }) : t("statusBar.mute", { who: label });
-  // Logarithmic scaling: quiet → 15-50%, normal → 50-80%, loud → 80-100%
-  const normalized = Math.min(1, level);
-  const barWidth = isActive
-    ? Math.min(100, Math.round(Math.log1p(normalized * 10) / Math.log1p(10) * 100))
-    : 0;
-
-  return (
-    <div className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors duration-200 ${
-      muted ? "bg-destructive/5" : "bg-muted/20"
-    }`}>
-      {/* Mute toggle */}
-      <Tooltip content={muteName}>
-      <button
-        onClick={onToggleMute}
-        className={`shrink-0 rounded-md p-1 transition-all duration-150 cursor-pointer ${
-          muted
-            ? "bg-destructive/10 text-destructive hover:bg-destructive/20"
-            : `hover:bg-accent/50 ${isActive ? textClass : "text-muted-foreground/60"}`
-        }`}
-        aria-label={muteName}
-        aria-pressed={muted}
-      >
-        {muted ? mutedIcon : icon}
-      </button>
-      </Tooltip>
-
-      <span className={`shrink-0 text-xs font-semibold transition-colors duration-150 w-8 ${
-        muted ? "text-destructive/60" : isActive ? textClass : "text-muted-foreground/60"
-      }`}>
-        {label}
-      </span>
-
-      <div
-        className={`flex-1 h-2.5 rounded-full overflow-hidden ${muted ? "bg-muted/30" : trackClass}`}
-        role="meter"
-        aria-label={t("transcriptPanel.level", { who: label })}
-        aria-valuenow={muted ? 0 : barWidth}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div
-          className={`h-full rounded-full audio-bar-spring ${
-            muted ? "bg-muted-foreground/10" : colorClass
-          }`}
-          style={{
-            width: muted ? "100%" : `${barWidth}%`,
-            opacity: muted ? 0.3 : isActive ? 0.85 : 0.25,
-          }}
-        />
-      </div>
-
-      <span className={`shrink-0 w-10 text-right text-meta font-medium tabular-nums transition-colors duration-150 ${
-        muted ? "text-destructive/40" : isActive ? textClass : "text-muted-foreground/60"
-      }`}>
-        {muted ? t("transcriptPanel.muted") : `${barWidth}%`}
-      </span>
-
-      {isActive && (
-        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-          <span className={`absolute inline-flex h-full w-full animate-pulse rounded-full ${colorClass} opacity-40`} />
-          <span className={`relative inline-flex h-2 w-2 rounded-full ${colorClass}`} />
-        </span>
-      )}
-      {muted && (
-        <span className="flex h-2 w-2 shrink-0 rounded-full bg-destructive/30" aria-hidden="true" />
-      )}
-    </div>
-  );
-}
-
-/** The You / Them meters as one slim line, for the tab bar of a transcript too short for the full bars. */
-export function TranscriptTabMeters() {
-  const t = useT("overlay");
-  const isRecording = useMeetingStore((s) => s.isRecording);
-  const audioMode = useMeetingStore((s) => s.audioMode);
-  const { micLevel, systemLevel } = useAudioLevel();
-  const mutedYou = useConfigStore((s) => s.mutedYou);
-  const mutedThem = useConfigStore((s) => s.mutedThem);
-  const toggleMuteYou = useConfigStore((s) => s.toggleMuteYou);
-  const toggleMuteThem = useConfigStore((s) => s.toggleMuteThem);
-  if (!isRecording) return null;
-  const inPerson = audioMode === "in_person";
-  const items = inPerson
-    ? [{ id: "room", label: t("audio:party.room"), level: Math.max(micLevel, systemLevel), muted: mutedThem, toggle: toggleMuteThem, color: "bg-purple-500" }]
-    : [
-        { id: "you", label: t("audio:party.you"), level: micLevel, muted: mutedYou, toggle: toggleMuteYou, color: "bg-speaker-user" },
-        { id: "them", label: t("audio:party.them"), level: systemLevel, muted: mutedThem, toggle: toggleMuteThem, color: "bg-speaker-interviewer" },
-      ];
-  return (
-    <div className="flex items-center gap-2 px-1" role="group" aria-label={t("transcriptPanel.levels")}>
-      {items.map((m) => (
-        <Tooltip key={m.id} content={m.muted ? t("statusBar.unmute", { who: m.label }) : t("statusBar.mute", { who: m.label })}>
-        <button
-          type="button"
-          onClick={m.toggle}
-          aria-pressed={m.muted}
-          aria-label={m.muted ? t("statusBar.unmute", { who: m.label }) : t("statusBar.mute", { who: m.label })}
-          className="flex items-center gap-1 rounded px-1 text-[10px] font-medium text-muted-foreground/70 hover:text-foreground"
-        >
-          <span>{m.label}</span>
-          <span className="h-1 w-8 overflow-hidden rounded-full bg-muted/30" role="meter" aria-label={t("transcriptPanel.level", { who: m.label })} aria-valuenow={m.muted ? 0 : Math.round(m.level)} aria-valuemin={0} aria-valuemax={100}>
-            <span className={`block h-full rounded-full ${m.muted ? "bg-destructive/40" : m.color}`} style={{ width: m.muted ? "100%" : `${Math.min(100, Math.round(m.level))}%` }} />
-          </span>
-        </button>
-        </Tooltip>
-      ))}
     </div>
   );
 }

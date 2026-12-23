@@ -57,6 +57,19 @@ describe("pickBubble", () => {
   const pick = (kind: Parameters<typeof pickBubble>[0]["kind"], target: number, selected: string[] = [], anchor: string | null = null) =>
     pickBubble({ segments: all, bubbles, target: bubbles[target], selected, anchor, kind });
 
+  it("checks a large range in linear work and keeps the current selection if refused", () => {
+    let reads = 0;
+    const segments = Array.from({ length: 1200 }, (_, i) => ({
+      ...line(i),
+      get id() { reads++; return "s" + i; },
+    }));
+    const rows = transcriptBubbles(segments, []);
+    reads = 0;
+    const result = pickBubble({ segments, bubbles: rows, target: rows[1199], selected: ["s0"], anchor: "s0", kind: "range" });
+    expect(result).toEqual({ ids: ["s0"], anchor: "s0", refused: "lines" });
+    expect(reads).toBeLessThanOrEqual(segments.length * 3);
+  });
+
   it("toggles one bubble in and out and moves the anchor", () => {
     const on = pick("toggle", 1);
     expect(on).toEqual({ ids: ["s1"], anchor: "s1", refused: null });

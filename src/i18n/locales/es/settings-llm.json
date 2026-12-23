@@ -8,8 +8,6 @@
   },
   "providerCard": {
     "inUse": "En uso",
-    "aria": "{{name}}, {{status}}, {{use}}",
-    "ariaInUse": "en uso",
     "ariaNotInUse": "sin usar"
   },
   "status": {

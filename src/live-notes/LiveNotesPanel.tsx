@@ -18,7 +18,7 @@ import { describeModel } from "../models/ModelField";
 import { NotesSettingsForm, formatTokens } from "./NotesSettingsForm";
 import { jumpToTranscript } from "./jump";
 import { docToMarkdown } from "./page";
-import { copyText } from "./clipboard";
+import { copyText } from "../lib/clipboard";
 
 /** The run's state in plain words. */
 export function statusWords(run: NotetakerState | null, settings: NotetakerSettings | null): { word: string; note?: string } {

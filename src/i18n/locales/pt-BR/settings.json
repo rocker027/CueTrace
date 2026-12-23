@@ -12,7 +12,7 @@
     },
     "reset": {
       "all": "Redefinir tudo",
-      "allAria": "Redefinir todos os atalhos para os padrões",
+      "allAria": "Redefinir tudo · Restaurar os atalhos padrão",
       "allHelp": "Devolve cada atalho à sua tecla original. As chaves que devolvem uma tecla a outros aplicativos permanecem como estão.",
       "row": "Redefinir {{action}} para {{keys}}"
     },
@@ -66,7 +66,7 @@
     "lockedAria": "{{action}}: {{keys}}, fixa",
     "link": {
       "change": "Alterar em Atalhos",
-      "aria": "Alterar {{action}} em Atalhos, atualmente {{keys}}",
+      "aria": "Alterar em Atalhos · {{action}}, atualmente {{keys}}",
       "stealthLabel": "Atalho para ocultar no compartilhamento de tela"
     },
     "capture": {
@@ -720,6 +720,7 @@
     }
   },
   "nav": {
+    "find": "Buscar configuração",
     "title": "Configurações",
     "navLabel": "Navegação das configurações",
     "back": "Voltar",

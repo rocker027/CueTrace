@@ -300,6 +300,30 @@ describe("Auto-Trigger", () => {
 });
 
 describe("QuestionPanel", () => {
+  it.each(["Enter", " "])("does not ask the AI when a dismiss button receives %j", async (key) => {
+    vi.useFakeTimers();
+    setDefaults({ questionDetection: true, autoTrigger: false });
+    const { addQuestion } = useQuestionStore.getState();
+    for (const [i, text] of ["When is the review?", "What would you do first?"].entries()) {
+      addQuestion({ text, timestamp_ms: i + 1, confidence: 1, source: "Them" }, "line" + i);
+    }
+    const { container } = render(<QuestionPanel />);
+    const dismiss = screen.getAllByRole("button", { name: "Dismiss question" });
+    expect(dismiss).toHaveLength(2);
+    for (const button of dismiss) {
+      button.focus();
+      fireEvent.keyDown(button, { key });
+      fireEvent.keyUp(button, { key });
+    }
+    await settle();
+    expect(runUserAction).not.toHaveBeenCalled();
+    expect(container.querySelector("button button, [role=button] button")).toBeNull();
+    fireEvent.click(dismiss[1]);
+    expect(screen.queryByText("When is the review?")).toBeNull();
+    expect(screen.getByText(/What would you do first/)).toBeTruthy();
+    expect(runUserAction).not.toHaveBeenCalled();
+  });
+
   it("keeps detecting with Auto-Answer off, so the user picks what to answer", () => {
     vi.useFakeTimers();
     setDefaults({ questionDetection: true, autoTrigger: false });

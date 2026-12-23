@@ -108,6 +108,7 @@
         "ask": "提问。在你的文档中搜索最匹配的片段，再让 AI 据此作答。此测试不会保存任何内容。"
       },
       "errorTitle": "错误",
+      "incomplete": "回答可能不完整。请重新提问。",
       "emptyHint": "提出一个问题，即可搜索你的文档并获得 AI 回答",
       "searchingKnowledgeBase": "正在搜索知识库…",
       "aiAnswer": "AI 回答",

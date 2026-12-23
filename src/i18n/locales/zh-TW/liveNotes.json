@@ -190,10 +190,6 @@
     "newLines_other": "{{count}} 行新內容",
     "showEarlier_other": "顯示更早的 {{count}} 行（已摺疊 {{hidden}} 行）"
   },
-  "clipboard": {
-    "copied": "已複製",
-    "failed": "無法複製。請改為選中文本後再複製。"
-  },
   "store": {
     "noMeeting": "沒有正在進行的會議，所以沒有可更改的內容。",
     "unreadable": "無法讀取即時筆記，請重試。",

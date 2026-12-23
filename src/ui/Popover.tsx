@@ -21,18 +21,20 @@ export interface PopoverProps {
  */
 export function Popover({ open, onClose, anchorRef, label, align = "start", prefer = "below", className, children }: PopoverProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const { setEl, size } = useMeasured<HTMLDivElement>(open);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open, boxRef);
   useDismiss(open, [boxRef, anchorRef], onClose);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
       e.stopPropagation();
       onClose();
       (anchorRef.current as HTMLElement | null)?.focus?.();
     };
-    window.addEventListener("keydown", key, true);
-    return () => window.removeEventListener("keydown", key, true);
+    // HelpTip consumes Escape on window capture first. Listen one level down so
+    // closing its explanation never dismisses this surface in the same keypress.
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
   }, [open, onClose, anchorRef]);
   // Placed again when the window changes size.
   const [, replace] = useState(0);
@@ -48,10 +50,7 @@ export function Popover({ open, onClose, anchorRef, label, align = "start", pref
   return (
     <Portal>
       <div
-        ref={(el) => {
-          boxRef.current = el;
-          setEl(el);
-        }}
+        ref={setEl}
         role="dialog"
         aria-label={label}
         data-side={pos.placement === "above" ? "top" : "bottom"}

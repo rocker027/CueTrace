@@ -174,7 +174,7 @@ export function ScopeControl({ workspaceId, chat, excluded, ensureChat, disabled
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
-  const { setEl, size } = useMeasured<HTMLDivElement>(open ? excluded.length : null);
+  const { setEl, size } = useMeasured<HTMLDivElement>(open ? excluded.length : null, box);
   const includeMeetings = chat ? chat.include_meetings : true;
 
   const close = useCallback((restore: boolean) => {
@@ -210,10 +210,7 @@ export function ScopeControl({ workspaceId, chat, excluded, ensureChat, disabled
       {open && pos && (
         <Portal>
           <div
-            ref={(el) => {
-              box.current = el;
-              setEl(el);
-            }}
+            ref={setEl}
             role="dialog"
             aria-label={t("scope.dialog")}
             onKeyDown={(e) => {

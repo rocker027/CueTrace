@@ -190,10 +190,6 @@
     "newLines_other": "新しい行{{count}}件",
     "showEarlier_other": "以前の行{{count}}件を表示（折りたたみ{{hidden}}件）"
   },
-  "clipboard": {
-    "copied": "コピーしました",
-    "failed": "コピーできませんでした。テキストを選択して、手動でコピーしてください。"
-  },
   "store": {
     "noMeeting": "実行中の会議がないため、変更するものがありません。",
     "unreadable": "ライブノートを読み取れませんでした。もう一度お試しください。",

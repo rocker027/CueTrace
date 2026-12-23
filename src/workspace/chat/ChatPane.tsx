@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWorkspaceChat, useChatPreview } from "../../hooks/useWorkspaceChat";
 import { useMeetingStore } from "../../stores/meetingStore";
 import { requestContextCard, useWorkspaceStore } from "../../stores/workspaceStore";
 import { useWorkspaceChatStore } from "../../stores/workspaceChatStore";
-import type { ContextDepth, WorkspaceCitation } from "../../lib/types";
+import type { ContextDepth, MeetingSummary, WorkspaceCitation } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { useT } from "../../i18n";
 import { COLUMN } from "./column";
@@ -14,14 +14,24 @@ import { ContextStrip } from "./ContextStrip";
 import { pickChatReport } from "./chatReport";
 import { scopeSummary } from "./ScopeControl";
 import { ExampleQuestions, StartHeading, useExamples } from "./StartState";
-import { Transcript } from "./Transcript";
+import { lazyNamed } from "../../lib/lazyNamed";
 import type { TurnContext } from "./TurnView";
 import { useSelection, type ModelChoice } from "./models";
 import { openCitation, type ChatOpeners } from "./open";
 import { useContextReport } from "../useContextReport";
 
+// Keep the Markdown renderer and virtual list off the empty workspace's startup path.
+const Transcript = lazyNamed(() => import("./Transcript"), "Transcript");
+
+function OpeningChat() {
+  const t = useT("workspace");
+  return <div role="status" className={cn(COLUMN, "ui-body flex-1 px-5 py-6 text-muted-foreground")}>{t("meetings.loading")}</div>;
+}
+
 export interface ChatPaneProps extends ChatOpeners {
   workspaceId: string;
+  /** The unfiltered list already loaded for the workspace timeline. */
+  recentMeetings?: MeetingSummary[];
   /** The Start meeting action, drawn by the parent (the strongest element of the start screen). */
   startAction?: ReactNode;
   /** Room (px) the workspace header's full block needs above the first message while it is expanded. */
@@ -35,7 +45,7 @@ const openProviderSettings = () => useMeetingStore.getState().openSettings("llm"
  * The middle of the launcher: ask across a workspace. Answers keep running when you leave
  * (the store holds them), two chats can write at once, and nothing fails silently.
  */
-export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting, onOpenItem, className }: ChatPaneProps) {
+export function ChatPane({ workspaceId, recentMeetings, startAction, topInset = 0, onOpenMeeting, onOpenItem, className }: ChatPaneProps) {
   const t = useT("chat");
   const store = useWorkspaceChatStore;
   const root = useRef<HTMLDivElement | null>(null);
@@ -61,7 +71,6 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
   const detail = useWorkspaceStore((s) => s.details[workspaceId]);
   const meetingActive = useMeetingStore((s) => !!s.activeMeeting);
   const selection = useSelection(chat);
-  const examples = useExamples(workspaceId);
   const busyIds = useWorkspaceChatStore((s) =>
     Object.entries(s.sessions)
       .filter(([, x]) => x.turn && (x.turn.status === "waiting" || x.turn.status === "streaming" || x.turn.status === "stopping"))
@@ -155,6 +164,7 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
   const shown = useContextReport(workspaceId, report, chat?.include_meetings !== false);
 
   const empty = !turn && session.messages.length === 0 && (!chatId || session.loaded) && !session.loading;
+  const examples = useExamples(workspaceId, empty, recentMeetings);
   const waitingForOther = meetingActive && view.anyBusy && !writing;
 
   return (
@@ -176,7 +186,7 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
       {empty ? (
         <div className="flex shrink-0 grow-[2] basis-auto flex-col justify-end px-5 pt-4">
           <div className={cn(COLUMN, "flex items-end justify-between gap-4 pb-1")}>
-            <StartHeading workspace={workspace} />
+            <StartHeading workspace={workspace} short={short} />
             {startAction && <div className="shrink-0 pb-4">{startAction}</div>}
           </div>
         </div>
@@ -187,18 +197,22 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
             {t("pane.tryAgain")}
           </button>
         </div>
+      ) : chatId && (turn || session.messages.length > 0 || session.loaded) ? (
+        <Suspense fallback={<OpeningChat />}>
+          <Transcript
+            chatId={chatId}
+            messages={session.messages}
+            loaded={session.loaded}
+            extras={session.extras}
+            turn={turn}
+            condensedUpto={chat?.condensed_upto ?? null}
+            ctx={ctx}
+            onDismissTurn={() => store.getState().dismissTurn(chatId)}
+            topInset={topInset}
+          />
+        </Suspense>
       ) : chatId ? (
-        <Transcript
-          chatId={chatId}
-          messages={session.messages}
-          loaded={session.loaded}
-          extras={session.extras}
-          turn={turn}
-          condensedUpto={chat?.condensed_upto ?? null}
-          ctx={ctx}
-          onDismissTurn={() => store.getState().dismissTurn(chatId)}
-          topInset={topInset}
-        />
+        <OpeningChat />
       ) : (
         <div className="flex-1" />
       )}
@@ -246,8 +260,9 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
           <ExampleQuestions
             questions={examples}
             onPick={(q) => {
-              view.setDraft(q);
-              document.querySelector<HTMLElement>("[data-chat-composer]")?.focus();
+              const draft = view.draft;
+              view.setDraft(draft.trim() ? `${draft}\n${q}` : q);
+              root.current?.querySelector<HTMLElement>("[data-chat-composer]")?.focus();
             }}
           />
         </div>

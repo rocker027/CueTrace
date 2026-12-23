@@ -122,6 +122,7 @@
         "ask": "Preguntar. Busca en tus documentos los fragmentos que mejor coinciden y luego hace que la IA responda a partir de ellos. De esta prueba no se guarda nada."
       },
       "errorTitle": "Error",
+      "incomplete": "La respuesta puede estar incompleta. Vuelve a preguntar.",
       "emptyHint": "Haz una pregunta para buscar en tus documentos y obtener una respuesta de IA",
       "searchingKnowledgeBase": "Buscando en la base de conocimiento…",
       "aiAnswer": "Respuesta de IA",

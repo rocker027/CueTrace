@@ -12,7 +12,8 @@
       "smaller": "Kleinerer KI-Text",
       "larger": "Größerer KI-Text",
       "color": "Farbe des KI-Textes",
-      "lineHeightShort": "ZH",
+      "lineHeightShort": "Zeilenhöhe",
+      "margin": "Seitenränder",
       "lineHeightLess": "Zeilenhöhe verringern",
       "lineHeightMore": "Zeilenhöhe erhöhen",
       "marginLess": "Rand verringern",
@@ -377,7 +378,7 @@
     "alreadyAnswered": "Bereits beantwortet",
     "getAssistance": "KI-Hilfe für diese Frage holen",
     "answered": "Beantwortet",
-    "assist": "Helfen",
+    "assist": "KI-Hilfe",
     "dismiss": "Frage ausblenden",
     "askedBy": "{{name}} fragt",
     "askerTitle": "Wer gefragt hat",
@@ -530,7 +531,8 @@
   "radar": {
     "list": "Gehörte Fragen",
     "pickOne": "Wählen Sie eine Frage, um die Antwort zu lesen.",
-    "rowAria": "{{question}}, {{state}}, gesagt um {{time}}",
+    "unread": "Ungelesen",
+    "configure": "Dokumente und Namen",
     "detailAria": "Ausgewählte Frage",
     "empty": {
       "noNames": "Tragen Sie unten Ihren Namen ein. Wenn Sie jemand namentlich etwas fragt, sucht das Radar in Ihren Dokumenten danach.",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, useId } from "react";
 import type { Meeting, MeetingBookmark, RecordingInfo, RetranscribeInfo, SpeakersFound, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
 import { getMeeting, getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
 import { withSpeakerName } from "../../lib/speakerLabels";
@@ -32,6 +32,7 @@ import { MeetingHeader } from "./MeetingHeader";
 import { rawIndexAtMs } from "./momentIndex";
 import { MeetingTabBar, type MeetingTab } from "./MeetingTabBar";
 import { TranscriptView } from "./TranscriptView";
+import { TranscriptToolbar } from "./TranscriptToolbar";
 import { RetentionNote } from "./RetentionNote";
 import { TranscriptEditBar, StaleSummaryBanner } from "./TranscriptEditBar";
 import { VersionsPanel } from "./VersionsPanel";
@@ -64,6 +65,7 @@ interface MeetingDetailsProps {
 
 export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   const t = useT("meeting");
+  const panelId = useId();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -268,7 +270,6 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
 
   // Hooks
   const stats = useMeetingStats(meeting);
-  const search = useTranscriptSearch(meeting?.transcript ?? []);
 
   // Editing the saved transcript (never the original), and the versions of it. Saved meetings only.
   const canEditTranscript = !isDemoActive && !isActiveMeeting;
@@ -468,10 +469,12 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "f") {
         if (activeTab === "transcript") {
           e.preventDefault();
           searchInputRef.current?.focus();
+          searchInputRef.current?.select();
         }
       }
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
@@ -552,10 +555,19 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     [meeting?.transcript]
   );
   const totalSegments = mergedSegments.length;
-  const translatedCount = mergedSegments.filter((s) => s.id && translations.has(s.id)).length;
-  const mismatchedCount = mergedSegments.filter(
-    (s) => s.id && translations.has(s.id) && translations.get(s.id)!.target_lang !== currentTargetLang
-  ).length;
+  const { translatedCount, mismatchedCount } = useMemo(() => {
+    let translatedCount = 0;
+    let mismatchedCount = 0;
+    if (translations.size > 0) {
+      for (const segment of mergedSegments) {
+        const translation = segment.id && translations.get(segment.id);
+        if (!translation) continue;
+        translatedCount++;
+        if (translation.target_lang !== currentTargetLang) mismatchedCount++;
+      }
+    }
+    return { translatedCount, mismatchedCount };
+  }, [mergedSegments, translations, currentTargetLang]);
   const showToolbar = showPostMeetingTranslation && (translations.size > 0 || autoTranslateEnabled);
 
   // Export
@@ -705,6 +717,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       />
 
       <MeetingTabBar
+        panelId={panelId}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         meeting={meeting}
@@ -724,15 +737,15 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         />
       )}
 
-      <div className={`flex-1 min-h-0 ${activeTab === "transcript" || activeTab === "ask" ? "overflow-hidden flex flex-col" : "overflow-y-auto"}`} role="tabpanel">
+      <div className={`flex-1 min-h-0 ${activeTab === "transcript" || activeTab === "ask" ? "overflow-hidden flex flex-col" : "overflow-y-auto"}`} role="tabpanel" tabIndex={0} id={panelId} aria-labelledby={`${panelId}-tab`}>
         {/* Transcript stays mounted (hidden) so switching back is instant */}
-        <div className={activeTab === "transcript" ? "flex flex-1 min-h-0 flex-col" : "hidden"}>
-          <TranscriptEditBar editing={editing} versions={versions} onOpenVersions={() => setVersionsOpen(true)} />
-          <TranscriptView
+        <div hidden={activeTab !== "transcript"} className={activeTab === "transcript" ? "flex flex-1 min-h-0 flex-col" : "hidden"}>
+          <SearchableTranscript
+            key={meetingId}
+            editBar={<TranscriptEditBar compact editing={editing} versions={versions} onOpenVersions={() => setVersionsOpen(true)} />}
             segments={meeting.transcript}
             mergedSegments={mergedSegments}
             isVisible={activeTab === "transcript"}
-            search={search}
             meetingStartTime={new Date(meeting.start_time).getTime()}
             recordingOffsetMs={recordingInfo?.offset_ms ?? 0}
             speakers={meeting.speakers}
@@ -924,5 +937,22 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         />
       )}
     </div>
+  );
+}
+
+
+// Keep keystrokes local to the transcript instead of recomputing the entire meeting.
+type SearchableTranscriptProps = Omit<React.ComponentProps<typeof TranscriptView>, "search"> &
+  Pick<React.ComponentProps<typeof TranscriptToolbar>, "searchInputRef" | "editBar">;
+
+function SearchableTranscript({ searchInputRef, editBar, ...props }: SearchableTranscriptProps) {
+  const search = useTranscriptSearch(props.mergedSegments, props.editing?.showOriginal);
+  return (
+    <>
+      {props.segments.length > 0
+        ? <TranscriptToolbar search={search} searchInputRef={searchInputRef} editBar={editBar} />
+        : editBar}
+      <TranscriptView {...props} search={search} />
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useId } from "react";
 import { useElementSize, NARROW_CARD_PX } from "./useElementSize";
 import { HelpCircle, Sparkles, Check, Clock, X } from "lucide-react";
 import { onQuestionDetected, onTranscriptFinal, onTranscriptUpdate } from "../lib/events";
@@ -142,11 +142,12 @@ async function onTurnSignal(seg: TranscriptSegment, signalAt: number) {
 }
 
 /** The overlay's question card, unless question detection is off. */
-export function QuestionPanel() {
+export function QuestionPanel({ short = false }: { short?: boolean } = {}) {
+  const hasQuestions = useQuestionStore((s) => s.questions.length > 0);
   const questionDetection = useAIActionsStore((s) => s.configs.globalDefaults.questionDetection);
   if (!questionDetection) return null;
   return (
-    <div className="shrink-0 rounded-xl border border-info/10 bg-info/5 px-4 py-3">
+    <div className={short && !hasQuestions ? "sr-only" : "shrink-0 rounded-xl border border-info/15 bg-info/5 p-2"}>
       <QuestionDetector />
     </div>
   );
@@ -154,6 +155,7 @@ export function QuestionPanel() {
 
 export function QuestionDetector() {
   const t = useT("overlay");
+  const questionId = useId();
   const questions = useQuestionStore((s) => s.questions);
   const addQuestion = useQuestionStore((s) => s.addQuestion);
   const justMountedRef = useRef(true);
@@ -275,49 +277,36 @@ export function QuestionDetector() {
       {/* Latest question — prominent card */}
       <div
         ref={cardRef}
-        className={`group flex items-start gap-3 rounded-lg transition-all duration-200 ${narrow ? "flex-wrap" : ""} ${
-          latest ? "cursor-pointer hover:bg-info/10 question-card-enter" : ""
-        }`}
-        onClick={() => latest && handleAssist(0)}
-        onKeyDown={(e) => { if (latest && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleAssist(0); } }}
-        role={latest ? "button" : undefined}
-        tabIndex={latest ? 0 : undefined}
-        aria-label={latest ? t(latest.assisted ? "questions.cardAnswered" : "questions.cardAssist", { text: asked ? `${asked}: ${latest.text}` : latest.text }) : undefined}
+        className={`group flex items-center gap-1.5 rounded-lg ${narrow ? "flex-wrap" : ""} ${latest ? "question-card-enter" : ""}`}
       >
-        <div className="relative mt-0.5 shrink-0" aria-hidden="true">
-          <HelpCircle className={`h-5 w-5 transition-colors ${latest ? "text-info" : "text-muted-foreground/50"}`} />
-          {latest && !latest.assisted && (
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-info animate-pulse" />
-          )}
-          {latest?.assisted && (
-            <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-success">
-              <Check className="h-2 w-2 text-white" />
+        {latest ? (
+          <button
+            type="button"
+            onClick={() => handleAssist(0)}
+            aria-label={t(latest.assisted ? "questions.cardAnswered" : "questions.cardAssist", { text: asked ? `${asked}: ${latest.text}` : latest.text })}
+            className="ui-focus min-w-0 flex-1 rounded-md px-1 py-0.5 text-left hover:bg-info/10"
+          >
+            <AskedBy speakerKey={latest.speakerKey} />
+            <span id={questionId} className="block text-[13px] font-medium leading-snug text-foreground [overflow-wrap:anywhere]">
+              {latest.text}
             </span>
-          )}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          {latest ? (
-            <>
-              <AskedBy speakerKey={latest.speakerKey} />
-              <p className="text-sm leading-relaxed font-medium text-foreground/90">
-                &ldquo;{latest.text}&rdquo;
-              </p>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground/50">
-              {t("questions.listening")}
-            </p>
-          )}
-        </div>
+          </button>
+        ) : (
+          <div className="flex min-w-0 items-center gap-2 px-1 text-xs text-muted-foreground">
+            <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>{t("questions.listening")}</p>
+          </div>
+        )}
 
         {latest && (
           <div className={`flex shrink-0 items-center gap-1 ${narrow ? "basis-full justify-end" : ""}`}>
             <Tooltip content={<ActionTip name={t("questions.assist")} help={t("questions.help.assist")} />}>
               <button
-                onClick={(e) => { e.stopPropagation(); handleAssist(0); }}
+                type="button"
+                aria-describedby={questionId}
+                onClick={() => handleAssist(0)}
                 aria-label={latest.assisted ? t("questions.alreadyAnswered") : t("questions.getAssistance")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
+                className={`ui-focus flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                   latest.assisted
                     ? "bg-success/10 border border-success/20 text-success"
                     : "bg-info/10 border border-info/20 text-info hover:bg-info/20"
@@ -332,9 +321,11 @@ export function QuestionDetector() {
             </Tooltip>
             <Tooltip content={<ActionTip name={t("questions.dismiss")} help={t("questions.help.dismiss")} />}>
               <button
+                type="button"
+                aria-describedby={questionId}
                 onClick={(e) => handleDismiss(0, e)}
                 aria-label={t("questions.dismiss")}
-                className="rounded-lg p-1.5 text-muted-foreground/30 opacity-0 transition-all duration-150 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 cursor-pointer"
+                className="ui-focus rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -351,43 +342,34 @@ export function QuestionDetector() {
             return (
               <div
                 key={`q-${realIdx}-${q.timestamp_ms}`}
-                className={`group/q flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-all duration-150 question-card-enter ${
-                  q.assisted
-                    ? "bg-success/5 border border-success/10"
-                    : "bg-card/20 hover:bg-card/40 hover:border-border/20 cursor-pointer"
-                }`}
-                onClick={() => !q.assisted && handleAssist(realIdx)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAssist(realIdx); } }}
+                className={`group/q question-card-enter flex min-w-0 items-center gap-1 rounded-lg ${q.assisted ? "bg-success/5" : "hover:bg-card/40"}`}
               >
-                <div className="shrink-0">
+                <button
+                  type="button"
+                  disabled={q.assisted}
+                  onClick={() => handleAssist(realIdx)}
+                  className="ui-focus flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-left"
+                >
                   {q.assisted ? (
-                    <div className="flex h-4 w-4 items-center justify-center rounded-full bg-success/20">
-                      <Check className="h-2.5 w-2.5 text-success" />
-                    </div>
+                    <Check className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                   ) : (
-                    <div className="flex h-4 w-4 items-center justify-center rounded-full bg-muted/30">
-                      <Clock className="h-2.5 w-2.5 text-muted-foreground/60" />
-                    </div>
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   )}
-                </div>
-
-                <AskerDot speakerKey={q.speakerKey} />
-                <TruncatedText text={q.text} className={`flex-1 text-xs leading-snug transition-colors ${
- q.assisted
- ?"text-success/70 font-medium"
- :"text-muted-foreground/60 group-hover/q:text-foreground/80"
- }`} />
-
-                {!q.assisted && (
-                  <Sparkles className="h-3 w-3 shrink-0 text-info/0 group-hover/q:text-info/60 transition-colors" />
-                )}
+                  <AskerDot speakerKey={q.speakerKey} />
+                  <TruncatedText
+                    id={`${questionId}-${realIdx}`}
+                    text={q.text}
+                    className={`min-w-0 flex-1 text-xs leading-snug ${q.assisted ? "font-medium text-success" : "text-muted-foreground group-hover/q:text-foreground"}`}
+                  />
+                  {q.assisted && <span className="sr-only">{t("questions.answered")}</span>}
+                </button>
                 <Tooltip content={t("questions.dismiss")}>
                   <button
+                    type="button"
+                    aria-describedby={`${questionId}-${realIdx}`}
                     onClick={(e) => handleDismiss(realIdx, e)}
                     aria-label={t("questions.dismiss")}
-                    className="rounded p-0.5 text-muted-foreground/0 opacity-0 transition-all duration-150 hover:bg-destructive/10 hover:text-destructive group-hover/q:opacity-100 group-hover/q:text-muted-foreground/30 cursor-pointer"
+                    className="ui-focus rounded p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>

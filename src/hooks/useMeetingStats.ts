@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Meeting } from "../lib/types";
-import { effectiveSegments, effectiveText } from "../lib/transcriptText";
+import { effectiveText } from "../lib/transcriptText";
 import { useMeetingStore } from "../stores/meetingStore";
 import { formatDuration, useLanguage } from "../i18n";
 
@@ -35,39 +35,24 @@ function countWords(text: string): number {
 }
 
 export function useMeetingStats(meeting: Meeting | null): MeetingStats {
-  const activeMeetingId = useMeetingStore((s) => s.activeMeeting?.id);
-  const elapsedMs = useMeetingStore((s) => s.elapsedMs);
-  const isActiveMeeting = meeting?.id === activeMeetingId;
   const lang = useLanguage();
+  const durationSec = useMeetingStore((s) =>
+    meeting && meeting.id === s.activeMeeting?.id ? s.elapsedMs / 1000 : meeting?.duration_seconds ?? 0,
+  );
+  const transcript = meeting?.transcript;
+  const interactions = meeting?.ai_interactions;
 
-  return useMemo(() => {
-    if (!meeting) {
-      return {
-        durationDisplay: "—",
-        wordCount: 0,
-        wordsPerMinute: 0,
-        speakerBreakdown: [],
-        aiCount: 0,
-        avgLatencyMs: null,
-      };
-    }
-
-    const durationSec = isActiveMeeting
-      ? elapsedMs / 1000
-      : meeting.duration_seconds ?? 0;
-    const durationDisplay = durationSec > 0 ? formatDuration(durationSec, lang) : "—";
-
+  // A running clock changes the pace, but never the words or the speaker split.
+  const speech = useMemo(() => {
     // Word counts per speaker
     const speakerWords: Record<string, number> = {};
     let totalWords = 0;
-    for (const seg of effectiveSegments(meeting.transcript)) {
+    for (const seg of transcript ?? []) {
+      if (seg.hidden) continue;
       const words = countWords(effectiveText(seg));
       totalWords += words;
       speakerWords[seg.speaker] = (speakerWords[seg.speaker] || 0) + words;
     }
-
-    const durationMin = durationSec / 60;
-    const wordsPerMinute = durationMin > 0 ? Math.round(totalWords / durationMin) : 0;
 
     const speakerBreakdown = Object.entries(speakerWords)
       .map(([speaker, words]) => ({
@@ -77,21 +62,21 @@ export function useMeetingStats(meeting: Meeting | null): MeetingStats {
       }))
       .sort((a, b) => b.percentage - a.percentage);
 
-    const aiCount = meeting.ai_interactions.length;
-    const avgLatencyMs =
-      aiCount > 0
-        ? Math.round(
-            meeting.ai_interactions.reduce((sum, ai) => sum + ai.latency_ms, 0) / aiCount
-          )
-        : null;
+    return { wordCount: totalWords, speakerBreakdown };
+  }, [transcript]);
 
-    return {
-      durationDisplay,
-      wordCount: totalWords,
-      wordsPerMinute,
-      speakerBreakdown,
-      aiCount,
-      avgLatencyMs,
-    };
-  }, [meeting, isActiveMeeting, elapsedMs, lang]);
+  const aiStats = useMemo(() => {
+    const aiCount = interactions?.length ?? 0;
+    const avgLatencyMs = interactions?.length
+      ? Math.round(interactions.reduce((sum, ai) => sum + ai.latency_ms, 0) / aiCount)
+      : null;
+    return { aiCount, avgLatencyMs };
+  }, [interactions]);
+
+  return useMemo(() => ({
+    ...speech,
+    ...aiStats,
+    durationDisplay: durationSec > 0 ? formatDuration(durationSec, lang) : "—",
+    wordsPerMinute: durationSec > 0 ? Math.round(speech.wordCount / (durationSec / 60)) : 0,
+  }), [speech, aiStats, durationSec, lang]);
 }

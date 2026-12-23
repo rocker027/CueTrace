@@ -33,6 +33,18 @@ export default defineConfig(async () => ({
         main: path.resolve(import.meta.dirname, "index.html"),
         picker: path.resolve(import.meta.dirname, "picker.html"),
       },
+      output: {
+        codeSplitting: {
+          // Keep the two HTML entries independent. Claim the smaller windows' dependencies first
+          // so opening a prompt or the log doesn't pull in the meeting and workspace stores.
+          groups: [
+            { name: "shell", tags: ["$initial" as const], entriesAware: true, priority: 40 },
+            { name: "event-log", test: /\/src\/(hooks\/useDevLog\.ts|components\/DevLogPanel\.tsx)$/, priority: 30 },
+            { name: "prompt", test: /\/src\/meeting-prompt\/MeetingPrompt\.tsx$/, priority: 25 },
+            { name: "app-deps", test: /\/src\/App\.tsx$/, priority: 14 },
+          ],
+        },
+      },
     },
   },
   clearScreen: false,

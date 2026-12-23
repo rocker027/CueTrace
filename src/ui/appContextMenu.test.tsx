@@ -4,6 +4,7 @@ import { ContextMenuHost } from "./ContextMenu";
 import { installAppContextMenu } from "./appContextMenu";
 import { closeContextMenu, openContextMenu } from "./contextMenuStore";
 
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 let uninstall: () => void;
 beforeEach(() => {
   uninstall = installAppContextMenu();
@@ -14,6 +15,8 @@ afterEach(() => {
   cleanup();
   window.getSelection()?.removeAllRanges();
   vi.restoreAllMocks();
+  if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+  else Reflect.deleteProperty(navigator, "clipboard");
 });
 
 /** Right-click `el`; returns whether the page's own (WebView) menu was prevented. */
@@ -143,6 +146,86 @@ describe("a text field's menu", () => {
     });
     expect(writeText).toHaveBeenCalledWith("world");
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  function startCut(writeText: (text: string) => Promise<void>) {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const input = field();
+    input.value = "hello hello";
+    input.focus();
+    input.setSelectionRange(0, 5);
+    const changed = vi.fn();
+    input.addEventListener("input", changed);
+    rightClick(input);
+    fireEvent.click(screen.getByRole("menuitem", { name: /Cut/ }));
+    return { input, changed };
+  }
+
+  it("leaves the draft intact when the clipboard denies Cut and native copy is unavailable", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    const { input, changed } = startCut(writeText);
+    await act(async () => {});
+    expect(writeText).toHaveBeenCalledWith("hello");
+    expect(input.value).toBe("hello hello");
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("requires the native copy fallback to succeed before deleting (success: %s)", async (success) => {
+    const original = Object.getOwnPropertyDescriptor(document, "execCommand");
+    const execCommand = vi.fn((name: string) => name === "copy" && success);
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
+    try {
+      const { input, changed } = startCut(vi.fn().mockRejectedValue(new Error("unavailable")));
+      await act(async () => {});
+      expect(execCommand).toHaveBeenCalledWith("copy");
+      expect(input.value).toBe(success ? " hello" : "hello hello");
+      expect(changed).toHaveBeenCalledTimes(success ? 1 : 0);
+      if (!success) expect(execCommand).not.toHaveBeenCalledWith("delete");
+    } finally {
+      if (original) Object.defineProperty(document, "execCommand", original);
+      else Reflect.deleteProperty(document, "execCommand");
+    }
+  });
+
+  it.each(["selection", "focus", "readOnly", "value"])("does not cut after the %s changes while copying", async (change) => {
+    let done!: () => void;
+    const { input, changed } = startCut(() => new Promise<void>((resolve) => { done = resolve; }));
+    if (change === "selection") input.setSelectionRange(6, 11);
+    if (change === "focus") input.blur();
+    if (change === "readOnly") input.readOnly = true;
+    if (change === "value") {
+      input.value = "hello goodbye";
+      input.setSelectionRange(0, 5);
+    }
+    const before = input.value;
+    await act(async () => done());
+    expect(input.value).toBe(before);
+    expect(changed).not.toHaveBeenCalled();
+    if (change === "focus") expect(input).not.toHaveFocus();
+    if (change === "selection") expect(input.selectionStart).toBe(6);
+  });
+
+  it("cuts only the original selection after a successful write and sends one input event", async () => {
+    let done!: () => void;
+    const { input, changed } = startCut(() => new Promise<void>((resolve) => { done = resolve; }));
+    expect(input.value).toBe("hello hello");
+    await act(async () => done());
+    expect(input.value).toBe(" hello");
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])("pastes into the original selection only while it is current (moved: %s)", async (moved) => {
+    let done!: (text: string) => void;
+    const readText = () => new Promise<string>((resolve) => { done = resolve; });
+    Object.defineProperty(navigator, "clipboard", { value: { readText }, configurable: true });
+    const input = field();
+    input.focus();
+    input.setSelectionRange(0, 5);
+    rightClick(input);
+    fireEvent.click(screen.getByRole("menuitem", { name: /Paste/ }));
+    if (moved) input.setSelectionRange(6, 11);
+    await act(async () => done("welcome"));
+    expect(input.value).toBe(moved ? "hello world" : "welcome world");
   });
 
   it("a textarea has the same menu", () => {

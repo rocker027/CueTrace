@@ -45,6 +45,51 @@ describe.each([
   ["page", false],
   ["modal", true],
 ])("Settings tabs (%s layout)", (_name, isModal) => {
+  it("uses one Tab stop and waits for activation before loading a settings page", async () => {
+    const user = userEvent.setup();
+    render(<SettingsOverlay isModal={isModal} />);
+    const tabs = screen.getAllByRole("tab");
+    const first = tabs[0];
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([first]);
+    expect(first).toHaveAttribute("aria-controls", scrollBox().id);
+    expect(scrollBox()).toHaveAttribute("aria-labelledby", first.id);
+    first.focus();
+    await user.keyboard(isModal ? "{ArrowRight}{ArrowRight}" : "{ArrowDown}{ArrowDown}");
+    expect(tabs[2]).toHaveFocus();
+    expect(screen.getByTestId("page-audio")).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("page-calendar")).toBeInTheDocument();
+    expect(scrollBox()).toHaveAccessibleName("Calendar");
+    expect(tabs[2]).toHaveFocus();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    await user.keyboard("{End}");
+    expect(tabs[tabs.length - 1]).toHaveFocus();
+    await user.keyboard(isModal ? "{ArrowRight}" : "{ArrowDown}");
+    expect(first).toHaveFocus();
+    await user.tab();
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([tabs[2]]);
+  });
+
+  it("finds a page by description, handles no matches, and keeps Escape inside the finder", async () => {
+    const user = userEvent.setup();
+    render(<SettingsOverlay isModal={isModal} />);
+    const finder = screen.getByRole("combobox", { name: "Find a setting" });
+    await user.keyboard("{Control>}f{/Control}");
+    const search = screen.getByRole("searchbox");
+    expect(search).toHaveFocus();
+    await user.type(search, "not-a-setting");
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    await user.keyboard("{Escape}");
+    expect(finder).toHaveFocus();
+    expect(screen.getByTestId("page-audio")).toBeVisible();
+    await user.click(finder);
+    await user.type(screen.getByRole("searchbox"), "upcoming meetings");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("page-calendar")).toBeVisible();
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName("Calendar");
+  });
+
   it("lists Speakers & People in the Meeting group after Calendar", () => {
     render(<SettingsOverlay isModal={isModal} />);
     const names = screen.getAllByRole("tab").map((tab) => tab.textContent);

@@ -229,30 +229,33 @@ html[data-stealth-cursor="true"] * {
   -webkit-user-select: none;
 }
 
-/* ─── Living Transcript: spring-physics entry ─── */
-@keyframes transcript-enter {
-  0% {
-    transform: translateY(6px);
-    opacity: 0;
+/* The panel width is independent of the window when the assistant is docked beside it. */
+.live-transcript { container: live-transcript / inline-size; }
+.live-line-meta { min-height: 1.5rem; }
+.live-line-body { line-height: 1.4; }
+@container live-transcript (max-width: 22rem) {
+  .live-line {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-inline: 0.5rem;
   }
-  60% {
-    transform: translateY(-1px);
-    opacity: 0.95;
+  .live-line-meta {
+    width: 100%;
+    max-width: none;
+    padding-right: 1.25rem;
+    gap: 0.375rem;
   }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  .live-line[data-selected] .live-line-meta { padding-left: 1rem; }
+  .live-line-pick { bottom: auto; height: 1.875rem; }
+  .live-line-body { width: 100%; }
 }
 
-.transcript-line-enter {
-  animation: transcript-enter 350ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
+.transcript-line-enter { animation: ui-fade-in 140ms var(--ui-ease) both; }
 
 /* Audio level bar: spring-like transition */
 .audio-bar-spring {
-  transition: width 250ms cubic-bezier(0.34, 1.3, 0.64, 1),
-              opacity 200ms ease-out;
+  transform-origin: left center;
+  transition: transform 100ms ease-out, opacity 150ms ease-out;
 }
 
 /* ─── Question detector: attention entrance ─── */
@@ -275,23 +278,15 @@ html[data-stealth-cursor="true"] * {
   animation: question-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ─── Slide-down entrance for inputs/panels ─── */
+/* Keep the input at its natural height so autofocus scrolls to the final position.
+   Wrapped actions and attachments can be taller than the first line. */
 @keyframes slide-down-enter {
-  0% {
-    transform: translateY(-4px);
-    opacity: 0;
-    max-height: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-    max-height: 100px;
-  }
+  from { transform: translateY(-4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .slide-down-enter {
-  animation: slide-down-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  overflow: hidden;
+  animation: slide-down-enter 150ms ease-out;
 }
 
 /* ─── Fade-in-up for floating buttons ─── */
@@ -676,14 +671,6 @@ select option {
   animation: progress-breathe 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-@keyframes history-slide-enter {
-  0% { opacity: 0; transform: translateX(12px); }
-  100% { opacity: 1; transform: translateX(0); }
-}
-.history-slide-enter {
-  animation: history-slide-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 /* Focus ring for keyboard navigation */
 :focus-visible {
   outline: 2px solid hsl(var(--ring) / 0.7);
@@ -1042,7 +1029,7 @@ fieldset:disabled { opacity: 0.65; }
   container-type: inline-size;
   container-name: meeting-head;
 }
-@container meeting-head (max-width: 52rem) {
+@container meeting-head (max-width: 61rem) {
   .meeting-actions-label {
     position: absolute;
     width: 1px;

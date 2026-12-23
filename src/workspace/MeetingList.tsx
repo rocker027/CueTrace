@@ -52,6 +52,7 @@ export function MeetingList({
   onQueryChange: (q: string) => void;
 }) {
   const t = useT("workspace");
+  const app = useT("app");
   const workspaceName = workspaceDisplayName(workspace, t);
   const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
   useRovingRows(listEl);
@@ -72,7 +73,7 @@ export function MeetingList({
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const refresh = useWorkspaceStore((s) => s.refresh);
   const { favorites, toggleFavorite } = useFavorites();
-  const { meetings, total, loading, error, hasMore, loadMore } = useWorkspaceMeetings(workspace.id, query, scope);
+  const { meetings, total, loading, error, hasMore, loadMore, retry } = useWorkspaceMeetings(workspace.id, query, scope);
 
   const shown = useMemo(() => filterMeetings(meetings, filter, favorites), [meetings, filter, favorites]);
 
@@ -178,6 +179,7 @@ export function MeetingList({
   const deleteTargetCount = everywhere ? meetings.length : workspace.meeting_count || total;
   const countText = hasMore ? t("meetings.countSoFar", { count: shown.length }) : t("meetings.count", { count: shown.length });
   const emptyForFilter = filter !== "all" && meetings.length > 0;
+  const filterName = MEETING_FILTERS.find((f) => f.key === filter)?.label ?? t("meetings.filterShort");
 
   return (
     <section aria-label={t("meetings.label")} className="flex min-h-0 flex-1 flex-col">
@@ -210,7 +212,7 @@ export function MeetingList({
           ]}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <TruncatedText as="p" text={loading && meetings.length === 0 ? t("meetings.loading") : countText} className="ui-meta min-w-0 text-muted-foreground" aria-live="polite" />
+          <TruncatedText as="p" text={loading && meetings.length === 0 ? t("meetings.loading") : error && !meetings.length ? t("meetings.label") : countText} className="ui-meta min-w-0 text-muted-foreground" aria-live="polite" />
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-0.5">
           <Menu
             label={t("meetings.filter")}
@@ -227,7 +229,7 @@ export function MeetingList({
                 label: t("meetings.deleteAll"),
                 danger: true,
                 separatorBefore: true,
-                disabled: meetings.length === 0,
+                disabled: meetings.length === 0 || loading || !!error,
                 onSelect: () => setConfirmAll(true),
               },
             ]}
@@ -237,11 +239,11 @@ export function MeetingList({
                   {...props}
                   variant="ghost"
                   size="sm"
-                  aria-label={t("meetings.filter")}
+                  aria-label={`${t("meetings.filter")} · ${filterName}`}
                   className={cn(filter !== "all" && "text-foreground", state.open && "bg-accent text-foreground")}
                 >
                   <ListFilter className="h-3 w-3" aria-hidden="true" />
-                  {MEETING_FILTERS.find((f) => f.key === filter)?.label ?? t("meetings.filterShort")}
+                  {filterName}
                 </Button>
               </Tooltip>
             )}
@@ -253,39 +255,42 @@ export function MeetingList({
       <div ref={setListEl} className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 pt-1">
         <JobRows />
         {error && !loading && (
-          <p role="alert" className="ui-meta px-2 py-2 text-destructive">
-            {t("meetings.loadFailed", { error })}
-          </p>
+          <div className="space-y-2 px-2 py-3">
+            <p role="alert" className="text-xs text-destructive [overflow-wrap:anywhere]">{t("meetings.loadFailed", { error })}</p>
+            <Button variant="quiet" size="sm" onClick={retry}>{app("errorBoundary.retry")}</Button>
+          </div>
         )}
-        <RecentMeetings
-          meetings={shown}
-          onSelect={onOpenMeeting}
-          onDelete={onDelete}
-          onRename={onRename}
-          onSetPrivate={onSetPrivate}
-          onSummarize={onSummarize}
-          onSuggestMemory={onSuggestMemory}
-          onRecognizePeople={onRecognizePeople}
-          favorites={favorites}
-          onToggleFavorite={toggleFavorite}
-          activeMeetingId={activeMeeting?.id ?? null}
-          workspaces={everywhere ? workspaces : undefined}
-          empty={
-            query ? (
-              <p className="ui-body text-muted-foreground">{everywhere ? t("meetings.noneMatchAll") : t("meetings.noneMatchHere", { name: workspaceName })}</p>
-            ) : emptyForFilter ? (
-              <p className="ui-body text-muted-foreground">{t("meetings.noneForFilter")}</p>
-            ) : (
-              <>
-                <p className="ui-section text-foreground">{t("meetings.noneYet", { name: workspaceName })}</p>
-                <p className="ui-meta mt-1 text-muted-foreground">{t("meetings.startOne")}</p>
-              </>
-            )
-          }
-        />
-        {hasMore && (
-          <Button variant="ghost" size="sm" onClick={loadMore} className="mx-2 mt-2">
-            {t("meetings.showMore")}
+        {(meetings.length > 0 || (!loading && !error)) && (
+          <RecentMeetings
+            meetings={shown}
+            onSelect={onOpenMeeting}
+            onDelete={onDelete}
+            onRename={onRename}
+            onSetPrivate={onSetPrivate}
+            onSummarize={onSummarize}
+            onSuggestMemory={onSuggestMemory}
+            onRecognizePeople={onRecognizePeople}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            activeMeetingId={activeMeeting?.id ?? null}
+            workspaces={everywhere ? workspaces : undefined}
+            empty={
+              query ? (
+                <p className="ui-body text-muted-foreground">{everywhere ? t("meetings.noneMatchAll") : t("meetings.noneMatchHere", { name: workspaceName })}</p>
+              ) : emptyForFilter ? (
+                <p className="ui-body text-muted-foreground">{t("meetings.noneForFilter")}</p>
+              ) : (
+                <>
+                  <p className="ui-section text-foreground">{t("meetings.noneYet", { name: workspaceName })}</p>
+                  <p className="ui-meta mt-1 text-muted-foreground">{t("meetings.startOne")}</p>
+                </>
+              )
+            }
+          />
+        )}
+        {hasMore && !error && (
+          <Button variant="ghost" size="sm" onClick={loadMore} disabled={loading} className="mx-2 mt-2">
+            {loading ? t("meetings.loading") : t("meetings.showMore")}
           </Button>
         )}
       </div>

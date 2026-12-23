@@ -8,8 +8,7 @@ import { TruncatedText } from "../ui/TruncatedText";
 import { useT } from "../i18n";
 import { ActionTip } from "./ActionTip";
 import { readableOn, readingTextColor, useIsLight } from "../lib/themeText";
-import { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useState, useRef } from "react";
 import { Bookmark as BookmarkIcon, Check, UserCheck, X } from "lucide-react";
 import type { TranscriptSegment } from "../lib/types";
 import { bubbleIds, type PickKind } from "../lib/transcriptSelection";
@@ -18,15 +17,11 @@ import { useSpeakerStore } from "../stores/speakerStore";
 import { useConfigStore } from "../stores/configStore";
 import { useBookmarkStore } from "../stores/bookmarkStore";
 import { useTranslationStore } from "../stores/translationStore";
-import { TranscriptContextMenu } from "./TranscriptContextMenu";
+import { TranscriptContextMenu, transcriptMenuPosition, type TranscriptMenuPosition } from "./TranscriptContextMenu";
 import { showBookmarkToast } from "./BookmarkToast";
 import { remoteKeyOf, remoteSpeakerColor, defaultRemoteSpeakerName } from "../lib/speakerLabels";
 import { speakerDisplayName } from "../lib/displayNames";
 import { meetingBase, relMs } from "../lib/time";
-
-// Module-level singleton: ensures only one hover tooltip is visible at a time.
-// When a new line is hovered, it dismisses the previous tooltip first.
-let dismissActiveTooltip: (() => void) | null = null;
 
 interface TranscriptLineProps {
   segment: TranscriptSegment;
@@ -65,10 +60,9 @@ function pickKind(e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }):
 export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLineProps) {
   const t = useT("overlay");
   const ids = bubbleIds(segment);
-  const [isHovered, setIsHovered] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
-  const editRef = useRef<HTMLInputElement>(null);
+  const restoreNameFocus = useRef(false);
   const meetingStartTime = useMeetingStore((s) => s.meetingStartTime);
   const confidenceThreshold = useConfigStore((s) => s.confidenceThreshold);
   const confidenceHighlightEnabled = useConfigStore((s) => s.confidenceHighlightEnabled);
@@ -78,19 +72,15 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
   const translationTextColor = useConfigStore((s) => s.translationTextColor ?? "#fbbf24");
 
   // Translation store subscriptions
-  const translations = useTranslationStore((s) => s.translations);
-  const translating = useTranslationStore((s) => s.translating);
+  const translation = useTranslationStore((s) => s.translations.get(segment.id));
+  const isTranslating = useTranslationStore((s) => s.translating.has(segment.id));
   const displayMode = useTranslationStore((s) => s.displayMode);
 
   // SP2 Task 7: Bookmark state + context menu position
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<TranscriptMenuPosition | null>(null);
   const bookmark = useBookmarkStore((s) => s.getBookmarkForSegment(segment.id));
   const isBookmarked = !!bookmark;
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
-
-  // Translation for this segment
-  const translation = translations.get(segment.id);
-  const isTranslating = translating.has(segment.id);
 
   // Resolve speaker ID — prefer explicit speaker_id, fall back to speaker field
   const baseSpeakerId = segment.speaker_id ?? (segment.speaker === "User" ? "you" : "them");
@@ -157,7 +147,6 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
     // The box starts with the name, not with the question mark of "John?".
     setEditName(suggestion ? speakerDisplayName(speaker?.display_name ?? speakerId, t, speakerId) : speakerLabel);
     setIsEditing(true);
-    setTimeout(() => editRef.current?.select(), 0);
   };
 
   const commitRename = () => {
@@ -182,12 +171,8 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setContextMenu({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(segment.text);
+    const position = transcriptMenuPosition(e);
+    if (position) setContextMenu(position);
   };
 
   const handleAddNote = () => {
@@ -254,42 +239,24 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
     return <>{parts}</>;
   };
 
-  // Hover translation tooltip state
-  const [showTranslationTooltip, setShowTranslationTooltip] = useState(false);
   const hasHoverTranslation = displayMode === "hover" && !!translation;
-  const lineRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  // Dismiss this tooltip (used by module-level singleton + scroll handler)
-  const dismissTooltip = () => {
-    setShowTranslationTooltip(false);
-    setIsHovered(false);
-    if (dismissActiveTooltip === dismissTooltip) dismissActiveTooltip = null;
-  };
-
-  // Sync tooltip visibility when displayMode changes while already hovering
-  useEffect(() => {
-    if (isHovered && hasHoverTranslation) {
-      setShowTranslationTooltip(true);
-      dismissActiveTooltip = dismissTooltip;
-    } else if (!hasHoverTranslation) {
-      setShowTranslationTooltip(false);
-    }
-  }, [isHovered, hasHoverTranslation]);
-
-  // Dismiss tooltip when scroll container scrolls (auto-scroll moves line from under cursor)
-  useEffect(() => {
-    if (!showTranslationTooltip || !lineRef.current) return;
-    const scrollParent = lineRef.current.closest("[data-scroll-container]") as HTMLElement | null;
-    if (!scrollParent) return;
-    const handleScroll = () => dismissTooltip();
-    scrollParent.addEventListener("scroll", handleScroll, { passive: true });
-    return () => scrollParent.removeEventListener("scroll", handleScroll);
-  }, [showTranslationTooltip]);
+  const detail = (
+    <>
+      {hasHoverTranslation && <>
+        <p className="leading-relaxed" style={{ fontSize: `${translationFontSize + 1}px`, color: readableOn(translationTextColor, isLight ? "light" : "dark", 5.4) }}>
+          {translation.translated_text}
+        </p>
+        <p className="mt-1 text-meta text-muted-foreground">
+          {translation.source_lang.toUpperCase()} → {translation.target_lang.toUpperCase()} · {translation.provider}
+        </p>
+      </>}
+      {isLowConfidence && <p>{t("transcriptLine.confidence", { percent: Math.round(segment.confidence * 100) })}</p>}
+    </>
+  );
 
   return (
     <div
-      ref={lineRef}
+      tabIndex={-1}
       data-segment-id={segment.id}
       data-segment-ids={selection ? ids.join(" ") : undefined}
       data-selected={selection ? selection.selected : undefined}
@@ -312,19 +279,8 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         window.getSelection()?.removeAllRanges();
         selection.onQuickAsk();
       } : undefined}
-      className={`group relative flex items-start gap-2.5 rounded-lg ${selection ? "pl-6" : "pl-2"} pr-2 py-[7px] transition-colors duration-100 border-l-[3px] transcript-line-enter ${selection?.selected ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-accent/25"}`}
+      className={`group live-line relative flex items-start gap-2.5 rounded-lg ${selection ? "pl-6" : "pl-2"} pr-6 py-1.5 transition-colors duration-100 border-l-[3px] transcript-line-enter ${selection?.selected ? "bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-accent/25"}`}
       style={{ borderLeftColor: isBookmarked ? 'hsl(var(--primary))' : isPending ? "transparent" : `${speakerHex}66` }}
-      onMouseEnter={(e) => {
-        // Dismiss any other line's tooltip first (singleton)
-        dismissActiveTooltip?.();
-        setIsHovered(true);
-        setMousePos({ x: e.clientX, y: e.clientY });
-        if (hasHoverTranslation) {
-          setShowTranslationTooltip(true);
-          dismissActiveTooltip = dismissTooltip;
-        }
-      }}
-      onMouseLeave={dismissTooltip}
       onContextMenu={handleContextMenu}
     >
       {selection && (
@@ -338,7 +294,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           data-no-transcript-select
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => selection.onPick(pickKind(e))}
-          className="ui-focus ui-focus-sm absolute inset-y-0 left-0 z-[1] flex w-6 cursor-pointer items-start justify-center rounded-l-lg pt-[10px]"
+          className="ui-focus ui-focus-sm live-line-pick absolute inset-y-0 left-0 z-[1] flex w-6 cursor-pointer items-start justify-center rounded-l-lg pt-[10px]"
         >
           <span
             aria-hidden="true"
@@ -353,93 +309,111 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         </button>
       )}
 
-      {/* Timestamp */}
-      <Tooltip content={fullTimestamp}>
-        <span className="mt-[3px] shrink-0 text-[0.6875rem] tabular-nums text-muted-foreground/45 font-medium tracking-tight">
-          {isHovered ? fullTimestamp : shortTimestamp}
-        </span>
-      </Tooltip>
-
-      {/* Speaker label — click to rename */}
-      {isEditing ? (
-        <input
-          ref={editRef}
-          type="text"
-          value={editName}
-          onChange={(e) => setEditName(e.target.value)}
-          onBlur={commitRename}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") commitRename();
-            if (e.key === "Escape") cancelRename();
-          }}
-          maxLength={40}
-          className="mt-[2px] shrink-0 w-20 rounded bg-white/5 border border-purple-400/30 px-1 py-0 text-[0.6875rem] font-semibold outline-none"
-          style={{ color: tagColor }}
-        />
-      ) : (
-        <TruncatedText
-          text={speakerLabel}
-          className={`mt-[3px] max-w-[45%] shrink-0 text-[0.6875rem] font-semibold tracking-tight ${canRename ? "cursor-pointer hover:underline" : ""} ${isPending ? "animate-pulse" : ""}`}
-          style={{ color: tagColor }}
-          onClick={startEditing}
-          data-no-transcript-select
-          aria-label={canRename ? t("transcriptLine.clickToRename") : undefined}
-        />
-      )}
-
-      {/* A name that came from a voice CueTrace remembers */}
-      {matched && !isEditing && (
-        <Tooltip content={t("liveNames.recognized")}>
-          <span className="mt-[3px] shrink-0 text-muted-foreground/60" data-testid="live-recognized">
-            <UserCheck className="h-3 w-3" aria-label={t("liveNames.recognized")} />
+      <div className="live-line-meta flex min-w-0 max-w-[46%] shrink-0 items-center gap-2">
+        {/* Timestamp */}
+        <Tooltip content={fullTimestamp}>
+          <span className="shrink-0 text-[0.6875rem] tabular-nums text-muted-foreground font-medium tracking-tight">
+            {shortTimestamp}
           </span>
         </Tooltip>
-      )}
 
-      {/* "John?": one click to say yes or no (shown on hover; the card at the bottom always offers it) */}
-      {suggestion && !isEditing && (
-        <span className="mt-[2px] inline-flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" data-testid="live-suggestion" data-no-transcript-select>
-          <Tooltip content={t("liveNames.yes", { name: suggestionName })}>
-            <button
-              type="button"
-              onClick={() => confirmSuggestion(speakerId)}
-              className="ui-focus rounded p-0.5 text-success hover:bg-success/10 cursor-pointer"
-              aria-label={t("liveNames.yes", { name: suggestionName })}
-            >
-              <Check className="h-3 w-3" />
-            </button>
+        {/* Speaker label — click to rename */}
+        {isEditing ? (
+          <input
+            autoFocus
+            aria-label={t("transcriptLine.clickToRename")}
+            onFocus={(e) => e.currentTarget.select()}
+            type="text"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            onBlur={commitRename}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+              e.preventDefault();
+              e.stopPropagation();
+              restoreNameFocus.current = true;
+              if (e.key === "Enter") commitRename();
+              else cancelRename();
+            }}
+            maxLength={40}
+            className="ui-focus h-6 min-w-0 w-28 rounded bg-background border border-ring px-1 text-xs font-semibold"
+            style={{ color: tagColor }}
+          />
+        ) : (
+          <TruncatedText
+            as={canRename ? "button" : "span"}
+            type={canRename ? "button" : undefined}
+            innerRef={(el) => {
+              if (!el || !restoreNameFocus.current) return;
+              restoreNameFocus.current = false;
+              el.focus({ preventScroll: true });
+            }}
+            text={speakerLabel}
+            tip={canRename ? t("transcriptLine.clickToRename") : undefined}
+            className={`min-w-0 text-xs font-semibold tracking-tight ${canRename ? "ui-focus min-h-6 min-w-6 cursor-pointer rounded text-left hover:underline" : ""} ${isPending ? "animate-pulse" : ""}`}
+            style={{ color: tagColor }}
+            onClick={canRename ? startEditing : undefined}
+            data-no-transcript-select
+            aria-label={canRename ? `${speakerLabel} · ${t("transcriptLine.clickToRename")}` : undefined}
+          />
+        )}
+
+        {/* A name that came from a voice CueTrace remembers */}
+        {matched && !isEditing && (
+          <Tooltip content={t("liveNames.recognized")}>
+            <span className="shrink-0 text-muted-foreground" data-testid="live-recognized">
+              <UserCheck className="h-3 w-3" aria-label={t("liveNames.recognized")} />
+            </span>
           </Tooltip>
-          <Tooltip content={t("liveNames.no", { name: suggestionName })}>
-            <button
-              type="button"
-              onClick={() => rejectSuggestion(speakerId)}
-              className="ui-focus rounded p-0.5 text-muted-foreground hover:bg-secondary cursor-pointer"
-              aria-label={t("liveNames.no", { name: suggestionName })}
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </Tooltip>
-        </span>
-      )}
+        )}
+
+        {/* "John?": one click to say yes or no (shown on hover; the card at the bottom always offers it) */}
+        {suggestion && !isEditing && (
+          <span className="inline-flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" data-testid="live-suggestion" data-no-transcript-select>
+            <Tooltip content={t("liveNames.yes", { name: suggestionName })}>
+              <button
+                type="button"
+                onClick={() => confirmSuggestion(speakerId)}
+                className="ui-focus grid h-6 w-6 place-items-center rounded text-success hover:bg-success/10 cursor-pointer"
+                aria-label={t("liveNames.yes", { name: suggestionName })}
+              >
+                <Check className="h-3 w-3" />
+              </button>
+            </Tooltip>
+            <Tooltip content={t("liveNames.no", { name: suggestionName })}>
+              <button
+                type="button"
+                onClick={() => rejectSuggestion(speakerId)}
+                className="ui-focus grid h-6 w-6 place-items-center rounded text-muted-foreground hover:bg-secondary cursor-pointer"
+                aria-label={t("liveNames.no", { name: suggestionName })}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </Tooltip>
+          </span>
+        )}
+
+      </div>
 
       {/* Text content + translation + bookmark note */}
-      <div className="flex-1 min-w-0 relative">
-        <Tooltip content={t("transcriptLine.confidence", { percent: Math.round(segment.confidence * 100) })} disabled={!isLowConfidence}>
+      <div className="live-line-body flex-1 min-w-0 relative [overflow-wrap:anywhere]">
+        <Tooltip content={detail} disabled={!isLowConfidence && !hasHoverTranslation}>
         <span
-          className={`leading-[1.65] ${
+          tabIndex={hasHoverTranslation || isLowConfidence ? 0 : undefined}
+          className={`ui-focus leading-[1.6] ${
             segment.is_final
               ? "text-foreground"
-              : "text-foreground/45 italic"
+              : "text-muted-foreground italic"
           } ${
             isLowConfidence
-              ? "border-b border-dotted border-white/30 opacity-70"
+              ? "border-b border-dotted border-muted-foreground"
               : ""
           }`}
           style={{ fontSize: `${transcriptFontSize}px`, color: segment.is_final ? readingTextColor(transcriptTextColor) : undefined }}
         >
           {renderText()}
           {pendingTail && (
-            <span className="italic" style={{ opacity: 0.45 }}>
+            <span className="italic text-muted-foreground">
               {pendingTail}
             </span>
           )}
@@ -447,38 +421,14 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         </Tooltip>
 
         {/* Inline translation — visible below the original text */}
-        {displayMode === "inline" && (
+        {displayMode === "inline" && (isTranslating || translation) && (
           <div className="mt-1 leading-[1.5]" style={{ fontSize: `${translationFontSize}px`, color: readableOn(translationTextColor, isLight ? "light" : "dark", 5.4) }}>
             {isTranslating ? (
-              <span className="text-muted-foreground/40 animate-pulse">{t("transcriptLine.translating")}</span>
+              <span className="text-muted-foreground">{t("transcriptLine.translating")}</span>
             ) : translation ? (
               translation.translated_text
             ) : null}
           </div>
-        )}
-
-        {/* Hover translation tooltip — rendered via portal to bypass transform containing block */}
-        {showTranslationTooltip && hasHoverTranslation && createPortal(
-          <div
-            className="fixed z-[9999] max-w-[420px] rounded-lg border border-white/15 px-3.5 py-2.5 shadow-2xl pointer-events-none"
-            style={{
-              backgroundColor: '#1a1a2e',
-              left: `${Math.min(mousePos.x + 16, window.innerWidth - 440)}px`,
-              top: `${Math.max(8, mousePos.y - 90)}px`,
-            }}
-          >
-            <p style={{ fontSize: `${translationFontSize + 1}px`, color: readableOn(translationTextColor, isLight ? "light" : "dark", 5.4) }} className="leading-[1.6]">
-              {translation.translated_text}
-            </p>
-            <div className="mt-1.5 flex items-center gap-1.5 text-[0.6rem] text-muted-foreground/50">
-              <span className="rounded bg-white/8 px-1.5 py-0.5 font-medium tracking-wider">
-                {translation.source_lang.toUpperCase()} → {translation.target_lang.toUpperCase()}
-              </span>
-              <span>·</span>
-              <span>{translation.provider}</span>
-            </div>
-          </div>,
-          document.body
         )}
 
         {/* Bookmark note — quote-style, sized proportional to transcript text */}
@@ -497,7 +447,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
       </div>
 
       {/* Hover bookmark icon */}
-      <div className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+      <div className="absolute right-1 top-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
         <Tooltip
           content={
             <ActionTip
@@ -516,18 +466,15 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         </Tooltip>
       </div>
 
-      {/* Right-click context menu — rendered via portal to bypass transform containing block */}
-      {contextMenu && createPortal(
+      {contextMenu && (
         <TranscriptContextMenu
-          x={contextMenu.x}
-          y={contextMenu.y}
+          {...contextMenu}
           isBookmarked={isBookmarked}
           onBookmark={handleToggleBookmark}
           onAddNote={handleAddNote}
-          onCopy={handleCopy}
+          text={segment.text}
           onClose={() => setContextMenu(null)}
-        />,
-        document.body
+        />
       )}
     </div>
   );

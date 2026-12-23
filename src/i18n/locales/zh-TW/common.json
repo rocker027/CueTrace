@@ -74,6 +74,10 @@
   "llm": {
     "custom": "自定義"
   },
+  "clipboard": {
+    "copied": "已複製",
+    "failed": "無法複製。請選取文字後再試一次。"
+  },
   "contextMenu": {
     "label": "選單",
     "cut": "剪下",
