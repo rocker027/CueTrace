@@ -20,6 +20,7 @@ interface Props {
   editing: TranscriptEditing;
   versions: TranscriptVersion[];
   onOpenVersions: () => void;
+  versionsButtonRef?: React.Ref<HTMLButtonElement>;
 }
 
 /**
@@ -27,7 +28,7 @@ interface Props {
  * meeting actions above the tabs): what has been edited, "Show original", "Restore all edits", Undo,
  * and the way to the transcript versions.
  */
-export function TranscriptEditBar({ editing, versions, onOpenVersions, compact = false }: Props) {
+export function TranscriptEditBar({ editing, versions, onOpenVersions, versionsButtonRef, compact = false }: Props) {
   const t = useT("meetingTranscript");
   const [asking, setAsking] = useState(false);
   const group = useRef<HTMLDivElement>(null);
@@ -116,7 +117,7 @@ export function TranscriptEditBar({ editing, versions, onOpenVersions, compact =
         )}
         {versions.length > 0 && (
           <ActionTip name={`${t("editBar.versions")} · ${versionLabel}`} effect={t("help.versions")}>
-            <Button size="sm" disabled={editing.saving} onClick={onOpenVersions}>
+            <Button ref={versionsButtonRef} size="sm" disabled={editing.saving} onClick={onOpenVersions}>
               <History className="h-3 w-3" aria-hidden="true" />
               {t("editBar.versions")}
               <TruncatedText bare text={versionLabel} className="ui-meta max-w-32 text-muted-foreground" />

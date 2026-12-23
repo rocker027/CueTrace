@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Clock, GitCompare, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { Button, ConfirmDialog, SlideOver } from "../../ui";
 import { deleteTranscriptVersion, setActiveTranscriptVersion } from "../../lib/ipc";
 import type { JobView, RetranscribeInfo, TranscriptVersion } from "../../lib/types";
 import { openJobsOf, useJobStore } from "../../stores/jobStore";
+import { enqueueTranscriptWrite } from "../../lib/transcriptWrites";
 import { messageOf } from "../../lib/plainError";
 import { showToast } from "../../stores/toastStore";
 import { jobStatusText } from "../import/importForm";
@@ -65,7 +66,9 @@ interface Props {
   /** The versions changed (one was deleted, or another is in use now). */
   onVersions: (versions: TranscriptVersion[]) => void;
   /** Another version is in use: the meeting is read again, and the summary may be offered anew. */
-  onSwitched: (version: TranscriptVersion) => void;
+  onSwitched: (version: TranscriptVersion) => void | Promise<void>;
+  /** Closing the panel does not cancel the switch or the following reload. */
+  onSwitchingChange?: (switching: boolean) => void;
   onCompare: (leftId: string, rightId: string) => void;
   info: RetranscribeInfo | null;
   onTranscribeAgain: () => void;
@@ -75,7 +78,7 @@ interface Props {
  * Every transcript the meeting has had: the one it uses, the ones made since from the recording. Switch,
  * compare, delete (never the one in use), or make a new one from the recording.
  */
-export function VersionsPanel({ open, onClose, meetingId, versions, onVersions, onSwitched, onCompare, info, onTranscribeAgain }: Props) {
+export function VersionsPanel({ open, onClose, meetingId, versions, onVersions, onSwitched, onSwitchingChange, onCompare, info, onTranscribeAgain }: Props) {
   const t = useT("meetingTranscript");
   const jobs = useJobStore((s) => s.jobs);
   const cancelJob = useJobStore((s) => s.cancel);
@@ -85,17 +88,31 @@ export function VersionsPanel({ open, onClose, meetingId, versions, onVersions, 
   const [busy, setBusy] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<TranscriptVersion | null>(null);
   const active = versions.find((v) => v.is_active);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const use = async (version: TranscriptVersion) => {
+    // The switch button will be disabled. Keep Escape and Tab in the panel.
+    closeButton.current?.focus({ preventScroll: true });
     setBusy(version.id);
+    onSwitchingChange?.(true);
     try {
-      const next = await setActiveTranscriptVersion(meetingId, version.id);
+      const next = await enqueueTranscriptWrite(meetingId, () => setActiveTranscriptVersion(meetingId, version.id));
+      // The reopened meeting reads the new version itself after the write.
+      if (!mounted.current) return;
       onVersions(next);
-      onSwitched(next.find((v) => v.id === version.id) ?? version);
+      await onSwitched(next.find((v) => v.id === version.id) ?? version);
     } catch (e) {
       showToast(messageOf(e), "error");
     } finally {
-      setBusy(null);
+      // A failed reload can replace this panel with the parent's retry view.
+      // The parent still needs the matching completion in that case.
+      onSwitchingChange?.(false);
+      if (mounted.current) setBusy(null);
     }
   };
 
@@ -120,12 +137,12 @@ export function VersionsPanel({ open, onClose, meetingId, versions, onVersions, 
         onClose={onClose}
         title={t("versions.panelTitle")}
         description={t("versions.panelDescription")}
-        footer={<Button onClick={onClose}>{t("versions.close")}</Button>}
+        footer={<Button ref={closeButton} onClick={onClose}>{t("versions.close")}</Button>}
       >
         <div className="space-y-3">
           <div>
             <ActionTip name={t("retranscribe.action")} effect={t("help.retranscribe")}>
-              <Button variant="primary" onClick={onTranscribeAgain} disabled={!info?.available}>
+              <Button variant="primary" onClick={onTranscribeAgain} disabled={busy !== null || !info?.available}>
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("retranscribe.action")}
               </Button>
@@ -167,7 +184,7 @@ export function VersionsPanel({ open, onClose, meetingId, versions, onVersions, 
                   )}
                   {!v.is_active && active && (
                     <ActionTip name={t("versions.compareWithActive")} effect={t("help.compare")}>
-                      <Button size="sm" onClick={() => onCompare(active.id, v.id)}>
+                      <Button size="sm" onClick={() => onCompare(active.id, v.id)} disabled={busy !== null}>
                         <GitCompare className="h-3 w-3" aria-hidden="true" />
                         {t("versions.compareWithActive")}
                       </Button>

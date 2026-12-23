@@ -40,7 +40,7 @@ import { TranscriptEditBar, StaleSummaryBanner } from "./TranscriptEditBar";
 import { VersionsPanel } from "./VersionsPanel";
 import { CompareVersions } from "./CompareVersions";
 import { RetranscribeDialog } from "./RetranscribeDialog";
-import { ConfirmDialog } from "../../ui";
+import { Button, ConfirmDialog } from "../../ui";
 import i18n, { useT } from "../../i18n";
 import { SummaryView } from "./SummaryView";
 import { AIInteractionLog } from "./AIInteractionLog";
@@ -280,6 +280,17 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
 
   // Editing the saved transcript (never the original), and the versions of it. Saved meetings only.
   const canEditTranscript = !isDemoActive && !isActiveMeeting;
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [switchingVersion, setSwitchingVersion] = useState(false);
+  const [versionRevision, setVersionRevision] = useState(0);
+  const versionButton = useRef<HTMLButtonElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const switchStatus = useRef<HTMLParagraphElement>(null);
+  const returnToVersion = useRef(false);
+  const handleSwitching = useCallback((pending: boolean) => {
+    if (pending) returnToVersion.current = true;
+    setSwitchingVersion(pending);
+  }, []);
   const setTranscript = useCallback((update: (lines: TranscriptSegment[]) => TranscriptSegment[]) => {
     setMeeting((prev) => (prev ? { ...prev, transcript: update(prev.transcript) } : prev));
   }, []);
@@ -287,11 +298,11 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     meetingId,
     transcript: meeting?.transcript ?? NO_LINES,
     setTranscript,
-    enabled: canEditTranscript,
-    active: activeTab === "transcript",
+    enabled: canEditTranscript && !error,
+    active: activeTab === "transcript" && !versionsOpen && !switchingVersion && !loading,
+    versionRevision,
   });
   const [versions, setVersions] = useState<TranscriptVersion[]>([]);
-  const [versionsOpen, setVersionsOpen] = useState(false);
   const [compare, setCompare] = useState<{ left: string | null; right: string | null } | null>(null);
   const [retranscribeOpen, setRetranscribeOpen] = useState(false);
   const [retranscribeInfo, setRetranscribeInfo] = useState<RetranscribeInfo | null>(null);
@@ -392,13 +403,16 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     try {
       const data = await readMeetingAfterEdits(meetingId);
       setMeeting(data);
-    } catch (err) {
-      console.error("[MeetingDetails] could not read the meeting after switching transcripts:", err);
+      setVersionRevision(n => n + 1);
+      setOfferSummary(version);
+    } catch {
+      // The file already switched. Never offer Restore all against a stale view.
+      setMeeting(null);
+      setError(i18n.t("meeting:container.loadFailed"));
+    } finally {
+      setVersionsOpen(false);
     }
-    editing.refreshStatus();
-    setVersionsOpen(false);
-    setOfferSummary(version);
-  }, [meetingId, editing]);
+  }, [meetingId]);
 
   const summaryGeneration = useSummaryGeneration(meeting, (summary) => {
     setMeeting((prev) => (prev ? { ...prev, summary } : prev));
@@ -473,6 +487,15 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     aiBusyRef.current = aiBusy;
   }, [aiBusy]);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  // Reloading replaces the panel's opener. Respect any new destination
+  // the user chose while waiting, including a different tab.
+  useEffect(() => {
+    if (!returnToVersion.current || versionsOpen || loading) return;
+    if (!switchingVersion || activeTab !== "transcript") returnToVersion.current = false;
+    if (activeTab !== "transcript" || document.activeElement !== document.body) return;
+    const target = switchStatus.current ?? retryButton.current ?? versionButton.current ?? searchInputRef.current;
+    target?.focus({ preventScroll: true });
+  }, [versionsOpen, switchingVersion, loading, activeTab, error]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -687,9 +710,19 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
 
   if (error || !meeting) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2">
-        <p className="text-xs text-red-400">{error || t("container.notFound")}</p>
-        <button onClick={onBack} className="text-xs text-primary hover:underline cursor-pointer">{t("container.goBack")}</button>
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-4">
+        <p role="alert" className="ui-body max-w-md text-center font-medium [overflow-wrap:anywhere]">{error || t("container.notFound")}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {error && (
+            <Button ref={retryButton} variant="primary" onClick={() => {
+              returnToVersion.current = true;
+              void loadMeeting();
+            }}>
+              {t("summary.tryAgain")}
+            </Button>
+          )}
+          <Button onClick={onBack}>{t("container.goBack")}</Button>
+        </div>
       </div>
     );
   }
@@ -755,39 +788,43 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       <div className={`flex-1 min-h-0 ${activeTab === "transcript" || activeTab === "ask" ? "overflow-hidden flex flex-col" : "overflow-y-auto"}`} role="tabpanel" tabIndex={0} id={panelId} aria-labelledby={`${panelId}-tab`}>
         {/* Transcript stays mounted (hidden) so switching back is instant */}
         <div hidden={activeTab !== "transcript"} className={activeTab === "transcript" ? "flex flex-1 min-h-0 flex-col" : "hidden"}>
-          <SearchableTranscript
-            key={meetingId}
-            editBar={<TranscriptEditBar compact editing={editing} versions={versions} onOpenVersions={() => setVersionsOpen(true)} />}
-            segments={meeting.transcript}
-            mergedSegments={mergedSegments}
-            isVisible={activeTab === "transcript"}
-            meetingStartTime={meetingStartMs}
-            recordingOffsetMs={recordingInfo?.offset_ms ?? 0}
-            speakers={meeting.speakers}
-            searchInputRef={searchInputRef}
-            bookmarks={meeting.bookmarks}
-            meetingId={meeting.id}
-            onBookmarksChanged={handleBookmarksChanged}
-            onRenameSpeaker={handleRenameSpeaker}
-            initialScrollToIndex={scrollToSegmentIndex}
-            onScrollHandled={handleScrollHandled}
-            translations={translations}
-            translatingSegments={translatingSegments}
-            translationDisplayMode={displayMode}
-            currentTargetLang={currentTargetLang}
-            showTranslations={translationsVisible}
-            onTranslateSegment={handleTranslateSegment}
-            onRetranslateSegment={handleRetranslateSegment}
-            showToolbar={showToolbar}
-            translatedCount={translatedCount}
-            totalSegments={totalSegments}
-            mismatchedCount={mismatchedCount}
-            onDisplayModeChange={setDisplayMode}
-            onRetranslateAll={handleRetranslateAll}
-            onToggleTranslationVisibility={handleToggleTranslationVisibility}
-            retranslating={retranslating}
-            editing={editing.rowEditing}
-          />
+          {switchingVersion ? (
+            <p ref={switchStatus} tabIndex={-1} role="status" className="ui-focus m-auto rounded px-2 text-sm text-muted-foreground">{t("container.loading")}</p>
+          ) : (
+            <SearchableTranscript
+              key={meetingId}
+              editBar={<TranscriptEditBar compact editing={editing} versions={versions} versionsButtonRef={versionButton} onOpenVersions={() => setVersionsOpen(true)} />}
+              segments={meeting.transcript}
+              mergedSegments={mergedSegments}
+              isVisible={activeTab === "transcript"}
+              meetingStartTime={meetingStartMs}
+              recordingOffsetMs={recordingInfo?.offset_ms ?? 0}
+              speakers={meeting.speakers}
+              searchInputRef={searchInputRef}
+              bookmarks={meeting.bookmarks}
+              meetingId={meeting.id}
+              onBookmarksChanged={handleBookmarksChanged}
+              onRenameSpeaker={handleRenameSpeaker}
+              initialScrollToIndex={scrollToSegmentIndex}
+              onScrollHandled={handleScrollHandled}
+              translations={translations}
+              translatingSegments={translatingSegments}
+              translationDisplayMode={displayMode}
+              currentTargetLang={currentTargetLang}
+              showTranslations={translationsVisible}
+              onTranslateSegment={handleTranslateSegment}
+              onRetranslateSegment={handleRetranslateSegment}
+              showToolbar={showToolbar}
+              translatedCount={translatedCount}
+              totalSegments={totalSegments}
+              mismatchedCount={mismatchedCount}
+              onDisplayModeChange={setDisplayMode}
+              onRetranslateAll={handleRetranslateAll}
+              onToggleTranslationVisibility={handleToggleTranslationVisibility}
+              retranslating={retranslating}
+              editing={editing.rowEditing}
+            />
+          )}
         </div>
         {activeTab === "summary" && (
           <>
@@ -875,7 +912,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         meetingId={meetingId}
         versions={versions}
         onVersions={setVersions}
-        onSwitched={(v) => void handleSwitched(v)}
+        onSwitchingChange={handleSwitching}
+        onSwitched={handleSwitched}
         onCompare={(left, right) => setCompare({ left, right })}
         info={retranscribeInfo}
         onTranscribeAgain={() => setRetranscribeOpen(true)}

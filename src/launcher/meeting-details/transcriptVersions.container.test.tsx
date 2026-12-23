@@ -1,5 +1,5 @@
 import { emit } from "@tauri-apps/api/event";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -141,6 +141,114 @@ describe("switching the transcript", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Use this transcript" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Transcript versions" })).toBeNull());
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+});
+
+describe("switching an edited transcript", () => {
+  async function start(delay: "switch" | "read" | "error" | "reject") {
+    const removed: string[] = [];
+    let active = "live";
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const versions = () => [version("again", active === "again"), version("live", active === "live")];
+    const editStatus = () => status({ active_version_id: active });
+    let fail = delay === "error";
+    const backend = mockBackend({
+      get_meeting: async () => {
+        if (active === "again") {
+          if (delay === "read") await pending;
+          if (fail) {
+            fail = false;
+            throw new Error("read denied");
+          }
+        }
+        const data = JSON.parse(meeting(null));
+        data.transcript[0].edited_text = active + " correction";
+        return JSON.stringify(data);
+      },
+      get_transcript_edit_status: editStatus,
+      get_recording_info: null,
+      list_transcript_versions: versions,
+      set_active_transcript_version: async () => {
+        if (delay === "reject") throw new Error("version unavailable");
+        active = "again";
+        if (delay === "switch") await pending;
+        return versions();
+      },
+      restore_transcript_edits: () => {
+        removed.push(active);
+        return editStatus();
+      },
+    });
+    const first = render(<MeetingDetails meetingId="m1" onBack={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: /Versions/ }));
+    const panel = await screen.findByRole("dialog", { name: "Transcript versions" });
+    await userEvent.click(within(panel).getByRole("button", { name: "Use this transcript" }));
+    expect(backend.called("set_active_transcript_version")).toHaveLength(1);
+    return { first, backend, removed, finish, panel };
+  }
+
+  it.each(["switch", "read"] as const)("cannot restore the new transcript from the old view during %s", async delay => {
+    const { panel, finish, backend, removed } = await start(delay);
+    await userEvent.click(within(panel).getByRole("button", { name: "Close" }));
+    const restore = screen.queryByRole<HTMLButtonElement>("button", { name: "Restore all edits" });
+    if (restore && !restore.disabled) {
+      await userEvent.click(restore);
+      await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Restore all edits" }));
+    }
+    await userEvent.keyboard("{Control>}z{/Control}");
+    const editable = screen.queryByTestId("tv")?.dataset.editable === "true";
+    await act(async () => { finish(); });
+    expect(removed).toEqual([]);
+    expect(editable).toBe(false);
+    expect(screen.getByRole("button", { name: /Versions/ })).toHaveFocus();
+    expect(backend.called("set_transcript_line_edits")).toHaveLength(0);
+    expect(await screen.findByTestId("tv")).toHaveAttribute("data-editable", "true");
+    expect(screen.getByRole("button", { name: /Versions/ })).toHaveTextContent("Transcribed again");
+  });
+
+  it("waits for an outstanding switch on reopen before reading the transcript and versions", async () => {
+    const { first, backend, finish } = await start("switch");
+    first.unmount();
+    render(<MeetingDetails meetingId="m1" onBack={() => {}} />);
+    const reads = backend.called("get_meeting").length;
+    const lists = backend.called("list_transcript_versions").length;
+    await act(async () => { finish(); });
+    expect(reads).toBe(1);
+    expect(lists).toBe(1);
+    expect(backend.called("get_meeting")).toHaveLength(2);
+    expect(await screen.findByRole("button", { name: /Versions/ })).toHaveTextContent("Transcribed again");
+  });
+
+  it("does not expose the old edits when the new transcript cannot be read", async () => {
+    const { removed } = await start("error");
+    expect(screen.queryByRole("button", { name: "Restore all edits" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Try again" })).toHaveFocus();
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findByTestId("tv")).toHaveAttribute("data-editable", "true");
+    expect(screen.getByRole("button", { name: /Versions/ })).toHaveTextContent("Transcribed again");
+    expect(removed).toEqual([]);
+  });
+
+  it("respects a move to another tab while a delayed switch finishes", async () => {
+    const { panel, finish } = await start("read");
+    await userEvent.click(within(panel).getByRole("button", { name: "Close" }));
+    const tab = screen.getByRole("tab", { name: /^Summary/ });
+    await userEvent.click(tab);
+    await act(async () => { finish(); });
+    expect(tab).toHaveFocus();
+    expect(tab).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("keeps the current version usable if the switch itself is rejected", async () => {
+    const { panel, removed } = await start("reject");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+    expect(screen.getByTestId("tv")).toHaveAttribute("data-editable", "true");
+    expect(screen.getByRole("button", { name: /Versions/ })).toHaveTextContent("Live");
+    expect(screen.getByRole("button", { name: /Versions/ })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Restore all edits" })).toBeEnabled();
+    expect(removed).toEqual([]);
   });
 });
 

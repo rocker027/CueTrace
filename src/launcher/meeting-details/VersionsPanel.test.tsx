@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -99,6 +99,33 @@ describe("the list of transcripts", () => {
     expect(ipc.setActiveTranscriptVersion).toHaveBeenCalledWith("m1", "again");
     expect(props.onVersions).toHaveBeenCalledWith(next);
     expect(props.onSwitched).toHaveBeenCalledWith(expect.objectContaining({ id: "again", is_active: true }));
+  });
+
+  it("keeps Escape available while the version being activated is disabled", async () => {
+    let finish!: (versions: TranscriptVersion[]) => void;
+    ipc.setActiveTranscriptVersion.mockImplementationOnce(() => new Promise<TranscriptVersion[]>(resolve => { finish = resolve; }));
+    const props = mount();
+    await userEvent.click(screen.getByRole("button", { name: "Use this transcript" }));
+    const focused = document.activeElement;
+    await userEvent.keyboard("{Escape}");
+    await act(async () => { finish([v("again", { is_active: true })]); });
+    expect(focused).toBe(screen.getByRole("button", { name: "Close" }));
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases the parent after a failed reload removes the panel before its callback returns", async () => {
+    ipc.setActiveTranscriptVersion.mockResolvedValue([v("again", { is_active: true })]);
+    let finish!: () => void;
+    const reload = new Promise<void>(resolve => { finish = resolve; });
+    const onSwitchingChange = vi.fn();
+    const onSwitched = vi.fn(() => reload);
+    mount({ onSwitchingChange, onSwitched });
+    await userEvent.click(screen.getByRole("button", { name: "Use this transcript" }));
+    expect(onSwitchingChange.mock.calls).toEqual([[true]]);
+    expect(onSwitched).toHaveBeenCalledTimes(1);
+    cleanup();
+    await act(async () => { finish(); });
+    expect(onSwitchingChange.mock.calls).toEqual([[true], [false]]);
   });
 
   it("says why when a switch fails", async () => {
